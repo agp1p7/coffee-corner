@@ -80,6 +80,16 @@
       ink2: '#5D688A',
       accent: '#5D688A',
       glint: '#F7A5A5'
+    },
+    mint: {
+      bg: '#A8DBD9',
+      surface: '#C4E8E6',
+      border: '#2E1503',
+      rule: '#5A4A3E',
+      ink: '#2E1503',
+      ink2: '#4E2B14',
+      accent: '#FF0000',
+      glint: '#E4F5F4'
     }
   };
 

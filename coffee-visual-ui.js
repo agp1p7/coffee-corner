@@ -18,7 +18,8 @@
     { id: 'sakura', mode: 'light', zh: '櫻花粉', en: 'Sakura Rose', descZh: '柔霧櫻粉 · 莓果玫瑰', descEn: 'Soft sakura · berry rose', bg: '#FBF1F3', surface: '#F4E4E8', ink: '#2B1A20', accent: '#B84A6E' },
     { id: 'matcha', mode: 'light', zh: '抹茶綠', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
     { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
-    { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' }
+    { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
+    { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -254,6 +255,32 @@
       --backdrop: rgba(38, 45, 66, 0.52);
       --grain-op: 0.028;
       --card-shadow: 0 3px 16px rgba(93, 104, 138, 0.08);
+    }
+
+    html[data-theme="mint"] {
+      color-scheme: light;
+      --bg: #A8DBD9;
+      --surface: #C4E8E6;
+      --surface-2: #93CFCB;
+      --input-bg: #E4F5F4;
+      --ink: #2E1503;
+      --ink-2: #4E2B14;
+      --ink-3: #633C22;
+      --accent: #FF0000;
+      --accent-hover: #D90000;
+      --accent-ink: #FFFDFB;
+      --accent-soft: rgba(255, 0, 0, 0.12);
+      --accent-border: rgba(255, 0, 0, 0.55);
+      --rule: rgba(46, 21, 3, 0.34);
+      --rule-strong: #2E1503;
+      --danger: #C80000;
+      --danger-soft: rgba(255, 0, 0, 0.14);
+      --danger-border: rgba(200, 0, 0, 0.55);
+      --success: #1E6B4B;
+      --cup-b: #2E1503;
+      --backdrop: rgba(46, 21, 3, 0.56);
+      --grain-op: 0.026;
+      --card-shadow: 0 3px 14px rgba(46, 21, 3, 0.08);
     }
 
     html[data-theme="washi"],
