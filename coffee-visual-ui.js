@@ -17,7 +17,8 @@
     { id: 'washi', mode: 'light', zh: '和紙手札', en: 'Washi Light', descZh: '溫潤米紙 · 陶土棕', descEn: 'Warm paper · terracotta', bg: '#F3EEE4', surface: '#EBE4D6', ink: '#1D1A17', accent: '#A6542B' },
     { id: 'sakura', mode: 'light', zh: '櫻花粉', en: 'Sakura Rose', descZh: '柔霧櫻粉 · 莓果玫瑰', descEn: 'Soft sakura · berry rose', bg: '#FBF1F3', surface: '#F4E4E8', ink: '#2B1A20', accent: '#B84A6E' },
     { id: 'matcha', mode: 'light', zh: '抹茶綠', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
-    { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' }
+    { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
+    { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -75,6 +76,10 @@
       --font-serif: 'Noto Serif TC', 'Iansui', Georgia, serif;
       --font-ui: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+      --card-shadow: none;
 
       --bg: #11100F;
       --surface: #171513;
@@ -222,12 +227,75 @@
       --cup-b: #4B6E8C;
       --backdrop: rgba(54, 37, 29, 0.54);
       --grain-op: 0.032;
+      --card-shadow: 0 2px 12px rgba(54, 37, 29, 0.06);
+    }
+
+    html[data-theme="dusk"] {
+      color-scheme: light;
+      --bg: #FFF2EF;
+      --surface: #FFECE3;
+      --surface-2: #FFDBB6;
+      --input-bg: #FFF9F7;
+      --ink: #262D42;
+      --ink-2: #4A5473;
+      --ink-3: #5D688A;
+      --accent: #5D688A;
+      --accent-hover: #4A5473;
+      --accent-ink: #FFF2EF;
+      --accent-soft: rgba(247, 165, 165, 0.24);
+      --accent-border: rgba(93, 104, 138, 0.42);
+      --rule: rgba(93, 104, 138, 0.16);
+      --rule-strong: rgba(93, 104, 138, 0.30);
+      --danger: #B84A52;
+      --danger-soft: rgba(247, 165, 165, 0.28);
+      --danger-border: rgba(184, 74, 82, 0.40);
+      --success: #3B7A5E;
+      --cup-b: #D97777;
+      --backdrop: rgba(38, 45, 66, 0.52);
+      --grain-op: 0.028;
+      --card-shadow: 0 3px 16px rgba(93, 104, 138, 0.08);
+    }
+
+    html[data-theme="washi"],
+    html[data-theme="sakura"],
+    html[data-theme="matcha"] {
+      --card-shadow: 0 2px 10px rgba(29, 26, 23, 0.05);
     }
 
     html {
       background-color: var(--bg);
       overflow-x: clip;
       overscroll-behavior-y: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule-strong) transparent;
+    }
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--rule-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-3);
+      background-clip: padding-box;
+    }
+    a {
+      text-underline-offset: 3px;
+    }
+    ::placeholder {
+      color: var(--ink-3) !important;
+      opacity: 0.85;
     }
 
     body {
@@ -267,6 +335,7 @@
     h1, .font-brand {
       font-family: var(--font-brand) !important;
       letter-spacing: 0.03em;
+      text-wrap: balance;
     }
     h2, h3, summary, .flow-prepare-summary h4, #entries .box h3,
     #flowPrepare h3:nth-of-type(2), #coffeeGuideRecipe, #taste, #notes,
@@ -274,11 +343,14 @@
       font-family: var(--font-serif) !important;
       letter-spacing: 0.02em;
     }
+    h2, h3, .cv-studio-title {
+      text-wrap: balance;
+    }
     h2 {
       color: var(--ink) !important;
       font-weight: 600 !important;
       font-size: 1.25rem !important;
-      margin: 4px 0 12px !important;
+      margin: 12px 0 10px !important;
     }
     h3 {
       color: var(--ink) !important;
@@ -479,10 +551,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 2px;
     }
     .cv-theme-preview-dots span {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       display: inline-block;
     }
@@ -653,9 +726,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1.38fr) minmax(290px, 0.85fr);
       border: 1px solid var(--rule);
-      border-radius: 4px;
+      border-radius: 6px;
       overflow: hidden;
       background: var(--bg);
+      box-shadow: var(--card-shadow);
     }
     .cv-studio-left {
       padding: 22px 26px;
@@ -849,7 +923,7 @@
     }
     .cv-step-cell.active {
       background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
     }
     @media (max-width: 620px) {
       .cv-steps-grid { grid-template-columns: 1fr; }
@@ -1174,15 +1248,32 @@
       border-radius: 6px !important;
       padding: 20px !important;
       color: var(--ink) !important;
-      box-shadow: none !important;
+      box-shadow: var(--card-shadow) !important;
     }
     dialog {
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36) !important;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    dialog[open] {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
     }
     dialog::backdrop {
       background: var(--backdrop) !important;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+      transition: opacity 200ms var(--ease-out);
+    }
+    @starting-style {
+      dialog[open]::backdrop {
+        opacity: 0;
+      }
     }
     .box, .flow-step {
       background: var(--bg) !important;
@@ -1197,8 +1288,8 @@
     }
     .flow-step.current, .live {
       background: var(--accent-soft) !important;
-      border: 1px solid var(--accent-border) !important;
-      box-shadow: inset 3px 0 0 var(--accent) !important;
+      border: 1px solid var(--accent) !important;
+      box-shadow: inset 0 0 0 1px var(--accent-border) !important;
     }
 
     article.box.cv-roaster-card {
@@ -1267,6 +1358,8 @@
       border-radius: 4px !important;
       padding: 9px 12px !important;
       color: var(--ink) !important;
+      caret-color: var(--accent);
+      transition: border-color 150ms ease, box-shadow 180ms var(--ease-out);
     }
     input:not([type="checkbox"]):focus, select:focus, textarea:focus {
       border-color: var(--accent) !important;
@@ -1289,11 +1382,22 @@
       color: var(--ink) !important;
       font-weight: 500;
       box-shadow: none !important;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
-    button:hover:not(:disabled) {
-      background: var(--surface) !important;
-      border-color: var(--ink-2) !important;
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .cv-acaia-cell[data-cv-tap]:active {
+      transform: scale(0.985);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      button:hover:not(:disabled) {
+        background: var(--surface) !important;
+        border-color: var(--ink-2) !important;
+      }
+      html body button.cv-theme-card:hover {
+        transform: translateY(-1px);
+      }
     }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent) !important;
@@ -1574,6 +1678,30 @@
       padding: 10px 16px !important;
       font-weight: 600;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      transition: opacity 220ms var(--ease-out), transform 240ms var(--ease-out);
+    }
+    @starting-style {
+      #toast:not([hidden]) {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+      button:active:not(:disabled),
+      .cv-acaia-cell[data-cv-tap]:active,
+      html body button.cv-theme-card:hover {
+        transform: none !important;
+      }
+      dialog, dialog[open], #toast {
+        transition: opacity 150ms ease !important;
+      }
     }
     html body #toast button {
       background: var(--accent) !important;
@@ -1938,6 +2066,7 @@
     refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
     sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
     moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
     play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5L7 5.5z"/></svg>`
   };
 
@@ -1991,6 +2120,7 @@
           <span class="cv-theme-preview-bar" style="background:${t.surface}"></span>
           <span class="cv-theme-preview-dots">
             <span style="background:${t.ink}"></span>
+            ${t.secondary ? `<span style="background:${t.secondary}"></span>` : ''}
             <span style="background:${t.accent}"></span>
           </span>
         </span>
@@ -2016,7 +2146,9 @@
     const settingsGrid = document.getElementById('cvSettingsThemeGrid');
     if (settingsGrid) renderThemeSwatchGrid(settingsGrid);
     const settingsTitle = document.getElementById('cvSettingsThemeTitle');
-    if (settingsTitle) settingsTitle.textContent = L(`🎨 介面色彩風格（${THEME_LIST.length} 款主題）`, `🎨 Appearance Theme (${THEME_LIST.length} Styles)`);
+    if (settingsTitle) {
+      settingsTitle.innerHTML = `<span class="cv-btn-content" style="justify-content:flex-start">${UI_ICONS.palette}<span>${esc(L(`介面色彩風格（${THEME_LIST.length} 款主題）`, `Appearance Theme (${THEME_LIST.length} Styles)`))}</span></span>`;
+    }
     const settingsHint = document.getElementById('cvSettingsThemeHint');
     if (settingsHint) settingsHint.textContent = L('選擇適合目前光線與心情的配色，分享圖卡也會預設套用同款風格。', 'Pick a color palette for the interface; PNG share cards default to your selected theme.');
   }
@@ -2036,7 +2168,7 @@
 
     const head = document.createElement('div');
     head.className = 'cv-quick-head';
-    head.innerHTML = `<h3>🎨 ${en ? 'Choose Color Theme' : '選擇介面色彩風格'}</h3>`;
+    head.innerHTML = `<h3><span class="cv-btn-content" style="justify-content:flex-start">${UI_ICONS.palette}<span>${en ? 'Choose Color Theme' : '選擇介面色彩風格'}</span></span></h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';

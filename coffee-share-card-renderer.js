@@ -70,6 +70,16 @@
       ink2: '#6E5042',
       accent: '#A47864',
       glint: '#FFFDF0'
+    },
+    dusk: {
+      bg: '#FFF2EF',
+      surface: '#FFECE3',
+      border: '#D9A7A7',
+      rule: '#FFDBB6',
+      ink: '#262D42',
+      ink2: '#5D688A',
+      accent: '#5D688A',
+      glint: '#F7A5A5'
     }
   };
 
