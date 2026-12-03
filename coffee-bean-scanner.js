@@ -136,13 +136,13 @@
         ? 'Keep text concise and natural in English (or preserve original proper nouns).'
         : '請使用繁體中文整理欄位（專有名詞、莊園名或烘豆商名稱可保留原文或常見中譯）。',
       'Rules:',
-      '- bean: Concise coffee name (e.g., Ethiopia Yirgacheffe Worka Sakaro / 衣索比亞 耶加雪菲 沃卡). Include variety if prominent.',
+      '- bean: Concise coffee name (e.g., Ethiopia Yirgacheffe Worka Sakaro / 衣索比亞 耶加雪菲 沃卡, or blend name like 好淺｜Singer Blend). Include variety if prominent.',
       '- roaster: Coffee roaster / brand name.',
-      '- origin: Country, region, washing station, or farm.',
-      '- process: Processing method (e.g., 水洗 / 日曬 / 蜜處理 / 厭氧日曬 or Washed / Natural / Honey).',
+      '- origin: Country, region, washing station, or farm. For a blend / house blend (配方豆), keep it concise as ' + (preferEn ? '"Blend (Country A / Country B)" (or "House Blend" if origins are not listed)' : '「配方豆（國家A／國家B）」（若袋上未標產國則填「綜合配方」）') + '; do NOT cram full percentages into origin.',
+      '- process: Processing method (e.g., 水洗 / 日曬 / 蜜處理 / 厭氧日曬 or Washed / Natural / Honey). For a blend with multiple processes listed, join unique methods concisely with ' + (preferEn ? '" / "' : '"／"') + '.',
       '- roast: MUST be exactly one of: "未填", "淺焙", "中淺焙", "中焙", "中深焙", "深焙". If unclear, return "未填".',
       '- roastDate: Roasted date in strict YYYY-MM-DD format if clearly printed or stamped (ignore best-before/expiry dates unless clearly labeled as roast date). If not visible, return "".',
-      '- beanFlavor: Tasting notes / flavor descriptors separated by "、" (or ", " in English), e.g., "白花、水蜜桃、柑橘、紅茶尾韻".',
+      '- beanFlavor: Tasting notes / flavor descriptors separated by "、" (or ", " in English), e.g., "白花、水蜜桃、柑橘、紅茶尾韻". For a blend where component origins/ratios are printed on the bag, append them concisely at the end after ' + (preferEn ? '" | Blend: "' : '"｜配方："') + '.',
       '- NEVER fabricate information that is not visible on the bag. Return "" (or "未填" for roast) for any unreadable or absent field.'
     ].join('\n');
   }
