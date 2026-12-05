@@ -100,7 +100,7 @@ test('aligns Timemore C5 Pro conversion with ArminCoffee C40 measured curve', ()
   assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 650, 750, 'zh-Hant').rangeText, '14 ～ 1圈3.1');
 });
 
-test('all 45 champion recipes convert cleanly across all 13 grinders', () => {
+test('all 46 champion recipes convert cleanly across all 13 grinders', () => {
   for (const tpl of Champs.CHAMPIONS) {
     for (const g of GrinderGuide.GRINDERS) {
       const text = GrinderGuide.formatGrindGuide(tpl, { lang: 'zh-Hant', grinderId: g.id });

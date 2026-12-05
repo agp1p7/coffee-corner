@@ -33,18 +33,19 @@ function assertValidRecipe(r) {
   assert.ok(sum.water > 0 && sum.water <= 10000);
 }
 
-test('includes 45 curated master & champion recipes including AeroPress iced lattes', () => {
-  assert.equal(Champs.CHAMPIONS.length, 45);
-  assert.equal(new Set(Champs.CHAMPIONS.map(c => c.id)).size, 45);
+test('includes 46 curated master & champion recipes including Brewing Ceremony Seoul', () => {
+  assert.equal(Champs.CHAMPIONS.length, 46);
+  assert.equal(new Set(Champs.CHAMPIONS.map(c => c.id)).size, 46);
   const aeroCount = Champs.CHAMPIONS.filter(c => c.method === '愛樂壓').length;
   const pourCount = Champs.CHAMPIONS.filter(c => c.method === '手沖' || c.method === '浸泡式').length;
   assert.ok(aeroCount >= 14, 'expected >= 14 AeroPress recipes, got ' + aeroCount);
-  assert.ok(pourCount >= 30, 'expected >= 30 pour-over/hybrid recipes, got ' + pourCount);
+  assert.ok(pourCount >= 31, 'expected >= 31 pour-over/hybrid recipes, got ' + pourCount);
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'aeropress-iced-latte-espresso'));
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'hoffmann-aeropress-iced-latte'));
+  assert.ok(Champs.CHAMPIONS.some(c => c.id === 'brewing-ceremony-seoul'));
 });
 
-test('all 45 built recipes pass strict schema and CoffeeSteps validation', () => {
+test('all 46 built recipes pass strict schema and CoffeeSteps validation', () => {
   for (const tpl of Champs.CHAMPIONS) {
     assert.ok(typeof tpl.grindGuide === 'string' && tpl.grindGuide.includes('C5 Pro') && !/C40/i.test(tpl.grindGuide), 'C5 Pro grindGuide present: ' + tpl.id);
     assert.ok(typeof tpl.grindGuideEn === 'string' && tpl.grindGuideEn.includes('C5 Pro') && !/C40/i.test(tpl.grindGuideEn), 'C5 Pro grindGuideEn present: ' + tpl.id);
@@ -75,7 +76,7 @@ test('all 9 Tetsu 4:6 taste & strength combinations pass validation and preserve
   }
 });
 
-test('all 45 recipes pass dose scaling for 12g, 15g, 18g, 20g, 25g', () => {
+test('all 46 recipes pass dose scaling for 12g, 15g, 18g, 20g, 25g', () => {
   for (const tpl of Champs.CHAMPIONS) {
     for (const targetDose of [12, 15, 18, 20, 25]) {
       const r = Champs.buildRecipeFromTemplate(tpl, { targetDose });
