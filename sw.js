@@ -8,7 +8,7 @@ const PRECACHE_URLS = [
   './coffee-grinder-guide.js?v=4',
   './recipe-draft-fix.js',
   './coffee-i18n.js?v=3',
-  './coffee-equipment.js?v=13',
+  './coffee-equipment.js?v=14',
   './coffee-brew-flow.js?v=12',
   './coffee-bean-scanner.js?v=4',
   './coffee-workspace.js?v=23',

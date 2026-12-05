@@ -70,6 +70,8 @@ lock=function(v){oldLock(v);for(const t of ['dripper','grinder']){picker[t].disa
 const COMMON_PRESETS=[
  {type:'dripper',name:'HARIO V60 01',brand:'HARIO',model:'VD-01T',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 02',brand:'HARIO',model:'VD-02T',shape:'錐形',material:'樹脂／塑膠'},
+ {type:'dripper',name:'HARIO V60 NEO 01',brand:'HARIO',model:'VDN-01-B',shape:'錐形',material:'樹脂／塑膠'},
+ {type:'dripper',name:'HARIO V60 NEO 02',brand:'HARIO',model:'VDN-02-B',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 02 陶瓷',brand:'HARIO',model:'VDC-02',shape:'錐形',material:'陶瓷'},
  {type:'dripper',name:'HARIO Switch 02',brand:'HARIO',model:'SSD-200-B',shape:'浸泡／閥門式',material:'玻璃'},
  {type:'dripper',name:'HARIO Mugen 無限濾杯',brand:'HARIO',model:'VDMU-02',shape:'錐形',material:'樹脂／塑膠'},
