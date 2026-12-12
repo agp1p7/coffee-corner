@@ -1366,6 +1366,119 @@
       font-family: var(--font-mono) !important;
       color: var(--ink) !important;
     }
+    .flow-prepare-steps {
+      margin: 12px 0 6px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .flow-prepare-steps-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      color: var(--ink-2);
+    }
+    .flow-prepare-steps-head strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .flow-prepare-steps-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .flow-prepare-step-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .flow-prepare-step-item:last-child {
+      border-bottom: 0;
+    }
+    .flow-prepare-step-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+    .flow-prepare-step-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 44px;
+    }
+    .flow-prepare-step-type {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .flow-prepare-step-meta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .flow-prepare-step-note {
+      margin: 0 !important;
+      padding-left: 54px;
+      font-size: 12.5px !important;
+      line-height: 1.5 !important;
+      color: var(--ink-2) !important;
+    }
+    @media (max-width: 480px) {
+      .flow-prepare-step-note {
+        padding-left: 0;
+      }
+    }
+    .cv-brew-sec-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+    .cv-brew-sec-actions > button {
+      width: 100% !important;
+      min-height: 48px !important;
+      margin: 0 !important;
+      font-size: 14.5px !important;
+    }
+    html body #resetTimer.cv-hold-reset {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      background: var(--danger-soft) !important;
+      border-color: var(--danger-border) !important;
+      color: var(--danger) !important;
+      font-weight: 600 !important;
+    }
+    html body #resetTimer.cv-hold-reset::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--danger);
+      opacity: 0.28;
+      pointer-events: none;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 200ms var(--ease-out);
+    }
+    html body #resetTimer.cv-hold-reset.is-holding::after {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 800ms linear;
+    }
+    html body #resetTimer.cv-hold-reset.is-holding {
+      transform: scale(0.97);
+      border-color: var(--danger) !important;
+    }
     .cv-step-badge {
       display: inline-flex;
       align-items: center;
@@ -3411,11 +3524,98 @@
     return { stepIdx: 0, stepStartMs: 0 };
   }
 
+  function setupBrewControls(focus) {
+    const startBtn = document.getElementById('start');
+    const resetBtn = document.getElementById('resetTimer');
+    const nextBtn = document.getElementById('flowNext');
+    if (!focus || !startBtn || !resetBtn) return;
+
+    let row = focus.querySelector('.cv-brew-sec-actions');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'cv-brew-sec-actions';
+      if (nextBtn && nextBtn.parentNode === focus) nextBtn.after(row);
+      else focus.append(row);
+    }
+    if (startBtn.parentNode !== row) row.append(startBtn);
+    if (resetBtn.parentNode !== row) row.append(resetBtn);
+
+    if (!resetBtn.dataset.cvHoldBound) {
+      resetBtn.dataset.cvHoldBound = '1';
+      resetBtn.classList.add('cv-hold-reset');
+      let holdTimer = null;
+      let holdCompleted = false;
+      let pointerDown = false;
+      let allowNextClick = false;
+
+      const cancelHold = () => {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        resetBtn.classList.remove('is-holding');
+      };
+
+      resetBtn.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        pointerDown = true;
+        holdCompleted = false;
+        resetBtn.classList.add('is-holding');
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          holdCompleted = true;
+          pointerDown = false;
+          resetBtn.classList.remove('is-holding');
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch (err) {}
+          }
+          allowNextClick = true;
+          resetBtn.click();
+          allowNextClick = false;
+        }, 800);
+      });
+
+      resetBtn.addEventListener('pointerup', () => {
+        const wasShort = pointerDown && !holdCompleted;
+        pointerDown = false;
+        cancelHold();
+        if (wasShort && typeof msg === 'function') {
+          msg(L('請長按約 0.8 秒以重設這杯', 'Hold for 0.8s to reset this brew'));
+        }
+      });
+
+      resetBtn.addEventListener('pointerleave', () => {
+        pointerDown = false;
+        cancelHold();
+      });
+
+      resetBtn.addEventListener('pointercancel', () => {
+        pointerDown = false;
+        cancelHold();
+      });
+
+      resetBtn.addEventListener('contextmenu', e => {
+        e.preventDefault();
+      });
+
+      resetBtn.addEventListener('click', e => {
+        if (allowNextClick) return;
+        // Block accidental single pointer clicks; keyboard Enter/Space (detail === 0) remains accessible
+        if (e.detail > 0) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    }
+  }
+
   function renderActiveBrewGauge() {
     const flowBrewing = document.getElementById('flowBrewing');
     if (!flowBrewing || flowBrewing.hidden) return;
     const focus = flowBrewing.querySelector('.flow-focus');
     if (!focus) return;
+
+    setupBrewControls(focus);
 
     if (!brewVisualBox) {
       brewVisualBox = document.createElement('div');
