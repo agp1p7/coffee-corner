@@ -2825,9 +2825,17 @@
           ? `+${st.water}g → ${cum}g`
           : '';
       if (!isManual) elapsed += st.sec;
+      const stepTypeLabel = (() => {
+        if (st.type === '開關閥門') {
+          const n = String(st.note || '');
+          if (/關閥|關閉|close/i.test(n)) return en ? 'Close valve (steep)' : '關閉閥門（浸泡）';
+          if (/開閥|開啟|打開|放流|open|release/i.test(n)) return en ? 'Open valve (release)' : '開啟閥門（放流）';
+        }
+        return st.type;
+      })();
       li.innerHTML = `
         <div class="champ-detail-step-head">
-          <span>${idx + 1}. ${esc(st.type)}${amtLabel ? ' · ' + esc(amtLabel) : ''}</span>
+          <span>${idx + 1}. ${esc(stepTypeLabel)}${amtLabel ? ' · ' + esc(amtLabel) : ''}</span>
           <span class="champ-detail-step-time">${esc(timeLabel)}</span>
         </div>
         ${st.note ? `<div class="champ-detail-step-note">${esc(st.note)}</div>` : ''}

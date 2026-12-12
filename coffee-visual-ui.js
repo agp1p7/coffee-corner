@@ -3016,10 +3016,18 @@
           : man
             ? L('完成前序步驟後手動確認加入', 'Confirm manually after pouring')
             : L(`靜置／操作 ${s.sec} 秒`, `Hold / act for ${s.sec}s`);
+      const displayType = (() => {
+        if (s.type === '開關閥門') {
+          const n = String(s.note || '');
+          if (/關閥|關閉|close/i.test(n)) return L('關閉閥門（浸泡）', 'Close valve (steep)');
+          if (/開閥|開啟|打開|放流|open|release/i.test(n)) return L('開啟閥門（放流）', 'Open valve (release)');
+        }
+        return s.type;
+      })();
       return `
         <div class="cv-step-cell ${idx === 0 ? 'active' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-            <span style="font-size:12.5px;font-weight:700;color:${idx === 0 ? 'var(--accent)' : 'var(--ink)'};white-space:nowrap;">${numStr} · ${esc(s.type)}</span>
+            <span style="font-size:12.5px;font-weight:700;color:${idx === 0 ? 'var(--accent)' : 'var(--ink)'};white-space:nowrap;">${numStr} · ${esc(displayType)}</span>
             <span class="cv-mono" style="font-size:11px;color:${idx === 0 ? 'var(--accent)' : 'var(--ink-2)'};font-weight:${idx === 0 ? 600 : 500};white-space:nowrap;">${esc(deltaStr)}</span>
           </div>
           <span style="font-size:12px;color:var(--ink-2);line-height:1.45;">${subText}</span>
