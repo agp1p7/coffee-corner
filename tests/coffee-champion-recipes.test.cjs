@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const CoffeeSteps = require('../coffee-step-model.js');
+const CoffeeGrinderGuide = require('../coffee-grinder-guide.js');
 const Champs = require('../coffee-champion-recipes.js');
 
 let passed = 0;
@@ -121,6 +122,27 @@ test('buildRecipeFromTemplate scales step notes and recipe notes on dose change'
   assert.equal(latteScaled.dose, 15);
   assert.ok(latteScaled.steps[0].note.includes('62.5g'), latteScaled.steps[0].note);
   assert.ok(latteScaled.steps[4].note.includes('66.7g') && latteScaled.steps[4].note.includes('125g'), latteScaled.steps[4].note);
+});
+
+test('all 47 recipes have zero C5 Pro dial drift vs CoffeeGrinderGuide and calibrated micron ranges', () => {
+  for (const tpl of Champs.CHAMPIONS) {
+    const convZh = CoffeeGrinderGuide.convertMicronsToDial('timemore-c5-pro', tpl.grindMinUm, tpl.grindMaxUm, 'zh-Hant');
+    const convEn = CoffeeGrinderGuide.convertMicronsToDial('timemore-c5-pro', tpl.grindMinUm, tpl.grindMaxUm, 'en');
+    assert.ok(tpl.grindGuide.includes(convZh.rangeText), `zh drift on ${tpl.id}: ${tpl.grindGuide} vs ${convZh.rangeText}`);
+    assert.ok(tpl.grindGuideEn.includes(convEn.rangeText), `en drift on ${tpl.id}: ${tpl.grindGuideEn} vs ${convEn.rangeText}`);
+    assert.ok(tpl.notes.includes(convZh.rangeText), `notes drift on ${tpl.id}: expected ${convZh.rangeText}`);
+  }
+  const seoul = Champs.CHAMPIONS.find(c => c.id === 'brewing-ceremony-seoul');
+  assert.equal(seoul.grindMinUm, 750);
+  assert.equal(seoul.grindMaxUm, 750);
+  assert.equal(CoffeeGrinderGuide.convertMicronsToDial('timemore-c5-pro', 750, 750, 'zh-Hant').rangeText, '1圈2');
+
+  const hoffmannV60 = Champs.CHAMPIONS.find(c => c.id === 'james-hoffmann-v60');
+  assert.ok(hoffmannV60.grindMinUm >= 500 && hoffmannV60.grindMaxUm <= 650);
+  const hoffmannAero = Champs.CHAMPIONS.find(c => c.id === 'hoffmann-aeropress-classic');
+  assert.ok(hoffmannAero.grindMinUm >= 420 && hoffmannAero.grindMaxUm <= 580);
+  const tetsu46 = Champs.CHAMPIONS.find(c => c.id === 'tetsu-46');
+  assert.ok(tetsu46.grindMinUm >= 800 && tetsu46.grindMaxUm <= 960);
 });
 
 console.log(JSON.stringify({ passed, failed: 0 }));

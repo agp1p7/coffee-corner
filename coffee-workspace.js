@@ -351,7 +351,7 @@ function buildPrepSteps(steps){
   const isPour=['悶蒸注水','注水','繞圈注水','中心注水'].includes(s.type);
   if(isPour)w=Math.round((w+Number(s.water||0))*10)/10;
   const timeText=isManual?L('手動確認','Manual'):afterManual?L('確認後 +','+')+fmt(t*1000):fmt(t*1000);
-  const typeText=(()=>{const en=document.documentElement.lang==='en';if(s.type==='開關閥門'){const n=String(s.note||'');if(/關閥|關閉|close/i.test(n))return en?'Close valve (steep)':'關閉閥門（浸泡）';if(/開閥|開啟|打開|放流|open|release/i.test(n))return en?'Open valve (release)':'開啟閥門（放流）';}return en?(PREP_STEP_EN[s.type]||s.type):s.type;})();
+  const typeText=(()=>{const en=document.documentElement.lang==='en';if(s.type==='開關閥門'){const n=String(s.note||'');if(/關閥|關閉|close/i.test(n))return en?'Close valve':'關閉閥門';if(/開閥|開啟|打開|放流|open|release/i.test(n))return en?'Open valve':'開啟閥門';}return en?(PREP_STEP_EN[s.type]||s.type):s.type;})();
   const kindText=s.waterKind==='hot'?L('熱水','hot'):s.waterKind==='room'?L('常溫水','room'):L('冷水','cold');
   const amtText=isManual?('+'+s.water+'g'+(s.type==='後加水（bypass）'?' '+kindText:'')):isPour?('+'+s.water+'g → '+w+'g'):'';
   const durText=isManual?'':(s.sec>0?(s.sec+L('秒','s')):'');

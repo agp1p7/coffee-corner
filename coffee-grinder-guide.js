@@ -17,7 +17,7 @@
       unitZh: '圈數與大格.小格（0–15，每大格3響）',
       unitEn: 'rot + dial (0–15, 3 clicks/num)',
       aliases: ['timemore c5 pro', 'c5 pro', 'chestnut c5', '泰摩 c5', 'c5'],
-      anchors: [24, 33, 42, 58, 72, 84, 96],
+      anchors: [21, 32, 42, 54, 61, 68, 75],
       format: 'timemore-c5'
     },
     {
@@ -31,7 +31,7 @@
       unitZh: '響數 (clicks)',
       unitEn: 'Clicks',
       aliases: ['timemore c5 esp pro', 'c5 esp pro', 'c5 esp', 'c5esp'],
-      anchors: [28, 38, 46, 53, 60, 67, 74],
+      anchors: [35, 50, 62, 74, 86, 98, 110],
       format: 'clicks'
     },
     {
@@ -45,7 +45,7 @@
       unitZh: '格數 (clicks)',
       unitEn: 'Clicks',
       aliases: ['timemore c3', 'c3 pro', 'c3s', 'c3 esp', '泰摩 c3', '栗子 c3'],
-      anchors: [12, 15, 17, 19, 21, 23, 25],
+      anchors: [11, 14, 16, 18, 20, 22, 24],
       format: 'clicks'
     },
     {
@@ -59,7 +59,7 @@
       unitZh: '格數 (clicks)',
       unitEn: 'Clicks',
       aliases: ['comandante c40', 'comandante', 'c40', '司令官'],
-      anchors: [15, 19, 22, 25, 28, 31, 34],
+      anchors: [13, 18, 22, 25, 28, 32, 35],
       format: 'clicks'
     },
     {
@@ -87,7 +87,7 @@
       unitZh: '刻度 (號.小格)',
       unitEn: 'Dial (num.click)',
       aliases: ['1zpresso k-ultra', 'k-ultra', 'k ultra', 'kultra', '1z k'],
-      anchors: [45, 58, 68, 77, 85, 93, 102],
+      anchors: [46, 58, 68, 76, 84, 92, 100],
       format: '1z-decimal'
     },
     {
@@ -101,7 +101,7 @@
       unitZh: '圈.號.小格 (每圈60響)',
       unitEn: 'rot.num.click (60/rot)',
       aliases: ['1zpresso x-ultra', 'x-ultra', 'x ultra', 'xultra', 'x-pro', '1z x'],
-      anchors: [80, 100, 115, 128, 140, 152, 165],
+      anchors: [76, 98, 114, 128, 140, 152, 164],
       format: '1z-xultra'
     },
     {
@@ -115,7 +115,7 @@
       unitZh: '圈.號.小格 (每圈30響)',
       unitEn: 'rot.num.sub (30/rot)',
       aliases: ['1zpresso q air', 'q air', 'qair', 'q2 s', 'q2', '1z q'],
-      anchors: [33, 39, 44, 48, 53, 58, 63],
+      anchors: [36, 46, 54, 62, 70, 78, 86],
       format: '1z-qair'
     },
     {
@@ -129,7 +129,7 @@
       unitZh: '總響數 (clicks)',
       unitEn: 'Total clicks',
       aliases: ['kingrinder k6', 'kingrinder', 'k6'],
-      anchors: [65, 78, 88, 96, 105, 115, 125],
+      anchors: [56, 72, 83, 93, 103, 113, 123],
       format: 'clicks'
     },
     {
@@ -143,7 +143,8 @@
       unitZh: '轉盤刻度 (1–11)',
       unitEn: 'Dial (1–11)',
       aliases: ['fellow ode gen 2', 'ode gen 2', 'ode gen2', 'ode 2', 'fellow ode', 'ode'],
-      anchors: [6, 9, 11, 14, 17, 20, 23],
+      anchors: [4, 8, 11, 14, 17, 20, 23],
+      maxVal: 30,
       format: 'ode'
     },
     {
@@ -157,7 +158,8 @@
       unitZh: '轉盤刻度 (1–40)',
       unitEn: 'Dial (1–40)',
       aliases: ['baratza encore esp', 'encore esp', 'baratza', 'encore'],
-      anchors: [19, 22, 25, 27, 29, 31, 34],
+      anchors: [18, 21, 24, 26, 29, 31, 34],
+      maxVal: 40,
       format: 'int'
     },
     {
@@ -171,7 +173,8 @@
       unitZh: '轉盤刻度 (1–8)',
       unitEn: 'Dial (1–8)',
       aliases: ['小飛馬 600n', '楊家 600n', 'feima 600n', '600n', '610n', '小飛馬', '楊家', 'feima'],
-      anchors: [2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5],
+      anchors: [2.0, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5],
+      maxVal: 8,
       format: 'half'
     },
     {
@@ -185,7 +188,7 @@
       unitZh: '轉盤刻度 (0–50)',
       unitEn: 'Dial (0–50)',
       aliases: ['niche zero', 'niche'],
-      anchors: [20, 25, 30, 34, 38, 43, 48],
+      anchors: [24, 31, 37, 42, 47, 52, 57],
       format: 'int'
     }
   ];
@@ -325,16 +328,17 @@
       }
     }
 
-    if (r.method === '愛樂壓') return { minUm: 550, maxUm: 680, level: '中研磨', levelEn: 'Medium' };
-    if (r.method === '浸泡式') return { minUm: 780, maxUm: 950, level: '中粗研磨', levelEn: 'Medium-coarse' };
-    if (r.method === '越南滴濾壺') return { minUm: 600, maxUm: 720, level: '中細研磨', levelEn: 'Medium-fine' };
-    if (r.method === '手沖' && r.shape === '平底') return { minUm: 720, maxUm: 860, level: '中研磨', levelEn: 'Medium' };
-    if (r.method === '手沖') return { minUm: 660, maxUm: 800, level: '中細至中研磨', levelEn: 'Medium-fine to medium' };
-    return { minUm: 700, maxUm: 860, level: '中研磨', levelEn: 'Medium' };
+    if (r.method === '愛樂壓') return { minUm: 450, maxUm: 580, level: '中細研磨', levelEn: 'Medium-fine' };
+    if (r.method === '浸泡式') return { minUm: 620, maxUm: 760, level: '中研磨', levelEn: 'Medium' };
+    if (r.method === '越南滴濾壺') return { minUm: 520, maxUm: 630, level: '中細研磨', levelEn: 'Medium-fine' };
+    if (r.method === '手沖' && r.shape === '平底') return { minUm: 600, maxUm: 740, level: '中研磨', levelEn: 'Medium' };
+    if (r.method === '手沖') return { minUm: 550, maxUm: 680, level: '中細至中研磨', levelEn: 'Medium-fine to medium' };
+    return { minUm: 580, maxUm: 720, level: '中研磨', levelEn: 'Medium' };
   }
 
   function formatSingleDial(grinder, rawValue, lang) {
-    const val = Math.max(0, rawValue);
+    const maxVal = Number.isFinite(grinder.maxVal) ? grinder.maxVal : Infinity;
+    const val = Math.min(maxVal, Math.max(0, rawValue));
     switch (grinder.format) {
       case 'timemore-c5': {
         const clicks = Math.max(3, Math.round(val));

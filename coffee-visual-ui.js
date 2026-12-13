@@ -3019,8 +3019,8 @@
       const displayType = (() => {
         if (s.type === '開關閥門') {
           const n = String(s.note || '');
-          if (/關閥|關閉|close/i.test(n)) return L('關閉閥門（浸泡）', 'Close valve (steep)');
-          if (/開閥|開啟|打開|放流|open|release/i.test(n)) return L('開啟閥門（放流）', 'Open valve (release)');
+          if (/關閥|關閉|close/i.test(n)) return L('關閉閥門', 'Close valve');
+          if (/開閥|開啟|打開|放流|open|release/i.test(n)) return L('開啟閥門', 'Open valve');
         }
         return s.type;
       })();

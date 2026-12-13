@@ -69,35 +69,53 @@ test('infers micron ranges from C5 Pro notes or method fallbacks', () => {
 
   const fromNotesMulti = GrinderGuide.inferMicronRange({
     method: '手沖',
-    notes: '【推薦研磨】中細至中研磨（C5 Pro 刻度 14 ～ 1圈3.1）。'
+    notes: '【推薦研磨】中細至中研磨（C5 Pro 刻度 14 ～ 1圈2）。'
   });
   assert.ok(fromNotesMulti.minUm >= 640 && fromNotesMulti.maxUm <= 760, JSON.stringify(fromNotesMulti));
 
   const fromNotesLegacyPlus = GrinderGuide.inferMicronRange({
     method: '手沖',
-    notes: 'C5 Pro 刻度 14–1圈+3.1'
+    notes: 'C5 Pro 刻度 14–1圈+2'
   });
   assert.ok(fromNotesLegacyPlus.minUm >= 640 && fromNotesLegacyPlus.maxUm <= 760, JSON.stringify(fromNotesLegacyPlus));
 
   const fromNotesEn = GrinderGuide.inferMicronRange({
     method: '手沖',
-    notes: 'C5 Pro dial 14.2 to 1r 5.2'
+    notes: 'C5 Pro dial 14.2 to 1r 4.1'
   });
-  assert.ok(fromNotesEn.minUm >= 660 && fromNotesEn.maxUm <= 820, JSON.stringify(fromNotesEn));
+  assert.ok(fromNotesEn.minUm >= 660 && fromNotesEn.maxUm <= 860, JSON.stringify(fromNotesEn));
 
   const fallbackAero = GrinderGuide.inferMicronRange({ method: '愛樂壓' });
-  assert.equal(fallbackAero.minUm, 550);
-  assert.equal(fallbackAero.maxUm, 680);
+  assert.equal(fallbackAero.minUm, 450);
+  assert.equal(fallbackAero.maxUm, 580);
+
+  const fallbackV60 = GrinderGuide.inferMicronRange({ method: '手沖' });
+  assert.equal(fallbackV60.minUm, 550);
+  assert.equal(fallbackV60.maxUm, 680);
 });
 
-test('aligns Timemore C5 Pro conversion with ArminCoffee C40 measured curve', () => {
+test('aligns Timemore C5 Pro conversion with calibrated smooth curve and user-tested 1圈2', () => {
   assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 650, 650, 'zh-Hant').rangeText, '14');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 750, 750, 'zh-Hant').rangeText, '1圈3.1');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 750, 750, 'en').rangeText, '1r\u00A03.1');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 783, 783, 'zh-Hant').rangeText, '1圈5');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 783, 783, 'en').rangeText, '1r\u00A05');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 950, 1060, 'zh-Hant').rangeText, '1圈12 ～ 2圈0.1');
-  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 650, 750, 'zh-Hant').rangeText, '14 ～ 1圈3.1');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 750, 750, 'zh-Hant').rangeText, '1圈2');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 750, 750, 'en').rangeText, '1r\u00A02');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 850, 850, 'zh-Hant').rangeText, '1圈4.1');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 820, 950, 'zh-Hant').rangeText, '1圈3.2 ～ 1圈6.2');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 1100, 1250, 'zh-Hant').rangeText, '1圈10.1 ～ 1圈13.2');
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-pro', 560, 680, 'zh-Hant').rangeText, '11–15.1');
+});
+
+test('clamps physical dial ceilings for Ode Gen 2, Encore ESP, and Feima 600N', () => {
+  assert.equal(GrinderGuide.convertMicronsToDial('fellow-ode-gen2', 1400, 1500, 'zh-Hant').rangeText, '11');
+  assert.equal(GrinderGuide.convertMicronsToDial('baratza-encore-esp', 1400, 1500, 'zh-Hant').rangeText, '40');
+  assert.equal(GrinderGuide.convertMicronsToDial('feima-600n', 1700, 1800, 'zh-Hant').rangeText, '8');
+});
+
+test('aligns multi-source calibrated curves for C5 ESP Pro, Q Air, K-Ultra, X-Ultra, and Niche Zero', () => {
+  assert.equal(GrinderGuide.convertMicronsToDial('timemore-c5-esp-pro', 550, 680, 'zh-Hant').rangeText, '50–66 格');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-q-air', 550, 680, 'zh-Hant').rangeText, '1.5.1–1.8.2');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-k-ultra', 550, 680, 'zh-Hant').rangeText, '5.8–7.0');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-x-ultra', 550, 680, 'zh-Hant').rangeText, '1.3.8–1.5.8');
+  assert.equal(GrinderGuide.convertMicronsToDial('niche-zero', 550, 680, 'zh-Hant').rangeText, '31–39');
 });
 
 test('all 47 champion recipes convert cleanly across all 13 grinders', () => {
