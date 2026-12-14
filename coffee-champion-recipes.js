@@ -2414,6 +2414,32 @@
       .champ-detail-head-row h4 {
         margin: 0 !important;
       }
+      .champ-select-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 520px) {
+        .champ-select-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .champ-select-row select {
+        width: 100% !important;
+        max-width: none !important;
+      }
+      .champ-count-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .champ-reset-filter {
+        margin: 0 !important;
+        min-height: 28px !important;
+        padding: 2px 10px !important;
+        font-size: 12px !important;
+      }
       .champ-star-btn {
         display: inline-flex !important;
         align-items: center;
@@ -2492,26 +2518,55 @@
   dialog.setAttribute('data-coffee-user-text', 'true');
   document.body.append(dialog);
 
-  const catCount = id => (id === 'all' ? CHAMPIONS.length : id === 'favorites' ? CHAMPIONS.filter(c => isChampFav(c.id)).length : CHAMPIONS.filter(c => c.category === id).length);
+  const isIcedRecipe = c => c.category === 'iced' || /冰|iced/i.test(`${c.title} ${c.titleEn}`);
+  const catCount = id => (
+    id === 'all' ? CHAMPIONS.length
+      : id === 'favorites' ? CHAMPIONS.filter(c => isChampFav(c.id)).length
+        : id === 'iced' ? CHAMPIONS.filter(isIcedRecipe).length
+          : CHAMPIONS.filter(c => c.category === id).length
+  );
   function getCats() {
     return [
       { id: 'all', zh: `全部 (${catCount('all')})`, en: `All (${catCount('all')})` },
       { id: 'favorites', zh: `★ 常用 (${catCount('favorites')})`, en: `★ Favorites (${catCount('favorites')})` },
-      { id: 'wbrc', zh: `🏆 WBrC 世界冠軍 (${catCount('wbrc')})`, en: `🏆 WBrC Champions (${catCount('wbrc')})` },
-      { id: 'masters', zh: `✨ 名家經典 (${catCount('masters')})`, en: `✨ Master Classics (${catCount('masters')})` },
-      { id: 'hybrid', zh: `🔀 Switch／浸泡 (${catCount('hybrid')})`, en: `🔀 Switch / Immersion (${catCount('hybrid')})` },
-      { id: 'iced', zh: `🧊 急冷冰手沖 (${catCount('iced')})`, en: `🧊 Iced Flash Brew (${catCount('iced')})` },
-      { id: 'aeropress', zh: `🧪 愛樂壓 (${catCount('aeropress')})`, en: `🧪 AeroPress (${catCount('aeropress')})` }
+      { id: 'wbrc', zh: `世界冠軍 (${catCount('wbrc')})`, en: `WBrC (${catCount('wbrc')})` },
+      { id: 'masters', zh: `名家經典 (${catCount('masters')})`, en: `Masters (${catCount('masters')})` },
+      { id: 'iced', zh: `冰沖／冰飲 (${catCount('iced')})`, en: `Iced (${catCount('iced')})` }
     ];
+  }
+
+  function ownedDrippers() {
+    try {
+      const items = (typeof db !== 'undefined' && db && db.equipment && Array.isArray(db.equipment.items)) ? db.equipment.items : [];
+      return items.filter(x => x.type === 'dripper' && x.active !== false);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function matchMyDrippers(c) {
+    const owned = ownedDrippers();
+    if (!owned.length) return true;
+    return owned.some(eq => {
+      const hay = `${eq.name || ''} ${eq.brand || ''} ${eq.model || ''}`.toLowerCase();
+      if (/aeropress|愛樂壓/i.test(hay)) return c.method === '愛樂壓';
+      if (/phin|越式|越南/i.test(hay)) return c.method === '越南滴濾壺';
+      if (/switch|clever|聰明/i.test(hay) || eq.shape === '浸泡／閥門式') return c.method === '浸泡式';
+      if (/kono|melitta|nel|法蘭絨|pegasus|101|102/i.test(hay) || eq.shape === '梯形') return /kono|nel|法蘭絨|melitta/i.test(c.dripper) || c.shape === '梯形';
+      if (/orea|kalita|april|b75|stagg|solo/i.test(hay) || eq.shape === '平底') return /orea|kalita|april|solo/i.test(c.dripper) || c.shape === '平底';
+      if (/v60|origami|deep 27|flower|星芒|ct62|driver|chemex|mugen/i.test(hay) || eq.shape === '錐形') return /v60|origami/i.test(c.dripper);
+      return false;
+    });
   }
 
   const DRIPPERS = [
     { id: 'all', zh: '全部器具', en: 'All brewers', match: () => true },
-    { id: 'v60', zh: 'V60 / ORIGAMI', en: 'V60 / ORIGAMI', match: c => /v60|origami/i.test(c.dripper) },
-    { id: 'flat', zh: '平底濾杯', en: 'Flat-Bottom', match: c => /orea|kalita|april|solo/i.test(c.dripper) },
-    { id: 'switch', zh: 'Switch / 聰明', en: 'Switch / Clever', match: c => c.method === '浸泡式' },
+    { id: 'mine', zh: '★ 只看我的器具', en: '★ My brewers only', match: matchMyDrippers },
+    { id: 'v60', zh: 'V60 / V60 NEO / ORIGAMI', en: 'V60 / NEO / ORIGAMI', match: c => /v60|origami/i.test(c.dripper) },
+    { id: 'flat', zh: '平底濾杯 (OREA / Kalita / April)', en: 'Flat-Bottom (OREA / Kalita)', match: c => /orea|kalita|april|solo/i.test(c.dripper) },
+    { id: 'switch', zh: 'Switch / 聰明濾杯', en: 'Switch / Clever', match: c => c.method === '浸泡式' },
     { id: 'classic', zh: 'KONO / 法蘭絨 / 梯形', en: 'KONO / Nel / Trapezoid', match: c => /kono|nel|法蘭絨|melitta/i.test(c.dripper) || c.shape === '梯形' },
-    { id: 'aeropress', zh: '愛樂壓', en: 'AeroPress', match: c => c.method === '愛樂壓' },
+    { id: 'aeropress', zh: '愛樂壓 AeroPress', en: 'AeroPress', match: c => c.method === '愛樂壓' },
     { id: 'phin', zh: '越式 Phin', en: 'Phin', match: c => c.method === '越南滴濾壺' }
   ];
 
@@ -2545,14 +2600,16 @@
 
   function filteredRecipes() {
     const dripperRule = DRIPPERS.find(d => d.id === activeDripper) || DRIPPERS[0];
-    const q = searchQuery.trim().toLowerCase();
+    const qRaw = searchQuery.trim().toLowerCase();
+    const qNorm = qRaw.replace(/46/g, '4:6').replace(/10段/g, '十段');
     return CHAMPIONS.filter(c => {
       if (activeCategory === 'favorites' && !isChampFav(c.id)) return false;
-      if (activeCategory !== 'all' && activeCategory !== 'favorites' && c.category !== activeCategory) return false;
+      if (activeCategory === 'iced' && !isIcedRecipe(c)) return false;
+      if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'iced' && c.category !== activeCategory) return false;
       if (!dripperRule.match(c)) return false;
-      if (!q) return true;
-      const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.roast, c.summary, c.summaryEn, c.badge, c.badgeEn].join(' ').toLowerCase();
-      return hay.includes(q);
+      if (!qRaw) return true;
+      const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.shape, c.roast, c.grindLevel, c.waterSource, c.summary, c.summaryEn, c.notes, c.badge, c.badgeEn].join(' ').toLowerCase();
+      return hay.includes(qRaw) || (qNorm !== qRaw && hay.includes(qNorm));
     }).sort((a, b) => Number(isChampFav(b.id)) - Number(isChampFav(a.id)));
   }
 
@@ -2989,13 +3046,38 @@
     searchInput.type = 'search';
     searchInput.className = 'champ-search-input';
     searchInput.value = searchQuery;
-    searchInput.placeholder = en ? 'Search recipes, champions, drippers…' : '搜尋配方、冠軍、濾杯、愛樂壓…';
+    searchInput.placeholder = en ? 'Search recipes, champions, drippers (e.g. 4:6, V60, Seoul)…' : '搜尋配方、冠軍、濾杯（如 4:6、十段、首爾、冰拿鐵）…';
     searchInput.setAttribute('aria-label', searchInput.placeholder);
     filterRow.append(searchInput);
+    controls.append(filterRow);
+
+    const selectRow = document.createElement('div');
+    selectRow.className = 'champ-select-row';
+
+    const dripperSel = document.createElement('select');
+    dripperSel.id = 'champDripperSelect';
+    dripperSel.className = 'champ-grinder-select';
+    dripperSel.setAttribute('aria-label', en ? 'Filter by brewer' : '依器具篩選配方');
+    const hasOwnedDrippers = ownedDrippers().length > 0;
+    if (activeDripper === 'mine' && !hasOwnedDrippers) activeDripper = 'all';
+    for (const d of DRIPPERS) {
+      if (d.id === 'mine' && !hasOwnedDrippers) continue;
+      const cnt = CHAMPIONS.filter(c => d.match(c)).length;
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = (en ? 'Brewer: ' : '器具：') + (en ? d.en : d.zh) + ` (${cnt})`;
+      if (d.id === activeDripper) opt.selected = true;
+      dripperSel.append(opt);
+    }
+    dripperSel.onchange = () => {
+      activeDripper = dripperSel.value;
+      renderCardsGrid();
+    };
+    selectRow.append(dripperSel);
 
     const grinderSel = makeGrinderSelect('champGrinderSelect', en, () => renderCardsGrid());
-    if (grinderSel) filterRow.append(grinderSel);
-    controls.append(filterRow);
+    if (grinderSel) selectRow.append(grinderSel);
+    controls.append(selectRow);
 
     const catRow = document.createElement('div');
     catRow.className = 'champ-cats';
@@ -3013,25 +3095,22 @@
     }
     controls.append(catRow);
 
-    const dripperRow = document.createElement('div');
-    dripperRow.className = 'champ-drippers';
-    for (const d of DRIPPERS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'champ-pill';
-      btn.setAttribute('aria-pressed', String(activeDripper === d.id));
-      btn.textContent = en ? d.en : d.zh;
-      btn.onclick = () => {
-        activeDripper = d.id;
-        renderDialogContent();
-      };
-      dripperRow.append(btn);
-    }
-    controls.append(dripperRow);
-
+    const countRow = document.createElement('div');
+    countRow.className = 'champ-count-row';
     const countNote = document.createElement('p');
     countNote.className = 'champ-count-note';
-    controls.append(countNote);
+    const resetFilterBtn = document.createElement('button');
+    resetFilterBtn.type = 'button';
+    resetFilterBtn.className = 'champ-reset-filter';
+    resetFilterBtn.textContent = en ? 'Reset filters' : '清除篩選';
+    resetFilterBtn.onclick = () => {
+      activeCategory = 'all';
+      activeDripper = 'all';
+      searchQuery = '';
+      renderDialogContent();
+    };
+    countRow.append(countNote, resetFilterBtn);
+    controls.append(countRow);
     dialog.append(controls);
 
     const grid = document.createElement('div');
@@ -3043,6 +3122,7 @@
       countNote.textContent = en
         ? `Showing ${items.length} / ${CHAMPIONS.length} recipes`
         : `顯示 ${items.length} / ${CHAMPIONS.length} 支配方`;
+      resetFilterBtn.hidden = activeCategory === 'all' && activeDripper === 'all' && !searchQuery.trim();
       grid.replaceChildren();
 
       if (!items.length) {
