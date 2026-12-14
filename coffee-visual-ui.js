@@ -3106,6 +3106,7 @@
           </div>
           <div class="cv-studio-tools">
             <select id="cvStudioRecipeSelect" aria-label="${L('切換配方', 'Switch recipe')}">${recipeOptionsHtml}</select>
+            <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯配方', 'Edit')}</span></button>
           </div>
@@ -3214,6 +3215,18 @@
         if (realSel) {
           realSel.value = recSel.value;
           realSel.dispatchEvent(new Event('change'));
+        }
+      };
+    }
+    const studioFavBtn = document.getElementById('cvStudioFavBtn');
+    if (studioFavBtn) {
+      studioFavBtn.onclick = () => {
+        const realFav = document.getElementById('fav');
+        if (realFav && !realFav.disabled) {
+          realFav.click();
+          renderStudioView(true);
+        } else if (typeof msg === 'function') {
+          msg(L('沖煮計時中無法切換星號，請先完成或重設計時', 'Cannot toggle star during active brew'));
         }
       };
     }

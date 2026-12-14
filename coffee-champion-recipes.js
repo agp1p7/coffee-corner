@@ -2414,9 +2414,69 @@
       .champ-detail-head-row h4 {
         margin: 0 !important;
       }
+      .champ-star-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        padding: 4px 8px !important;
+        margin: 0 0 0 auto !important;
+        border-radius: 6px !important;
+        background: transparent !important;
+        border: 1px solid var(--rule, rgba(245, 222, 195, 0.16)) !important;
+        color: var(--ink-2, #b5a899) !important;
+        font-size: 12.5px !important;
+        line-height: 1 !important;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+      }
+      .champ-star-btn:active {
+        transform: scale(0.92);
+      }
+      .champ-star-btn[aria-pressed="true"] {
+        color: var(--accent, #e2a863) !important;
+        border-color: var(--accent-border, rgba(226, 168, 99, 0.5)) !important;
+        background: var(--accent-soft, rgba(226, 168, 99, 0.14)) !important;
+        font-weight: 600;
+      }
+      .champ-star-btn svg {
+        width: 15px;
+        height: 15px;
+        display: block;
+        flex-shrink: 0;
+      }
     `;
     document.head.append(style);
   }
+
+  const CHAMP_FAV_KEY = 'yiyu-coffee-champ-favorites';
+  function loadChampFavs() {
+    try {
+      const raw = localStorage.getItem(CHAMP_FAV_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+  const champFavs = loadChampFavs();
+  function saveChampFavs() {
+    try { localStorage.setItem(CHAMP_FAV_KEY, JSON.stringify([...champFavs])); } catch (e) {}
+  }
+  function isChampFav(id) {
+    return champFavs.has(id);
+  }
+  function toggleChampFav(id) {
+    if (champFavs.has(id)) champFavs.delete(id);
+    else champFavs.add(id);
+    saveChampFavs();
+    return champFavs.has(id);
+  }
+  const STAR_OUTLINE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const STAR_FILLED_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
 
   let activeCategory = 'all';
   let activeDripper = 'all';
@@ -2432,15 +2492,18 @@
   dialog.setAttribute('data-coffee-user-text', 'true');
   document.body.append(dialog);
 
-  const catCount = id => (id === 'all' ? CHAMPIONS.length : CHAMPIONS.filter(c => c.category === id).length);
-  const CATS = [
-    { id: 'all', zh: `全部 (${catCount('all')})`, en: `All (${catCount('all')})` },
-    { id: 'wbrc', zh: `🏆 WBrC 世界冠軍 (${catCount('wbrc')})`, en: `🏆 WBrC Champions (${catCount('wbrc')})` },
-    { id: 'masters', zh: `✨ 名家經典 (${catCount('masters')})`, en: `✨ Master Classics (${catCount('masters')})` },
-    { id: 'hybrid', zh: `🔀 Switch／浸泡 (${catCount('hybrid')})`, en: `🔀 Switch / Immersion (${catCount('hybrid')})` },
-    { id: 'iced', zh: `🧊 急冷冰手沖 (${catCount('iced')})`, en: `🧊 Iced Flash Brew (${catCount('iced')})` },
-    { id: 'aeropress', zh: `🧪 愛樂壓 (${catCount('aeropress')})`, en: `🧪 AeroPress (${catCount('aeropress')})` }
-  ];
+  const catCount = id => (id === 'all' ? CHAMPIONS.length : id === 'favorites' ? CHAMPIONS.filter(c => isChampFav(c.id)).length : CHAMPIONS.filter(c => c.category === id).length);
+  function getCats() {
+    return [
+      { id: 'all', zh: `全部 (${catCount('all')})`, en: `All (${catCount('all')})` },
+      { id: 'favorites', zh: `★ 常用 (${catCount('favorites')})`, en: `★ Favorites (${catCount('favorites')})` },
+      { id: 'wbrc', zh: `🏆 WBrC 世界冠軍 (${catCount('wbrc')})`, en: `🏆 WBrC Champions (${catCount('wbrc')})` },
+      { id: 'masters', zh: `✨ 名家經典 (${catCount('masters')})`, en: `✨ Master Classics (${catCount('masters')})` },
+      { id: 'hybrid', zh: `🔀 Switch／浸泡 (${catCount('hybrid')})`, en: `🔀 Switch / Immersion (${catCount('hybrid')})` },
+      { id: 'iced', zh: `🧊 急冷冰手沖 (${catCount('iced')})`, en: `🧊 Iced Flash Brew (${catCount('iced')})` },
+      { id: 'aeropress', zh: `🧪 愛樂壓 (${catCount('aeropress')})`, en: `🧪 AeroPress (${catCount('aeropress')})` }
+    ];
+  }
 
   const DRIPPERS = [
     { id: 'all', zh: '全部器具', en: 'All brewers', match: () => true },
@@ -2484,12 +2547,13 @@
     const dripperRule = DRIPPERS.find(d => d.id === activeDripper) || DRIPPERS[0];
     const q = searchQuery.trim().toLowerCase();
     return CHAMPIONS.filter(c => {
-      if (activeCategory !== 'all' && c.category !== activeCategory) return false;
+      if (activeCategory === 'favorites' && !isChampFav(c.id)) return false;
+      if (activeCategory !== 'all' && activeCategory !== 'favorites' && c.category !== activeCategory) return false;
       if (!dripperRule.match(c)) return false;
       if (!q) return true;
       const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.roast, c.summary, c.summaryEn, c.badge, c.badgeEn].join(' ').toLowerCase();
       return hay.includes(q);
-    });
+    }).sort((a, b) => Number(isChampFav(b.id)) - Number(isChampFav(a.id)));
   }
 
   function stageDraftRecipe(r) {
@@ -2638,7 +2702,19 @@
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
     closeBtn.onclick = () => dialog.close();
-    nav.append(backBtn, closeBtn);
+    const detailStarBtn = document.createElement('button');
+    detailStarBtn.type = 'button';
+    detailStarBtn.className = 'champ-star-btn';
+    const starredDetail = isChampFav(tpl.id);
+    detailStarBtn.setAttribute('aria-pressed', String(starredDetail));
+    detailStarBtn.setAttribute('aria-label', starredDetail ? (en ? 'Remove from favorites' : '取消常用星號') : (en ? 'Add to favorites' : '加入常用星號'));
+    detailStarBtn.innerHTML = `${starredDetail ? STAR_FILLED_SVG : STAR_OUTLINE_SVG}<span>${starredDetail ? (en ? 'Starred' : '已設常用') : (en ? 'Star' : '設為常用')}</span>`;
+    detailStarBtn.onclick = () => {
+      const nowStar = toggleChampFav(tpl.id);
+      if (typeof msg === 'function') msg(nowStar ? L('已加入常用配方 ★', 'Added to favorites ★') : L('已取消常用配方', 'Removed from favorites'));
+      renderDialogContent();
+    };
+    nav.append(backBtn, detailStarBtn, closeBtn);
     wrap.append(nav);
 
     // Header: Badge + Barista + Title + Summary
@@ -2923,7 +2999,7 @@
 
     const catRow = document.createElement('div');
     catRow.className = 'champ-cats';
-    for (const c of CATS) {
+    for (const c of getCats()) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'champ-pill';
@@ -2972,9 +3048,9 @@
       if (!items.length) {
         const empty = document.createElement('div');
         empty.className = 'champ-empty';
-        empty.textContent = en
-          ? 'No recipes match the current search and filters.'
-          : '沒有符合搜尋或篩選條件的配方，試著清空關鍵字或切換全部器具。';
+        empty.textContent = activeCategory === 'favorites'
+          ? (en ? 'No starred recipes yet. Tap the ★ star on any recipe to pin it here.' : '尚未標記常用配方，點選任一配方右上角的 ☆ 星號即可加入常用清單。')
+          : (en ? 'No recipes match the current search and filters.' : '沒有符合搜尋或篩選條件的配方，試著清空關鍵字或切換全部器具。');
         grid.append(empty);
         return;
       }
@@ -3010,6 +3086,22 @@
           <span class="champ-badge">${esc(en ? tpl.badgeEn : tpl.badge)}</span>
           <span class="champ-barista">${esc(en ? tpl.baristaEn : tpl.barista)}</span>
         `;
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.className = 'champ-star-btn';
+        const starred = isChampFav(tpl.id);
+        starBtn.setAttribute('aria-pressed', String(starred));
+        starBtn.setAttribute('aria-label', starred ? (en ? 'Remove from favorites' : '取消常用星號') : (en ? 'Add to favorites' : '設為常用配方'));
+        starBtn.title = starBtn.getAttribute('aria-label');
+        starBtn.innerHTML = starred ? STAR_FILLED_SVG : STAR_OUTLINE_SVG;
+        starBtn.onclick = e => {
+          e.stopPropagation();
+          toggleChampFav(tpl.id);
+          const scrollY = dialog.scrollTop;
+          renderDialogContent();
+          dialog.scrollTop = scrollY;
+        };
+        top.append(starBtn);
         card.append(top);
 
         const h3 = document.createElement('h3');
