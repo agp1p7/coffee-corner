@@ -34,20 +34,23 @@ function assertValidRecipe(r) {
   assert.ok(sum.water > 0 && sum.water <= 10000);
 }
 
-test('includes 47 curated master & champion recipes including Tetsu 10-Pour and Brewing Ceremony Seoul', () => {
-  assert.equal(Champs.CHAMPIONS.length, 47);
-  assert.equal(new Set(Champs.CHAMPIONS.map(c => c.id)).size, 47);
+test('includes 100 curated master & champion recipes including pour-over, hybrid, iced, and AeroPress', () => {
+  assert.equal(Champs.CHAMPIONS.length, 100);
+  assert.equal(new Set(Champs.CHAMPIONS.map(c => c.id)).size, 100);
   const aeroCount = Champs.CHAMPIONS.filter(c => c.method === '愛樂壓').length;
   const pourCount = Champs.CHAMPIONS.filter(c => c.method === '手沖' || c.method === '浸泡式').length;
-  assert.ok(aeroCount >= 14, 'expected >= 14 AeroPress recipes, got ' + aeroCount);
-  assert.ok(pourCount >= 32, 'expected >= 32 pour-over/hybrid recipes, got ' + pourCount);
+  assert.ok(aeroCount >= 30, 'expected >= 30 AeroPress recipes, got ' + aeroCount);
+  assert.ok(pourCount >= 68, 'expected >= 68 pour-over/hybrid recipes, got ' + pourCount);
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'aeropress-iced-latte-espresso'));
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'hoffmann-aeropress-iced-latte'));
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'brewing-ceremony-seoul'));
   assert.ok(Champs.CHAMPIONS.some(c => c.id === 'tetsu-10-pour'));
+  assert.ok(Champs.CHAMPIONS.some(c => c.id === 'glitch-tokyo-v60'));
+  assert.ok(Champs.CHAMPIONS.some(c => c.id === 'cafec-deep27-10g'));
+  assert.ok(Champs.CHAMPIONS.some(c => c.id === 'aeropress-inverted-daily'));
 });
 
-test('all 47 built recipes pass strict schema and CoffeeSteps validation', () => {
+test('all 100 built recipes pass strict schema and CoffeeSteps validation', () => {
   for (const tpl of Champs.CHAMPIONS) {
     assert.ok(typeof tpl.grindGuide === 'string' && tpl.grindGuide.includes('C5 Pro') && !/C40/i.test(tpl.grindGuide), 'C5 Pro grindGuide present: ' + tpl.id);
     assert.ok(typeof tpl.grindGuideEn === 'string' && tpl.grindGuideEn.includes('C5 Pro') && !/C40/i.test(tpl.grindGuideEn), 'C5 Pro grindGuideEn present: ' + tpl.id);
@@ -78,7 +81,7 @@ test('all 9 Tetsu 4:6 taste & strength combinations pass validation and preserve
   }
 });
 
-test('all 47 recipes pass dose scaling for 12g, 15g, 18g, 20g, 25g', () => {
+test('all 100 recipes pass dose scaling for 12g, 15g, 18g, 20g, 25g', () => {
   for (const tpl of Champs.CHAMPIONS) {
     for (const targetDose of [12, 15, 18, 20, 25]) {
       const r = Champs.buildRecipeFromTemplate(tpl, { targetDose });
@@ -124,7 +127,7 @@ test('buildRecipeFromTemplate scales step notes and recipe notes on dose change'
   assert.ok(latteScaled.steps[4].note.includes('66.7g') && latteScaled.steps[4].note.includes('125g'), latteScaled.steps[4].note);
 });
 
-test('all 47 recipes have zero C5 Pro dial drift vs CoffeeGrinderGuide and calibrated micron ranges', () => {
+test('all 100 recipes have zero C5 Pro dial drift vs CoffeeGrinderGuide and calibrated micron ranges', () => {
   for (const tpl of Champs.CHAMPIONS) {
     const convZh = CoffeeGrinderGuide.convertMicronsToDial('timemore-c5-pro', tpl.grindMinUm, tpl.grindMaxUm, 'zh-Hant');
     const convEn = CoffeeGrinderGuide.convertMicronsToDial('timemore-c5-pro', tpl.grindMinUm, tpl.grindMaxUm, 'en');
