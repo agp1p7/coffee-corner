@@ -52,7 +52,8 @@ function fmtClock(msVal){
 }
 
 function parseBeanFlavors(recipe){
-  const raw=String(recipe?.flavor||recipe?.beanSnapshot?.flavor||'').trim();
+  const snap=recipe&&recipe.beanSnapshot;
+  const raw=String((recipe&&(recipe.beanFlavor||recipe.flavor))||(snap&&(snap.beanFlavor||snap.flavor))||'').trim();
   if(!raw)return [];
   const parts=raw.split(/[、,，\/｜|\n]+/).map(s=>s.trim()).filter(s=>s.length>0&&s.length<=16);
   return [...new Set(parts)].slice(0,8);
