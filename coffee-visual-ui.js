@@ -809,7 +809,7 @@
     }
     html body #cvStudioRecipeSelect {
       width: auto !important;
-      max-width: 190px;
+      max-width: clamp(190px, 28vw, 320px);
       min-height: 34px !important;
       padding: 4px 10px !important;
       font-size: 12px !important;
@@ -2115,16 +2115,73 @@
       color: var(--accent) !important;
     }
     html body .champ-search-input,
-    html body .champ-grinder-select {
+    html body .champ-grinder-select,
+    html body .champ-select-row select {
       background: var(--surface) !important;
       border: 1px solid var(--rule-strong) !important;
       color: var(--ink) !important;
       border-radius: 4px !important;
     }
+    html body .champ-btn-primary {
+      background: var(--accent) !important;
+      border: 1px solid var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-radius: 4px !important;
+      box-shadow: none !important;
+    }
+    html body .champ-btn-sec,
+    html body .champ-reset-filter {
+      background: var(--surface) !important;
+      border: 1px solid var(--rule-strong) !important;
+      color: var(--ink) !important;
+      border-radius: 4px !important;
+    }
+    html body .champ-btn-sec:hover,
+    html body .champ-reset-filter:hover {
+      background: var(--surface-2) !important;
+      border-color: var(--accent-border) !important;
+    }
+    html body .champ-trigger-btn {
+      background: var(--accent-soft) !important;
+      border: 1px solid var(--accent-border) !important;
+      color: var(--accent) !important;
+      border-radius: 4px !important;
+    }
+    html body .champ-trigger-btn:hover {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent-ink) !important;
+    }
     html body .champ-count-note,
     html body .champ-empty {
       color: var(--ink-2) !important;
       border-color: var(--rule-strong) !important;
+    }
+    /* ── Compact Journal Compare Checkbox & Tablet (Pad 6 / Pad 8 Pro) Polish ── */
+    html body #entries > .box > label:first-child {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px !important;
+      color: var(--ink-3) !important;
+      margin: 0 0 6px !important;
+      cursor: pointer;
+    }
+    html body #entries > .box > label:first-child input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      min-height: 16px !important;
+      margin: 0 !important;
+    }
+    @media (min-width: 720px) and (max-width: 1180px) {
+      html body #coffeeBrewFlow .flow-primary,
+      html body #coffeeBrewFlow #start,
+      html body #coffeeBrewFlow #resetTimer {
+        min-height: 54px !important;
+      }
+      html body .workspace-dialog {
+        width: min(760px, calc(100vw - 48px)) !important;
+      }
     }
     html body .cv-grinder-select {
       font-family: 'JetBrains Mono', 'Noto Sans TC', monospace !important;

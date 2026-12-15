@@ -18,20 +18,20 @@
       tagEn: 'One-Stop Brew Deck',
       titleZh: '從「沖煮台」直接選配方、調粉量水溫、換磨豆機',
       titleEn: 'Pick recipes, tweak dose/temp & switch grinders in one place',
-      descZh: '所有沖煮準備都在「沖煮台」完成！不用切去別的分頁，點粉量或水溫數字、換豆／換器材按鈕就能直接調整這杯。',
-      descEn: 'Everything before pouring lives right on the Brew tab—tap DOSE or TEMP tiles, swap beans/gear, or load 45 champion recipes.',
+      descZh: '所有沖煮準備都在「沖煮台」完成：點粉量或水溫數字、換豆／換器材就能直接微調這杯，不必切來切去。',
+      descEn: 'Everything before pouring lives on the Brew tab—tap DOSE or TEMP tiles, swap beans/gear, or browse 100 curated recipes.',
       bulletsZh: [
-        '點「🏆 專家配方」挑選 45 支手沖／愛樂壓／浸泡配方，或點粉量「15g／17g／20g／縮放」與水溫格立即調整。',
-        '點右側「換豆／換器材／拍豆袋」快速配好豆單與濾杯、磨豆機，曲線圖旁可切換 13 款磨豆機換算刻度。',
+        '點「專家配方」瀏覽 100 支手沖、混合式、冰沖與愛樂壓配方，或直接點粉量與水溫格調整這杯。',
+        '點右側「換豆／換器材／拍豆袋」設定豆單與器材，曲線圖旁可切換 13 款磨豆機換算刻度。',
         '只有在需要修改分段注水秒數與水流步驟時，才需要點右上角「編輯配方」。'
       ],
       bulletsEn: [
-        'Tap "🏆 Champions" to browse 45 pour-over/AeroPress recipes, or tap DOSE / TEMP tiles to adjust weights and temperature inline.',
-        'Use "Beans / Gear / Scan" right on the deck and switch among 13 mainstream grinders for instant dial + micron settings.',
+        'Tap "Champions" to browse 100 pour-over, hybrid, iced, and AeroPress recipes, or adjust dose and temperature inline.',
+        'Use "Beans / Gear / Scan" on the deck and switch among 13 mainstream grinders for instant dial + micron settings.',
         'Tap "Edit" only when you want to customize pour steps or create a saved recipe.'
       ],
-      actionZh: '🏆 開啟名家／冠軍配方庫 →',
-      actionEn: '🏆 Open Champion Recipes →',
+      actionZh: '開啟名家／冠軍配方庫 →',
+      actionEn: 'Open Champion Recipes →',
       runAction: () => {
         const btn = document.getElementById('openChampionLibraryStudio') || document.getElementById('cvStudioChampBtn');
         if (btn) btn.click();
@@ -41,22 +41,22 @@
       num: '02',
       tagZh: '豆庫與常見器材',
       tagEn: 'Beans & Common Gear',
-      titleZh: '建好咖啡豆庫，31 款常見器材一鍵加入',
-      titleEn: 'Catalog your beans & quick-add 31 common drippers/grinders',
-      descZh: '在「我的咖啡」建檔常喝豆子與器材，選好後之後沖煮都能直接帶入、也不用重複輸入刻度單位。',
-      descEn: 'Save your beans and equipment once under My Coffee—every brew automatically tracks them and matches your grinder.',
+      titleZh: '建好咖啡豆庫，66 款常見器材一鍵加入',
+      titleEn: 'Catalog your beans & quick-add 66 common drippers/grinders',
+      descZh: '在「我的咖啡」建檔常喝豆子與器材，設好常用星號（★）後，之後沖煮與研磨換算都會自動帶入。',
+      descEn: 'Save your beans and equipment once under My Coffee—star (★) your primary gear for automatic recipe and grind matching.',
       bulletsZh: [
-        '在「我的咖啡 → 咖啡豆」可手動新增，或登入 Google 後用「📷 拍豆袋辨識」AI 自動填入豆名、焙度與風味。',
-        '在「我的器材」內建 18 款常見濾杯與 13 款主流磨豆機，點一下即可「⚡ 一鍵快速加入」。',
-        '配方只要指定了你的磨豆機，推薦刻度會自動切換成該機型的刻度與參考微米。'
+        '在「我的咖啡 → 咖啡豆」可手動新增，或登入 Google 後用「拍豆袋辨識」自動填入豆名、焙度與風味。',
+        '在「我的器材」內建 66 款常見濾杯與主流磨豆機，可搜尋並一鍵加入，設為常用（★）即同步研磨換算。',
+        '在配方庫勾選「只看我的器具」，可立刻篩出符合手邊濾杯的配方。'
       ],
       bulletsEn: [
-        'In "My coffee → Coffee beans", add manually or use "📷 Snap bag" AI label scanning (Google sign-in required).',
-        'Under "Equipment", 1-tap quick-add from 18 common drippers and 13 mainstream grinders.',
-        'Selecting your grinder in any recipe automatically converts recommended grind dials.'
+        'In "My coffee → Coffee beans", add manually or use "Snap bag" label scanning (Google sign-in required).',
+        'Under "Equipment", search and 1-tap add from 66 common drippers and grinders, and star (★) your primary gear.',
+        'Use "My gear only" in the recipe library to filter recipes matching the brewers you own.'
       ],
-      actionZh: '☕ 前往我的咖啡（豆庫／器材）→',
-      actionEn: '☕ Go to My Coffee (Beans & Gear) →',
+      actionZh: '前往我的咖啡（豆庫／器材）→',
+      actionEn: 'Go to My Coffee (Beans & Gear) →',
       runAction: () => {
         const tab = document.querySelector('nav button[data-tab="history"]');
         if (tab) tab.click();
@@ -68,20 +68,20 @@
       tagEn: 'Brew & Journal',
       titleZh: '按下「開始沖煮」專注計時，寫下「下次只改一件事」',
       titleEn: 'Tap Start Brewing for focused timer & tasting notes',
-      descZh: '準備好粉水後直接點右側「開始沖煮」，App 會進入全螢幕引導計時；喝完立刻記下口感與調整方向。',
-      descEn: 'Hit Start Brewing on the Brew tab for step-by-step countdowns and audio cues, then save flavor + one next tweak.',
+      descZh: '準備好粉水後點「開始沖煮」進入引導計時；沖煮完可以先存下紀錄，等咖啡稍涼再回日記補填風味。',
+      descEn: 'Tap Start Brewing for step-by-step countdowns and audio cues; save the brew right away and add tasting notes once it cools.',
       bulletsZh: [
-        '計時畫面有大字倒數、提示音與手動確認（Bypass／加冰），右上角也能點返回回到沖煮台。',
-        '沖煮中可記「實際斷水」時點，結束後評分酸甜苦厚並寫下一句「下次只改一件事」。',
-        '在「我的咖啡 → 沖煮紀錄」勾選兩杯點「比較兩杯」，可看五角雷達圖與參數對照；也可隨時「＋補記紀錄」。'
+        '計時畫面有大字倒數、到點提醒音與手動確認（Bypass／加冰），平板橫向會自動並排顯示完整步驟時間軸。',
+        '沖煮完成可選「先存紀錄，待會再評」或立即以星等、濃淡、四維風味與快選詞完成品飲紀錄。',
+        '在「我的咖啡 → 沖煮紀錄」可隨時補評、編輯，或勾選兩杯點「比較兩杯」對照雷達圖與參數。'
       ],
       bulletsEn: [
-        'Audio-cued pours with manual pauses for bypass/ice, plus a quick Back to Brew button anytime.',
-        'Log actual pouring pauses and record flavor scores plus one tweak for next time.',
-        'Select any 2 brews in "Brew journal" to compare side-by-side with a 5-axis flavor radar.'
+        'Large countdowns, completion chimes, and manual confirmation for bypass/ice; landscape tablets show the full timeline side-by-side.',
+        'After brewing, save now and taste later or log stars, strength, 4-axis profile, and flavor chips right away.',
+        'Edit or add tasting notes anytime in Brew Journal, or compare any 2 brews side-by-side.'
       ],
-      actionZh: '☕ 回到沖煮台開始 →',
-      actionEn: '☕ Go to Brew Deck →',
+      actionZh: '回到沖煮台開始 →',
+      actionEn: 'Go to Brew Deck →',
       runAction: () => {
         const tab = document.querySelector('nav button[data-tab="brew"]');
         if (tab) tab.click();
@@ -105,8 +105,8 @@
         'Brew Cards: tap "Share card" on any journal entry to export a square post or portrait story PNG.',
         'Cross-device sync: sign in with Google in Settings for two-way sync; offline viewing and timing also work automatically.'
       ],
-      actionZh: '☁️ 前往設定（雲端同步／備份）→',
-      actionEn: '☁️ Go to Settings (Sync & Backup) →',
+      actionZh: '前往設定（雲端同步／備份）→',
+      actionEn: 'Go to Settings (Sync & Backup) →',
       runAction: () => {
         const tab = document.querySelector('nav button[data-tab="settings"]');
         if (tab) tab.click();
