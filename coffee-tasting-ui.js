@@ -1,0 +1,447 @@
+(function(){
+'use strict';
+if(typeof document==='undefined'||document.getElementById('cvTastingShell'))return;
+const $=id=>document.getElementById(id);
+const review=$('coffeeReviewPanel');
+if(!review)return;
+const L=(a,b)=>document.documentElement.lang==='en'?b:a;
+const E=(t,txt)=>{const x=document.createElement(t);if(txt!==undefined)x.textContent=txt;return x;};
+const own=x=>{x.setAttribute('data-coffee-user-text','true');return x;};
+
+const RATING_LABELS_ZH=['','不合胃口','尚可','順口','喜歡','驚豔'];
+const RATING_LABELS_EN=['','Not for me','Fair','Pleasant','Really good','Memorable'];
+const STRENGTH_OPTS=[
+  {val:'太淡',zh:'太淡',en:'Too light'},
+  {val:'剛好',zh:'剛好',en:'Balanced'},
+  {val:'太濃',zh:'太濃',en:'Too strong'}
+];
+const AXIS_OPTS=[
+  {id:'acidity',zh:'酸感',en:'Acidity'},
+  {id:'sweetness',zh:'甜感',en:'Sweetness'},
+  {id:'bitterness',zh:'苦感',en:'Bitterness'},
+  {id:'body',zh:'厚實度',en:'Body'}
+];
+const FLAVOR_CHIPS=[
+  {zh:'花香',en:'Floral'},
+  {zh:'柑橘',en:'Citrus'},
+  {zh:'莓果',en:'Berry'},
+  {zh:'核果',en:'Nutty'},
+  {zh:'焦糖',en:'Caramel'},
+  {zh:'可可',en:'Cocoa'},
+  {zh:'茶感',en:'Tea-like'},
+  {zh:'乾淨',en:'Clean'},
+  {zh:'滑順',en:'Silky'},
+  {zh:'尾韻長',en:'Long finish'},
+  {zh:'酸質明亮',en:'Bright acidity'},
+  {zh:'醇厚',en:'Full-bodied'}
+];
+const NEXT_CHIPS=[
+  {zh:'磨細一點',en:'Grind finer',bias:'太淡'},
+  {zh:'磨粗一點',en:'Grind coarser',bias:'太濃'},
+  {zh:'水溫升 2°C',en:'Raise temp 2°C',bias:'太淡'},
+  {zh:'水溫降 2°C',en:'Lower temp 2°C',bias:'太濃'},
+  {zh:'拉長悶蒸',en:'Extend bloom',bias:'太淡'},
+  {zh:'減少攪動',en:'Less agitation',bias:'太濃'},
+  {zh:'粉量微調',en:'Adjust dose',bias:'剛好'},
+  {zh:'維持這個配方',en:'Keep this recipe',bias:'剛好'}
+];
+
+function fmtClock(msVal){
+  const s=Math.max(0,Math.floor((Number(msVal)||0)/1000));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+
+function parseBeanFlavors(recipe){
+  const raw=String(recipe?.flavor||recipe?.beanSnapshot?.flavor||'').trim();
+  if(!raw)return [];
+  const parts=raw.split(/[、,，\/｜|\n]+/).map(s=>s.trim()).filter(s=>s.length>0&&s.length<=16);
+  return [...new Set(parts)].slice(0,8);
+}
+
+// Wrap existing form controls inside a dedicated tasting sheet container
+const shell=own(E('div'));
+shell.id='cvTastingShell';
+shell.className='cv-tasting-shell';
+
+// Phase A: Calm Brew Complete Card
+const completeCard=own(E('section'));
+completeCard.id='cvBrewCompleteCard';
+completeCard.className='cv-complete-card';
+const completeEyebrow=E('p');completeEyebrow.className='cv-complete-eyebrow';
+const completeTitle=E('h3');completeTitle.className='cv-complete-title';
+const completeSub=E('p');completeSub.className='cv-complete-sub';
+const completeMetrics=E('div');completeMetrics.className='cv-complete-metrics';
+const completeNote=E('p');completeNote.className='cv-complete-note';
+const completeActions=E('div');completeActions.className='cv-complete-actions';
+const btnSaveLater=E('button');btnSaveLater.type='button';btnSaveLater.id='cvSavePendingCup';btnSaveLater.className='cv-btn-quiet';
+const btnStartTaste=E('button');btnStartTaste.type='button';btnStartTaste.id='cvOpenTastingBtn';btnStartTaste.className='cv-btn-primary';
+completeActions.append(btnSaveLater,btnStartTaste);
+completeCard.append(completeEyebrow,completeTitle,completeSub,completeMetrics,completeNote,completeActions);
+
+// Phase B: Interactive Tasting Sheet
+const tasteSheet=own(E('section'));
+tasteSheet.id='cvTastingSheet';
+tasteSheet.className='cv-tasting-sheet';
+tasteSheet.hidden=true;
+
+const sheetHead=E('div');sheetHead.className='cv-tasting-head';
+const sheetTitle=E('h3');sheetTitle.className='cv-tasting-title';
+const btnCollapseSheet=E('button');btnCollapseSheet.type='button';btnCollapseSheet.className='cv-tasting-back';
+sheetHead.append(sheetTitle,btnCollapseSheet);
+
+// 1. Rating Stars
+const ratingBlock=E('div');ratingBlock.className='cv-tasting-block';
+const ratingHead=E('div');ratingHead.className='cv-tasting-label-row';
+const ratingLabel=E('span');ratingLabel.className='cv-tasting-label';
+const ratingHint=E('span');ratingHint.className='cv-tasting-value-hint';
+ratingHead.append(ratingLabel,ratingHint);
+const starsRow=E('div');starsRow.className='cv-stars-row';starsRow.setAttribute('role','group');
+const starBtns=[];
+for(let n=1;n<=5;n++){
+  const b=E('button','★');
+  b.type='button';
+  b.className='cv-star-btn';
+  b.dataset.value=String(n);
+  b.setAttribute('aria-label',String(n));
+  b.onclick=()=>{
+    const sel=$('rating');
+    if(sel){sel.value=String(n);sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    syncFromNative();
+  };
+  starBtns.push(b);
+  starsRow.append(b);
+}
+ratingBlock.append(ratingHead,starsRow);
+
+// 2. Strength Segmented Control
+const strengthBlock=E('div');strengthBlock.className='cv-tasting-block';
+const strengthLabel=E('span');strengthLabel.className='cv-tasting-label';
+const strengthGroup=E('div');strengthGroup.className='cv-seg-group';strengthGroup.setAttribute('role','group');
+const strengthBtns=STRENGTH_OPTS.map(opt=>{
+  const b=E('button');
+  b.type='button';
+  b.className='cv-seg-btn';
+  b.dataset.value=opt.val;
+  b.onclick=()=>{
+    const sel=$('strength');
+    if(sel){sel.value=opt.val;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    syncFromNative();
+  };
+  strengthGroup.append(b);
+  return {opt,btn:b};
+});
+strengthBlock.append(strengthLabel,strengthGroup);
+
+// 3. Taste Structure (4 axes x 1..5 tactile segments, tap again to clear)
+const axisBlock=E('div');axisBlock.className='cv-tasting-block';
+const axisHead=E('div');axisHead.className='cv-tasting-label-row';
+const axisTitle=E('span');axisTitle.className='cv-tasting-label';
+const axisSub=E('span');axisSub.className='cv-tasting-sub-hint';
+axisHead.append(axisTitle,axisSub);
+const axisGrid=E('div');axisGrid.className='cv-axis-grid';
+const axisControls=AXIS_OPTS.map(ax=>{
+  const row=E('div');row.className='cv-axis-row';
+  const nameEl=E('span');nameEl.className='cv-axis-name';
+  const pips=E('div');pips.className='cv-axis-pips';pips.setAttribute('role','group');
+  const btns=[];
+  for(let v=1;v<=5;v++){
+    const b=E('button',String(v));
+    b.type='button';
+    b.className='cv-axis-pip';
+    b.dataset.value=String(v);
+    b.onclick=()=>{
+      const inp=$(ax.id);
+      if(!inp)return;
+      const cur=inp.value.trim();
+      inp.value=(cur===String(v))?'':String(v);
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      syncFromNative();
+    };
+    btns.push(b);
+    pips.append(b);
+  }
+  row.append(nameEl,pips);
+  axisGrid.append(row);
+  return {ax,nameEl,btns};
+});
+axisBlock.append(axisHead,axisGrid);
+
+// 4. Flavor Quick Chips (placed right above #taste)
+const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
+const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
+const flavorChipsList=E('div');flavorChipsList.className='cv-chips-list';
+flavorChipsWrap.append(flavorChipsLabel,flavorChipsList);
+
+// 5. Next-change Quick Chips (placed right below #next)
+const nextChipsWrap=E('div');nextChipsWrap.className='cv-chips-block';
+const nextChipsLabel=E('span');nextChipsLabel.className='cv-chips-label';
+const nextChipsList=E('div');nextChipsList.className='cv-chips-list';
+nextChipsWrap.append(nextChipsLabel,nextChipsList);
+
+// Mount into #coffeeReviewPanel without destroying original native elements
+const nativeH2=review.querySelector('h2');
+const tasteFields=$('tasteFields');
+const tasteTextarea=$('taste');
+const tasteLabelEl=tasteTextarea?tasteTextarea.closest('label'):null;
+const nextInput=$('next');
+const nextLabelEl=nextInput?nextInput.closest('label'):null;
+const eyEl=$('ey');
+const saveCupBtn=$('saveCup');
+const advancedDetails=Array.from(review.querySelectorAll('details')).find(d=>d.querySelector('#yieldMass')||d.querySelector('#tds'));
+
+// Hide legacy raw heading, reviewSummary paragraph, and native rating/strength selects (kept synced)
+const legacySummary=review.firstElementChild&&review.firstElementChild.tagName==='P'?review.firstElementChild:null;
+if(legacySummary)legacySummary.hidden=true;
+if(nativeH2)nativeH2.hidden=true;
+if(tasteFields)tasteFields.hidden=true;
+
+// Hide raw number inputs for S inside advancedDetails so only yieldMass/tds/ey remain there
+for(const ax of AXIS_OPTS){
+  const el=$(ax.id);
+  const lbl=el?el.closest('label'):null;
+  if(lbl)lbl.hidden=true;
+}
+if(advancedDetails&&eyEl)advancedDetails.append(eyEl);
+
+// Assemble tasting sheet
+tasteSheet.append(sheetHead,ratingBlock,strengthBlock,axisBlock);
+if(tasteLabelEl){
+  tasteSheet.append(flavorChipsWrap,tasteLabelEl);
+}
+if(nextLabelEl){
+  tasteSheet.append(nextLabelEl,nextChipsWrap);
+}
+if(advancedDetails){
+  advancedDetails.classList.add('cv-advanced-measure');
+  tasteSheet.append(advancedDetails);
+}
+if(saveCupBtn){
+  const saveRow=own(E('div'));saveRow.className='cv-tasting-save-row';
+  saveRow.append(saveCupBtn);
+  tasteSheet.append(saveRow);
+}
+
+// Find the "prepare another cup" button appended by coffee-brew-flow.js
+const againBtn=Array.from(review.children).find(el=>el.tagName==='BUTTON'&&el!==saveCupBtn);
+shell.append(completeCard,tasteSheet);
+if(againBtn){
+  const foot=own(E('div'));foot.className='cv-tasting-foot';
+  againBtn.classList.add('cv-again-link');
+  foot.append(againBtn);
+  shell.append(foot);
+}
+review.prepend(shell);
+
+let activeRunRef=null;
+let sheetOpen=false;
+
+function setSheetOpen(open){
+  sheetOpen=!!open;
+  tasteSheet.hidden=!sheetOpen;
+  completeActions.hidden=sheetOpen;
+  completeNote.hidden=sheetOpen;
+  if(sheetOpen){
+    renderFlavorChips();
+    renderNextChips();
+    syncFromNative();
+    tasteSheet.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+btnStartTaste.onclick=()=>setSheetOpen(true);
+btnCollapseSheet.onclick=()=>setSheetOpen(false);
+
+// Save brew immediately as "pending tasting" without opening share card
+btnSaveLater.onclick=()=>{
+  if(typeof window.CoffeeSavePendingCup==='function'){
+    window.CoffeeSavePendingCup();
+  }
+};
+
+function toggleTokenInField(el,token){
+  if(!el)return;
+  const sep=document.documentElement.lang==='en'?', ':'、';
+  const raw=el.value.trim();
+  if(!raw){el.value=token;return;}
+  const parts=raw.split(/[、,，]+/).map(s=>s.trim()).filter(Boolean);
+  const idx=parts.indexOf(token);
+  if(idx>=0)parts.splice(idx,1);
+  else parts.push(token);
+  el.value=parts.join(sep);
+}
+
+function renderFlavorChips(){
+  flavorChipsList.replaceChildren();
+  const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
+  const beanNotes=parseBeanFlavors(r);
+  const current=($('taste')?.value||'');
+  const seen=new Set();
+
+  beanNotes.forEach(note=>{
+    seen.add(note);
+    const b=E('button',note);
+    b.type='button';
+    b.className='cv-chip cv-chip-bean';
+    const active=current.includes(note);
+    b.classList.toggle('is-active',active);
+    b.setAttribute('aria-pressed',String(active));
+    b.onclick=()=>{toggleTokenInField($('taste'),note);renderFlavorChips();};
+    flavorChipsList.append(b);
+  });
+
+  FLAVOR_CHIPS.forEach(chip=>{
+    const text=L(chip.zh,chip.en);
+    if(seen.has(text))return;
+    const b=E('button',text);
+    b.type='button';
+    b.className='cv-chip';
+    const active=current.includes(text);
+    b.classList.toggle('is-active',active);
+    b.setAttribute('aria-pressed',String(active));
+    b.onclick=()=>{toggleTokenInField($('taste'),text);renderFlavorChips();};
+    flavorChipsList.append(b);
+  });
+}
+
+function renderNextChips(){
+  nextChipsList.replaceChildren();
+  const strengthVal=$('strength')?.value||'剛好';
+  const current=($('next')?.value||'').trim();
+  const ordered=[...NEXT_CHIPS].sort((a,b)=>{
+    const aMatch=a.bias===strengthVal?0:1;
+    const bMatch=b.bias===strengthVal?0:1;
+    return aMatch-bMatch;
+  });
+  ordered.forEach(chip=>{
+    const text=L(chip.zh,chip.en);
+    const b=E('button',text);
+    b.type='button';
+    b.className='cv-chip';
+    const active=current===text;
+    b.classList.toggle('is-active',active);
+    b.setAttribute('aria-pressed',String(active));
+    b.onclick=()=>{
+      const inp=$('next');
+      if(!inp)return;
+      inp.value=active?'':text;
+      renderNextChips();
+    };
+    nextChipsList.append(b);
+  });
+}
+
+function syncFromNative(){
+  const ratingVal=Number($('rating')?.value||3);
+  starBtns.forEach(b=>{
+    const n=Number(b.dataset.value);
+    const on=n<=ratingVal;
+    b.classList.toggle('is-on',on);
+    b.setAttribute('aria-pressed',String(n===ratingVal));
+  });
+  ratingHint.textContent=(document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[ratingVal]||'';
+
+  const strengthVal=$('strength')?.value||'剛好';
+  strengthBtns.forEach(({opt,btn})=>{
+    btn.textContent=L(opt.zh,opt.en);
+    const active=opt.val===strengthVal;
+    btn.classList.toggle('is-active',active);
+    btn.setAttribute('aria-pressed',String(active));
+  });
+
+  axisControls.forEach(({ax,nameEl,btns})=>{
+    nameEl.textContent=L(ax.zh,ax.en);
+    const val=Number($(ax.id)?.value||0);
+    btns.forEach(b=>{
+      const n=Number(b.dataset.value);
+      const selected=val>0&&n===val;
+      const filled=val>0&&n<=val;
+      b.classList.toggle('is-selected',selected);
+      b.classList.toggle('is-filled',filled);
+      b.setAttribute('aria-pressed',String(selected));
+    });
+  });
+
+  renderNextChips();
+}
+
+function populateCompleteCard(){
+  const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
+  const actualMs=(typeof ms!=='undefined'&&Number.isFinite(ms))?ms:0;
+  const statsInfo=(r&&typeof m==='function')?m(r):{water:0,total:0};
+  const ratio=r&&r.dose>0?(statsInfo.water/r.dose).toFixed(1):'—';
+  const targetMs=(statsInfo.total||0)*1000;
+  const diffSec=Math.round((actualMs-targetMs)/1000);
+  const diffText=Math.abs(diffSec)<=2
+    ?L('與預計時間相符','Right on target')
+    :diffSec>0
+      ?L(`比預計慢 ${diffSec} 秒`,`+${diffSec}s vs target`)
+      :L(`比預計快 ${Math.abs(diffSec)} 秒`,`-${Math.abs(diffSec)}s vs target`);
+
+  completeEyebrow.textContent=L('沖煮完成','BREW COMPLETE');
+  completeTitle.textContent=r?.name||L('本次沖煮','This brew');
+  const subParts=[r?.bean,r?.roaster].filter(Boolean);
+  completeSub.textContent=subParts.join(' · ');
+  completeSub.hidden=!subParts.length;
+
+  completeMetrics.replaceChildren(...[
+    [L('實際時間','Actual time'),fmtClock(actualMs),diffText],
+    [L('粉水比','Ratio'),`1 : ${ratio}`,r?`${r.dose} g / ${statsInfo.water} g`:''],
+    [L('水溫','Temp'),r?`${r.temp}°C`:'—',r?.dripper||r?.method||''],
+    [L('研磨','Grind'),r?.grind?(r.grind+(r.grindUnit?' '+r.grindUnit:'')):L('依推薦','Guide'),r?.grinder||'']
+  ].map(([k,v,sub])=>{
+    const box=E('div');box.className='cv-complete-metric';
+    const kEl=E('span',k);kEl.className='cv-cm-k';
+    const vEl=E('strong',v);vEl.className='cv-cm-v';
+    box.append(kEl,vEl);
+    if(sub){const sEl=E('small',sub);sEl.className='cv-cm-s';box.append(sEl);}
+    return box;
+  }));
+
+  completeNote.textContent=L(
+    '剛沖好的咖啡溫度較高，可先靜置片刻再慢慢品飲，或先存下紀錄待會再補評。',
+    'Freshly brewed coffee opens up as it cools. Save now and taste later, or record notes whenever you are ready.'
+  );
+  btnSaveLater.textContent=L('先存紀錄，待會再評','Save now, taste later');
+  btnStartTaste.textContent=L('開始品飲評價','Record tasting notes');
+
+  sheetTitle.textContent=L('這杯的味道','Tasting notes');
+  btnCollapseSheet.textContent=L('收合','Collapse');
+  ratingLabel.textContent=L('整體喜歡程度','Overall enjoyment');
+  strengthLabel.textContent=L('濃淡感受','Strength');
+  axisTitle.textContent=L('風味結構','Taste profile');
+  axisSub.textContent=L('選填，再點一次可取消','Optional, tap again to clear');
+  flavorChipsLabel.textContent=L('點選風味詞（可多選）','Quick flavor notes');
+  nextChipsLabel.textContent=L('常見微調方向','Quick next adjustments');
+
+  const advSummary=advancedDetails?advancedDetails.querySelector('summary'):null;
+  if(advSummary)advSummary.textContent=L('進階測量（成品重／TDS，選填）','Advanced measurements (yield / TDS, optional)');
+}
+
+function refreshView(){
+  if(review.hidden){
+    activeRunRef=null;
+    return;
+  }
+  const currentRun=(typeof run!=='undefined'&&run)?run:null;
+  if(currentRun!==activeRunRef){
+    activeRunRef=currentRun;
+    setSheetOpen(false);
+  }
+  populateCompleteCard();
+  syncFromNative();
+  if(sheetOpen)renderFlavorChips();
+}
+
+if(tasteTextarea)tasteTextarea.addEventListener('input',()=>{if(sheetOpen)renderFlavorChips();});
+if(nextInput)nextInput.addEventListener('input',()=>{if(sheetOpen)renderNextChips();});
+
+new MutationObserver(refreshView).observe(review,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(!review.hidden)refreshView();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+window.CoffeeTastingUI={
+  refresh:refreshView,
+  openSheet:()=>setSheetOpen(true),
+  resetSheet:()=>{activeRunRef=null;setSheetOpen(false);}
+};
+refreshView();
+})();

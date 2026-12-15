@@ -1505,6 +1505,351 @@
       border: 1px solid var(--accent-border) !important;
       color: var(--accent) !important;
     }
+
+    /* ── Brew Complete Breathing Card & Quiet Tasting Sheet ── */
+    .cv-tasting-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .cv-complete-card {
+      padding: 4px 0;
+    }
+    .cv-complete-eyebrow {
+      margin: 0 0 6px !important;
+      font-family: var(--font-mono) !important;
+      font-size: 11px !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase;
+      color: var(--ink-3) !important;
+    }
+    .cv-complete-title {
+      margin: 0 !important;
+      font-family: var(--font-serif) !important;
+      font-size: 24px !important;
+      line-height: 1.35 !important;
+      color: var(--ink) !important;
+      font-weight: 500 !important;
+    }
+    .cv-complete-sub {
+      margin: 4px 0 0 !important;
+      font-size: 14px !important;
+      color: var(--ink-2) !important;
+    }
+    .cv-complete-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+    @media (max-width: 640px) {
+      .cv-complete-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .cv-complete-metric {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 12px 10px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cv-cm-k {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cv-cm-v {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .cv-cm-s {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .cv-complete-note {
+      margin: 0 0 16px !important;
+      font-size: 14px !important;
+      line-height: 1.7 !important;
+      color: var(--ink-2) !important;
+    }
+    .cv-complete-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .cv-complete-actions { grid-template-columns: 1fr; }
+    }
+    html body button.cv-btn-quiet {
+      min-height: 48px !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: 1px solid var(--rule-strong) !important;
+      color: var(--ink) !important;
+      font-size: 14.5px !important;
+      font-weight: 500 !important;
+      transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+    }
+    html body button.cv-btn-quiet:hover {
+      background: var(--surface-2) !important;
+      border-color: var(--ink-2) !important;
+    }
+    html body button.cv-btn-primary {
+      min-height: 48px !important;
+      margin: 0 !important;
+      background: var(--accent) !important;
+      border: 1px solid var(--accent) !important;
+      color: var(--accent-ink) !important;
+      font-size: 14.5px !important;
+      font-weight: 600 !important;
+      transition: background 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+    }
+    html body button.cv-btn-primary:hover {
+      background: var(--accent-hover) !important;
+    }
+    html body button.cv-btn-quiet:active,
+    html body button.cv-btn-primary:active,
+    html body button.cv-star-btn:active,
+    html body button.cv-seg-btn:active,
+    html body button.cv-axis-pip:active,
+    html body button.cv-chip:active {
+      transform: scale(0.97);
+    }
+
+    .cv-tasting-sheet {
+      border-top: 1px solid var(--rule);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .cv-tasting-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cv-tasting-title {
+      margin: 0 !important;
+      font-family: var(--font-serif) !important;
+      font-size: 20px !important;
+      font-weight: 500 !important;
+      color: var(--ink) !important;
+    }
+    html body button.cv-tasting-back {
+      min-height: 32px !important;
+      padding: 4px 10px !important;
+      margin: 0 !important;
+      font-size: 12.5px !important;
+      background: transparent !important;
+      border: 1px solid var(--rule) !important;
+      color: var(--ink-2) !important;
+    }
+    .cv-tasting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cv-tasting-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cv-tasting-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .cv-tasting-value-hint {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .cv-tasting-sub-hint {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cv-stars-row {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    html body button.cv-star-btn {
+      width: 44px !important;
+      min-height: 44px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 6px !important;
+      border: 1px solid var(--rule) !important;
+      background: var(--surface-2) !important;
+      color: var(--ink-3) !important;
+      font-size: 20px !important;
+      line-height: 1 !important;
+      transition: color 0.14s var(--ease-out), border-color 0.14s var(--ease-out), background 0.14s var(--ease-out), transform 0.12s var(--ease-out);
+    }
+    html body button.cv-star-btn.is-on {
+      color: var(--accent) !important;
+      border-color: var(--accent-border) !important;
+      background: var(--accent-soft) !important;
+    }
+    .cv-seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    html body button.cv-seg-btn {
+      min-height: 42px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-right: 1px solid var(--rule) !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: var(--ink-2) !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+    }
+    html body button.cv-seg-btn:last-child {
+      border-right: 0 !important;
+    }
+    html body button.cv-seg-btn.is-active {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      font-weight: 600 !important;
+    }
+    .cv-axis-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cv-axis-row {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+    .cv-axis-name {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .cv-axis-pips {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    html body button.cv-axis-pip {
+      min-height: 36px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      border: 1px solid var(--rule) !important;
+      background: var(--surface-2) !important;
+      color: var(--ink-3) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 13px !important;
+    }
+    html body button.cv-axis-pip.is-filled {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+    }
+    html body button.cv-axis-pip.is-selected {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      font-weight: 700 !important;
+    }
+    .cv-chips-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cv-chips-label {
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .cv-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    html body button.cv-chip {
+      min-height: 32px !important;
+      padding: 4px 11px !important;
+      margin: 0 !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--rule-strong) !important;
+      background: transparent !important;
+      color: var(--ink-2) !important;
+      font-size: 13px !important;
+      line-height: 1.3 !important;
+    }
+    html body button.cv-chip.cv-chip-bean {
+      border-style: dashed !important;
+      border-color: var(--accent-border) !important;
+      color: var(--ink) !important;
+    }
+    html body button.cv-chip.is-active {
+      background: var(--accent-soft) !important;
+      border-style: solid !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+      font-weight: 600 !important;
+    }
+    .cv-tasting-save-row {
+      margin-top: 4px;
+    }
+    .cv-tasting-foot {
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--rule);
+    }
+    html body button.cv-again-link {
+      min-height: 38px !important;
+      padding: 6px 14px !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: var(--ink-3) !important;
+      font-size: 13.5px !important;
+    }
+    html body button.cv-again-link:hover {
+      color: var(--ink) !important;
+      border-color: var(--rule) !important;
+    }
+    .ws-pending-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    html body button.ws-pending-edit {
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+    }
+    html body button#logPendingToggle.is-active {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+      font-weight: 600 !important;
+    }
     .cv-step-badge {
       display: inline-flex;
       align-items: center;
