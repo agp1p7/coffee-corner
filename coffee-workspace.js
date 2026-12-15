@@ -322,7 +322,83 @@ function addCup(){
  };
  editDialog.showModal();
 }
-function editCup(c){editDialog.replaceChildren();const form=E('form');const cupSum=own(E('p'));cupSum.className='cv-edit-cup-meta';const cm=m(c.recipe);cupSum.textContent=[c.recipe.name,c.recipe.bean,`${c.recipe.dose}g / ${cm.water}g`,fmt((Number(c.seconds)||0)*1000)].filter(Boolean).join(' · ');editDialog.append(text(E('h2'),c.tastingPending?'補填品飲評價':'編輯這杯紀錄',c.tastingPending?'Add tasting notes':'Edit this brew'),cupSum,form);const tastingSlot=E('div');form.append(tastingSlot);const rating=field(form,'喜歡程度','Enjoyment',String(c.rating),['1','2','3','4','5']),strength=field(form,'濃淡','Strength',c.strength,['剛好','太淡','太濃']),taste=field(form,'風味筆記','Tasting notes',c.taste,'textarea'),next=field(form,'下次調整','Next change',c.next),seconds=field(form,'實際計時（秒）','Actual timed seconds',c.seconds,'number'),more=detail(form,'修正本次參數','Correct this brew’s parameters'),r=copy(c.recipe),controls={};const editSecSpan=seconds.closest('label')?.querySelector('span');const syncEditSec=()=>{if(!editSecSpan)return;const v=Number(seconds.value);editSecSpan.textContent=L('實際計時（秒）','Actual timed seconds')+(Number.isFinite(v)&&v>=0?' · '+fmt(v*1000):'');};seconds.addEventListener('input',syncEditSec);syncEditSec();for(const spec of C)controls[spec[0]]=field(more,spec[1],spec[1],r[spec[0]],spec[2]);controls.name.required=true;const sc={},SL={acidity:['酸感 (1–5)','Acidity (1–5)'],sweetness:['甜感 (1–5)','Sweetness (1–5)'],bitterness:['苦感 (1–5)','Bitterness (1–5)'],body:['厚實度 (1–5)','Body (1–5)']};for(const k of S){sc[k]=field(more,SL[k][0],SL[k][1],c[k]??'','number');sc[k].min='1';sc[k].max='5';sc[k].step='1';}if(window.CoffeeTastingUI&&window.CoffeeTastingUI.mountTastingControls)window.CoffeeTastingUI.mountTastingControls({container:tastingSlot,ratingEl:rating,strengthEl:strength,axisEls:sc,tasteEl:taste,nextEl:next,getRecipe:()=>c.recipe});const mass=field(more,'成品重 g','Beverage mass g',c.yieldMass??'','number'),tds=field(more,'TDS %','TDS %',c.tds??'','number');const rows=cupStepEditor(more,r.steps);form.append(text(E('p'),'只更新這杯，不改原配方與其他紀錄。','Only this entry changes, not the recipe or other entries.'));const submit=text(E('button'),'儲存修改','Save changes');submit.type='submit';form.append(submit);button(editDialog,'取消','Cancel',()=>editDialog.close());form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const n=copy(c);for(const spec of C)n.recipe[spec[0]]=spec[2]==='number'?Number(controls[spec[0]].value):controls[spec[0]].value.trim();n.recipe.steps=rows.map(stepValue);n.rating=Number(rating.value);n.strength=strength.value;n.taste=taste.value.trim();n.next=next.value.trim();n.seconds=seconds.value===''?NaN:Number(seconds.value);for(const k of S)n[k]=sc[k].value===''?null:Number(sc[k].value);n.yieldMass=mass.value===''?null:Number(mass.value);n.tds=tds.value===''?null:Number(tds.value);delete n.tastingPending;if(!vd({...db,cups:[n]})){msg(L('請確認數值、步驟與欄位長度','Check values, steps and field lengths'));return;}if(!same(n.recipe,c.recipe)){delete n.recipe.beanId;delete n.recipe.beanSnapshot;delete n.recipe[FLAVOR];}for(const t of ['dripper','grinder'])if(n.recipe[t]!==c.recipe[t]){delete n.recipe[t+'EquipmentId'];if(n.recipe.equipmentSnapshot)delete n.recipe.equipmentSnapshot[t];}if(n.recipe.grinder!==c.recipe.grinder)delete n.recipe.grindUnit;n.recipe.grindValue=n.recipe.grind.trim()!==''&&Number.isFinite(Number(n.recipe.grind))&&Number(n.recipe.grind)>=0?Number(n.recipe.grind):null;n.originalRecipe=n.originalRecipe||copy(c.recipe);if(JSON.stringify(n.recipe.steps)!==JSON.stringify(c.recipe.steps))for(const k of ['guideEvents','guideCursor','guideMode'])delete n.recipe[k];n.updatedAt=new Date().toISOString();const i=db.cups.findIndex(x=>x.id===c.id);if(i<0)return;db.cups[i]=n;if(!save()){db.cups[i]=c;msg(L('未能儲存修改，原紀錄保留；請先備份並檢查儲存狀態。','Could not save the edit. The original entry was kept; back up and check storage.'));return;}editDialog.close();logs();};editDialog.showModal();}
+function editCupTasting(c){
+ editDialog.replaceChildren();
+ const form=E('form');
+ const cupSum=own(E('p'));cupSum.className='cv-edit-cup-meta';
+ const cm=m(c.recipe);
+ cupSum.textContent=[c.recipe.name,c.recipe.bean,`${c.recipe.dose}g / ${cm.water}g`,fmt((Number(c.seconds)||0)*1000)].filter(Boolean).join(' · ');
+ editDialog.append(text(E('h2'),c.tastingPending?'補填品飲評價':'編輯品飲評價',c.tastingPending?'Add tasting notes':'Edit tasting notes'),cupSum,form);
+ const tastingSlot=E('div');form.append(tastingSlot);
+ const rating=field(form,'喜歡程度','Enjoyment',String(c.rating),['1','2','3','4','5']);
+ const strength=field(form,'濃淡','Strength',c.strength,['剛好','太淡','太濃']);
+ const taste=field(form,'風味筆記','Tasting notes',c.taste,'textarea');
+ const next=field(form,'下次調整','Next change',c.next);
+ const measureMore=detail(form,'進階測量（成品重／TDS，選填）','Advanced measurements (yield / TDS, optional)');
+ const sc={},SL={acidity:['酸感 (1–5)','Acidity (1–5)'],sweetness:['甜感 (1–5)','Sweetness (1–5)'],bitterness:['苦感 (1–5)','Bitterness (1–5)'],body:['厚實度 (1–5)','Body (1–5)']};
+ for(const k of S){sc[k]=field(measureMore,SL[k][0],SL[k][1],c[k]??'','number');sc[k].min='1';sc[k].max='5';sc[k].step='1';}
+ const mass=field(measureMore,'成品重 g','Beverage mass g',c.yieldMass??'','number');
+ const tds=field(measureMore,'TDS %','TDS %',c.tds??'','number');
+ if(window.CoffeeTastingUI&&window.CoffeeTastingUI.mountTastingControls)window.CoffeeTastingUI.mountTastingControls({container:tastingSlot,ratingEl:rating,strengthEl:strength,axisEls:sc,tasteEl:taste,nextEl:next,getRecipe:()=>c.recipe});
+ const submit=text(E('button'),'儲存評價','Save tasting');submit.type='submit';form.append(submit);
+ button(editDialog,'取消','Cancel',()=>editDialog.close());
+ form.onsubmit=e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const n=copy(c);
+  n.rating=Number(rating.value);n.strength=strength.value;n.taste=taste.value.trim();n.next=next.value.trim();
+  for(const k of S)n[k]=sc[k].value===''?null:Number(sc[k].value);
+  n.yieldMass=mass.value===''?null:Number(mass.value);n.tds=tds.value===''?null:Number(tds.value);
+  delete n.tastingPending;
+  if(!vd({...db,cups:[n]})){msg(L('請確認評分與數值範圍','Check rating and numeric ranges'));return;}
+  n.updatedAt=new Date().toISOString();
+  const i=db.cups.findIndex(x=>x.id===c.id);if(i<0)return;
+  db.cups[i]=n;
+  if(!save()){db.cups[i]=c;msg(L('未能儲存修改，原紀錄保留；請先備份並檢查儲存狀態。','Could not save the edit. The original entry was kept; back up and check storage.'));return;}
+  editDialog.close();logs();msg(L('品飲評價已更新','Tasting notes saved'));
+ };
+ editDialog.showModal();
+}
+function editCupParams(c){
+ editDialog.replaceChildren();
+ const form=E('form');
+ editDialog.append(text(E('h2'),'修正本次沖煮參數','Edit brew parameters'),form);
+ const topGrid=E('div');topGrid.className='fields';form.append(topGrid);
+ const brewTime=field(topGrid,'沖煮時間','Brew date & time',toLocalDatetimeValue(c.date),'datetime-local');
+ brewTime.required=true;
+ const seconds=field(topGrid,'實際計時（秒）','Actual timed seconds',c.seconds,'number');seconds.min='0';seconds.max='86400';seconds.step='1';seconds.required=true;
+ const editSecSpan=seconds.closest('label')?.querySelector('span');const syncEditSec=()=>{if(!editSecSpan)return;const v=Number(seconds.value);editSecSpan.textContent=L('實際計時（秒）','Actual timed seconds')+(Number.isFinite(v)&&v>=0?' · '+fmt(v*1000):'');};seconds.addEventListener('input',syncEditSec);syncEditSec();
+ const r=copy(c.recipe),controls={},paramGrid=E('div');paramGrid.className='fields';form.append(paramGrid);
+ for(const spec of C)controls[spec[0]]=field(paramGrid,spec[1],spec[1],r[spec[0]],spec[2]);
+ controls.name.required=true;
+ const stepsBox=detail(form,'分段注水與步驟','Pouring steps');
+ const rows=cupStepEditor(stepsBox,r.steps);
+ form.append(text(E('p'),'只更新這杯的參數與步驟，不改原配方與其他紀錄。','Only this entry’s parameters change; the source recipe and other entries are untouched.'));
+ const submit=text(E('button'),'儲存參數','Save parameters');submit.type='submit';form.append(submit);
+ button(editDialog,'取消','Cancel',()=>editDialog.close());
+ form.onsubmit=e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const n=copy(c);
+  const parsedTime=Date.parse(brewTime.value);
+  if(Number.isFinite(parsedTime))n.date=new Date(parsedTime).toISOString();
+  for(const spec of C)n.recipe[spec[0]]=spec[2]==='number'?Number(controls[spec[0]].value):controls[spec[0]].value.trim();
+  n.recipe.steps=rows.map(stepValue);
+  n.seconds=seconds.value===''?NaN:Number(seconds.value);
+  if(!vd({...db,cups:[n]})){msg(L('請確認數值、步驟與欄位長度','Check values, steps and field lengths'));return;}
+  if(!same(n.recipe,c.recipe)){delete n.recipe.beanId;delete n.recipe.beanSnapshot;delete n.recipe[FLAVOR];}
+  for(const t of ['dripper','grinder'])if(n.recipe[t]!==c.recipe[t]){delete n.recipe[t+'EquipmentId'];if(n.recipe.equipmentSnapshot)delete n.recipe.equipmentSnapshot[t];}
+  if(n.recipe.grinder!==c.recipe.grinder)delete n.recipe.grindUnit;
+  n.recipe.grindValue=n.recipe.grind.trim()!==''&&Number.isFinite(Number(n.recipe.grind))&&Number(n.recipe.grind)>=0?Number(n.recipe.grind):null;
+  n.originalRecipe=n.originalRecipe||copy(c.recipe);
+  if(JSON.stringify(n.recipe.steps)!==JSON.stringify(c.recipe.steps))for(const k of ['guideEvents','guideCursor','guideMode'])delete n.recipe[k];
+  n.updatedAt=new Date().toISOString();
+  const i=db.cups.findIndex(x=>x.id===c.id);if(i<0)return;
+  db.cups[i]=n;
+  if(!save()){db.cups[i]=c;msg(L('未能儲存修改，原紀錄保留；請先備份並檢查儲存狀態。','Could not save the edit. The original entry was kept; back up and check storage.'));return;}
+  editDialog.close();logs();msg(L('本次沖煮參數已更新','Brew parameters saved'));
+ };
+ editDialog.showModal();
+}
+function editCup(c){editCupTasting(c);}
 const shareDialog=modal();let activeCard=null,cardBlob=null,revision=0,shareBeanFlavor='';const canvas=E('canvas'),shareControls=E('div'),format=field(shareControls,'圖片版型','Image format','square',['square','story']),cardTheme=field(shareControls,'卡片風格','Card style','sumi',['sumi','ocean','washi','sakura','matcha','mocha','dusk','mint']),publicNote=field(shareControls,'本杯風味筆記（分享用，可修改）','This cup’s tasting notes (editable for this card)','','textarea'),gearCheck=field(shareControls,'包含器材','Include equipment','','checkbox'),dateCheck=field(shareControls,'包含日期','Include date','','checkbox'),cardNotice=E('p');publicNote.maxLength=5000;publicNote.rows=3;publicNote.style.width='100%';text(format.children[0],'方形貼文','Square post');text(format.children[1],'直式限時動態','Portrait story');text(cardTheme.children[0],'深夜吧台（黑）','Sumi Dark');text(cardTheme.children[1],'海霧藍（深）','Ocean Mist Dark');text(cardTheme.children[2],'和紙手札（白）','Washi Light');text(cardTheme.children[3],'櫻花粉（淺）','Sakura Rose');text(cardTheme.children[4],'抹茶綠（淺）','Matcha Paper');text(cardTheme.children[5],'摩卡奶油（淺）','Mocha Cream');text(cardTheme.children[6],'暮色蜜桃（淺）','Peach Dusk');text(cardTheme.children[7],'薄荷朱紅（淺）','Mint Pop');cardNotice.setAttribute('role','status');shareDialog.append(text(E('h2'),'沖煮參數分享卡','Brew parameter card'),shareControls,cardNotice,canvas);
 function downloadCard(){if(!cardBlob)return;const u=URL.createObjectURL(cardBlob),a=E('a');a.href=u;a.download='coffee-brew.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);}
 const downloadButton=button(shareDialog,'下載 PNG','Download PNG',downloadCard),shareButton=button(shareDialog,'分享／下載','Share / download',async()=>{if(!cardBlob)return;try{const f=new File([cardBlob],'coffee-brew.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share)await navigator.share({files:[f]});else downloadCard();}catch(e){if(e.name!=='AbortError'){msg(L('無法直接分享，改為下載圖片','Sharing unavailable; downloading instead'));downloadCard();}}});button(shareDialog,'關閉','Close',()=>shareDialog.close());
@@ -339,7 +415,7 @@ sortButton.onclick=()=>{logSortDesc=!logSortDesc;updateSortLabel();logs();};
 const pendingButton=own(E('button'));pendingButton.type='button';pendingButton.id='logPendingToggle';pendingButton.hidden=true;
 pendingButton.onclick=()=>{logPendingOnly=!logPendingOnly;logs();};
 const compareBtn=$('compare');if(compareBtn){compareBtn.after(sortButton);sortButton.after(pendingButton);const addCupBtn=own(E('button'));addCupBtn.type='button';addCupBtn.id='addCupEntry';text(addCupBtn,'＋補記紀錄','＋ Log past brew');addCupBtn.onclick=addCup;pendingButton.after(addCupBtn);}updateSortLabel();
-const oldLogs=logs;logs=function(){oldLogs();prune();const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;if(!pendingCount)logPendingOnly=false;pendingButton.hidden=!pendingCount;pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);pendingButton.classList.toggle('is-active',logPendingOnly);pendingButton.setAttribute('aria-pressed',String(logPendingOnly));const q=$('search').value.trim().toLowerCase(),list=db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q)),entriesEl=$('entries'),pairs=Array.from(entriesEl.children).map((entry,i)=>({entry,c:list[i],i})).filter(x=>x.c&&(!logPendingOnly||x.c.tastingPending));pairs.forEach(({entry,c})=>{entry.dataset.cupId=c.id;if(c.tastingPending){const h3=entry.querySelector('h3');if(h3){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}}const bar=own(E('div'));bar.className='ws-cup-bar';const editBtn=button(bar,c.tastingPending?'補填評價':'編輯紀錄',c.tastingPending?'Add tasting':'Edit entry',()=>editCup(c));if(c.tastingPending)editBtn.classList.add('ws-pending-edit');button(bar,'產生分享卡','Share card',()=>openShare(c));button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});entry.append(bar);});pairs.sort((a,b)=>{const ta=Date.parse(a.c.date),tb=Date.parse(b.c.date),va=Number.isFinite(ta)?ta:0,vb=Number.isFinite(tb)?tb:0;if(va!==vb)return logSortDesc?vb-va:va-vb;return logSortDesc?a.i-b.i:b.i-a.i;});entriesEl.replaceChildren(...pairs.map(x=>x.entry));};
+const oldLogs=logs;logs=function(){oldLogs();prune();const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;if(!pendingCount)logPendingOnly=false;pendingButton.hidden=!pendingCount;pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);pendingButton.classList.toggle('is-active',logPendingOnly);pendingButton.setAttribute('aria-pressed',String(logPendingOnly));const q=$('search').value.trim().toLowerCase(),list=db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q)),entriesEl=$('entries'),pairs=Array.from(entriesEl.children).map((entry,i)=>({entry,c:list[i],i})).filter(x=>x.c&&(!logPendingOnly||x.c.tastingPending));pairs.forEach(({entry,c})=>{entry.dataset.cupId=c.id;if(c.tastingPending){const h3=entry.querySelector('h3');if(h3){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}}const bar=own(E('div'));bar.className='ws-cup-bar';const editBtn=button(bar,c.tastingPending?'補填評價':'品飲評價',c.tastingPending?'Add tasting':'Tasting',()=>editCupTasting(c));if(c.tastingPending)editBtn.classList.add('ws-pending-edit');button(bar,'改參數','Params',()=>editCupParams(c));button(bar,'產生分享卡','Share card',()=>openShare(c));button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});entry.append(bar);});pairs.sort((a,b)=>{const ta=Date.parse(a.c.date),tb=Date.parse(b.c.date),va=Number.isFinite(ta)?ta:0,vb=Number.isFinite(tb)?tb:0;if(va!==vb)return logSortDesc?vb-va:va-vb;return logSortDesc?a.i-b.i:b.i-a.i;});entriesEl.replaceChildren(...pairs.map(x=>x.entry));};
 $('search').oninput=()=>logs();
 const oldSaveCup=$('saveCup').onclick;$('saveCup').onclick=function(e){const n=db.cups.length;oldSaveCup.call(this,e);if(db.cups.length>n){for(const k of S)$(k).value='';if(window.CoffeeTastingUI)window.CoffeeTastingUI.resetSheet();showSub('records');go('history');openShare(db.cups[0]);}};
 window.CoffeeSavePendingCup=function(){const n=db.cups.length;['taste','next','yieldMass','tds',...S].forEach(k=>{if($(k))$(k).value='';});if($('strength'))$('strength').value='剛好';if($('rating'))$('rating').value='3';oldSaveCup.call($('saveCup'));if(db.cups.length>n){db.cups[0].tastingPending=true;save();for(const k of S)$(k).value='';if(window.CoffeeTastingUI)window.CoffeeTastingUI.resetSheet();logs();msg(L('已存下沖煮紀錄，喝完可至日記補評','Saved brew log. Add tasting notes in Journal anytime.'));}};
