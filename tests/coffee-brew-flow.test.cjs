@@ -65,4 +65,20 @@ test('finish early does not synthesize unseen timer transitions',()=>{const b=bo
 test('repeated module evaluation does not duplicate flow or loader',()=>{const b=boot(),before=b.doc.head.children.length;vm.runInContext(source,b.ctx);assert.equal(b.doc.head.children.length,before);});
 test('shared model delegates advance and tick when already loaded',()=>{let calls=0;const shared={isManual:F.isPost,isPour:F.isPour,advance(...a){calls++;return F.advance(...a);},tick(...a){calls++;return F.tick(...a);}};const b=boot(additions(),shared);b.start();b.at(10000);b.doc.ids.flowNext.onclick();assert.ok(calls>=3);assert.equal(b.ctx.run.guideCursor.i,2);});
 test('nextHint shows step water and cumulative target for upcoming pour steps in zh and en',()=>{const steps=[s('悶蒸注水',30,45),s('繞圈注水',35,105),s('滴濾／等待完成',40)];const b=boot(steps);b.start();assert.match(b.doc.ids.flowBrewing.textContent,/下一步：繞圈注水 · \+105 g（至 150 g）· 35 秒/);b.doc.documentElement.lang='en';b.ctx.render();assert.match(b.doc.ids.flowBrewing.textContent,/Next: Circle pour · \+105 g \(to 150 g\) · 35 s/);b.at(30000);assert.match(b.doc.ids.flowBrewing.textContent,/Next: Drawdown \/ finish · 40 s/);});
+test('final timed step chimes once, shows overtime target-finish rescue, and supports auto-finish toggle',()=>{
+ const steps=[s('悶蒸注水',10,40),s('滴濾／等待完成',20)];
+ const b=boot(steps);b.start();
+ b.at(10000);const beepsAfterStep1=b.ctx.beeps;
+ b.at(30000);assert.equal(b.ctx.beeps,beepsAfterStep1+1,'chimes when final timed step hits target');
+ assert.equal(b.ctx.done,false,'does not auto-finish when toggle is off');
+ assert.equal(b.doc.ids.flowFinishTarget.hidden,true,'rescue button stays hidden before +15s overtime');
+ b.at(45000);assert.equal(b.ctx.beeps,beepsAfterStep1+1,'chime does not repeat on subsequent ticks');
+ assert.equal(b.doc.ids.flowFinishTarget.hidden,false,'rescue button appears at +15s overtime');
+ b.doc.ids.flowFinishTarget.onclick();
+ assert.equal(b.ctx.done,true);assert.equal(b.ctx.ms,30000,'rescue button finishes with exact target time');
+ const b2=boot(steps);b2.doc.ids.flowAutoFinish.checked=true;b2.start();
+ b2.at(10000);b2.at(30000);
+ assert.equal(b2.ctx.done,true,'auto-finishes when toggle is enabled');
+ assert.equal(b2.ctx.ms,30000,'auto-finish records exact target time');
+});
 console.log(JSON.stringify({passed,failed:0}));

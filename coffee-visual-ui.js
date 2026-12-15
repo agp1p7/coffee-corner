@@ -1479,6 +1479,32 @@
       transform: scale(0.97);
       border-color: var(--danger) !important;
     }
+    .flow-autofinish-label {
+      display: flex !important;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      color: var(--ink) !important;
+      font-size: 13.5px !important;
+    }
+    @keyframes cvCompletePulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-border); }
+      50% { box-shadow: 0 0 0 8px var(--accent-soft); }
+    }
+    html body #flowNext.is-complete-due {
+      animation: cvCompletePulse 1.5s ease-in-out infinite;
+    }
+    html body #flowFinishTarget {
+      width: 100% !important;
+      min-height: 44px !important;
+      margin: 6px 0 4px !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      background: var(--accent-soft) !important;
+      border: 1px solid var(--accent-border) !important;
+      color: var(--accent) !important;
+    }
     .cv-step-badge {
       display: inline-flex;
       align-items: center;
