@@ -146,15 +146,15 @@ const typeTabs=E('div');typeTabs.className='equip-type-tabs';
 const notice=E('div');notice.className='equip-notice';
 const ownedSec=E('section');ownedSec.className='equip-section';const ownedHead=E('div');ownedHead.className='equip-sec-head';const ownedTitle=E('h3');const clearReviewBtn=button(ownedHead,'一鍵確認舊資料','Confirm all',()=>{const r=read();for(const item of ensure().items)if(item.review)item.review=false;const ok=save();sync(r);renderDialog();if(ok)msg(L('已清除全部待確認標記','Cleared all review tags'));});clearReviewBtn.hidden=true;ownedHead.prepend(ownedTitle);const list=E('div');list.className='equip-owned-list';ownedSec.append(ownedHead,list);
 const presetPanel=E('section');presetPanel.id='coffeeEquipmentPresets';presetPanel.className='equip-presets';
-const presetHead=E('div');presetHead.className='equip-preset-head';const presetTitle=E('h3');const presetSearch=E('input');presetSearch.type='search';presetSearch.className='equip-preset-search';presetSearch.setAttribute('aria-label','Search equipment');
-presetHead.append(presetTitle,presetSearch);
+const presetHead=E('div');presetHead.className='equip-preset-head';const presetTitle=E('h3');const presetSearch=E('input');presetSearch.type='search';presetSearch.className='equip-preset-search';presetSearch.setAttribute('aria-label','Search equipment');const presetBrands=E('div');presetBrands.className='equip-brand-pills';
+presetHead.append(presetTitle,presetSearch,presetBrands);
 const presetGrid=E('div');presetGrid.className='equip-preset-grid';
 presetPanel.append(presetHead,presetGrid);
 const customBar=E('div');customBar.className='equip-custom-bar';
 const addCustomBtn=button(customBar,'＋ 找不到型號？手動新增自訂器材','＋ Not listed? Add custom gear',()=>{form.hidden=!form.hidden;if(!form.hidden)openForm(null,presetType,target);});
 const form=E('form');form.className='equipment-edit';form.hidden=true;
 dialog.append(headRow,typeTabs,notice,ownedSec,presetPanel,customBar,form);document.body.append(dialog);
-let presetType='dripper',presetQuery='';
+let presetType='dripper',presetQuery='',presetBrand='all';
 presetSearch.oninput=()=>{presetQuery=presetSearch.value.trim().toLowerCase();renderPresets();};
 function syncGrinderCalibration(item){
  if(!item||item.type!=='grinder'||!item.primary)return;
@@ -211,7 +211,7 @@ function renderTypeTabs(){
  typeTabs.replaceChildren();
  for(const [t,zh,enLbl] of [['dripper',`濾杯／器具 (${ownedD})`,`Drippers (${ownedD})`],['grinder',`磨豆機 (${ownedG})`,`Grinders (${ownedG})`]]){
   const tab=E('button',L(zh,enLbl));tab.type='button';tab.className='equip-tab-btn';tab.setAttribute('aria-pressed',String(presetType===t));
-  tab.onclick=()=>{presetType=t;presetSearch.value='';presetQuery='';form.hidden=true;renderDialog();};
+  tab.onclick=()=>{presetType=t;presetSearch.value='';presetQuery='';presetBrand='all';form.hidden=true;renderDialog();};
   typeTabs.append(tab);
  }
 }
@@ -219,13 +219,28 @@ function renderPresets(){
  const items=ensure().items;
  const pool=COMMON_PRESETS.filter(x=>x.type===presetType);
  presetTitle.textContent=presetType==='dripper'?L(`快速勾選常見濾杯（共 ${pool.length} 款）`,`Quick-pick drippers (${pool.length})`):L(`快速勾選常見磨豆機（共 ${pool.length} 款）`,`Quick-pick grinders (${pool.length})`);
- presetSearch.placeholder=presetType==='dripper'?L('🔍 搜尋濾杯，例如 V60、Deep 27、星芒、Switch…','🔍 Search drippers (V60, Switch, OREA…)'):L('🔍 搜尋磨豆機，例如 C5、1Z、小飛馬、小飛鷹…','🔍 Search grinders (C5, 1Zpresso, Ode…)');
- const filtered=presetQuery?pool.filter(p=>[p.name,p.brand,p.model,p.shape,p.material].join(' ').toLowerCase().includes(presetQuery)):pool;
+ presetSearch.placeholder=presetType==='dripper'?L('搜尋濾杯，例如 V60、Deep 27、星芒、Switch…','Search drippers (V60, Switch, OREA…)'):L('搜尋磨豆機，例如 C5、1Z、小飛馬、小飛鷹…','Search grinders (C5, 1Zpresso, Ode…)');
+ const brandCounts=new Map();
+ for(const p of pool){const b=(p.brand||'其他').trim()||'其他';brandCounts.set(b,(brandCounts.get(b)||0)+1);}
+ const majorBrands=[...brandCounts.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).map(([b])=>b);
+ const hasOther=pool.some(p=>!majorBrands.includes((p.brand||'其他').trim()||'其他'));
+ if(presetBrand!=='all'&&presetBrand!=='__other__'&&!majorBrands.includes(presetBrand))presetBrand='all';
+ presetBrands.replaceChildren();
+ const brandChoices=[['all',L('全部','All'),pool.length],...majorBrands.map(b=>[b,b,brandCounts.get(b)]),...(hasOther?[['__other__',L('其他品牌','Other'),pool.filter(p=>!majorBrands.includes((p.brand||'其他').trim()||'其他')).length]]:[])];
+ for(const [id,lbl,cnt] of brandChoices){
+  const pill=E('button',`${lbl} (${cnt})`);pill.type='button';pill.className='equip-brand-pill';pill.setAttribute('aria-pressed',String(presetBrand===id));
+  pill.onclick=()=>{presetBrand=id;renderPresets();};
+  presetBrands.append(pill);
+ }
+ let filtered=pool;
+ if(presetBrand==='__other__')filtered=filtered.filter(p=>!majorBrands.includes((p.brand||'其他').trim()||'其他'));
+ else if(presetBrand!=='all')filtered=filtered.filter(p=>((p.brand||'其他').trim()||'其他')===presetBrand);
+ if(presetQuery)filtered=filtered.filter(p=>[p.name,p.brand,p.model,p.shape,p.material].join(' ').toLowerCase().includes(presetQuery));
  presetGrid.replaceChildren();
  if(!filtered.length){
   const empty=E('p',L('找不到符合的常見型號，可點下方「手動新增自訂器材」。','No matching preset. Tap "Add custom gear" below.'));empty.className='hint';empty.style.margin='4px 0';presetGrid.append(empty);return;
  }
- for(const p of filtered){
+ const appendCard=p=>{
   const exists=items.some(y=>y.type===p.type&&y.name.trim().toLowerCase()===p.name.toLowerCase());
   const btn=E('button');btn.type='button';btn.className='equip-preset-btn';btn.setAttribute('aria-pressed',String(exists));
   const sub=p.type==='dripper'?fixed(p.shape,'shape')+' · '+fixed(p.material,'material'):p.unit;
@@ -233,6 +248,26 @@ function renderPresets(){
   btn.append(top,bot);
   btn.onclick=()=>togglePresetItem(p);
   presetGrid.append(btn);
+ };
+ if(presetBrand==='all'&&!presetQuery){
+  const grouped=new Map();
+  for(const b of majorBrands)grouped.set(b,[]);
+  if(hasOther)grouped.set('__other__',[]);
+  for(const p of filtered){
+   const b=(p.brand||'其他').trim()||'其他';
+   const key=majorBrands.includes(b)?b:'__other__';
+   if(!grouped.has(key))grouped.set(key,[]);
+   grouped.get(key).push(p);
+  }
+  for(const [k,list] of grouped){
+   if(!list.length)continue;
+   const h=E('div',k==='__other__'?L('其他品牌','Other brands'):k);
+   h.className='equip-brand-group-title';
+   presetGrid.append(h);
+   for(const p of list)appendCard(p);
+  }
+ }else{
+  for(const p of filtered)appendCard(p);
  }
 }
 const controls={};function input(k,a,b,type='text'){const x=E('input');x.type=type;x.id='equipment-form-'+k;x.maxLength=160;controls[k]=x;label(form,a,b,x);return x;}function select(k,a,b,values){const x=E('select');x.id='equipment-form-'+k;for(const [v,z,e] of values){const o=E('option',z);o.value=v;labels.push([o,z,e]);x.append(o);}controls[k]=x;return label(form,a,b,x);}
@@ -269,7 +304,7 @@ function openForm(x=null,type='dripper',pick=null){if(run&&pick){msg(L('請先�
 form.onsubmit=event=>{event.preventDefault();if(!form.reportValidity())return;const c=ensure(),previous=c.items.find(x=>x.id===editingId),x={id:previous?previous.id:id(),active:previous?previous.active:true,review:false,primary:previous?!!previous.primary:!c.items.some(y=>y.type===controls.type.value&&y.primary)};for(const k of Object.keys(controls))x[k]=controls[k].value.trim();if(x.type==='grinder'){x.shape='';x.material='';}else x.unit='';if(!itemOK(x)||!x.name.trim()){msg(L('請確認器材資料','Check equipment data'));return;}if(c.items.some(y=>y.id!==x.id&&y.type===x.type&&y.name.trim().toLowerCase()===x.name.toLowerCase())){msg(L('同類器材名稱已存在，請使用不同暱稱。','That name already exists in this category. Use a different nickname.'));return;}if(!previous&&c.items.length>=1000){msg(L('器材已達上限','Equipment limit reached'));return;}const r=read();if(previous)c.items[c.items.indexOf(previous)]=x;else c.items.push(x);const ok=save();sync(r);if(x.primary)syncGrinderCalibration(x);if(!run&&target){picker[target].value=x.id;picker[target].onchange();}form.hidden=true;renderDialog();notice.textContent=ok?L('器材已儲存','Equipment saved'):L('器材僅暫存於記憶體，請匯出JSON備份。','Equipment is only in memory; export a JSON backup.');};
 function localize(refresh=true){for(const group of [labels,buttons])for(let i=group.length-1;i>=0;i--)if(!group[i][0].isConnected)group.splice(i,1);for(const [x,a,b]of [...labels,...buttons])x.textContent=L(a,b);syncDescription();if(refresh&&dialog.open){renderTypeTabs();renderList();renderPresets();}}
 let lastLanguage=document.documentElement.lang;const languageObserver=new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==lastLanguage){lastLanguage=next;const r=read();options('dripper',r);options('grinder',r);localize();}});languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-const style=E('style');style.textContent='.equipment-line{display:flex;gap:8px}.equipment-field{min-width:0}#coffeeEquipmentDialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto}#coffeeEquipmentDialog input,#coffeeEquipmentDialog select{width:100%}.equip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--rule,rgba(245,222,195,.16));margin-bottom:12px}.equip-head h2{margin:0!important}.equip-head button{margin:0!important;min-height:36px!important;padding:4px 12px!important;font-size:13px!important}.equip-type-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.equip-tab-btn{margin:0!important;min-height:42px!important;font-size:14px!important;font-weight:600!important;background:var(--surface,transparent)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.22))!important;color:var(--ink-2,#b5a899)!important}.equip-tab-btn[aria-pressed="true"]{background:var(--ink,#f5efe6)!important;color:var(--bg,#111)!important;border-color:var(--ink,#f5efe6)!important}.equip-notice{font-size:13px;color:var(--accent,#d98a4e);margin-bottom:8px;min-height:0}.equip-section{margin-bottom:14px}.equip-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.equip-sec-head h3,.equip-preset-head h3{margin:0!important;font-size:14px!important;color:var(--ink-2,#b5a899)!important}.equip-owned-list{display:grid;gap:8px}.equip-owned-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:6px;background:var(--bg,#161311);border:1px solid var(--rule,rgba(245,222,195,.16))}.equip-owned-row.is-primary{border-color:var(--accent-border,rgba(217,138,78,.5));background:var(--accent-soft,rgba(217,138,78,.1))}.equip-owned-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.equip-owned-info strong{font-size:14px;color:var(--ink,#f5efe6)}.equip-owned-info span{font-size:12px;color:var(--ink-2,#b5a899)}.equip-owned-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.equip-owned-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12px!important}.equip-star-btn[aria-pressed="true"]{background:var(--accent,#d98a4e)!important;border-color:var(--accent,#d98a4e)!important;color:var(--accent-ink,#111)!important;font-weight:700!important}.equip-empty{margin:4px 0!important;font-size:13px!important}.equip-presets{margin:10px 0 12px;padding:12px;border-radius:6px;border:1px solid var(--rule,rgba(245,222,195,.16));background:var(--surface,rgba(245,222,195,.04))}.equip-preset-head{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.equip-preset-search{min-height:38px!important;font-size:13.5px!important}.equip-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:320px;overflow:auto;padding-right:2px}.equip-preset-btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin:0!important;padding:8px 10px!important;min-height:48px!important;border-radius:6px!important;background:var(--bg,#161311)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.18))!important;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),border-color 150ms ease,background-color 150ms ease}.equip-preset-btn strong{font-size:13px;color:var(--ink,#f5efe6)}.equip-preset-btn span{font-size:11px;color:var(--ink-2,#b5a899)}.equip-preset-btn[aria-pressed="true"]{border-color:var(--accent,#d98a4e)!important;background:var(--accent-soft,rgba(217,138,78,.14))!important}.equip-preset-btn[aria-pressed="true"] strong{color:var(--accent,#d98a4e)}.equip-custom-bar{margin:8px 0}.equip-custom-bar button{width:100%;margin:0!important}.equipment-edit{display:grid;gap:12px;margin:14px 0 6px;padding:12px;border-radius:6px;border:1px solid var(--rule-strong,rgba(245,222,195,.2));background:var(--surface,transparent)}#coffeeEquipmentManager{margin:12px 0}.equipment-confirm{flex:1 0 100%;margin-top:8px;padding:10px 12px;border-radius:6px;border:1px solid var(--accent-border,rgba(226,168,99,.38));background:var(--accent-soft,rgba(226,168,99,.08))}.equipment-confirm p{margin:0 0 8px;font-size:13.5px}';document.head.append(style);
+const style=E('style');style.textContent='.equipment-line{display:flex;gap:8px}.equipment-field{min-width:0}#coffeeEquipmentDialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto}#coffeeEquipmentDialog input,#coffeeEquipmentDialog select{width:100%}.equip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--rule,rgba(245,222,195,.16));margin-bottom:12px}.equip-head h2{margin:0!important}.equip-head button{margin:0!important;min-height:36px!important;padding:4px 12px!important;font-size:13px!important}.equip-type-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.equip-tab-btn{margin:0!important;min-height:42px!important;font-size:14px!important;font-weight:600!important;background:var(--surface,transparent)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.22))!important;color:var(--ink-2,#b5a899)!important}.equip-tab-btn[aria-pressed="true"]{background:var(--ink,#f5efe6)!important;color:var(--bg,#111)!important;border-color:var(--ink,#f5efe6)!important}.equip-notice{font-size:13px;color:var(--accent,#d98a4e);margin-bottom:8px;min-height:0}.equip-section{margin-bottom:14px}.equip-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.equip-sec-head h3,.equip-preset-head h3{margin:0!important;font-size:14px!important;color:var(--ink-2,#b5a899)!important}.equip-owned-list{display:grid;gap:8px}.equip-owned-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:6px;background:var(--bg,#161311);border:1px solid var(--rule,rgba(245,222,195,.16))}.equip-owned-row.is-primary{border-color:var(--accent-border,rgba(217,138,78,.5));background:var(--accent-soft,rgba(217,138,78,.1))}.equip-owned-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.equip-owned-info strong{font-size:14px;color:var(--ink,#f5efe6)}.equip-owned-info span{font-size:12px;color:var(--ink-2,#b5a899)}.equip-owned-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.equip-owned-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12px!important}.equip-star-btn[aria-pressed="true"]{background:var(--accent,#d98a4e)!important;border-color:var(--accent,#d98a4e)!important;color:var(--accent-ink,#111)!important;font-weight:700!important}.equip-empty{margin:4px 0!important;font-size:13px!important}.equip-presets{margin:10px 0 12px;padding:12px;border-radius:6px;border:1px solid var(--rule,rgba(245,222,195,.16));background:var(--surface,rgba(245,222,195,.04))}.equip-preset-head{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.equip-brand-pills{display:flex;flex-wrap:wrap;gap:6px}.equip-brand-pill{margin:0!important;min-height:30px!important;padding:3px 10px!important;font-size:12px!important;border-radius:999px!important;background:var(--bg,#161311)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.2))!important;color:var(--ink-2,#b5a899)!important}.equip-brand-pill[aria-pressed="true"]{background:var(--accent-soft,rgba(217,138,78,.14))!important;border-color:var(--accent,#d98a4e)!important;color:var(--accent,#d98a4e)!important;font-weight:600!important}.equip-brand-group-title{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-2,#b5a899);padding:8px 2px 2px;border-bottom:1px solid var(--rule,rgba(245,222,195,.12))}.equip-brand-group-title:first-child{padding-top:0}.equip-preset-search{min-height:38px!important;font-size:13.5px!important}.equip-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:320px;overflow:auto;padding-right:2px}.equip-preset-btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin:0!important;padding:8px 10px!important;min-height:48px!important;border-radius:6px!important;background:var(--bg,#161311)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.18))!important;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),border-color 150ms ease,background-color 150ms ease}.equip-preset-btn strong{font-size:13px;color:var(--ink,#f5efe6)}.equip-preset-btn span{font-size:11px;color:var(--ink-2,#b5a899)}.equip-preset-btn[aria-pressed="true"]{border-color:var(--accent,#d98a4e)!important;background:var(--accent-soft,rgba(217,138,78,.14))!important}.equip-preset-btn[aria-pressed="true"] strong{color:var(--accent,#d98a4e)}.equip-custom-bar{margin:8px 0}.equip-custom-bar button{width:100%;margin:0!important}.equipment-edit{display:grid;gap:12px;margin:14px 0 6px;padding:12px;border-radius:6px;border:1px solid var(--rule-strong,rgba(245,222,195,.2));background:var(--surface,transparent)}#coffeeEquipmentManager{margin:12px 0}.equipment-confirm{flex:1 0 100%;margin-top:8px;padding:10px 12px;border-radius:6px;border:1px solid var(--accent-border,rgba(226,168,99,.38));background:var(--accent-soft,rgba(226,168,99,.08))}.equipment-confirm p{margin:0 0 8px;font-size:13.5px}';document.head.append(style);
 const r=db.recipes.find(x=>x.id===selected)||db.recipes[0];sync(r);localize(false);
 if(typeof window!=='undefined'){if(typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>syncDescription());window.CoffeeEquipment={openManager:()=>manage.click(),openPresets:(type='dripper')=>{presetType=type==='grinder'?'grinder':'dripper';presetSearch.value='';presetQuery='';form.hidden=true;renderDialog();if(!dialog.open)dialog.showModal();}};}
 })();

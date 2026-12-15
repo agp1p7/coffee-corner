@@ -842,6 +842,16 @@
       color: var(--accent) !important;
       background: var(--accent-soft) !important;
     }
+    html body button.cv-hair-btn svg {
+      width: 14px !important;
+      height: 14px !important;
+      flex-shrink: 0;
+      display: block;
+    }
+    html body #cvStudioFavBtn {
+      min-width: 34px !important;
+      padding: 5px 8px !important;
+    }
 
     /* Acaia 電子秤風格數據條 */
     .cv-acaia-strip {

@@ -436,7 +436,8 @@ if(tasteTextarea)tasteTextarea.addEventListener('input',()=>{if(sheetOpen)render
 if(nextInput)nextInput.addEventListener('input',()=>{if(sheetOpen)renderNextChips();});
 
 new MutationObserver(refreshView).observe(review,{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(()=>{if(!review.hidden)refreshView();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+let lastTastingLang=document.documentElement.lang;
+new MutationObserver(()=>{const cur=document.documentElement.lang;if(cur===lastTastingLang)return;lastTastingLang=cur;if(!review.hidden)refreshView();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
 function mountTastingControls(opts){
   const {container,ratingEl,strengthEl,axisEls,tasteEl,nextEl,getRecipe}=opts||{};

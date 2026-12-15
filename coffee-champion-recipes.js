@@ -4449,14 +4449,24 @@
   }
 
   const DRIPPERS = [
-    { id: 'all', zh: '全部器具', en: 'All brewers', match: () => true },
-    { id: 'mine', zh: '★ 只看我的器具', en: '★ My brewers only', match: matchMyDrippers },
-    { id: 'v60', zh: '錐形 (V60 / NEO / ORIGAMI / Deep 27)', en: 'Conical (V60 / NEO / ORIGAMI)', match: c => /v60|origami|deep 27|flower|星芒|ct62|mugen|chemex/i.test(c.dripper) },
-    { id: 'flat', zh: '平底 (OREA / Kalita / April / B75)', en: 'Flat-Bottom (OREA / Kalita / B75)', match: c => /orea|kalita|april|solo|b75|stagg/i.test(c.dripper) },
-    { id: 'switch', zh: 'Switch / 聰明 / 法壓壺', en: 'Switch / Clever / French Press', match: c => c.method === '浸泡式' },
-    { id: 'classic', zh: 'KONO / 法蘭絨 / 梯形', en: 'KONO / Nel / Trapezoid', match: c => /kono|nel|法蘭絨|melitta/i.test(c.dripper) || c.shape === '梯形' },
-    { id: 'aeropress', zh: '愛樂壓 AeroPress', en: 'AeroPress', match: c => c.method === '愛樂壓' },
-    { id: 'phin', zh: '越式 Phin', en: 'Phin', match: c => c.method === '越南滴濾壺' }
+    { id: 'all', group: 'top', zh: '全部器具', en: 'All brewers', match: () => true },
+    { id: 'mine', group: 'top', zh: '★ 只看我的器具', en: '★ My brewers only', match: matchMyDrippers },
+    { id: 'brand-hario', group: 'brand', zh: 'HARIO（V60 / NEO / Switch / Mugen）', en: 'HARIO (V60 / NEO / Switch / Mugen)', match: c => /hario|v60|switch|mugen|neo/i.test(c.dripper) },
+    { id: 'brand-cafec', group: 'brand', zh: 'CAFEC（花瓣 / Deep 27）', en: 'CAFEC (Flower / Deep 27)', match: c => /cafec|flower|deep 27/i.test(c.dripper) },
+    { id: 'brand-kalita', group: 'brand', zh: 'Kalita（Wave 155 / 185）', en: 'Kalita (Wave 155 / 185)', match: c => /kalita/i.test(c.dripper) },
+    { id: 'brand-origami', group: 'brand', zh: 'ORIGAMI 摺紙濾杯', en: 'ORIGAMI Dripper', match: c => /origami/i.test(c.dripper) },
+    { id: 'brand-orea', group: 'brand', zh: 'OREA', en: 'OREA', match: c => /orea/i.test(c.dripper) },
+    { id: 'brand-april', group: 'brand', zh: 'April', en: 'April', match: c => /april/i.test(c.dripper) },
+    { id: 'brand-timemore', group: 'brand', zh: 'TIMEMORE 泰摩（B75 / 冰瞳）', en: 'TIMEMORE (B75 / Crystal Eye)', match: c => /timemore|b75/i.test(c.dripper) },
+    { id: 'brand-kono', group: 'brand', zh: 'KONO 名門濾杯', en: 'KONO', match: c => /kono/i.test(c.dripper) },
+    { id: 'brand-aeropress', group: 'brand', zh: 'AeroPress 愛樂壓', en: 'AeroPress', match: c => c.method === '愛樂壓' || /aeropress/i.test(c.dripper) },
+    { id: 'brand-other', group: 'brand', zh: '其他品牌（Clever / Chemex / 法壓 / Phin）', en: 'Other (Clever / Chemex / Press / Phin)', match: c => /clever|chemex|melitta|nel|法蘭絨|法壓|french press|phin|stagg|fellow|solo|星芒|ct62/i.test(c.dripper) || c.method === '越南滴濾壺' },
+    { id: 'v60', group: 'style', zh: '錐形濾杯（通用）', en: 'Conical (all)', match: c => /v60|origami|deep 27|flower|星芒|ct62|mugen|chemex/i.test(c.dripper) || c.shape === '錐形' },
+    { id: 'flat', group: 'style', zh: '平底濾杯（通用）', en: 'Flat-Bottom (all)', match: c => /orea|kalita|april|solo|b75|stagg/i.test(c.dripper) || c.shape === '平底' },
+    { id: 'switch', group: 'style', zh: '浸泡／閥門式', en: 'Immersion / Valve', match: c => c.method === '浸泡式' },
+    { id: 'classic', group: 'style', zh: '梯形／法蘭絨', en: 'Trapezoid / Nel', match: c => /kono|nel|法蘭絨|melitta/i.test(c.dripper) || c.shape === '梯形' },
+    { id: 'aeropress', group: 'style', zh: '愛樂壓', en: 'AeroPress', match: c => c.method === '愛樂壓' },
+    { id: 'phin', group: 'style', zh: '越式滴濾壺 Phin', en: 'Phin', match: c => c.method === '越南滴濾壺' }
   ];
 
   function grinderGuideLine(tpl, en, compact) {
@@ -4949,15 +4959,25 @@
     dripperSel.setAttribute('aria-label', en ? 'Filter by brewer' : '依器具篩選配方');
     const hasOwnedDrippers = ownedDrippers().length > 0;
     if (activeDripper === 'mine' && !hasOwnedDrippers) activeDripper = 'all';
-    for (const d of DRIPPERS) {
-      if (d.id === 'mine' && !hasOwnedDrippers) continue;
+    const addDripperOpt = (parent, d, prefix) => {
+      if (d.id === 'mine' && !hasOwnedDrippers) return;
       const cnt = CHAMPIONS.filter(c => d.match(c)).length;
+      if (d.group !== 'top' && cnt === 0) return;
       const opt = document.createElement('option');
       opt.value = d.id;
-      opt.textContent = (en ? 'Brewer: ' : '器具：') + (en ? d.en : d.zh) + ` (${cnt})`;
+      opt.textContent = (prefix ? (en ? 'Brewer: ' : '器具：') : '') + (en ? d.en : d.zh) + ` (${cnt})`;
       if (d.id === activeDripper) opt.selected = true;
-      dripperSel.append(opt);
-    }
+      parent.append(opt);
+    };
+    for (const d of DRIPPERS.filter(x => x.group === 'top')) addDripperOpt(dripperSel, d, true);
+    const brandGroup = document.createElement('optgroup');
+    brandGroup.label = en ? 'By brand' : '依濾杯品牌';
+    for (const d of DRIPPERS.filter(x => x.group === 'brand')) addDripperOpt(brandGroup, d, false);
+    if (brandGroup.children.length) dripperSel.append(brandGroup);
+    const styleGroup = document.createElement('optgroup');
+    styleGroup.label = en ? 'By brew style' : '依沖煮類型';
+    for (const d of DRIPPERS.filter(x => x.group === 'style')) addDripperOpt(styleGroup, d, false);
+    if (styleGroup.children.length) dripperSel.append(styleGroup);
     dripperSel.onchange = () => {
       activeDripper = dripperSel.value;
       renderCardsGrid();
