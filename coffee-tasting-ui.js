@@ -438,10 +438,180 @@ if(nextInput)nextInput.addEventListener('input',()=>{if(sheetOpen)renderNextChip
 new MutationObserver(refreshView).observe(review,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{if(!review.hidden)refreshView();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
+function mountTastingControls(opts){
+  const {container,ratingEl,strengthEl,axisEls,tasteEl,nextEl,getRecipe}=opts||{};
+  if(!container)return {sync:()=>{}};
+
+  const wrap=own(E('div'));
+  wrap.className='cv-tasting-modal-block';
+
+  // Hide raw selects & axis number inputs (kept synced in DOM for form submit)
+  if(ratingEl&&ratingEl.closest('label'))ratingEl.closest('label').hidden=true;
+  if(strengthEl&&strengthEl.closest('label'))strengthEl.closest('label').hidden=true;
+  if(axisEls){
+    for(const ax of AXIS_OPTS){
+      const el=axisEls[ax.id];
+      if(el&&el.closest('label'))el.closest('label').hidden=true;
+    }
+  }
+
+  // 1. Stars
+  const rBlock=E('div');rBlock.className='cv-tasting-block';
+  const rHead=E('div');rHead.className='cv-tasting-label-row';
+  const rLbl=E('span',L('整體喜歡程度','Overall enjoyment'));rLbl.className='cv-tasting-label';
+  const rHint=E('span');rHint.className='cv-tasting-value-hint';
+  rHead.append(rLbl,rHint);
+  const sRow=E('div');sRow.className='cv-stars-row';sRow.setAttribute('role','group');
+  const sBtns=[];
+  for(let n=1;n<=5;n++){
+    const b=E('button','★');
+    b.type='button';b.className='cv-star-btn';b.dataset.value=String(n);b.setAttribute('aria-label',String(n));
+    b.onclick=()=>{if(ratingEl)ratingEl.value=String(n);sync();};
+    sBtns.push(b);sRow.append(b);
+  }
+  rBlock.append(rHead,sRow);
+
+  // 2. Strength segmented control
+  const stBlock=E('div');stBlock.className='cv-tasting-block';
+  const stLbl=E('span',L('濃淡感受','Strength'));stLbl.className='cv-tasting-label';
+  const stGrp=E('div');stGrp.className='cv-seg-group';stGrp.setAttribute('role','group');
+  const stBtns=STRENGTH_OPTS.map(opt=>{
+    const b=E('button',L(opt.zh,opt.en));
+    b.type='button';b.className='cv-seg-btn';b.dataset.value=opt.val;
+    b.onclick=()=>{if(strengthEl)strengthEl.value=opt.val;sync();};
+    stGrp.append(b);
+    return {opt,btn:b};
+  });
+  stBlock.append(stLbl,stGrp);
+
+  // 3. Taste profile 4 axes
+  const axBlock=E('div');axBlock.className='cv-tasting-block';
+  const axHead=E('div');axHead.className='cv-tasting-label-row';
+  const axTitle=E('span',L('風味結構','Taste profile'));axTitle.className='cv-tasting-label';
+  const axSub=E('span',L('選填，再點一次可取消','Optional, tap again to clear'));axSub.className='cv-tasting-sub-hint';
+  axHead.append(axTitle,axSub);
+  const axGrid=E('div');axGrid.className='cv-axis-grid';
+  const axCtrls=AXIS_OPTS.map(ax=>{
+    const row=E('div');row.className='cv-axis-row';
+    const nameEl=E('span',L(ax.zh,ax.en));nameEl.className='cv-axis-name';
+    const pips=E('div');pips.className='cv-axis-pips';pips.setAttribute('role','group');
+    const btns=[];
+    for(let v=1;v<=5;v++){
+      const b=E('button',String(v));
+      b.type='button';b.className='cv-axis-pip';b.dataset.value=String(v);
+      b.onclick=()=>{
+        const inp=axisEls&&axisEls[ax.id];
+        if(!inp)return;
+        inp.value=(inp.value.trim()===String(v))?'':String(v);
+        sync();
+      };
+      btns.push(b);pips.append(b);
+    }
+    row.append(nameEl,pips);axGrid.append(row);
+    return {ax,btns};
+  });
+  axBlock.append(axHead,axGrid);
+
+  wrap.append(rBlock,stBlock,axBlock);
+  container.append(wrap);
+
+  // 4. Flavor chips right above tasteEl
+  const fWrap=own(E('div'));fWrap.className='cv-chips-block';
+  const fLbl=E('span',L('點選風味詞（可多選）','Quick flavor notes'));fLbl.className='cv-chips-label';
+  const fList=E('div');fList.className='cv-chips-list';
+  fWrap.append(fLbl,fList);
+  const tasteLbl=tasteEl?tasteEl.closest('label'):null;
+  if(tasteLbl&&tasteLbl.parentElement)tasteLbl.parentElement.insertBefore(fWrap,tasteLbl);
+
+  // 5. Next-change chips right below nextEl
+  const nWrap=own(E('div'));nWrap.className='cv-chips-block';
+  const nLbl=E('span',L('常見微調方向','Quick next adjustments'));nLbl.className='cv-chips-label';
+  const nList=E('div');nList.className='cv-chips-list';
+  nWrap.append(nLbl,nList);
+  const nextLbl=nextEl?nextEl.closest('label'):null;
+  if(nextLbl&&nextLbl.parentElement)nextLbl.after(nWrap);
+
+  function drawFlavor(){
+    fList.replaceChildren();
+    const rec=typeof getRecipe==='function'?getRecipe():null;
+    const beanNotes=parseBeanFlavors(rec);
+    const current=tasteEl?tasteEl.value:'';
+    const seen=new Set();
+    beanNotes.forEach(note=>{
+      seen.add(note);
+      const b=E('button',note);
+      b.type='button';b.className='cv-chip cv-chip-bean';
+      const active=current.includes(note);
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
+      b.onclick=()=>{toggleTokenInField(tasteEl,note);drawFlavor();};
+      fList.append(b);
+    });
+    FLAVOR_CHIPS.forEach(chip=>{
+      const text=L(chip.zh,chip.en);
+      if(seen.has(text))return;
+      const b=E('button',text);
+      b.type='button';b.className='cv-chip';
+      const active=current.includes(text);
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
+      b.onclick=()=>{toggleTokenInField(tasteEl,text);drawFlavor();};
+      fList.append(b);
+    });
+  }
+
+  function drawNext(){
+    nList.replaceChildren();
+    const stVal=strengthEl?strengthEl.value:'剛好';
+    const current=(nextEl?nextEl.value:'').trim();
+    const ordered=[...NEXT_CHIPS].sort((a,b)=>(a.bias===stVal?0:1)-(b.bias===stVal?0:1));
+    ordered.forEach(chip=>{
+      const text=L(chip.zh,chip.en);
+      const b=E('button',text);
+      b.type='button';b.className='cv-chip';
+      const active=current===text;
+      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
+      b.onclick=()=>{if(nextEl)nextEl.value=active?'':text;drawNext();};
+      nList.append(b);
+    });
+  }
+
+  function sync(){
+    const rv=Number(ratingEl?ratingEl.value:3);
+    sBtns.forEach(b=>{
+      const n=Number(b.dataset.value);
+      b.classList.toggle('is-on',n<=rv);
+      b.setAttribute('aria-pressed',String(n===rv));
+    });
+    rHint.textContent=(document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[rv]||'';
+    const sv=strengthEl?strengthEl.value:'剛好';
+    stBtns.forEach(({opt,btn})=>{
+      const active=opt.val===sv;
+      btn.classList.toggle('is-active',active);
+      btn.setAttribute('aria-pressed',String(active));
+    });
+    axCtrls.forEach(({ax,btns})=>{
+      const v=Number(axisEls&&axisEls[ax.id]?axisEls[ax.id].value:0);
+      btns.forEach(b=>{
+        const n=Number(b.dataset.value);
+        b.classList.toggle('is-selected',v>0&&n===v);
+        b.classList.toggle('is-filled',v>0&&n<=v);
+        b.setAttribute('aria-pressed',String(v>0&&n===v));
+      });
+    });
+    drawFlavor();
+    drawNext();
+  }
+
+  if(tasteEl)tasteEl.addEventListener('input',drawFlavor);
+  if(nextEl)nextEl.addEventListener('input',drawNext);
+  sync();
+  return {sync};
+}
+
 window.CoffeeTastingUI={
   refresh:refreshView,
   openSheet:()=>setSheetOpen(true),
-  resetSheet:()=>{activeRunRef=null;setSheetOpen(false);}
+  resetSheet:()=>{activeRunRef=null;setSheetOpen(false);},
+  mountTastingControls
 };
 refreshView();
 })();

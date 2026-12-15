@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yiyu-coffee-shell-v28';
+const CACHE_NAME = 'yiyu-coffee-shell-v29';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -11,10 +11,10 @@ const PRECACHE_URLS = [
   './coffee-equipment.js?v=15',
   './coffee-brew-flow.js?v=16',
   './coffee-bean-scanner.js?v=4',
-  './coffee-workspace.js?v=30',
-  './coffee-tasting-ui.js?v=1',
+  './coffee-workspace.js?v=31',
+  './coffee-tasting-ui.js?v=2',
   './coffee-champion-recipes.js?v=25',
-  './coffee-visual-ui.js?v=27',
+  './coffee-visual-ui.js?v=28',
   './coffee-onboarding.js?v=3',
   './coffee-pwa.js?v=6',
   './coffee-recipe-share.js?v=5',

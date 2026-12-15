@@ -1850,6 +1850,18 @@
       color: var(--accent) !important;
       font-weight: 600 !important;
     }
+    .cv-edit-cup-meta {
+      margin: -4px 0 14px !important;
+      font-size: 13px !important;
+      color: var(--ink-2) !important;
+      line-height: 1.5 !important;
+    }
+    .cv-tasting-modal-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
     .cv-step-badge {
       display: inline-flex;
       align-items: center;
@@ -4397,7 +4409,8 @@
           for (const b of Array.from(bar.querySelectorAll('button'))) {
             const orig = (b.dataset.cvOrigText || b.textContent || '').trim();
             if (!b.dataset.cvOrigText && orig) b.dataset.cvOrigText = orig;
-            if (/編輯|Edit/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Edit' : '編輯', en ? 'Edit entry' : '編輯紀錄');
+            if (/補填|Add tasting/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Add tasting' : '補填評價', en ? 'Add tasting notes' : '補填品飲評價');
+            else if (/編輯|Edit/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Edit' : '編輯', en ? 'Edit entry' : '編輯紀錄');
             else if (/分享|Share/i.test(orig)) setBtnIcon(b, 'share', en ? 'Share' : '分享', en ? 'Share card' : '產生分享卡');
             else if (/另存|Save as/i.test(orig)) setBtnIcon(b, 'bookmark', en ? 'Save' : '另存', en ? 'Save as recipe' : '另存為配方');
             actionRow.append(b);
@@ -4406,7 +4419,8 @@
         } else {
           for (const b of actionRow.querySelectorAll('button')) {
             const orig = (b.dataset.cvOrigText || '').trim();
-            if (/編輯|Edit/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Edit' : '編輯', en ? 'Edit entry' : '編輯紀錄');
+            if (/補填|Add tasting/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Add tasting' : '補填評價', en ? 'Add tasting notes' : '補填品飲評價');
+            else if (/編輯|Edit/i.test(orig)) setBtnIcon(b, 'edit', en ? 'Edit' : '編輯', en ? 'Edit entry' : '編輯紀錄');
             else if (/分享|Share/i.test(orig)) setBtnIcon(b, 'share', en ? 'Share' : '分享', en ? 'Share card' : '產生分享卡');
             else if (/另存|Save as/i.test(orig)) setBtnIcon(b, 'bookmark', en ? 'Save' : '另存', en ? 'Save as recipe' : '另存為配方');
             else if (b.classList.contains('cv-icon-danger')) setBtnIcon(b, 'trash', '', en ? 'Delete entry' : '刪除紀錄', true);
