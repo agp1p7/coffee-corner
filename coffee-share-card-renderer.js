@@ -110,6 +110,26 @@
       ink2: '#FFF3EC',
       accent: '#FFC0AD',
       glint: '#3B2B26'
+    },
+    current: {
+      bg: '#FFF8F2',
+      surface: '#FFEBD9',
+      border: '#F25C19',
+      rule: '#F7C9A6',
+      ink: '#0F2744',
+      ink2: '#24456E',
+      accent: '#F25C19',
+      glint: '#FFFFFF'
+    },
+    encore: {
+      bg: '#F4F8FF',
+      surface: '#E4EEFF',
+      border: '#1452C8',
+      rule: '#F5C400',
+      ink: '#0D2247',
+      ink2: '#28467A',
+      accent: '#1452C8',
+      glint: '#FFF3BF'
     }
   };
 

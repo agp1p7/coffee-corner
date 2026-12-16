@@ -21,7 +21,9 @@
     { id: 'matcha', mode: 'light', zh: '抹茶綠', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
     { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
     { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
-    { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' }
+    { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' },
+    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '陽光橘 · 深海藍 · 雙箭頭洋流 LOGO', descEn: 'Sunlight orange · ocean navy · loop emblem', bg: '#FFF8F2', surface: '#FFEBD9', ink: '#0F2744', accent: '#F25C19', secondary: '#1D63B8', logoKey: 'current' },
+    { id: 'encore', mode: 'light', zh: '台北安可', en: 'Taipei Encore', descZh: '活力藍 · 應援黃 · 聚光燈幾何 LOGO', descEn: 'Cobalt blue · encore yellow · spotlight emblem', bg: '#F4F8FF', surface: '#E4EEFF', ink: '#0D2247', accent: '#1452C8', secondary: '#F5C400', logoKey: 'encore' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -56,6 +58,7 @@
       try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
     }
     updateThemeButton();
+    updateBrandLogo();
     refreshThemePickers();
   }
 
@@ -335,6 +338,58 @@
       --backdrop: rgba(18, 12, 10, 0.80);
       --grain-op: 0.030;
       --card-shadow: 0 4px 18px rgba(12, 7, 5, 0.30);
+    }
+
+    html[data-theme="current"] {
+      color-scheme: light;
+      --bg: #FFF8F2;
+      --surface: #FFEBD9;
+      --surface-2: #FFDDC0;
+      --input-bg: #FFFFFF;
+      --ink: #0F2744;
+      --ink-2: #24456E;
+      --ink-3: #4E6A8C;
+      --accent: #F25C19;
+      --accent-hover: #D94B0C;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(242, 92, 25, 0.12);
+      --accent-border: rgba(242, 92, 25, 0.45);
+      --rule: rgba(15, 39, 68, 0.14);
+      --rule-strong: rgba(15, 39, 68, 0.30);
+      --danger: #C93B2B;
+      --danger-soft: rgba(201, 59, 43, 0.12);
+      --danger-border: rgba(201, 59, 43, 0.40);
+      --success: #1D63B8;
+      --cup-b: #1D63B8;
+      --backdrop: rgba(15, 39, 68, 0.50);
+      --grain-op: 0.024;
+      --card-shadow: 0 3px 14px rgba(242, 92, 25, 0.08);
+    }
+
+    html[data-theme="encore"] {
+      color-scheme: light;
+      --bg: #F4F8FF;
+      --surface: #E4EEFF;
+      --surface-2: #FFF3BF;
+      --input-bg: #FFFFFF;
+      --ink: #0D2247;
+      --ink-2: #28467A;
+      --ink-3: #516D9E;
+      --accent: #1452C8;
+      --accent-hover: #0E3FA0;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(245, 196, 0, 0.24);
+      --accent-border: rgba(20, 82, 200, 0.44);
+      --rule: rgba(13, 34, 71, 0.14);
+      --rule-strong: rgba(13, 34, 71, 0.28);
+      --danger: #C93B2B;
+      --danger-soft: rgba(201, 59, 43, 0.12);
+      --danger-border: rgba(201, 59, 43, 0.40);
+      --success: #1E7A56;
+      --cup-b: #E5B200;
+      --backdrop: rgba(13, 34, 71, 0.50);
+      --grain-op: 0.024;
+      --card-shadow: 0 3px 14px rgba(20, 82, 200, 0.08);
     }
 
     html[data-theme="washi"],
@@ -2784,6 +2839,7 @@
       btn.innerHTML = `
         <span class="cv-theme-preview" style="background:${t.bg}" aria-hidden="true">
           <span class="cv-theme-preview-bar" style="background:${t.surface}"></span>
+          ${t.logoKey ? `<span class="cv-theme-preview-logo" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:20px;height:20px;display:inline-flex">${getBrandLogoSvg(t.logoKey)}</span>` : ''}
           <span class="cv-theme-preview-dots">
             <span style="background:${t.ink}"></span>
             ${t.secondary ? `<span style="background:${t.secondary}"></span>` : ''}
@@ -2972,6 +3028,26 @@
   // =========================================================================
   // 3. 頂部品牌列 + 主題切換鈕
   // =========================================================================
+  function getBrandLogoSvg(themeId) {
+    if (themeId === 'current') {
+      // 洋流啟航：雙箭頭無限循環＋海洋深藍意象
+      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#F25C19"/><path d="M5.5 11.2C6.8 8.4 9.5 7.4 11.8 9.2L12.2 9.6L12.6 9.2C14.9 7.4 17.6 8.4 18.5 11.2" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><path d="M16.2 7.8L18.8 11.3L15.1 12.1" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 13.4C17.2 16.2 14.5 17.2 12.2 15.4L11.8 15L11.4 15.4C9.1 17.2 6.4 16.2 5.5 13.4" stroke="#0F2744" stroke-width="1.9" stroke-linecap="round"/><path d="M7.8 16.8L5.2 13.3L8.9 12.5" stroke="#0F2744" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    if (themeId === 'encore') {
+      // 台北安可：舞台聚光燈＋交錯應援加油棒幾何意象
+      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#1452C8"/><path d="M5 18L10.5 5.5H13.5L8 18H5Z" fill="#FFD21F"/><path d="M11 18L15.2 6.5H18.2L14 18H11Z" fill="#FFFFFF"/><circle cx="17.5" cy="16.2" r="2.1" fill="#FFD21F"/></svg>`;
+    }
+    return `<svg viewBox="0 0 24 24" fill="none"><path d="M3.2 8.2V3.2H8.2" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M20.8 15.8V20.8H15.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M6.8 6.5H17.2L13.5 13.5H10.5L6.8 6.5Z" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 6.7L11.2 13.3M14.6 6.7L12.8 13.3" stroke="var(--ink)" stroke-opacity="0.38" stroke-width="1"/><path d="M9.2 15H14.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><path d="M12 16.5C12 16.5 14 18.4 14 19.6A2 2 0 1 1 10 19.6C10 18.4 12 16.5 12 16.5Z" fill="var(--accent)"/></svg>`;
+  }
+
+  function updateBrandLogo() {
+    const logo = document.querySelector('#cvHeaderBar .cv-brand-logo');
+    if (!logo) return;
+    if (logo.dataset.logoTheme === currentTheme) return;
+    logo.dataset.logoTheme = currentTheme;
+    logo.innerHTML = getBrandLogoSvg(currentTheme);
+  }
+
   function ensureHeaderLayout() {
     const h1 = document.querySelector('h1');
     const small = document.querySelector('body > small') || document.querySelector('.cv-brand-meta > small');
@@ -2993,7 +3069,8 @@
       const logo = document.createElement('div');
       logo.className = 'cv-brand-logo';
       logo.setAttribute('aria-hidden', 'true');
-      logo.innerHTML = `<svg viewBox="0 0 24 24" fill="none"><path d="M3.2 8.2V3.2H8.2" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M20.8 15.8V20.8H15.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M6.8 6.5H17.2L13.5 13.5H10.5L6.8 6.5Z" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 6.7L11.2 13.3M14.6 6.7L12.8 13.3" stroke="var(--ink)" stroke-opacity="0.38" stroke-width="1"/><path d="M9.2 15H14.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><path d="M12 16.5C12 16.5 14 18.4 14 19.6A2 2 0 1 1 10 19.6C10 18.4 12 16.5 12 16.5Z" fill="var(--accent)"/></svg>`;
+      logo.dataset.logoTheme = currentTheme;
+      logo.innerHTML = getBrandLogoSvg(currentTheme);
 
       titleWrap = document.createElement('div');
       titleWrap.className = 'cv-brand-title';
