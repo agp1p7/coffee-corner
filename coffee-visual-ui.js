@@ -22,8 +22,8 @@
     { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
     { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
     { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' },
-    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '陽光橘 · 深海藍 · 雙箭頭洋流 LOGO', descEn: 'Sunlight orange · ocean navy · loop emblem', bg: '#FFF8F2', surface: '#FFEBD9', ink: '#0F2744', accent: '#F25C19', secondary: '#1D63B8', logoKey: 'current' },
-    { id: 'encore', mode: 'light', zh: '台北安可', en: 'Taipei Encore', descZh: '活力藍 · 應援黃 · 聚光燈幾何 LOGO', descEn: 'Cobalt blue · encore yellow · spotlight emblem', bg: '#F4F8FF', surface: '#E4EEFF', ink: '#0D2247', accent: '#1452C8', secondary: '#F5C400', logoKey: 'encore' }
+    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '高對比陽光橘 · 黑白線條 · 洋流藍', descEn: 'Bold sunlight orange · crisp B&W · ocean blue', bg: '#FFF5EC', surface: '#FFFFFF', ink: '#111418', accent: '#FF6214', secondary: '#0E5CAD', logoKey: 'current' },
+    { id: 'encore', mode: 'dark', zh: '台北安可', en: 'Taipei Encore', descZh: '舞台深藍 · 應援亮黃 · 聚光燈交錯', descEn: 'Stage navy · encore yellow · crossed beams', bg: '#0B1E4A', surface: '#122B66', ink: '#FFFFFF', accent: '#FFD400', secondary: '#38BDF8', logoKey: 'encore' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -342,54 +342,54 @@
 
     html[data-theme="current"] {
       color-scheme: light;
-      --bg: #FFF8F2;
-      --surface: #FFEBD9;
-      --surface-2: #FFDDC0;
+      --bg: #FFF5EC;
+      --surface: #FFFFFF;
+      --surface-2: #FFE3CC;
       --input-bg: #FFFFFF;
-      --ink: #0F2744;
-      --ink-2: #24456E;
-      --ink-3: #4E6A8C;
-      --accent: #F25C19;
-      --accent-hover: #D94B0C;
+      --ink: #111418;
+      --ink-2: #2D3748;
+      --ink-3: #526071;
+      --accent: #FF6214;
+      --accent-hover: #E55209;
       --accent-ink: #FFFFFF;
-      --accent-soft: rgba(242, 92, 25, 0.12);
-      --accent-border: rgba(242, 92, 25, 0.45);
-      --rule: rgba(15, 39, 68, 0.14);
-      --rule-strong: rgba(15, 39, 68, 0.30);
-      --danger: #C93B2B;
-      --danger-soft: rgba(201, 59, 43, 0.12);
-      --danger-border: rgba(201, 59, 43, 0.40);
-      --success: #1D63B8;
-      --cup-b: #1D63B8;
-      --backdrop: rgba(15, 39, 68, 0.50);
-      --grain-op: 0.024;
-      --card-shadow: 0 3px 14px rgba(242, 92, 25, 0.08);
+      --accent-soft: rgba(255, 98, 20, 0.13);
+      --accent-border: #FF6214;
+      --rule: rgba(17, 20, 24, 0.18);
+      --rule-strong: #111418;
+      --danger: #D92D20;
+      --danger-soft: rgba(217, 45, 32, 0.12);
+      --danger-border: rgba(217, 45, 32, 0.45);
+      --success: #0E5CAD;
+      --cup-b: #0E5CAD;
+      --backdrop: rgba(17, 20, 24, 0.56);
+      --grain-op: 0.022;
+      --card-shadow: 0 3px 0 rgba(17, 20, 24, 0.10);
     }
 
     html[data-theme="encore"] {
-      color-scheme: light;
-      --bg: #F4F8FF;
-      --surface: #E4EEFF;
-      --surface-2: #FFF3BF;
-      --input-bg: #FFFFFF;
-      --ink: #0D2247;
-      --ink-2: #28467A;
-      --ink-3: #516D9E;
-      --accent: #1452C8;
-      --accent-hover: #0E3FA0;
-      --accent-ink: #FFFFFF;
-      --accent-soft: rgba(245, 196, 0, 0.24);
-      --accent-border: rgba(20, 82, 200, 0.44);
-      --rule: rgba(13, 34, 71, 0.14);
-      --rule-strong: rgba(13, 34, 71, 0.28);
-      --danger: #C93B2B;
-      --danger-soft: rgba(201, 59, 43, 0.12);
-      --danger-border: rgba(201, 59, 43, 0.40);
-      --success: #1E7A56;
-      --cup-b: #E5B200;
-      --backdrop: rgba(13, 34, 71, 0.50);
-      --grain-op: 0.024;
-      --card-shadow: 0 3px 14px rgba(20, 82, 200, 0.08);
+      color-scheme: dark;
+      --bg: #0B1E4A;
+      --surface: #122B66;
+      --surface-2: #193982;
+      --input-bg: #08173A;
+      --ink: #FFFFFF;
+      --ink-2: #C7DCFF;
+      --ink-3: #89ADE8;
+      --accent: #FFD400;
+      --accent-hover: #FFE033;
+      --accent-ink: #0B1E4A;
+      --accent-soft: rgba(255, 212, 0, 0.16);
+      --accent-border: rgba(255, 212, 0, 0.55);
+      --rule: rgba(199, 220, 255, 0.18);
+      --rule-strong: rgba(255, 212, 0, 0.42);
+      --danger: #FF6B6B;
+      --danger-soft: rgba(255, 107, 107, 0.15);
+      --danger-border: rgba(255, 107, 107, 0.45);
+      --success: #38BDF8;
+      --cup-b: #38BDF8;
+      --backdrop: rgba(5, 14, 38, 0.80);
+      --grain-op: 0.026;
+      --card-shadow: 0 6px 22px rgba(4, 10, 28, 0.35);
     }
 
     html[data-theme="washi"],
@@ -3030,12 +3030,12 @@
   // =========================================================================
   function getBrandLogoSvg(themeId) {
     if (themeId === 'current') {
-      // 洋流啟航：雙箭頭無限循環＋海洋深藍意象
-      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#F25C19"/><path d="M5.5 11.2C6.8 8.4 9.5 7.4 11.8 9.2L12.2 9.6L12.6 9.2C14.9 7.4 17.6 8.4 18.5 11.2" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><path d="M16.2 7.8L18.8 11.3L15.1 12.1" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 13.4C17.2 16.2 14.5 17.2 12.2 15.4L11.8 15L11.4 15.4C9.1 17.2 6.4 16.2 5.5 13.4" stroke="#0F2744" stroke-width="1.9" stroke-linecap="round"/><path d="M7.8 16.8L5.2 13.3L8.9 12.5" stroke="#0F2744" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      // 洋流啟航：高對比陽光橘底＋黑白雙箭頭無限循環＋海洋水滴
+      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#FF6214" stroke="#111418" stroke-width="1.4"/><path d="M4.8 10.5C6.2 7.2 9.4 6.6 12 9.1C14.6 11.6 17.8 11 19.2 7.7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><path d="M16.4 7.3L19.6 7.1L19.4 10.3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 13.5C17.8 16.8 14.6 17.4 12 14.9C9.4 12.4 6.2 13 4.8 16.3" stroke="#111418" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 16.7L4.4 16.9L4.6 13.7" stroke="#111418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
     if (themeId === 'encore') {
-      // 台北安可：舞台聚光燈＋交錯應援加油棒幾何意象
-      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#1452C8"/><path d="M5 18L10.5 5.5H13.5L8 18H5Z" fill="#FFD21F"/><path d="M11 18L15.2 6.5H18.2L14 18H11Z" fill="#FFFFFF"/><circle cx="17.5" cy="16.2" r="2.1" fill="#FFD21F"/></svg>`;
+      // 台北安可：深藍舞台＋亮黃＆亮藍交錯直立應援棒／聚光燈幾何造型
+      return `<svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0B1E4A" stroke="#38BDF8" stroke-width="1.2"/><rect x="9.6" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(-18 11.3 12)" fill="#FFD400"/><rect x="11" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(18 12.7 12)" fill="#38BDF8"/><rect x="9.6" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(-18 11.3 12)" fill="#FFD400" fill-opacity="0.72"/></svg>`;
     }
     return `<svg viewBox="0 0 24 24" fill="none"><path d="M3.2 8.2V3.2H8.2" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M20.8 15.8V20.8H15.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M6.8 6.5H17.2L13.5 13.5H10.5L6.8 6.5Z" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 6.7L11.2 13.3M14.6 6.7L12.8 13.3" stroke="var(--ink)" stroke-opacity="0.38" stroke-width="1"/><path d="M9.2 15H14.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><path d="M12 16.5C12 16.5 14 18.4 14 19.6A2 2 0 1 1 10 19.6C10 18.4 12 16.5 12 16.5Z" fill="var(--accent)"/></svg>`;
   }
