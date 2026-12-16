@@ -4408,11 +4408,13 @@
   document.body.append(dialog);
 
   const isIcedRecipe = c => c.category === 'iced' || /冰|iced/i.test(`${c.title} ${c.titleEn}`);
+  const isSwitchRecipe = c => /switch/i.test(`${c.dripper || ''} ${c.title || ''} ${c.titleEn || ''}`);
   const catCount = id => (
     id === 'all' ? CHAMPIONS.length
       : id === 'favorites' ? CHAMPIONS.filter(c => isChampFav(c.id)).length
-        : id === 'iced' ? CHAMPIONS.filter(isIcedRecipe).length
-          : CHAMPIONS.filter(c => c.category === id).length
+        : id === 'switch' ? CHAMPIONS.filter(isSwitchRecipe).length
+          : id === 'iced' ? CHAMPIONS.filter(isIcedRecipe).length
+            : CHAMPIONS.filter(c => c.category === id).length
   );
   function getCats() {
     return [
@@ -4420,6 +4422,7 @@
       { id: 'favorites', zh: `★ 常用 (${catCount('favorites')})`, en: `★ Favorites (${catCount('favorites')})` },
       { id: 'wbrc', zh: `世界冠軍 (${catCount('wbrc')})`, en: `WBrC (${catCount('wbrc')})` },
       { id: 'masters', zh: `名家經典 (${catCount('masters')})`, en: `Masters (${catCount('masters')})` },
+      { id: 'switch', zh: `Switch (${catCount('switch')})`, en: `Switch (${catCount('switch')})` },
       { id: 'iced', zh: `冰沖／冰飲 (${catCount('iced')})`, en: `Iced (${catCount('iced')})` }
     ];
   }
@@ -4452,6 +4455,7 @@
     { id: 'all', group: 'top', zh: '全部器具', en: 'All brewers', match: () => true },
     { id: 'mine', group: 'top', zh: '★ 只看我的器具', en: '★ My brewers only', match: matchMyDrippers },
     { id: 'brand-hario', group: 'brand', zh: 'HARIO（V60 / NEO / Switch / Mugen）', en: 'HARIO (V60 / NEO / Switch / Mugen)', match: c => /hario|v60|switch|mugen|neo/i.test(c.dripper) },
+    { id: 'brand-switch', group: 'brand', zh: 'HARIO Switch 浸漬濾杯', en: 'HARIO Switch', match: isSwitchRecipe },
     { id: 'brand-cafec', group: 'brand', zh: 'CAFEC（花瓣 / Deep 27）', en: 'CAFEC (Flower / Deep 27)', match: c => /cafec|flower|deep 27/i.test(c.dripper) },
     { id: 'brand-kalita', group: 'brand', zh: 'Kalita（Wave 155 / 185）', en: 'Kalita (Wave 155 / 185)', match: c => /kalita/i.test(c.dripper) },
     { id: 'brand-origami', group: 'brand', zh: 'ORIGAMI 摺紙濾杯', en: 'ORIGAMI Dripper', match: c => /origami/i.test(c.dripper) },
@@ -4503,8 +4507,9 @@
     const qNorm = qRaw.replace(/46/g, '4:6').replace(/10段/g, '十段');
     return CHAMPIONS.filter(c => {
       if (activeCategory === 'favorites' && !isChampFav(c.id)) return false;
+      if (activeCategory === 'switch' && !isSwitchRecipe(c)) return false;
       if (activeCategory === 'iced' && !isIcedRecipe(c)) return false;
-      if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'iced' && c.category !== activeCategory) return false;
+      if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'switch' && activeCategory !== 'iced' && c.category !== activeCategory) return false;
       if (!dripperRule.match(c)) return false;
       if (!qRaw) return true;
       const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.shape, c.roast, c.grindLevel, c.waterSource, c.summary, c.summaryEn, c.notes, c.badge, c.badgeEn].join(' ').toLowerCase();
