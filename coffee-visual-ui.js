@@ -22,8 +22,8 @@
     { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
     { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
     { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' },
-    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '高對比陽光橘 · 黑白線條 · 洋流藍', descEn: 'Bold sunlight orange · crisp B&W · ocean blue', bg: '#FFF5EC', surface: '#FFFFFF', ink: '#111418', accent: '#FF6214', secondary: '#0E5CAD', logoKey: 'current' },
-    { id: 'encore', mode: 'dark', zh: '台北安可', en: 'Taipei Encore', descZh: '舞台深藍 · 應援亮黃 · 聚光燈交錯', descEn: 'Stage navy · encore yellow · crossed beams', bg: '#0B1E4A', surface: '#122B66', ink: '#FFFFFF', accent: '#FFD400', secondary: '#38BDF8', logoKey: 'encore' }
+    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '滿版陽光橘 · 黑白海報框 · 洋流雙箭頭', descEn: 'Full sunlight orange · bold B&W · ocean loop', bg: '#FF6B1A', surface: '#FFFFFF', ink: '#111418', accent: '#FF6B1A', secondary: '#0D5BB5', logoKey: 'current' },
+    { id: 'encore', mode: 'dark', zh: '台北安可', en: 'Taipei Encore', descZh: '舞台聚光燈 · 皇家藍底 · 交錯應援黃', descEn: 'Stage spotlights · royal blue · encore yellow', bg: '#091B4C', surface: '#102868', ink: '#FFFFFF', accent: '#FFD600', secondary: '#38BDF8', logoKey: 'encore' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -342,54 +342,87 @@
 
     html[data-theme="current"] {
       color-scheme: light;
-      --bg: #FFF5EC;
+      --bg: #FF6B1A;
       --surface: #FFFFFF;
-      --surface-2: #FFE3CC;
+      --surface-2: #FFF0E5;
       --input-bg: #FFFFFF;
       --ink: #111418;
-      --ink-2: #2D3748;
-      --ink-3: #526071;
-      --accent: #FF6214;
-      --accent-hover: #E55209;
+      --ink-2: #1E293B;
+      --ink-3: #475569;
+      --accent: #111418;
+      --accent-hover: #0D5BB5;
       --accent-ink: #FFFFFF;
-      --accent-soft: rgba(255, 98, 20, 0.13);
-      --accent-border: #FF6214;
-      --rule: rgba(17, 20, 24, 0.18);
+      --accent-soft: rgba(255, 107, 26, 0.16);
+      --accent-border: #111418;
+      --rule: rgba(17, 20, 24, 0.24);
       --rule-strong: #111418;
-      --danger: #D92D20;
-      --danger-soft: rgba(217, 45, 32, 0.12);
-      --danger-border: rgba(217, 45, 32, 0.45);
-      --success: #0E5CAD;
-      --cup-b: #0E5CAD;
-      --backdrop: rgba(17, 20, 24, 0.56);
-      --grain-op: 0.022;
-      --card-shadow: 0 3px 0 rgba(17, 20, 24, 0.10);
+      --danger: #C81E1E;
+      --danger-soft: rgba(200, 30, 30, 0.12);
+      --danger-border: rgba(200, 30, 30, 0.50);
+      --success: #0D5BB5;
+      --cup-b: #0D5BB5;
+      --backdrop: rgba(17, 20, 24, 0.65);
+      --grain-op: 0.020;
+      --card-shadow: 4px 4px 0 #111418;
+    }
+    html[data-theme="current"] body {
+      background-image: repeating-linear-gradient(-24deg, rgba(255, 255, 255, 0.08) 0 18px, transparent 18px 46px) !important;
+    }
+    html[data-theme="current"] .card,
+    html[data-theme="current"] .cv-studio-card,
+    html[data-theme="current"] .flow-timeline,
+    html[data-theme="current"] dialog {
+      border: 2px solid #111418 !important;
+      box-shadow: 4px 4px 0 #111418 !important;
+    }
+    html[data-theme="current"] .cv-header-bar {
+      background: #FFFFFF !important;
+      border: 2px solid #111418 !important;
+      border-radius: 8px !important;
+      padding: 12px 16px !important;
+      box-shadow: 4px 4px 0 #111418 !important;
     }
 
     html[data-theme="encore"] {
       color-scheme: dark;
-      --bg: #0B1E4A;
-      --surface: #122B66;
-      --surface-2: #193982;
-      --input-bg: #08173A;
+      --bg: #091B4C;
+      --surface: #102868;
+      --surface-2: #173688;
+      --input-bg: #07153B;
       --ink: #FFFFFF;
-      --ink-2: #C7DCFF;
-      --ink-3: #89ADE8;
-      --accent: #FFD400;
-      --accent-hover: #FFE033;
-      --accent-ink: #0B1E4A;
-      --accent-soft: rgba(255, 212, 0, 0.16);
-      --accent-border: rgba(255, 212, 0, 0.55);
-      --rule: rgba(199, 220, 255, 0.18);
-      --rule-strong: rgba(255, 212, 0, 0.42);
+      --ink-2: #D6E6FF;
+      --ink-3: #8CB4F5;
+      --accent: #FFD600;
+      --accent-hover: #FFE44D;
+      --accent-ink: #091B4C;
+      --accent-soft: rgba(255, 214, 0, 0.18);
+      --accent-border: #FFD600;
+      --rule: rgba(56, 189, 248, 0.28);
+      --rule-strong: #FFD600;
       --danger: #FF6B6B;
       --danger-soft: rgba(255, 107, 107, 0.15);
-      --danger-border: rgba(255, 107, 107, 0.45);
+      --danger-border: rgba(255, 107, 107, 0.50);
       --success: #38BDF8;
       --cup-b: #38BDF8;
-      --backdrop: rgba(5, 14, 38, 0.80);
-      --grain-op: 0.026;
-      --card-shadow: 0 6px 22px rgba(4, 10, 28, 0.35);
+      --backdrop: rgba(5, 12, 36, 0.84);
+      --grain-op: 0.022;
+      --card-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28), 0 10px 28px rgba(4, 10, 32, 0.45);
+    }
+    html[data-theme="encore"] body {
+      background-image:
+        linear-gradient(122deg, transparent 22%, rgba(255, 214, 0, 0.15) 38%, rgba(255, 214, 0, 0.04) 50%, transparent 62%),
+        linear-gradient(58deg, transparent 32%, rgba(56, 189, 248, 0.16) 46%, rgba(56, 189, 248, 0.04) 58%, transparent 70%) !important;
+      background-attachment: fixed !important;
+    }
+    html[data-theme="encore"] .card,
+    html[data-theme="encore"] .cv-studio-card,
+    html[data-theme="encore"] .flow-timeline,
+    html[data-theme="encore"] dialog {
+      border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 0 24px rgba(20, 82, 200, 0.35), 0 0 0 1px rgba(255, 214, 0, 0.20) !important;
+    }
+    html[data-theme="encore"] .cv-header-bar {
+      border-bottom: 2px solid #FFD600 !important;
     }
 
     html[data-theme="washi"],

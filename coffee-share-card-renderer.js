@@ -112,24 +112,24 @@
       glint: '#3B2B26'
     },
     current: {
-      bg: '#FFF5EC',
+      bg: '#FF6B1A',
       surface: '#FFFFFF',
       border: '#111418',
-      rule: '#FF6214',
+      rule: '#111418',
       ink: '#111418',
-      ink2: '#2D3748',
-      accent: '#FF6214',
-      glint: '#FFE3CC'
+      ink2: '#1E293B',
+      accent: '#FF6B1A',
+      glint: '#FFF0E5'
     },
     encore: {
-      bg: '#0B1E4A',
-      surface: '#122B66',
+      bg: '#091B4C',
+      surface: '#102868',
       border: '#38BDF8',
-      rule: '#FFD400',
+      rule: '#FFD600',
       ink: '#FFFFFF',
-      ink2: '#C7DCFF',
-      accent: '#FFD400',
-      glint: '#193982'
+      ink2: '#D6E6FF',
+      accent: '#FFD600',
+      glint: '#173688'
     }
   };
 
