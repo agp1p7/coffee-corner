@@ -4446,7 +4446,7 @@
       if (/switch|clever|聰明/i.test(hay) || eq.shape === '浸泡／閥門式') return c.method === '浸泡式';
       if (/kono|melitta|nel|法蘭絨|pegasus|101|102/i.test(hay) || eq.shape === '梯形') return /kono|nel|法蘭絨|melitta/i.test(c.dripper) || c.shape === '梯形';
       if (/orea|kalita|april|b75|stagg|solo/i.test(hay) || eq.shape === '平底') return /orea|kalita|april|solo/i.test(c.dripper) || c.shape === '平底';
-      if (/v60|origami|deep 27|flower|星芒|ct62|driver|chemex|mugen/i.test(hay) || eq.shape === '錐形') return /v60|origami/i.test(c.dripper);
+      if (/v60|origami|deep 27|flower|星芒|ct62|driver|chemex|mugen|suiren|睡蓮/i.test(hay) || eq.shape === '錐形') return /v60|origami/i.test(c.dripper);
       return false;
     });
   }
@@ -4454,7 +4454,7 @@
   const DRIPPERS = [
     { id: 'all', group: 'top', zh: '全部器具', en: 'All brewers', match: () => true },
     { id: 'mine', group: 'top', zh: '★ 只看我的器具', en: '★ My brewers only', match: matchMyDrippers },
-    { id: 'brand-hario', group: 'brand', zh: 'HARIO（V60 / NEO / Switch / Mugen）', en: 'HARIO (V60 / NEO / Switch / Mugen)', match: c => /hario|v60|switch|mugen|neo/i.test(c.dripper) },
+    { id: 'brand-hario', group: 'brand', zh: 'HARIO（V60 / NEO / 睡蓮 / Switch / Mugen）', en: 'HARIO (V60 / NEO / Suiren / Switch / Mugen)', match: c => /hario|v60|switch|mugen|neo|suiren|睡蓮/i.test(c.dripper) },
     { id: 'brand-switch', group: 'brand', zh: 'HARIO Switch 浸漬濾杯', en: 'HARIO Switch', match: isSwitchRecipe },
     { id: 'brand-cafec', group: 'brand', zh: 'CAFEC（花瓣 / Deep 27）', en: 'CAFEC (Flower / Deep 27)', match: c => /cafec|flower|deep 27/i.test(c.dripper) },
     { id: 'brand-kalita', group: 'brand', zh: 'Kalita（Wave 155 / 185）', en: 'Kalita (Wave 155 / 185)', match: c => /kalita/i.test(c.dripper) },

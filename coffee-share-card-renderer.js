@@ -90,6 +90,26 @@
       ink2: '#4E2B14',
       accent: '#FF0000',
       glint: '#E4F5F4'
+    },
+    nightrose: {
+      bg: '#232946',
+      surface: '#2B3254',
+      border: '#5E6899',
+      rule: '#3E4772',
+      ink: '#FFFFFE',
+      ink2: '#B8C1EC',
+      accent: '#EEBBC3',
+      glint: '#343C63'
+    },
+    cocoa: {
+      bg: '#271C19',
+      surface: '#55423D',
+      border: '#8A716A',
+      rule: '#6A534D',
+      ink: '#FFFFFE',
+      ink2: '#FFF3EC',
+      accent: '#FFC0AD',
+      glint: '#3B2B26'
     }
   };
 

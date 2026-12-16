@@ -73,6 +73,7 @@ const COMMON_PRESETS=[
  // === 常見濾杯／沖煮器具 (36 款) ===
  {type:'dripper',name:'HARIO V60 NEO 01',brand:'HARIO',model:'VDN-01-B',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 NEO 02',brand:'HARIO',model:'VDN-02-B',shape:'錐形',material:'樹脂／塑膠'},
+ {type:'dripper',name:'HARIO Suiren 睡蓮濾杯 02',brand:'HARIO',model:'VDSU-02',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 01',brand:'HARIO',model:'VD-01T',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 02',brand:'HARIO',model:'VD-02T',shape:'錐形',material:'樹脂／塑膠'},
  {type:'dripper',name:'HARIO V60 01 陶瓷',brand:'HARIO',model:'VDC-01',shape:'錐形',material:'陶瓷'},

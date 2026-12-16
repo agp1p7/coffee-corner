@@ -21,19 +21,36 @@ const AXIS_OPTS=[
   {id:'bitterness',zh:'苦感',en:'Bitterness'},
   {id:'body',zh:'厚實度',en:'Body'}
 ];
-const FLAVOR_CHIPS=[
-  {zh:'花香',en:'Floral'},
-  {zh:'柑橘',en:'Citrus'},
-  {zh:'莓果',en:'Berry'},
-  {zh:'核果',en:'Nutty'},
-  {zh:'焦糖',en:'Caramel'},
-  {zh:'可可',en:'Cocoa'},
-  {zh:'茶感',en:'Tea-like'},
-  {zh:'乾淨',en:'Clean'},
-  {zh:'滑順',en:'Silky'},
-  {zh:'尾韻長',en:'Long finish'},
-  {zh:'酸質明亮',en:'Bright acidity'},
-  {zh:'醇厚',en:'Full-bodied'}
+const FLAVOR_GROUPS=[
+  {id:'core',zh:'常用',en:'Core',items:[
+    {zh:'花香',en:'Floral'},{zh:'柑橘',en:'Citrus'},{zh:'莓果',en:'Berry'},{zh:'核果',en:'Nutty'},
+    {zh:'焦糖',en:'Caramel'},{zh:'可可',en:'Cocoa'},{zh:'茶感',en:'Tea-like'},{zh:'乾淨',en:'Clean'},
+    {zh:'滑順',en:'Silky'},{zh:'尾韻長',en:'Long finish'},{zh:'酸質明亮',en:'Bright acidity'},{zh:'醇厚',en:'Full-bodied'}
+  ]},
+  {id:'fruit',zh:'花果',en:'Floral & Fruit',items:[
+    {zh:'白花',en:'White floral'},{zh:'茉莉',en:'Jasmine'},{zh:'橙花',en:'Orange blossom'},{zh:'玫瑰',en:'Rose'},
+    {zh:'佛手柑',en:'Bergamot'},{zh:'檸檬',en:'Lemon'},{zh:'柳丁',en:'Orange'},{zh:'葡萄柚',en:'Grapefruit'},
+    {zh:'水蜜桃',en:'Peach'},{zh:'杏桃',en:'Apricot'},{zh:'百香果',en:'Passionfruit'},{zh:'芒果',en:'Mango'},
+    {zh:'鳳梨',en:'Pineapple'},{zh:'草莓',en:'Strawberry'},{zh:'藍莓',en:'Blueberry'},{zh:'覆盆子',en:'Raspberry'},
+    {zh:'黑醋栗',en:'Blackcurrant'},{zh:'葡萄',en:'Grape'},{zh:'紅蘋果',en:'Red apple'},{zh:'西洋梨',en:'Pear'},
+    {zh:'酒香發酵',en:'Winey / boozy'}
+  ]},
+  {id:'sweet',zh:'甜感堅果',en:'Sweet & Nutty',items:[
+    {zh:'蜂蜜',en:'Honey'},{zh:'焦糖',en:'Caramel'},{zh:'黑糖',en:'Brown sugar'},{zh:'太妃糖',en:'Toffee'},
+    {zh:'楓糖',en:'Maple'},{zh:'香草',en:'Vanilla'},{zh:'奶油',en:'Butter'},{zh:'杏仁',en:'Almond'},
+    {zh:'榛果',en:'Hazelnut'},{zh:'核桃',en:'Walnut'},{zh:'花生',en:'Peanut'},{zh:'牛奶巧克力',en:'Milk chocolate'},
+    {zh:'黑巧克力',en:'Dark chocolate'},{zh:'可可',en:'Cocoa'},{zh:'烤吐司',en:'Toasted bread'}
+  ]},
+  {id:'tea',zh:'茶感香料',en:'Tea & Spice',items:[
+    {zh:'紅茶',en:'Black tea'},{zh:'伯爵茶',en:'Earl Grey'},{zh:'烏龍茶',en:'Oolong'},{zh:'綠茶',en:'Green tea'},
+    {zh:'鐵觀音',en:'Tieguanyin'},{zh:'洋甘菊',en:'Chamomile'},{zh:'薄荷',en:'Mint'},{zh:'草本',en:'Herbal'},
+    {zh:'肉桂',en:'Cinnamon'},{zh:'丁香',en:'Clove'},{zh:'木質調',en:'Woody'},{zh:'煙燻',en:'Smoky'}
+  ]},
+  {id:'texture',zh:'口感尾韻',en:'Body & Finish',items:[
+    {zh:'乾淨',en:'Clean'},{zh:'透明感',en:'Transparent'},{zh:'明亮果酸',en:'Bright fruit acid'},{zh:'柔和酸質',en:'Soft acidity'},
+    {zh:'果汁感',en:'Juicy'},{zh:'糖漿感',en:'Syrupy'},{zh:'奶油滑順',en:'Creamy'},{zh:'茶感輕盈',en:'Tea-like body'},
+    {zh:'醇厚飽滿',en:'Full-bodied'},{zh:'甜感持久',en:'Lingering sweet'},{zh:'回甘',en:'Sweet aftertaste'},{zh:'尾韻綿長',en:'Long finish'}
+  ]}
 ];
 const NEXT_CHIPS=[
   {zh:'磨細一點',en:'Grind finer',bias:'太淡'},
@@ -170,8 +187,10 @@ axisBlock.append(axisHead,axisGrid);
 // 4. Flavor Quick Chips (placed right above #taste)
 const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
 const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
+const flavorCatRow=E('div');flavorCatRow.className='cv-flavor-cats';
 const flavorChipsList=E('div');flavorChipsList.className='cv-chips-list';
-flavorChipsWrap.append(flavorChipsLabel,flavorChipsList);
+flavorChipsWrap.append(flavorChipsLabel,flavorCatRow,flavorChipsList);
+let activeFlavorGroup='core';
 
 // 5. Next-change Quick Chips (placed right below #next)
 const nextChipsWrap=E('div');nextChipsWrap.className='cv-chips-block';
@@ -272,27 +291,39 @@ function toggleTokenInField(el,token){
 }
 
 function renderFlavorChips(){
+  flavorCatRow.replaceChildren();
+  FLAVOR_GROUPS.forEach(g=>{
+    const tb=E('button',L(g.zh,g.en));
+    tb.type='button';tb.className='cv-flavor-cat-btn';
+    tb.setAttribute('aria-pressed',String(activeFlavorGroup===g.id));
+    tb.onclick=()=>{activeFlavorGroup=g.id;renderFlavorChips();};
+    flavorCatRow.append(tb);
+  });
   flavorChipsList.replaceChildren();
   const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
   const beanNotes=parseBeanFlavors(r);
   const current=($('taste')?.value||'');
   const seen=new Set();
 
-  beanNotes.forEach(note=>{
-    seen.add(note);
-    const b=E('button',note);
-    b.type='button';
-    b.className='cv-chip cv-chip-bean';
-    const active=current.includes(note);
-    b.classList.toggle('is-active',active);
-    b.setAttribute('aria-pressed',String(active));
-    b.onclick=()=>{toggleTokenInField($('taste'),note);renderFlavorChips();};
-    flavorChipsList.append(b);
-  });
+  if(activeFlavorGroup==='core'){
+    beanNotes.forEach(note=>{
+      seen.add(note);
+      const b=E('button',note);
+      b.type='button';
+      b.className='cv-chip cv-chip-bean';
+      const active=current.includes(note);
+      b.classList.toggle('is-active',active);
+      b.setAttribute('aria-pressed',String(active));
+      b.onclick=()=>{toggleTokenInField($('taste'),note);renderFlavorChips();};
+      flavorChipsList.append(b);
+    });
+  }
 
-  FLAVOR_CHIPS.forEach(chip=>{
+  const group=FLAVOR_GROUPS.find(g=>g.id===activeFlavorGroup)||FLAVOR_GROUPS[0];
+  group.items.forEach(chip=>{
     const text=L(chip.zh,chip.en);
     if(seen.has(text))return;
+    seen.add(text);
     const b=E('button',text);
     b.type='button';
     b.className='cv-chip';
@@ -520,8 +551,10 @@ function mountTastingControls(opts){
   // 4. Flavor chips right above tasteEl
   const fWrap=own(E('div'));fWrap.className='cv-chips-block';
   const fLbl=E('span',L('點選風味詞（可多選）','Quick flavor notes'));fLbl.className='cv-chips-label';
+  const fCatRow=E('div');fCatRow.className='cv-flavor-cats';
   const fList=E('div');fList.className='cv-chips-list';
-  fWrap.append(fLbl,fList);
+  fWrap.append(fLbl,fCatRow,fList);
+  let modalFlavorGroup='core';
   const tasteLbl=tasteEl?tasteEl.closest('label'):null;
   if(tasteLbl&&tasteLbl.parentElement)tasteLbl.parentElement.insertBefore(fWrap,tasteLbl);
 
@@ -534,23 +567,35 @@ function mountTastingControls(opts){
   if(nextLbl&&nextLbl.parentElement)nextLbl.after(nWrap);
 
   function drawFlavor(){
+    fCatRow.replaceChildren();
+    FLAVOR_GROUPS.forEach(g=>{
+      const tb=E('button',L(g.zh,g.en));
+      tb.type='button';tb.className='cv-flavor-cat-btn';
+      tb.setAttribute('aria-pressed',String(modalFlavorGroup===g.id));
+      tb.onclick=()=>{modalFlavorGroup=g.id;drawFlavor();};
+      fCatRow.append(tb);
+    });
     fList.replaceChildren();
     const rec=typeof getRecipe==='function'?getRecipe():null;
     const beanNotes=parseBeanFlavors(rec);
     const current=tasteEl?tasteEl.value:'';
     const seen=new Set();
-    beanNotes.forEach(note=>{
-      seen.add(note);
-      const b=E('button',note);
-      b.type='button';b.className='cv-chip cv-chip-bean';
-      const active=current.includes(note);
-      b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
-      b.onclick=()=>{toggleTokenInField(tasteEl,note);drawFlavor();};
-      fList.append(b);
-    });
-    FLAVOR_CHIPS.forEach(chip=>{
+    if(modalFlavorGroup==='core'){
+      beanNotes.forEach(note=>{
+        seen.add(note);
+        const b=E('button',note);
+        b.type='button';b.className='cv-chip cv-chip-bean';
+        const active=current.includes(note);
+        b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
+        b.onclick=()=>{toggleTokenInField(tasteEl,note);drawFlavor();};
+        fList.append(b);
+      });
+    }
+    const grp=FLAVOR_GROUPS.find(g=>g.id===modalFlavorGroup)||FLAVOR_GROUPS[0];
+    grp.items.forEach(chip=>{
       const text=L(chip.zh,chip.en);
       if(seen.has(text))return;
+      seen.add(text);
       const b=E('button',text);
       b.type='button';b.className='cv-chip';
       const active=current.includes(text);

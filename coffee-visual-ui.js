@@ -14,6 +14,8 @@
   const THEME_LIST = [
     { id: 'sumi', mode: 'dark', zh: '深夜吧台', en: 'Sumi Dark', descZh: '炭墨深色 · 琥珀金', descEn: 'Charcoal dark · warm amber', bg: '#11100F', surface: '#171513', ink: '#EFEAE1', accent: '#C88A4B' },
     { id: 'ocean', mode: 'dark', zh: '海霧藍', en: 'Ocean Mist', descZh: '深海靜謐 · 霧藍光澤', descEn: 'Midnight slate · misty blue', bg: '#0E151D', surface: '#141E29', ink: '#E6EFF6', accent: '#6EB2D4' },
+    { id: 'nightrose', mode: 'dark', zh: '夜櫻星藍', en: 'Night Rose', descZh: '靜謐靛藍 · 柔粉玫瑰', descEn: 'Deep indigo · soft rose', bg: '#232946', surface: '#2C3357', ink: '#FFFFFE', accent: '#EEBBC3', secondary: '#B8C1EC' },
+    { id: 'cocoa', mode: 'dark', zh: '可可蜜桃', en: 'Cocoa Peach', descZh: '深焙可可 · 暖杏蜜桃', descEn: 'Roasted cocoa · soft peach', bg: '#271C19', surface: '#55423D', ink: '#FFFFFE', accent: '#FFC0AD', secondary: '#FFF3EC' },
     { id: 'washi', mode: 'light', zh: '和紙手札', en: 'Washi Light', descZh: '溫潤米紙 · 陶土棕', descEn: 'Warm paper · terracotta', bg: '#F3EEE4', surface: '#EBE4D6', ink: '#1D1A17', accent: '#A6542B' },
     { id: 'sakura', mode: 'light', zh: '櫻花粉', en: 'Sakura Rose', descZh: '柔霧櫻粉 · 莓果玫瑰', descEn: 'Soft sakura · berry rose', bg: '#FBF1F3', surface: '#F4E4E8', ink: '#2B1A20', accent: '#B84A6E' },
     { id: 'matcha', mode: 'light', zh: '抹茶綠', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
@@ -281,6 +283,58 @@
       --backdrop: rgba(46, 21, 3, 0.56);
       --grain-op: 0.026;
       --card-shadow: 0 3px 14px rgba(46, 21, 3, 0.08);
+    }
+
+    html[data-theme="nightrose"] {
+      color-scheme: dark;
+      --bg: #232946;
+      --surface: #2B3254;
+      --surface-2: #343C63;
+      --input-bg: #1C2138;
+      --ink: #FFFFFE;
+      --ink-2: #B8C1EC;
+      --ink-3: #8F99C7;
+      --accent: #EEBBC3;
+      --accent-hover: #F5CCD2;
+      --accent-ink: #271C19;
+      --accent-soft: rgba(238, 187, 195, 0.15);
+      --accent-border: rgba(238, 187, 195, 0.48);
+      --rule: rgba(184, 193, 236, 0.18);
+      --rule-strong: rgba(184, 193, 236, 0.34);
+      --danger: #F28B82;
+      --danger-soft: rgba(242, 139, 130, 0.14);
+      --danger-border: rgba(242, 139, 130, 0.44);
+      --success: #8CE0B5;
+      --cup-b: #B8C1EC;
+      --backdrop: rgba(16, 19, 34, 0.78);
+      --grain-op: 0.028;
+      --card-shadow: 0 4px 18px rgba(10, 12, 24, 0.28);
+    }
+
+    html[data-theme="cocoa"] {
+      color-scheme: dark;
+      --bg: #271C19;
+      --surface: #3B2B26;
+      --surface-2: #55423D;
+      --input-bg: #1F1613;
+      --ink: #FFFFFE;
+      --ink-2: #FFF3EC;
+      --ink-3: #C9B5AC;
+      --accent: #FFC0AD;
+      --accent-hover: #FFD0C2;
+      --accent-ink: #271C19;
+      --accent-soft: rgba(255, 192, 173, 0.15);
+      --accent-border: rgba(255, 192, 173, 0.46);
+      --rule: rgba(255, 243, 236, 0.14);
+      --rule-strong: rgba(255, 243, 236, 0.28);
+      --danger: #E8837C;
+      --danger-soft: rgba(232, 131, 124, 0.14);
+      --danger-border: rgba(232, 131, 124, 0.44);
+      --success: #88C9A1;
+      --cup-b: #FFF3EC;
+      --backdrop: rgba(18, 12, 10, 0.80);
+      --grain-op: 0.030;
+      --card-shadow: 0 4px 18px rgba(12, 7, 5, 0.30);
     }
 
     html[data-theme="washi"],
@@ -1785,6 +1839,28 @@
     .cv-chips-label {
       font-size: 12.5px;
       color: var(--ink-3);
+    }
+    .cv-flavor-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    html body button.cv-flavor-cat-btn {
+      min-height: 28px !important;
+      padding: 2px 9px !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      border: 1px solid var(--rule) !important;
+      background: transparent !important;
+      color: var(--ink-3) !important;
+      font-size: 12px !important;
+    }
+    html body button.cv-flavor-cat-btn[aria-pressed="true"] {
+      background: var(--surface-2) !important;
+      border-color: var(--rule-strong) !important;
+      color: var(--ink) !important;
+      font-weight: 600 !important;
     }
     .cv-chips-list {
       display: flex;
