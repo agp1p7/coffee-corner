@@ -2024,6 +2024,38 @@
       color: var(--accent) !important;
       font-weight: 600 !important;
     }
+    .ws-bean-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0 6px;
+    }
+    html body button.ws-bean-seg-btn {
+      min-height: 40px !important;
+      margin: 0 !important;
+      border-radius: 6px !important;
+      border: 1px solid var(--rule-strong) !important;
+      background: var(--surface) !important;
+      color: var(--ink-2) !important;
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+    }
+    html body button.ws-bean-seg-btn[aria-pressed="true"] {
+      background: var(--ink) !important;
+      border-color: var(--ink) !important;
+      color: var(--bg) !important;
+      font-weight: 600 !important;
+    }
+    .ws-bean-empty {
+      padding: 16px 14px;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 6px;
+      text-align: center;
+      margin: 10px 0 !important;
+    }
+    article.box.ws-bean-finished {
+      opacity: 0.9;
+    }
     .cv-edit-cup-meta {
       margin: -4px 0 14px !important;
       font-size: 13px !important;
@@ -4727,12 +4759,16 @@
       }
     }
     const kickerEl = document.getElementById('cvBeanPanelKicker');
-    if (kickerEl) kickerEl.textContent = L('ACTIVE ROASTS · 常駐豆單', 'ACTIVE ROASTS');
+    if (kickerEl) {
+      const activeCount = db.beanCatalog.items.filter(x => x && x.active).length;
+      const doneCount = db.beanCatalog.items.filter(x => x && !x.active).length;
+      kickerEl.textContent = L(`BEAN SHELF · 喝中 ${activeCount} / 沖完 ${doneCount}`, `BEAN SHELF · ${activeCount} ACTIVE / ${doneCount} FINISHED`);
+    }
 
-    const beanBoxes = Array.from(beanPanel.querySelectorAll(':scope > article.box'));
+    const beanBoxes = Array.from(beanPanel.querySelectorAll('.ws-bean-list > article.box, :scope > article.box'));
     const beans = db.beanCatalog.items;
     beanBoxes.forEach((box, idx) => {
-      const b = beans[idx];
+      const b = box.dataset.beanId ? beans.find(x => x.id === box.dataset.beanId) : beans[idx];
       if (!b) return;
       box.classList.add('cv-roaster-card');
       box.style.setProperty('--roast-stripe', roastStripeColor(b.roast));
@@ -4768,8 +4804,8 @@
         for (const btn of actionRow.querySelectorAll('button')) {
           const orig = (btn.dataset.cvOrigText || btn.textContent || '').trim();
           if (/編輯|Edit/i.test(orig)) setBtnIcon(btn, 'edit', en ? 'Edit' : '編輯', en ? 'Edit coffee' : '編輯咖啡豆');
-          else if (/啟用|Activate/i.test(orig)) setBtnIcon(btn, 'unarchive', '', en ? 'Activate' : '啟用咖啡豆', true);
-          else if (/封存|Archive/i.test(orig)) setBtnIcon(btn, 'archive', '', en ? 'Archive' : '封存咖啡豆', true);
+          else if (/再喝一包|Brew again|啟用|Activate/i.test(orig)) setBtnIcon(btn, 'unarchive', en ? 'Brew again' : '再喝一包', en ? 'Move back to Active' : '放回喝中清單');
+          else if (/喝完了|Finished|封存|Archive/i.test(orig)) setBtnIcon(btn, 'archive', en ? 'Finished' : '喝完了', en ? 'Move to Finished beans' : '移至沖完的咖啡');
         }
       }
     });

@@ -152,7 +152,84 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   camBtn.focus();
  }
 }
-function refresh(){const items=beans();beanPanel.replaceChildren();prune();button(beanPanel,'＋新增咖啡豆','＋ Add coffee',()=>editBean());button(beanPanel,'📷 拍豆袋新增','📷 Scan coffee bag',()=>editBean(null,null,{focusScan:true}));if(!items.length)beanPanel.append(text(E('p'),'先新增咖啡豆，沖煮時就能直接選取。','Add a coffee to select it when brewing.'));for(const b of items){const box=E('article');box.className='box';box.append(E('h3',b.bean),E('p',[b.roaster,b.roast,b.roastDate,!b.active?L('已封存','Archived'):''].filter(Boolean).join(' · ')));if(flavor(b))box.append(E('p',flavor(b)));button(box,'編輯','Edit',()=>editBean(b));button(box,b.active?'封存':'啟用',b.active?'Archive':'Activate',()=>{b.active=!b.active;save();refresh();});beanPanel.append(box);}gearList.replaceChildren();const eqItems=[...(db.equipment?.items||[])].sort((a,b)=>Number(!!b.primary)-Number(!!a.primary));if(!eqItems.length)gearList.append(text(E('p'),'點上方「我的器材／新增器材」即可從 66 款常見濾杯與磨豆機一鍵勾選加入，或手動建立器材。','Tap "My equipment / Add equipment" above to 1-tap pick from 66 common drippers & grinders, or add custom gear.'));for(const x of eqItems){const box=E('article');box.className='box';box.append(E('h3',(x.primary?'★ ':'')+x.name),E('p',[x.type==='dripper'?L('沖煮器具','Brewer'):L('磨豆機','Grinder'),x.primary?L('主力','Primary'):'',x.unit,x.active?'':L('已停用','Inactive')].filter(Boolean).join(' · ')));gearList.append(box);}refreshPickers();}
+let beanListTab='active';
+function beanCupStats(b){
+ const cups=Array.isArray(db.cups)?db.cups.filter(c=>c&&c.recipe&&(c.recipe.beanId===b.id||same(c.recipe,b))):[];
+ let lastMs=0;
+ for(const c of cups){const t=Date.parse(c.date);if(Number.isFinite(t)&&t>lastMs)lastMs=t;}
+ return{count:cups.length,lastDate:lastMs?new Date(lastMs).toISOString().slice(0,10):''};
+}
+function refresh(){
+ const items=beans();
+ const activeItems=items.filter(b=>b.active);
+ const finishedItems=items.filter(b=>!b.active).sort((a,b)=>{
+  const da=String(a.finishedDate||''),db2=String(b.finishedDate||'');
+  if(da&&db2&&da!==db2)return db2.localeCompare(da);
+  if(da!==db2)return db2?1:-1;
+  return 0;
+ });
+ beanPanel.replaceChildren();
+ prune();
+ button(beanPanel,'＋新增咖啡豆','＋ Add coffee',()=>editBean());
+ button(beanPanel,'📷 拍豆袋新增','📷 Scan coffee bag',()=>editBean(null,null,{focusScan:true}));
+ const seg=own(E('div'));seg.className='ws-bean-seg';seg.setAttribute('role','group');
+ const mkSeg=(id,zh,enLbl,cnt)=>{
+  const bt=E('button',L(`${zh} (${cnt})`,`${enLbl} (${cnt})`));
+  bt.type='button';bt.className='ws-bean-seg-btn';
+  bt.setAttribute('aria-pressed',String(beanListTab===id));
+  bt.onclick=()=>{beanListTab=id;refresh();};
+  return bt;
+ };
+ seg.append(mkSeg('active','喝中','Active',activeItems.length),mkSeg('finished','沖完的咖啡','Finished',finishedItems.length));
+ beanPanel.append(seg);
+ const shown=beanListTab==='finished'?finishedItems:activeItems;
+ const listWrap=own(E('div'));listWrap.className='ws-bean-list';
+ if(!shown.length){
+  const empty=E('p',beanListTab==='finished'
+   ?L('這裡專門記錄喝完的豆子。在「喝中」清單按下「喝完了」，豆子就會移到這裡，選豆時不會再撈半天！','Finished beans live here. Tap "Finished" on any active bean to move it out of your brew picker.')
+   :finishedItems.length
+    ?L('目前沒有正在喝的豆子。點上方「＋新增咖啡豆」或去「沖完的咖啡」點「再喝一包」。','No active beans right now. Add a new coffee above or restore one from Finished.')
+    :L('先新增咖啡豆，沖煮時就能直接選取。','Add a coffee to select it when brewing.'));
+  empty.className='hint ws-bean-empty';
+  listWrap.append(empty);
+ }
+ for(const b of shown){
+  const box=E('article');box.className='box'+(b.active?'':' ws-bean-finished');box.dataset.beanId=b.id;
+  box.append(E('h3',b.bean));
+  const st=beanCupStats(b);
+  const metaParts=[b.roaster,b.roast,b.roastDate];
+  if(!b.active){
+   if(b.finishedDate)metaParts.push(L('沖完 ','Finished ')+b.finishedDate);
+   if(st.count>0)metaParts.push(L(`共沖 ${st.count} 杯`,`${st.count} brew${st.count>1?'s':''}`));
+  }else if(st.count>0){
+   metaParts.push(L(`已沖 ${st.count} 杯`,`${st.count} brew${st.count>1?'s':''}`));
+  }
+  box.append(E('p',metaParts.filter(Boolean).join(' · ')));
+  if(flavor(b))box.append(E('p',flavor(b)));
+  button(box,'編輯','Edit',()=>editBean(b));
+  button(box,b.active?'喝完了':'再喝一包',b.active?'Finished':'Brew again',()=>{
+   const prevActive=b.active,prevDate=b.finishedDate;
+   if(b.active){
+    b.active=false;
+    b.finishedDate=new Date().toISOString().slice(0,10);
+    save();refresh();
+    msg(L(`已將「${b.bean}」移至沖完的咖啡`,`Moved "${b.bean}" to Finished`),()=>{
+     b.active=prevActive;
+     if(prevDate!==undefined)b.finishedDate=prevDate;else delete b.finishedDate;
+     save();refresh();
+    });
+   }else{
+    b.active=true;
+    delete b.finishedDate;
+    save();refresh();
+    msg(L(`已將「${b.bean}」放回喝中清單`,`Moved "${b.bean}" back to Active`));
+   }
+  });
+  listWrap.append(box);
+ }
+ beanPanel.append(listWrap);
+ gearList.replaceChildren();const eqItems=[...(db.equipment?.items||[])].sort((a,b)=>Number(!!b.primary)-Number(!!a.primary));if(!eqItems.length)gearList.append(text(E('p'),'點上方「我的器材／新增器材」即可從 66 款常見濾杯與磨豆機一鍵勾選加入，或手動建立器材。','Tap "My equipment / Add equipment" above to 1-tap pick from 66 common drippers & grinders, or add custom gear.'));for(const x of eqItems){const box=E('article');box.className='box';box.append(E('h3',(x.primary?'★ ':'')+x.name),E('p',[x.type==='dripper'?L('沖煮器具','Brewer'):L('磨豆機','Grinder'),x.primary?L('主力','Primary'):'',x.unit,x.active?'':L('已停用','Inactive')].filter(Boolean).join(' · ')));gearList.append(box);}refreshPickers();
+}
 const oldRead=read,oldFill=fill,initialBeanRecipe=db.recipes.find(r=>r.id===selected)||db.recipes[0];let beanChoice=initialBeanRecipe.beanSnapshot||null,recipeBeanFlavor=pinnedFlavor(initialBeanRecipe);
 read=function(){const r=oldRead();const b=beanChoice&&same(beanChoice,r)?beanChoice:beans().find(b=>same(b,r));r[FLAVOR]=beanChoice&&same(beanChoice,r)?flavor(beanChoice):recipeBeanFlavor!==null?recipeBeanFlavor:b?flavor(b):'';r.beanId=b?b.id:'';r.beanSnapshot=b?copy(b):null;if(r.beanSnapshot)r.beanSnapshot[FLAVOR]=r[FLAVOR];return r;};
 fill=function(r){beanChoice=r.beanSnapshot||null;recipeBeanFlavor=pinnedFlavor(r);oldFill(r);if(defaultSelect)beanSelect(defaultSelect,read());};
