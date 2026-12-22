@@ -4386,13 +4386,30 @@
       ? db.beanCatalog.items.find(x => x && x.bean === r.bean)
       : null;
     let beanStockText = '';
-    if (activeBeanItem && Number.isFinite(Number(activeBeanItem.bagWeight)) && Number(activeBeanItem.bagWeight) > 0) {
+    let beanAgingWarnHtml = '';
+    if (activeBeanItem) {
       const bw = Number(activeBeanItem.bagWeight);
-      const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => (
-        c && c.recipe && c.recipe.bean === activeBeanItem.bean ? acc + (Number(c.recipe.dose) || 0) : acc
-      ), 0);
-      const remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
-      beanStockText = L(`剩約 ${remG}g / ${bw}g`, `~${remG}g / ${bw}g left`);
+      const bp = Number(activeBeanItem.bagPrice);
+      if (Number.isFinite(bw) && bw > 0) {
+        const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => (
+          c && !c.incomplete && c.recipe && c.recipe.bean === activeBeanItem.bean ? acc + (Number(c.recipe.dose) || 0) : acc
+        ), 0);
+        const remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
+        beanStockText = L(`剩約 ${remG}g / ${bw}g`, `~${remG}g / ${bw}g left`);
+        if (Number.isFinite(bp) && bp > 0 && Number(r.dose) > 0) {
+          const cupCost = Math.round((bp / bw) * Number(r.dose));
+          beanStockText += L(` · 本杯約 $${cupCost}`, ` · ~$${cupCost}/cup`);
+        }
+      }
+      if (activeBeanItem.roastDate) {
+        const rt = Date.parse(activeBeanItem.roastDate + 'T00:00:00');
+        if (Number.isFinite(rt)) {
+          const rDays = Math.floor((Date.now() - rt) / 86400000);
+          if (rDays > 45) {
+            beanAgingWarnHtml = `<div class="cv-last-cup-callout" style="border-color:var(--danger-border);background:var(--danger-soft);">${L(`新鮮度提醒：「${activeBeanItem.bean}」已烘 ${rDays} 天（超過 45 天），風味可能偏淡或老化，可考慮微調高粉量或縮短比例。`, `Freshness note: "${activeBeanItem.bean}" is ${rDays}d off roast (>45d); flavor may be fading.`)}</div>`;
+          }
+        }
+      }
     }
     const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? r.roast : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
       || L('點選右方「換豆／拍豆袋」或編輯配方設定豆單', 'Select a coffee bean or scan a coffee bag');
@@ -4497,6 +4514,7 @@
 
         ${iceCalloutHtml}
         ${tweakedBarHtml}
+        ${beanAgingWarnHtml}
         ${lastCupBannerHtml}
 
         <div class="cv-bean-strip">
@@ -5506,7 +5524,11 @@
         const specs = [];
         if (r.bean) specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.bean}<span>${esc(r.bean)}</span></span>`);
         if (r.dripper || r.method) specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.dripper}<span>${esc(r.dripper || r.method)}</span></span>`);
-        specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.dose)}g / ${esc(sum.water)}g</span>`);
+        const actualW = Number(cup.actualWater);
+        const waterDisp = (Number.isFinite(actualW) && actualW > 0 && Math.abs(actualW - Number(sum.water)) > 0.05)
+          ? L(`實注 ${actualW}g（計畫 ${sum.water}g）`, `${actualW}g actual (${sum.water}g plan)`)
+          : `${esc(sum.water)}g`;
+        specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.dose)}g / ${waterDisp}</span>`);
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);
         const ratingMeta = [
           Number(cup.rating) > 0 ? `${esc(cup.rating)}/5` : L('未評分', 'Unrated'),

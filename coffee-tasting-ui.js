@@ -223,8 +223,27 @@ for(const ax of AXIS_OPTS){
 }
 if(advancedDetails&&eyEl)advancedDetails.append(eyEl);
 
+// 0. Actual Brew Measurements (pre-filled with planned water & timer seconds, editable)
+const actualBlock=E('div');actualBlock.className='cv-tasting-block';
+const actualTitle=E('span');actualTitle.className='cv-tasting-label';
+const actualRow=E('div');actualRow.className='fields';actualRow.style.marginTop='6px';
+const actualWaterLbl=E('label');const actualWaterSpan=E('span');const actualWaterInp=E('input');
+actualWaterInp.type='number';actualWaterInp.id='actualWaterInput';actualWaterInp.min='1';actualWaterInp.max='5000';actualWaterInp.step='0.1';
+actualWaterLbl.append(actualWaterSpan,actualWaterInp);
+const actualSecLbl=E('label');const actualSecSpan=E('span');const actualSecInp=E('input');
+actualSecInp.type='number';actualSecInp.id='actualSecondsInput';actualSecInp.min='0';actualSecInp.max='86400';actualSecInp.step='1';
+actualSecLbl.append(actualSecSpan,actualSecInp);
+actualRow.append(actualWaterLbl,actualSecLbl);
+actualBlock.append(actualTitle,actualRow);
+
+const incompleteWrap=E('label');incompleteWrap.id='cvIncompleteToggleWrap';incompleteWrap.hidden=true;
+incompleteWrap.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border:1px dashed var(--accent-border);border-radius:6px;background:var(--accent-soft);margin:8px 0 4px;';
+const incompleteChk=E('input');incompleteChk.type='checkbox';incompleteChk.id='countIncompleteToggle';incompleteChk.style.width='20px';incompleteChk.style.margin='0';
+const incompleteTxt=E('span');
+incompleteWrap.append(incompleteChk,incompleteTxt);
+
 // Assemble tasting sheet
-tasteSheet.append(sheetHead,ratingBlock,strengthBlock,axisBlock);
+tasteSheet.append(sheetHead,actualBlock,ratingBlock,strengthBlock,axisBlock);
 if(tasteLabelEl){
   tasteSheet.append(flavorChipsWrap,tasteLabelEl);
 }
@@ -240,7 +259,7 @@ if(advancedDetails){
 }
 if(saveCupBtn){
   const saveRow=own(E('div'));saveRow.className='cv-tasting-save-row';
-  saveRow.append(saveCupBtn);
+  saveRow.append(incompleteWrap,saveCupBtn);
   tasteSheet.append(saveRow);
 }
 
@@ -443,6 +462,15 @@ function populateCompleteCard(){
 
   sheetTitle.textContent=L('這杯的味道','Tasting notes');
   btnCollapseSheet.textContent=L('收合','Collapse');
+  actualTitle.textContent=L('本次實測值（預填計畫值，可微調）','Actual brew values (editable)');
+  actualWaterSpan.textContent=L('實際總水量 g','Actual total water g');
+  actualSecSpan.textContent=L('實際滴濾秒數','Actual drawdown sec');
+  if(!actualWaterInp.dataset.touched&&statsInfo.water>0)actualWaterInp.value=String(statsInfo.water);
+  if(!actualSecInp.dataset.touched)actualSecInp.value=String(Math.round(actualMs/1000));
+  const isShort=Boolean(r&&r._incompleteBrew);
+  incompleteWrap.hidden=!isShort;
+  if(!isShort)incompleteChk.checked=false;
+  incompleteTxt.textContent=L('這杯時間較短（預設標記「未完成」，不計統計也不扣豆）；勾選則計入完整統計','Short brew (saved as Incomplete by default — excluded from stats & bean stock). Check to count as complete.');
   ratingLabel.textContent=L('整體喜歡程度','Overall enjoyment');
   strengthLabel.textContent=L('濃淡感受','Strength');
   axisTitle.textContent=L('風味結構','Taste profile');
@@ -462,6 +490,9 @@ function refreshView(){
   const currentRun=(typeof run!=='undefined'&&run)?run:null;
   if(currentRun!==activeRunRef){
     activeRunRef=currentRun;
+    delete actualWaterInp.dataset.touched;
+    delete actualSecInp.dataset.touched;
+    incompleteChk.checked=false;
     setSheetOpen(false);
   }
   populateCompleteCard();
@@ -666,10 +697,13 @@ function mountTastingControls(opts){
   return {sync};
 }
 
+actualWaterInp.addEventListener('input',()=>{actualWaterInp.dataset.touched='1';});
+actualSecInp.addEventListener('input',()=>{actualSecInp.dataset.touched='1';});
+
 window.CoffeeTastingUI={
   refresh:refreshView,
   openSheet:()=>setSheetOpen(true),
-  resetSheet:()=>{activeRunRef=null;setSheetOpen(false);},
+  resetSheet:()=>{activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;setSheetOpen(false);},
   mountTastingControls
 };
 refreshView();

@@ -48,3 +48,12 @@ test('heavy suggests lengthening brew ratio',()=>{
  assert.strictEqual(res.primary.action.kind,'ratio');
  assert.strictEqual(res.primary.action.target,16);
 });
+
+test('diagnose cites actual fast drawdown and aged bean days when provided', () => {
+  const res = diagnose(['sour'], { temp: 92, ratio: 15, actualSec: 21, targetSec: 180, roastDays: 60 });
+  assert.ok(res && res.primary);
+  assert.equal(res.primary.key, 'finer');
+  assert.ok(res.primary.title.includes('0:21'));
+  assert.ok(res.primary.title.includes('3:00'));
+  assert.ok(res.alternatives.some(a => a.key === 'aged-bean' && a.title.includes('60')));
+});

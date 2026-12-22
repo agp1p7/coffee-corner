@@ -13,11 +13,19 @@ const SYMPTOMS=[
 
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
 
+function fmtSec(s){
+ const n=Math.max(0,Math.round(Number(s)||0));
+ return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+}
+
 function diagnose(selected,ctx={}){
  const set=new Set(Array.isArray(selected)?selected:[]);
  if(!set.size)return null;
  const temp=Number.isFinite(Number(ctx.temp))?Number(ctx.temp):92;
  const ratio=Number.isFinite(Number(ctx.ratio))&&Number(ctx.ratio)>0?Number(ctx.ratio):16;
+ const actualSec=Number.isFinite(Number(ctx.actualSec))&&Number(ctx.actualSec)>0?Math.round(Number(ctx.actualSec)):null;
+ const targetSec=Number.isFinite(Number(ctx.targetSec))&&Number(ctx.targetSec)>0?Math.round(Number(ctx.targetSec)):null;
+ const roastDays=Number.isFinite(Number(ctx.roastDays))&&Number(ctx.roastDays)>=0?Math.floor(Number(ctx.roastDays)):null;
  const method=String(ctx.method||'手沖');
  const isAero=method==='愛樂壓';
  const en=ctx.lang==='en';
@@ -30,6 +38,40 @@ function diagnose(selected,ctx={}){
  };
 
  const has=id=>set.has(id);
+ const isFastActual=Boolean(actualSec&&targetSec&&targetSec>=60&&actualSec<targetSec*0.75);
+ const isSlowActual=Boolean(actualSec&&targetSec&&targetSec>=60&&actualSec>targetSec*1.25);
+
+ // Real-data high-signal diagnostics first
+ if(isFastActual&&(has('sour')||has('weak')||has('flat'))){
+  push(105,'finer',
+   T(`這杯 ${fmtSec(actualSec)} 就滴完（遠快於目標 ${fmtSec(targetSec)}），優先調細研磨 1–2 格`,`Finished in ${fmtSec(actualSec)} vs ${fmtSec(targetSec)} target — grind 1–2 clicks finer`),
+   T(`實際時間比計畫快了 ${targetSec-actualSec} 秒，水流太快造成萃取不足，先磨細拉長接觸時間最準確。`,`Drawdown was ${targetSec-actualSec}s faster than planned, causing under-extraction. Grinding finer fixes contact time directly.`),
+   T(`磨細 1–2 格（實際 ${fmtSec(actualSec)} 太快，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks finer (${fmtSec(actualSec)} too fast vs ${fmtSec(targetSec)})`)
+  );
+ }
+ if(isSlowActual&&(has('bitter')||has('astringent')||has('heavy'))){
+  push(105,'coarser',
+   T(`這杯拖到 ${fmtSec(actualSec)}（比目標 ${fmtSec(targetSec)} 慢 ${actualSec-targetSec} 秒），優先調粗研磨 1–2 格`,`Took ${fmtSec(actualSec)} (+${actualSec-targetSec}s vs ${fmtSec(targetSec)} target) — grind 1–2 clicks coarser`),
+   T('實際滴濾時間明顯拉長，通常是細粉阻塞導致尾段過萃苦澀。','Significantly longer drawdown indicates fines choking and tail over-extraction.'),
+   T(`磨粗 1–2 格（實際 ${fmtSec(actualSec)} 偏慢，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks coarser (${fmtSec(actualSec)} slow vs ${fmtSec(targetSec)})`)
+  );
+ }
+ if(roastDays!==null&&roastDays>=45&&(has('sour')||has('flat')||has('weak'))){
+  const targetRatio=clamp(Math.round(ratio)-1,14,17);
+  push(96,'aged-bean',
+   T(`豆子已烘 ${roastDays} 天（偏老豆），可改濃至 1:${targetRatio} 或提高粉量`,`Bean is ${roastDays} days off roast — try tightening ratio to 1:${targetRatio}`),
+   T(`超過 45 天的豆子芳香物質已明顯流失，空洞或尖酸感往往來自老化，不一定是手法問題。`,`After 45 days off roast, muted aroma or hollow acidity often comes from staling rather than pouring error.`),
+   T(`老豆（${roastDays}天）改濃至 1:${targetRatio}`,`Aged bean (${roastDays}d): tighten to 1:${targetRatio}`),
+   {kind:'ratio',target:targetRatio}
+  );
+ }
+ if(roastDays!==null&&roastDays<=3&&(has('sour')||has('astringent')||has('flat'))){
+  push(94,'fresh-degas',
+   T(`豆子剛烘 ${roastDays} 天（排氣旺盛），先拉長悶蒸 15 秒`,`Very fresh (${roastDays}d off roast) — extend bloom by 15s`),
+   T('二氧化碳還沒排完會阻礙水穿透粉層，造成萃取不均或尖澀。','Heavy CO2 degassing blocks water contact and causes uneven extraction.'),
+   T(`剛烘 ${roastDays} 天，悶蒸延長 15 秒`,`Fresh bean (${roastDays}d): extend bloom +15s`)
+  );
+ }
 
  // Combined high-signal cases first
  if(has('slow')&&(has('bitter')||has('astringent'))){
@@ -203,16 +245,30 @@ function findLastMatchingCup(r){
 function readCtx(recipe){
  const r=recipe||(typeof run!=='undefined'&&run?run:typeof read==='function'?read():null);
  if(!r)return{temp:92,ratio:16,method:'手沖',lang:document.documentElement.lang};
- const pm=typeof m==='function'?m(r):{water:0,totalInput:0,postIce:0};
- const ratio=r.dose>0?(pm.postIce>0?pm.totalInput:pm.water)/r.dose:16;
+ const pm=typeof m==='function'?m(r):{water:0,totalInput:0,postIce:0,total:0};
+ const actualWaterEl=document.getElementById('actualWaterInput');
+ const actualWaterVal=actualWaterEl&&actualWaterEl.value!==''?Number(actualWaterEl.value):null;
+ const effWater=(Number.isFinite(actualWaterVal)&&actualWaterVal>0)?actualWaterVal:(pm.postIce>0?pm.totalInput:pm.water);
+ const ratio=r.dose>0?effWater/r.dose:16;
  const lastCup=findLastMatchingCup(r);
  let lastRatio=null;
  if(lastCup&&lastCup.recipe&&lastCup.recipe.dose>0&&typeof m==='function'){
   const lm=m(lastCup.recipe);
-  const w=lm.postIce>0?lm.totalInput:lm.water;
+  const w=Number(lastCup.actualWater)>0?Number(lastCup.actualWater):(lm.postIce>0?lm.totalInput:lm.water);
   if(w>0)lastRatio=w/lastCup.recipe.dose;
  }
- return{temp:r.temp,ratio,lastRatio,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
+ const actualSecEl=document.getElementById('actualSecondsInput');
+ let actualSec=null;
+ if(actualSecEl&&actualSecEl.value!==''&&Number(actualSecEl.value)>0)actualSec=Number(actualSecEl.value);
+ else if(typeof ms!=='undefined'&&Number(ms)>0&&(typeof done!=='undefined'&&done||typeof running!=='undefined'&&running))actualSec=Math.round(ms/1000);
+ else if(lastCup&&Number(lastCup.seconds)>0)actualSec=Number(lastCup.seconds);
+ let roastDays=null;
+ const beanDate=r.roastDate||(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items)&&r.bean?(db.beanCatalog.items.find(b=>b&&b.bean===r.bean)?.roastDate||''):'');
+ if(beanDate){
+  const t=Date.parse(beanDate+'T00:00:00');
+  if(Number.isFinite(t)){const d=Math.floor((Date.now()-t)/86400000);if(d>=0)roastDays=d;}
+ }
+ return{temp:r.temp,ratio,lastRatio,actualSec,targetSec:pm.total||null,roastDays,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
 }
 
 function applyActionToCurrentRecipe(action){

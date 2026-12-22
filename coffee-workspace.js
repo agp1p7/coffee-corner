@@ -137,6 +137,8 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],c[1],item?item[k]:c[3],c[2]);}
  const bagWeightInput=field(form,'袋重 / 總克數 g（選填）','Bag weight g (optional)',item&&Number.isFinite(Number(item.bagWeight))&&Number(item.bagWeight)>0?String(item.bagWeight):'','number');
  bagWeightInput.min='0';bagWeightInput.max='5000';bagWeightInput.step='0.1';bagWeightInput.placeholder=L('例如 227 或 200','e.g. 227 or 200');
+ const bagPriceInput=field(form,'整袋價格 NT$（選填，用於計算每杯成本）','Bag price (optional, for cost per cup)',item&&Number.isFinite(Number(item.bagPrice))&&Number(item.bagPrice)>0?String(item.bagPrice):'','number');
+ bagPriceInput.min='0';bagPriceInput.max='100000';bagPriceInput.step='1';bagPriceInput.placeholder=L('例如 480','e.g. 480');
  controls[FLAVOR]=field(form,'風味描述（選填）','Flavor description (optional)',item?flavor(item):'','textarea');
  controls[FLAVOR].maxLength=3000;controls[FLAVOR].rows=3;controls[FLAVOR].style.width='100%';
  form.append(text(E('p'),'記錄這支豆子的風味，與每杯品飲筆記分開。填寫袋重後，每沖一杯會自動計算剩餘克數。','Describe this coffee separately from cup notes. Adding bag weight auto-tracks remaining grams per brew.'));
@@ -144,7 +146,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  const submit=text(E('button'),'儲存咖啡豆','Save coffee');submit.type='submit';form.append(submit);
  beanDialog.append(form);
  button(beanDialog,'取消','Cancel',()=>beanDialog.close());
- form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
+ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const bpRaw=bagPriceInput.value.trim();const bpVal=bpRaw===''?null:Number(bpRaw);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(bpVal!==null&&Number.isFinite(bpVal)&&bpVal>0)b.bagPrice=Math.round(bpVal);if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
  beanDialog.showModal();
  if(opts&&opts.focusScan){
   if(window.CoffeeBeanScanner&&typeof window.CoffeeBeanScanner.isSignedIn==='function'&&!window.CoffeeBeanScanner.isSignedIn()){
@@ -154,15 +156,20 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   camBtn.focus();
  }
 }
+function localIsoDate(d=new Date()){
+ const dt=d instanceof Date?d:new Date(d);
+ return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
 let beanListTab='active';
 function beanCupStats(b){
- const cups=Array.isArray(db.cups)?db.cups.filter(c=>c&&c.recipe&&(c.recipe.beanId===b.id||same(c.recipe,b))):[];
- let lastMs=0,usedGrams=0;
+ const cups=Array.isArray(db.cups)?db.cups.filter(c=>c&&!c.incomplete&&c.recipe&&(c.recipe.beanId===b.id||same(c.recipe,b))):[];
+ let lastMs=0,usedGrams=0,rSum=0,rCnt=0;
  for(const c of cups){
   const t=Date.parse(c.date);if(Number.isFinite(t)&&t>lastMs)lastMs=t;
   usedGrams+=Number(c.recipe.dose)||0;
+  const rt=Number(c.rating);if(Number.isFinite(rt)&&rt>=1&&rt<=5){rSum+=rt;rCnt++;}
  }
- return{count:cups.length,usedGrams:Math.round(usedGrams*10)/10,lastDate:lastMs?new Date(lastMs).toISOString().slice(0,10):''};
+ return{count:cups.length,usedGrams:Math.round(usedGrams*10)/10,avgRating:rCnt?Math.round((rSum/rCnt)*10)/10:null,lastDate:lastMs?localIsoDate(lastMs):''};
 }
 function beanRestInfo(b){
  if(!b||!b.roastDate)return null;
@@ -172,11 +179,12 @@ function beanRestInfo(b){
  if(days<0)return null;
  const roast=String(b.roast||'');
  const minRest=/淺/.test(roast)?7:/中深|深/.test(roast)?3:5;
- const maxPeak=/深/.test(roast)?18:21;
+ const maxPeak=/深/.test(roast)?18:35;
  let tag='',tone='ok';
- if(days<minRest){tag=L(`建議再養 ${minRest-days} 天`,`Rest ${minRest-days}d more`);tone='rest';}
- else if(days<=maxPeak){tag=L('適飲期','Peak window');tone='peak';}
- else if(days>60){tag=L('風味漸淡','Past peak');tone='old';}
+ if(days<minRest){tag=L(`排氣旺・建議再養 ${minRest-days} 天`,`Degassing · rest ${minRest-days}d`);tone='rest';}
+ else if(days<=maxPeak){tag=L('賞味期','Peak window');tone='peak';}
+ else if(days>45){tag=L('已過 45 天・風味可能老化','Aged >45d · flavor may fade');tone='old';}
+ else{tag=L('風味漸緩','Past peak');tone='rest';}
  return{days,tag,tone};
 }
 function refresh(){
@@ -224,6 +232,14 @@ function refresh(){
   }else if(st.count>0){
    metaParts.push(L(`已沖 ${st.count} 杯`,`${st.count} brew${st.count>1?'s':''}`));
   }
+  if(st.avgRating)metaParts.push(L(`均分 ${st.avgRating} ★`,`Avg ${st.avgRating} ★`));
+  const bpNum=Number(b.bagPrice),bwNum=Number(b.bagWeight);
+  if(Number.isFinite(bpNum)&&bpNum>0){
+   if(Number.isFinite(bwNum)&&bwNum>0){
+    const per15=Math.round((bpNum/bwNum)*15);
+    metaParts.push(L(`$${bpNum}（約 $${per15}/杯）`,`$${bpNum} (~$${per15}/cup)`));
+   }else metaParts.push(`$${bpNum}`);
+  }
   box.append(E('p',metaParts.filter(Boolean).join(' · ')));
   if(b.active){
    const rest=beanRestInfo(b);
@@ -257,7 +273,7 @@ function refresh(){
    const prevActive=b.active,prevDate=b.finishedDate;
    if(b.active){
     b.active=false;
-    b.finishedDate=new Date().toISOString().slice(0,10);
+    b.finishedDate=localIsoDate();
     save();refresh();
     msg(L(`已將「${b.bean}」移至沖完的咖啡`,`Moved "${b.bean}" to Finished`),()=>{
      b.active=prevActive;

@@ -58,14 +58,22 @@ function computeReport(cups,monthKey='all'){
  });
  if(!list.length)return{monthKey,count:0,totalDose:0,totalWater:0,avgRating:0,topBean:null,topRoaster:null,topDripper:null,bestCup:null,flavors:[]};
 
- let totalDose=0,totalWater=0,ratingSum=0,ratingCount=0;
+ let totalDose=0,totalWater=0,ratingSum=0,ratingCount=0,totalCost=0,costCups=0;
  const beans=[],roasters=[],drippers=[];
  let bestCup=null;
+ const catalog=(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items))?db.beanCatalog.items:[];
  for(const c of list){
   const r=c.recipe||{};
   const d=Number(r.dose)||0;
   totalDose+=d;
-  totalWater+=calcBrewWater(r);
+  totalWater+=Number(c.actualWater)>0?Number(c.actualWater):calcBrewWater(r);
+  if(d>0&&catalog.length&&r.bean){
+   const bm=catalog.find(b=>b&&(b.id===r.beanId||b.bean===r.bean));
+   if(bm&&Number(bm.bagPrice)>0&&Number(bm.bagWeight)>0){
+    totalCost+=(Number(bm.bagPrice)/Number(bm.bagWeight))*d;
+    costCups++;
+   }
+  }
   const rt=Number(c.rating);
   if(Number.isFinite(rt)&&rt>=1&&rt<=5){
    ratingSum+=rt;ratingCount++;
@@ -81,6 +89,8 @@ function computeReport(cups,monthKey='all'){
   totalDose:Math.round(totalDose*10)/10,
   totalWater:Math.round(totalWater),
   avgRating:ratingCount?Math.round((ratingSum/ratingCount)*10)/10:0,
+  totalCost:Math.round(totalCost),
+  avgCost:costCups?Math.round(totalCost/costCups):0,
   topBean:countTop(beans),
   topRoaster:countTop(roasters),
   topDripper:countTop(drippers),
@@ -325,7 +335,7 @@ function openReport(initialMonth){
   for(const [k,v,sub] of [
    [L('沖煮杯數','Brews'),rep.count+L(' 杯',''),''],
    [L('總用豆量','Coffee'),rep.totalDose+' g',bags],
-   [L('平均評分','Avg rating'),rep.avgRating?rep.avgRating+' / 5':'—','']
+   [L('平均評分','Avg rating'),rep.avgRating?rep.avgRating+' / 5':L('尚無評分','Unrated'),'']
   ]){
    const card=E('div');card.className='cv-report-metric';
    card.append(E('span',k),E('strong',v));
@@ -340,6 +350,7 @@ function openReport(initialMonth){
   };
   addLine(L('最常喝豆子','Top bean'),rep.topBean?`${rep.topBean.name}（${rep.topBean.count}${L(' 杯','x')}）`:'—');
   addLine(L('最常烘豆商','Top roaster'),rep.topRoaster?`${rep.topRoaster.name}（${rep.topRoaster.count}${L(' 杯','x')}）`:'—');
+  if(rep.totalCost>0)addLine(L('豆子花費','Bean spend'),L(`約 $${rep.totalCost}（均 $${rep.avgCost}/杯）`,`~$${rep.totalCost} (~$${rep.avgCost}/cup)`));
   body.append(grid,hi);
 
   drawReportCard(canvas,rep);
