@@ -1202,7 +1202,7 @@
       padding: 3px 8px !important;
       font-size: 12px !important;
     }
-    .cv-curve-toggle-btn {
+    html body .cv-curve-toggle-btn {
       display: none !important;
     }
     .ws-saved-banner {
@@ -1244,21 +1244,26 @@
       background: var(--danger-soft) !important;
     }
     @media (max-width: 899px) {
-      .cv-curve-toggle-btn {
+      html body .cv-curve-toggle-btn {
         display: inline-flex !important;
       }
       .cv-curve-visual.is-mobile-collapsed {
         display: none !important;
       }
-      .cv-studio-cta-wrap {
-        position: sticky;
+      #brew.cv-editor-collapsed:not([hidden]) {
+        padding-bottom: 104px !important;
+      }
+      #brew.cv-editor-collapsed:not([hidden]) .cv-studio-cta-wrap {
+        position: fixed !important;
+        left: 0;
+        right: 0;
         bottom: 0;
-        z-index: 15;
+        z-index: 25;
         background: var(--surface);
-        border-top: 1px solid var(--rule);
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
-        margin: 6px -18px -18px !important;
-        box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18);
+        border-top: 1px solid var(--rule-strong);
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
+        margin: 0 !important;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
       }
     }
     #flowBrewing .flow-focus > h3 {
