@@ -133,72 +133,73 @@ function drawReportCard(canvas,report){
  ctx.strokeStyle=p.border;
  ctx.lineWidth=3;
  ctx.beginPath();
- ctx.roundRect?ctx.roundRect(56,56,W-112,H-112,24):ctx.rect(56,56,W-112,H-112);
+ ctx.roundRect?ctx.roundRect(64,64,W-128,H-128,28):ctx.rect(64,64,W-128,H-128);
  ctx.fill();ctx.stroke();
 
  // Header
  ctx.fillStyle=p.ink;
  ctx.font='600 44px "Iansui","Noto Serif TC",serif';
- ctx.fillText(en?'Coffee Corner':'一隅・咖啡角',104,142);
+ ctx.fillText(en?'Coffee Corner':'一隅・咖啡角',120,164);
 
  ctx.fillStyle=p.accent;
- ctx.font='600 28px "JetBrains Mono","Noto Sans TC",sans-serif';
- const titleTxt=(en?'MONTHLY REPORT · ':'咖啡月報 · ')+monthLabel(report.monthKey);
- ctx.fillText(titleTxt,104,196);
+ ctx.font='600 32px "JetBrains Mono","Noto Sans TC",sans-serif';
+ ctx.fillText(monthLabel(report.monthKey),120,224);
 
  ctx.strokeStyle=p.border;ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(104,230);ctx.lineTo(W-104,230);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(120,268);ctx.lineTo(W-120,268);ctx.stroke();
 
- // 2x2 Metrics
- const waterText=report.totalWater>=1000?(report.totalWater/1000).toFixed(2)+' L':report.totalWater+' g';
+ const fit=(txt,maxW)=>{
+  let out=String(txt||'—');
+  while(out.length>3&&ctx.measureText(out).width>maxW)out=out.slice(0,-2)+'…';
+  return out;
+ };
+
+ // Clean 2x2 essentials: 杯數 / 用豆 / 平均評分 / 最常喝
  const metrics=[
-  [en?'BREWS':'沖煮杯數',String(report.count)+(en?' cups':' 杯')],
-  [en?'COFFEE USED':'總用豆量',report.totalDose+' g'],
-  [en?'AVG RATING':'平均評分',report.avgRating?report.avgRating+' / 5':'—'],
-  [en?'BREW WATER':'總萃取水',waterText]
+  [en?'CUPS':'杯數',String(report.count),''],
+  [en?'COFFEE':'用豆',report.totalDose+' g',report.totalDose>0?`≈ ${(report.totalDose/227).toFixed(1)} ${en?'bags':'包'}`:''],
+  [en?'AVG':'平均評分',report.avgRating?String(report.avgRating):'—',report.avgRating?'/ 5':''],
+  [en?'TOP BEAN':'最常喝',report.topBean?report.topBean.name:'—',report.topDripper?report.topDripper.name:'']
  ];
- metrics.forEach(([k,v],idx)=>{
+ metrics.forEach(([k,v,sub],idx)=>{
   const col=idx%2,row=Math.floor(idx/2);
-  const x=104+col*448,y=280+row*190;
+  const x=120+col*432,y=340+row*330;
   ctx.fillStyle=p.bg;
   ctx.beginPath();
-  ctx.roundRect?ctx.roundRect(x,y,420,160,16):ctx.rect(x,y,420,160);
+  ctx.roundRect?ctx.roundRect(x,y,404,280,22):ctx.rect(x,y,404,280);
   ctx.fill();
-  ctx.strokeStyle=p.border;ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle=p.ink2;ctx.font='500 24px "Noto Sans TC",sans-serif';
-  ctx.fillText(k,x+28,y+52);
-  ctx.fillStyle=p.ink;ctx.font='700 54px "JetBrains Mono","Noto Sans TC",sans-serif';
-  ctx.fillText(v,x+28,y+122);
+  ctx.strokeStyle=p.border;ctx.lineWidth=2;ctx.stroke();
+
+  ctx.fillStyle=p.ink2;
+  ctx.font='500 28px "Noto Sans TC",sans-serif';
+  ctx.fillText(k,x+36,y+68);
+
+  if(idx===3){
+   ctx.fillStyle=p.ink;
+   ctx.font='600 40px "Noto Sans TC",sans-serif';
+   ctx.fillText(fit(v,332),x+36,y+158);
+  }else{
+   ctx.fillStyle=idx===2?p.accent:p.ink;
+   ctx.font='700 84px "JetBrains Mono","Noto Sans TC",sans-serif';
+   ctx.fillText(fit(v,332),x+36,y+172);
+  }
+
+  if(sub){
+   ctx.fillStyle=p.ink2;
+   ctx.font='500 24px "Noto Sans TC",sans-serif';
+   ctx.fillText(fit(sub,332),x+36,y+232);
+  }
  });
 
- // Highlights
- let curY=700;
- const drawRow=(lbl,val)=>{
-  ctx.fillStyle=p.ink2;ctx.font='500 24px "Noto Sans TC",sans-serif';
-  ctx.fillText(lbl,104,curY);
-  ctx.fillStyle=p.ink;ctx.font='600 32px "Noto Sans TC",sans-serif';
-  const maxW=W-208;
-  let out=val||'—';
-  while(out.length>4&&ctx.measureText(out).width>maxW)out=out.slice(0,-2)+'…';
-  ctx.fillText(out,104,curY+44);
-  curY+=108;
- };
- drawRow(en?'TOP BEAN':'最常喝豆子',report.topBean?`${report.topBean.name}（${report.topBean.count}${en?'x':' 杯'}）`:'—');
- drawRow(en?'TOP ROASTER':'最常烘豆商',report.topRoaster?`${report.topRoaster.name}（${report.topRoaster.count}${en?'x':' 杯'}）`:'—');
- drawRow(en?'TOP BREWER':'最常使用器具',report.topDripper?`${report.topDripper.name}（${report.topDripper.count}${en?'x':' 杯'}）`:'—');
- const bestStr=report.bestCup?`${report.bestCup.recipe?.name||''}${report.bestCup.recipe?.bean?' · '+report.bestCup.recipe.bean:''}（${report.bestCup.rating}/5）`:'—';
- drawRow(en?'HIGHEST RATED':'最高分紀錄',bestStr);
-
- if(report.flavors.length){
-  ctx.fillStyle=p.ink2;ctx.font='500 24px "Noto Sans TC",sans-serif';
-  ctx.fillText(en?'TOP NOTES':'常見風味',104,curY);
-  ctx.fillStyle=p.accent;ctx.font='600 28px "Noto Sans TC",sans-serif';
-  ctx.fillText(report.flavors.map(f=>f.name).join(' · '),104,curY+44);
- }
-
- // Footer
- ctx.fillStyle=p.ink2;ctx.font='400 22px "JetBrains Mono","Noto Sans TC",sans-serif';
- ctx.fillText('yiyu coffee corner · '+new Date().toISOString().slice(0,10),104,H-96);
+ // Minimal Footer
+ ctx.strokeStyle=p.border;ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(120,H-172);ctx.lineTo(W-120,H-172);ctx.stroke();
+ ctx.fillStyle=p.ink2;
+ ctx.font='400 24px "JetBrains Mono","Noto Sans TC",sans-serif';
+ ctx.fillText(en?'MONTHLY REPORT':'咖啡月報',120,H-118);
+ ctx.textAlign='right';
+ ctx.fillText('yiyu coffee corner',W-120,H-118);
+ ctx.textAlign='left';
 }
 
 let dialog=null,reportBlob=null;
@@ -263,41 +264,13 @@ function openReport(initialMonth){
   const rep=computeReport(cups,sel.value);
   body.replaceChildren();
   if(!rep.count){
-   const empty=E('p',L('這段期間還沒有沖煮紀錄，先沖一杯再回來看看！','No brews logged in this period yet. Brew a cup first!'));
+   const empty=E('p',L('這個月還沒有紀錄。','No brews logged this month.'));
    empty.className='hint';
    body.append(empty);
    canvas.hidden=true;acts.hidden=true;
    return;
   }
   canvas.hidden=false;acts.hidden=false;
-  const grid=E('div');grid.className='cv-report-grid';
-  const waterTxt=rep.totalWater>=1000?(rep.totalWater/1000).toFixed(2)+' L':rep.totalWater+' g';
-  const bags=rep.totalDose>0?`≈ ${(rep.totalDose/227).toFixed(1)} ${L('包','bags')}`:'';
-  for(const [k,v,sub] of [
-   [L('沖煮杯數','Brews'),rep.count+L(' 杯',''),monthLabel(rep.monthKey)],
-   [L('總用豆量','Coffee used'),rep.totalDose+' g',bags],
-   [L('平均評分','Avg rating'),rep.avgRating?rep.avgRating+' / 5':'—',''],
-   [L('總萃取水','Brew water'),waterTxt,'']
-  ]){
-   const card=E('div');card.className='cv-report-metric';
-   card.append(E('span',k),E('strong',v));
-   if(sub)card.append(E('small',sub));
-   grid.append(card);
-  }
-  const hi=E('div');hi.className='cv-report-highlights';
-  const addLine=(k,v)=>{
-   if(!v)return;
-   const row=E('div');row.className='cv-report-row';
-   row.append(E('span',k),E('strong',v));
-   hi.append(row);
-  };
-  if(rep.topBean)addLine(L('最常喝豆子','Top bean'),`${rep.topBean.name}（${rep.topBean.count}${L(' 杯','x')}）`);
-  if(rep.topRoaster)addLine(L('最常烘豆商','Top roaster'),`${rep.topRoaster.name}（${rep.topRoaster.count}${L(' 杯','x')}）`);
-  if(rep.topDripper)addLine(L('最常濾杯','Top brewer'),`${rep.topDripper.name}（${rep.topDripper.count}${L(' 杯','x')}）`);
-  if(rep.bestCup)addLine(L('最高分紀錄','Highest rated'),`${rep.bestCup.recipe?.name||''}${rep.bestCup.recipe?.bean?' · '+rep.bestCup.recipe.bean:''}（${rep.bestCup.rating}/5）`);
-  if(rep.flavors.length)addLine(L('常見風味','Top notes'),rep.flavors.map(f=>f.name).join(' · '));
-  body.append(grid,hi);
-
   drawReportCard(canvas,rep);
   reportBlob=null;dlBtn.disabled=shareBtn.disabled=true;
   if(typeof canvas.toBlob==='function'){
