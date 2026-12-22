@@ -3752,7 +3752,7 @@
 
     const head = document.createElement('div');
     head.className = 'cv-quick-head';
-    head.innerHTML = `<h3>⚖️ ${en ? 'Scale Coffee Dose' : '等比例縮放粉量與水量'}</h3>`;
+    head.innerHTML = `<h3>${en ? 'Scale Coffee Dose' : '調整粉量與水量'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
@@ -3902,7 +3902,7 @@
       const bScan = document.createElement('button');
       bScan.type = 'button';
       bScan.className = 'bean-scan-btn';
-      bScan.textContent = en ? '📷 Scan Coffee Bag' : '📷 拍豆袋辨識';
+      bScan.textContent = en ? 'Scan Coffee Bag' : '拍豆袋辨識';
       bScan.onclick = () => { dlg.close(); scanBtn.click(); };
       actions.append(bScan);
     }
@@ -3919,7 +3919,7 @@
 
     const head = document.createElement('div');
     head.className = 'cv-quick-head';
-    head.innerHTML = `<h3>🌡️ ${en ? 'Adjust Water Temperature' : '調整沖煮水溫'}</h3>`;
+    head.innerHTML = `<h3>${en ? 'Adjust Water Temperature' : '調整水溫'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
@@ -3985,7 +3985,7 @@
 
     const head = document.createElement('div');
     head.className = 'cv-quick-head';
-    head.innerHTML = `<h3>⚙️ ${en ? 'Select Dripper & Grinder' : '快速切換濾杯與磨豆機'}</h3>`;
+    head.innerHTML = `<h3>${en ? 'Select Dripper & Grinder' : '切換濾杯與磨豆機'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
@@ -4015,6 +4015,7 @@
       sel.onchange = () => {
         realSel.value = sel.value;
         realSel.dispatchEvent(new Event('change'));
+        if (id === 'equipment-grinder') studioGrinderOverrideId = null;
         renderStudioView(true);
       };
       lbl.append(sel);
@@ -4026,7 +4027,7 @@
     const manageBtn = document.createElement('button');
     manageBtn.type = 'button';
     manageBtn.className = 'bean-scan-btn';
-    manageBtn.textContent = en ? '⚡ Manage / Quick-add common gear' : '⚡ 管理／一鍵新增常見器材';
+    manageBtn.textContent = en ? 'Manage / Quick-add common gear' : '管理／新增常見器材';
     manageBtn.onclick = () => {
       dlg.close();
       if (window.CoffeeEquipment && typeof window.CoffeeEquipment.openPresets === 'function') {
@@ -4049,6 +4050,9 @@
     dlg.append(head, body, actions);
     dlg.showModal();
   }
+
+  let studioGrinderOverrideId = null;
+  let studioGrinderOverrideRecipeId = null;
 
   function renderStudioView(force = false) {
     const brewSection = document.getElementById('brew');
@@ -4170,9 +4174,14 @@
     axisMarks.push(fmtFn(axCumSec * 1000));
 
     // 研磨推薦字串 + 磨豆機換算切換
+    if (studioGrinderOverrideRecipeId !== r.id) {
+      studioGrinderOverrideRecipeId = r.id;
+      studioGrinderOverrideId = null;
+    }
     const noteMatch = String(r.notes || '').match(/【推薦研磨】([^。\n]+)/);
-    const resolvedGrinderId = grinderApi ? grinderApi.resolveGrinderId(r) : 'timemore-c5-pro';
-    const defaultGrind = r.grind
+    const resolvedGrinderId = studioGrinderOverrideId || (grinderApi ? grinderApi.resolveGrinderId(r) : 'timemore-c5-pro');
+    const useOverrideGuide = Boolean(studioGrinderOverrideId && grinderApi);
+    const defaultGrind = (!useOverrideGuide && r.grind)
       ? `${r.grinder ? r.grinder + ' · ' : ''}${en ? 'Dial ' : '刻度 '}${r.grind}`
       : grinderApi
         ? grinderApi.formatGrindGuide(r, { lang: en ? 'en' : 'zh-Hant', grinderId: resolvedGrinderId })
@@ -4243,19 +4252,19 @@
 
         <div class="cv-acaia-strip">
           <div class="cv-acaia-cell" role="button" tabindex="0" data-cv-tap="dose" title="${L('點選調整粉量', 'Tap to scale dose')}">
-            <span class="cv-kicker">${L('DOSE · 粉量', 'DOSE')}<span class="cv-acaia-tap-hint">✎</span></span>
+            <span class="cv-kicker">${L('粉量', 'DOSE')}</span>
             <div class="cv-acaia-val cv-mono">${esc(r.dose)}<span class="cv-acaia-unit">g</span></div>
           </div>
           <div class="cv-acaia-cell">
-            <span class="cv-kicker">${L('WATER · 萃取水', 'WATER')}</span>
+            <span class="cv-kicker">${L('萃取水', 'WATER')}</span>
             <div class="cv-acaia-val cv-mono">${Math.round(summary.water * 10) / 10}<span class="cv-acaia-unit">g</span></div>
           </div>
           <div class="cv-acaia-cell" role="button" tabindex="0" data-cv-tap="temp" title="${L('點選調整水溫', 'Tap to adjust temp')}">
-            <span class="cv-kicker">${L('TEMP · 水溫', 'TEMP')}<span class="cv-acaia-tap-hint">✎</span></span>
+            <span class="cv-kicker">${L('水溫', 'TEMP')}</span>
             <div class="cv-acaia-val cv-mono">${esc(r.temp)}<span class="cv-acaia-unit">°C</span></div>
           </div>
           <div class="cv-acaia-cell">
-            <span class="cv-kicker">${L('TIME · 時間', 'TIME')}</span>
+            <span class="cv-kicker">${L('時間', 'TIME')}</span>
             <div class="cv-acaia-val cv-mono">${esc(totalTimeStr)}</div>
           </div>
         </div>
@@ -4281,7 +4290,7 @@
 
         <div style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="cv-kicker">POUR PROFILE · ${esc(ratioStr)}</span>
+            <span class="cv-kicker">${L('注水曲線', 'POUR PROFILE')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
               <span class="cv-mono" style="font-size:11px;color:var(--ink-2);">${esc(defaultGrind)}</span>
               ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機換算', 'Switch grinder calibration')}">${studioGrinderOptionsHtml}</select>` : ''}
@@ -4298,8 +4307,8 @@
 
       <aside class="cv-studio-right">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span class="cv-kicker">CHRONOMETER</span>
-          <span class="cv-mono" style="font-size:11px;color:var(--accent);white-space:nowrap;">STEP 01 / ${String(r.steps.length).padStart(2, '0')}</span>
+          <span class="cv-kicker">${L('沖煮計時', 'TIMER')}</span>
+          <span class="cv-mono" style="font-size:11px;color:var(--accent);white-space:nowrap;">${L(`共 ${r.steps.length} 步`, `${r.steps.length} steps`)}</span>
         </div>
 
         <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;gap:10px;">
@@ -4314,7 +4323,7 @@
             <div class="cv-gauge-center">
               <div style="color:var(--accent);margin-bottom:3px">${getActionSvg(firstStep.type)}</div>
               <div class="cv-mono" style="font-size:36px;font-weight:600;color:var(--ink);line-height:1.05;letter-spacing:-0.03em">${esc(firstTimeStr)}</div>
-              <div class="cv-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--ink-2);margin-top:5px">READY · ${Math.round(summary.water)}g</div>
+              <div class="cv-mono" style="font-size:11px;color:var(--ink-2);margin-top:5px">${Math.round(summary.water)}g</div>
             </div>
           </div>
           <div style="font-size:12px;color:var(--ink-2);text-align:center;">
@@ -4323,7 +4332,7 @@
         </div>
 
         <div class="cv-grind-note">
-          <span class="cv-kicker">CALIBRATION · ${L('校準', 'GRIND')}</span>
+          <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
           <span style="font-size:13px;font-weight:700;color:var(--ink);">${esc(defaultGrind)}</span>
           <span style="font-size:11.5px;color:var(--ink-2);">${esc(calibrationSub)}</span>
         </div>
@@ -4371,6 +4380,8 @@
     const studioGrinderSel = document.getElementById('cvStudioGrinderSelect');
     if (studioGrinderSel && grinderApi) {
       studioGrinderSel.onchange = () => {
+        studioGrinderOverrideId = studioGrinderSel.value;
+        studioGrinderOverrideRecipeId = r.id;
         grinderApi.setPreferredGrinderId(studioGrinderSel.value);
         renderStudioView(true);
       };
@@ -4964,8 +4975,7 @@
       headerBox.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div>
-            <div class="cv-kicker">TASTING ARCHIVE &amp; ROASTERY LEDGER</div>
-            <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);margin-top:3px;">${L('我的咖啡手札與豆單', 'My Coffee Journal & Beans')}</div>
+            <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);">${L('我的咖啡', 'My Coffee')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('外喝', 'Café')}</span></button>
@@ -4975,13 +4985,13 @@
           </div>
         </div>
         <div class="cv-spec-bar cv-mono">
-          <span class="cv-spec-stat"><strong>${cups.length}</strong>${L('BREWS RECORDED', 'BREWS RECORDED')}</span>
+          <span class="cv-spec-stat"><strong>${cups.length}</strong>${L('已沖杯數', 'BREWS')}</span>
           <span class="cv-spec-sep">/</span>
-          <span class="cv-spec-stat"><strong>${esc(avgRating)}</strong>AVG RATING</span>
+          <span class="cv-spec-stat"><strong>${esc(avgRating)}</strong>${L('平均評分', 'AVG RATING')}</span>
           <span class="cv-spec-sep">/</span>
-          <span class="cv-spec-stat"><strong>${beansList.length}</strong>ACTIVE BEANS</span>
+          <span class="cv-spec-stat"><strong>${beansList.length}</strong>${L('喝中豆數', 'ACTIVE BEANS')}</span>
           <span class="cv-spec-sep">/</span>
-          <span class="cv-spec-stat"><strong>${esc(topDripper)}</strong>FAVORITE DRIPPER</span>
+          <span class="cv-spec-stat"><strong>${esc(topDripper)}</strong>${L('常用濾杯', 'TOP BREWER')}</span>
         </div>
       `;
       const cafeBtn = document.getElementById('cvJournalCafeBtn');
@@ -5273,7 +5283,7 @@
     if (kickerEl) {
       const activeCount = db.beanCatalog.items.filter(x => x && x.active).length;
       const doneCount = db.beanCatalog.items.filter(x => x && !x.active).length;
-      kickerEl.textContent = L(`BEAN SHELF · 喝中 ${activeCount} / 沖完 ${doneCount}`, `BEAN SHELF · ${activeCount} ACTIVE / ${doneCount} FINISHED`);
+      kickerEl.textContent = L(`喝中 ${activeCount} · 沖完 ${doneCount}`, `${activeCount} active · ${doneCount} finished`);
     }
 
     const beanBoxes = Array.from(beanPanel.querySelectorAll('.ws-bean-list > article.box, :scope > article.box'));
