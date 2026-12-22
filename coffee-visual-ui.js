@@ -91,9 +91,9 @@
       --surface: #171513;
       --surface-2: #1F1C19;
       --input-bg: #141210;
-      --ink: #EFEAE1;
-      --ink-2: #A79E92;
-      --ink-3: #756C61;
+      --ink: #F3EFE8;
+      --ink-2: #C8C0B4;
+      --ink-3: #9E9488;
       --accent: #C88A4B;
       --accent-hover: #D69B5E;
       --accent-ink: #11100F;
@@ -1153,8 +1153,16 @@
       border-radius: 4px;
     }
 
-    /* ================= 引導沖煮去重：計時中隱藏重複的舊版大字文字 ================= */
-    #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowTarget,
+    /* ================= 引導沖煮：保留清楚的目標水量 #flowTarget，只隱藏重複倒數文字 ================= */
+    #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowTarget {
+      font-size: clamp(2.4rem, 7vw, 3.6rem) !important;
+      font-weight: 700 !important;
+      color: var(--accent) !important;
+      line-height: 1.1 !important;
+      margin: 2px 0 8px !important;
+      font-family: var(--font-mono), var(--font-ui) !important;
+      font-variant-numeric: tabular-nums !important;
+    }
     #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowRemaining {
       position: absolute !important;
       width: 1px !important;
@@ -1165,6 +1173,93 @@
       clip-path: inset(50%) !important;
       white-space: nowrap !important;
       border: 0 !important;
+    }
+    .cv-last-cup-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .cv-personal-grind-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--rule);
+    }
+    .cv-personal-grind-row input {
+      width: 110px !important;
+      min-height: 30px !important;
+      padding: 3px 8px !important;
+      font-size: 12px !important;
+    }
+    .cv-curve-toggle-btn {
+      display: none !important;
+    }
+    .ws-saved-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .ws-saved-banner-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ws-saved-banner-acts button {
+      margin: 0 !important;
+      min-height: 32px !important;
+      padding: 4px 10px !important;
+      font-size: 12px !important;
+    }
+    .ws-saved-share-btn {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-color: var(--accent) !important;
+      font-weight: 600 !important;
+    }
+    #deleteRecipe {
+      display: block !important;
+      margin-top: 22px !important;
+      border-color: var(--danger-border) !important;
+      color: var(--danger) !important;
+      background: var(--danger-soft) !important;
+    }
+    @media (max-width: 899px) {
+      .cv-curve-toggle-btn {
+        display: inline-flex !important;
+      }
+      .cv-curve-visual.is-mobile-collapsed {
+        display: none !important;
+      }
+      .cv-studio-cta-wrap {
+        position: sticky;
+        bottom: 0;
+        z-index: 15;
+        background: var(--surface);
+        border-top: 1px solid var(--rule);
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+        margin: 6px -18px -18px !important;
+        box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18);
+      }
     }
     #flowBrewing .flow-focus > h3 {
       font-size: 1.35rem !important;
@@ -3669,7 +3764,18 @@
       nextDotClass = 'cv-sync-dot warn';
       nextText = L('離線', 'Offline');
     } else {
-      nextText = L('雲端登入', 'Cloud Sync');
+      nextDotClass = 'cv-sync-dot warn';
+      nextText = L('未同步（本機）', 'Local only');
+    }
+    const syncPillBtn = document.getElementById('cvSyncPill');
+    if (syncPillBtn) {
+      syncPillBtn.title = nextDotClass.includes('online')
+        ? L('雲端同步正常', 'Cloud sync active')
+        : L('目前僅存本機，清除瀏覽器快取會遺失資料；點此登入 Google 同步', 'Saved locally only — clearing browser cache will erase data. Tap to sign in.');
+    }
+    const footerStatus = document.getElementById('storageStatus');
+    if (footerStatus && !nextDotClass.includes('online') && !footerStatus.textContent.includes('未同步')) {
+      footerStatus.textContent = L('本機模式・尚未同步（清快取會遺失，建議登入或定期備份）', 'Local mode · Not synced (clearing cache erases data; sign in or export JSON)');
     }
     const syncKey = `${nextDotClass}|${iconKey}|${nextText}`;
     if (dot.className !== nextDotClass) dot.className = nextDotClass;
@@ -4232,8 +4338,41 @@
       return `<option value="${esc(x.id)}" ${sel}>${x.favorite ? '★ ' : ''}${esc(x.name)}</option>`;
     }).join('');
 
-    const beanMetaLine = [r.roast && r.roast !== '未填' ? r.roast : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
+    const activeBeanItem = (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items) && r.bean)
+      ? db.beanCatalog.items.find(x => x && x.bean === r.bean)
+      : null;
+    let beanStockText = '';
+    if (activeBeanItem && Number.isFinite(Number(activeBeanItem.bagWeight)) && Number(activeBeanItem.bagWeight) > 0) {
+      const bw = Number(activeBeanItem.bagWeight);
+      const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => (
+        c && c.recipe && c.recipe.bean === activeBeanItem.bean ? acc + (Number(c.recipe.dose) || 0) : acc
+      ), 0);
+      const remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
+      beanStockText = L(`剩約 ${remG}g / ${bw}g`, `~${remG}g / ${bw}g left`);
+    }
+    const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? r.roast : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
       || L('點選右方「換豆／拍豆袋」或編輯配方設定豆單', 'Select a coffee bean or scan a coffee bag');
+
+    const lastCupMatch = (typeof db !== 'undefined' && Array.isArray(db.cups))
+      ? db.cups.find(c => c && c.recipe && ((r.bean && c.recipe.bean === r.bean) || (r.name && c.recipe.name === r.name)))
+      : null;
+    let lastCupBannerHtml = '';
+    if (lastCupMatch && (String(lastCupMatch.next || '').trim() || lastCupMatch.strength === '太淡' || lastCupMatch.strength === '太濃')) {
+      const lm = typeof m === 'function' ? m(lastCupMatch.recipe) : { water: 0, totalInput: 0, postIce: 0 };
+      const lRatio = lastCupMatch.recipe.dose > 0 ? `1:${((lm.postIce > 0 ? lm.totalInput : lm.water) / lastCupMatch.recipe.dose).toFixed(1)}` : '';
+      const lMeta = [lRatio, lastCupMatch.strength].filter(Boolean).join(' · ');
+      const lNext = String(lastCupMatch.next || '').trim();
+      lastCupBannerHtml = `
+        <div class="cv-last-cup-callout">
+          <span><strong>${L('上次紀錄', 'Last brew')}${lMeta ? `（${esc(lMeta)}）` : ''}</strong>${lNext ? ` · ${L('下次只改：', 'Next: ')}${esc(lNext)}` : ''}</span>
+        </div>
+      `;
+    }
+
+    const activeGrinderItem = (typeof db !== 'undefined' && db.equipment && Array.isArray(db.equipment.items))
+      ? (db.equipment.items.find(x => x && x.type === 'grinder' && (x.id === r.grinderEquipmentId || (r.grinder && x.name === r.grinder))) || db.equipment.items.find(x => x && x.type === 'grinder' && x.primary))
+      : null;
+    const zeroOffsetNote = activeGrinderItem && activeGrinderItem.zeroOffset ? String(activeGrinderItem.zeroOffset).trim() : '';
 
     const doses = [15, 17, 20];
     const doseTabsHtml = doses.map(d => {
@@ -4292,6 +4431,7 @@
         </div>
 
         ${iceCalloutHtml}
+        ${lastCupBannerHtml}
 
         <div class="cv-bean-strip">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;">
@@ -4312,14 +4452,17 @@
 
         <div style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="cv-kicker">${L('注水曲線', 'POUR PROFILE')} · ${esc(ratioStr)}</span>
+            <span class="cv-kicker">${L('注水步驟', 'POUR STEPS')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" style="padding:3px 8px !important;font-size:11px !important;">${L('顯示曲線', 'Chart')}</button>
               ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機換算', 'Switch grinder calibration')}">${studioGrinderOptionsHtml}</select>` : ''}
             </div>
           </div>
-          ${buildBlueprintCurveSvg(r, summary)}
-          <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);gap:6px;">
-            ${axisMarks.map(mTxt => `<span>${esc(mTxt)}</span>`).join('')}
+          <div class="cv-curve-visual is-mobile-collapsed" id="cvCurveVisualWrap">
+            ${buildBlueprintCurveSvg(r, summary)}
+            <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);gap:6px;">
+              ${axisMarks.map(mTxt => `<span>${esc(mTxt)}</span>`).join('')}
+            </div>
           </div>
         </div>
 
@@ -4342,9 +4485,10 @@
               <circle cx="107" cy="107" r="70" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-dasharray="${innerCirc}" stroke-dashoffset="${innerOffset}" stroke-linecap="butt" transform="rotate(-90 107 107)"/>
             </svg>
             <div class="cv-gauge-center">
-              <div style="color:var(--accent);margin-bottom:3px">${getActionSvg(firstStep.type)}</div>
-              <div class="cv-mono" style="font-size:36px;font-weight:600;color:var(--ink);line-height:1.05;letter-spacing:-0.03em">${esc(firstTimeStr)}</div>
-              <div class="cv-mono" style="font-size:11px;color:var(--ink-2);margin-top:5px">${Math.round(summary.water)}g</div>
+              <div style="color:var(--accent);margin-bottom:2px">${getActionSvg(firstStep.type)}</div>
+              <div style="font-size:10px;color:var(--ink-3);letter-spacing:0.06em;">${L('首段時長', 'STEP 1')}</div>
+              <div class="cv-mono" style="font-size:32px;font-weight:600;color:var(--ink);line-height:1.05;letter-spacing:-0.03em">${esc(firstTimeStr)}</div>
+              <div class="cv-mono" style="font-size:11px;color:var(--ink-2);margin-top:4px">${L('總水', 'Total')} ${Math.round(summary.water)}g</div>
             </div>
           </div>
           <div style="font-size:12px;color:var(--ink-2);text-align:center;">
@@ -4356,15 +4500,23 @@
           <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
           <span style="font-size:13px;font-weight:700;color:var(--ink);">${esc(defaultGrind)}</span>
           <span style="font-size:11.5px;color:var(--ink-2);">${esc(calibrationSub)}</span>
+          ${zeroOffsetNote ? `<span style="font-size:11px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
+          <div class="cv-personal-grind-row">
+            <span style="font-size:11px;color:var(--ink-2);white-space:nowrap;">${L('個人讀數', 'My dial')}</span>
+            <input type="text" id="cvStudioPersonalGrind" value="${esc(r.grind || '')}" placeholder="${L('例：4.3', 'e.g. 4.3')}" aria-label="${L('個人研磨刻度讀數', 'Personal grind dial setting')}">
+          </div>
         </div>
 
-        <div style="margin-top:4px;display:flex;flex-direction:column;gap:8px;padding-top:4px;">
+        <div class="cv-studio-cta-wrap" style="margin-top:4px;display:flex;flex-direction:column;gap:8px;padding-top:4px;">
           <button type="button" class="cv-primary-cta" id="cvStudioStartBtn">
             <span class="cv-btn-content">${UI_ICONS.play}<span>${isBrewActive ? L('返回進行中的沖煮計時', 'Return to Active Brew') : L('開始 10 秒預備沖煮', 'Start 10s Prep & Brew')}</span></span>
           </button>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3);gap:8px;flex-wrap:wrap;">
             <button type="button" id="cvStudioSoundBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;">
               ${L('提示音：', 'Audio: ')}${soundOn ? L('開', 'ON') : L('關', 'OFF')}
+            </button>
+            <button type="button" id="cvStudioVoiceBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;">
+              ${L('語音播報：', 'Voice: ')}${(typeof localStorage !== 'undefined' && localStorage.getItem('yiyu-coffee-voice-cue') === '1') ? L('開', 'ON') : L('關', 'OFF')}
             </button>
             <button type="button" id="cvStudioDiagBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;text-decoration:underline;text-underline-offset:3px;">
               ${L('萃取診斷', 'Diagnose')}
@@ -4404,6 +4556,27 @@
         studioGrinderOverrideRecipeId = r.id;
         grinderApi.setPreferredGrinderId(studioGrinderSel.value);
         renderStudioView(true);
+      };
+    }
+    const curveToggleBtn = document.getElementById('cvCurveToggleBtn');
+    const curveVisualWrap = document.getElementById('cvCurveVisualWrap');
+    if (curveToggleBtn && curveVisualWrap) {
+      curveToggleBtn.onclick = () => {
+        const collapsed = curveVisualWrap.classList.toggle('is-mobile-collapsed');
+        curveToggleBtn.textContent = collapsed ? L('顯示曲線', 'Chart') : L('收合曲線', 'Hide');
+      };
+    }
+    const personalGrindInp = document.getElementById('cvStudioPersonalGrind');
+    if (personalGrindInp) {
+      personalGrindInp.onchange = () => {
+        const realGrind = document.getElementById('grind');
+        if (realGrind) {
+          realGrind.value = personalGrindInp.value.trim();
+          realGrind.dispatchEvent(new Event('input', { bubbles: true }));
+          realGrind.dispatchEvent(new Event('change', { bubbles: true }));
+          studioGrinderOverrideId = null;
+          renderStudioView(true);
+        }
       };
     }
     const champBtn = document.getElementById('cvStudioChampBtn');
@@ -4511,6 +4684,17 @@
       soundBtn.onclick = () => {
         soundEl.checked = !soundEl.checked;
         soundEl.dispatchEvent(new Event('change'));
+        renderStudioView(true);
+      };
+    }
+    const voiceBtn = document.getElementById('cvStudioVoiceBtn');
+    if (voiceBtn) {
+      voiceBtn.onclick = () => {
+        try {
+          const nextOn = localStorage.getItem('yiyu-coffee-voice-cue') !== '1';
+          localStorage.setItem('yiyu-coffee-voice-cue', nextOn ? '1' : '0');
+          if (typeof msg === 'function') msg(nextOn ? L('已開啟沖煮語音播報（切換步驟時報目標水量）', 'Voice cue enabled') : L('已關閉沖煮語音播報', 'Voice cue disabled'));
+        } catch (e) {}
         renderStudioView(true);
       };
     }
@@ -4978,8 +5162,9 @@
       ? db.beanCatalog.items.filter(b => b.active)
       : [];
 
-    const avgRating = cups.length
-      ? (cups.reduce((acc, c) => acc + (Number(c.rating) || 0), 0) / cups.length).toFixed(1)
+    const ratedCups = cups.filter(c => Number.isFinite(Number(c.rating)) && Number(c.rating) >= 1 && Number(c.rating) <= 5);
+    const avgRating = ratedCups.length
+      ? (ratedCups.reduce((acc, c) => acc + Number(c.rating), 0) / ratedCups.length).toFixed(1)
       : '—';
     const dripCounts = {};
     for (const c of cups) {
@@ -4998,7 +5183,7 @@
             <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);">${L('我的咖啡', 'My Coffee')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('外喝', 'Café')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('店家紀錄', 'Café Log')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('月報', 'Report')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('比較', 'Compare')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記', 'Log')}</span></button>
@@ -5028,7 +5213,11 @@
           window.CoffeeMonthlyReport.openReport();
         }
       };
-      if (cmpBtn) cmpBtn.onclick = () => document.getElementById('compare')?.click();
+      if (cmpBtn) cmpBtn.onclick = () => {
+        const wsRecTab = Array.from(document.querySelectorAll('#coffeeWorkspace .workspace-tabs button')).find(b => /沖煮紀錄|Brew journal/i.test(b.textContent || ''));
+        if (wsRecTab && wsRecTab.getAttribute('aria-pressed') !== 'true' && !overviewActive) wsRecTab.click();
+        document.getElementById('compare')?.click();
+      };
       if (addCupBtn) addCupBtn.onclick = () => document.getElementById('addCupEntry')?.click();
     }
 
@@ -5228,7 +5417,11 @@
         if (r.dripper || r.method) specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.dripper}<span>${esc(r.dripper || r.method)}</span></span>`);
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.dose)}g / ${esc(sum.water)}g</span>`);
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);
-        specs.push(`<span class="cv-cup-inline-spec accent cv-mono">${UI_ICONS.starFilled}<span>${esc(cup.rating)}/5 · ${esc(cup.strength)}</span></span>`);
+        const ratingMeta = [
+          Number(cup.rating) > 0 ? `${esc(cup.rating)}/5` : L('未評分', 'Unrated'),
+          cup.strength ? esc(cup.strength) : ''
+        ].filter(Boolean).join(' · ');
+        specs.push(`<span class="cv-cup-inline-spec accent cv-mono">${UI_ICONS.starFilled}<span>${ratingMeta}</span></span>`);
         chipsRow.innerHTML = specs.join('<span style="opacity:0.4">·</span>');
         if (smallEl) smallEl.after(chipsRow);
         else card.prepend(chipsRow);

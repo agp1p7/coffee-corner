@@ -115,10 +115,14 @@ function diagnose(selected,ctx={}){
  }
 
  if(has('weak')){
-  const targetRatio=clamp(Math.round(ratio)-1,14,17);
-  if(ratio>14.5){
+  const baseRatio=Number.isFinite(Number(ctx.lastRatio))&&Number(ctx.lastRatio)>0?Number(ctx.lastRatio):ratio;
+  const targetRatio=clamp(Math.round(baseRatio)-1,14,17);
+  const lastRatioLabel=Number.isFinite(Number(ctx.lastRatio))&&Number(ctx.lastRatio)>0?`1:${Math.round(Number(ctx.lastRatio)*10)/10}`:'';
+  if(baseRatio>14.5){
    push(88,'ratio-shorter',
-    T(`粉水比改濃一點（調整為 1:${targetRatio}）`,`Tighten brew ratio to 1:${targetRatio}`),
+    lastRatioLabel
+     ?T(`上次 ${lastRatioLabel} 偏水感，這次可試 1:${targetRatio}`,`Last cup was ${lastRatioLabel} & watery — try 1:${targetRatio}`)
+     :T(`粉水比改濃一點（調整為 1:${targetRatio}）`,`Tighten brew ratio to 1:${targetRatio}`),
     T('水感明顯時，直接增加粉量或減少總水量（縮短比例）最有效。','Watery cups are solved most directly by shortening the brew ratio.'),
     T(`粉水比調整為 1:${targetRatio}`,`Adjust ratio to 1:${targetRatio}`),
     {kind:'ratio',target:targetRatio}
@@ -191,12 +195,24 @@ const L=(a,b)=>document.documentElement.lang==='en'?b:a;
 const E=(t,txt)=>{const x=document.createElement(t);if(txt!==undefined)x.textContent=txt;return x;};
 const own=x=>{x.setAttribute('data-coffee-user-text','true');return x;};
 
+function findLastMatchingCup(r){
+ if(!r||typeof db==='undefined'||!Array.isArray(db.cups)||!db.cups.length)return null;
+ return db.cups.find(c=>c&&c.recipe&&((r.bean&&c.recipe.bean===r.bean)||(r.name&&c.recipe.name===r.name)))||db.cups[0]||null;
+}
+
 function readCtx(recipe){
  const r=recipe||(typeof run!=='undefined'&&run?run:typeof read==='function'?read():null);
  if(!r)return{temp:92,ratio:16,method:'手沖',lang:document.documentElement.lang};
  const pm=typeof m==='function'?m(r):{water:0,totalInput:0,postIce:0};
  const ratio=r.dose>0?(pm.postIce>0?pm.totalInput:pm.water)/r.dose:16;
- return{temp:r.temp,ratio,method:r.method,roast:r.roast,lang:document.documentElement.lang};
+ const lastCup=findLastMatchingCup(r);
+ let lastRatio=null;
+ if(lastCup&&lastCup.recipe&&lastCup.recipe.dose>0&&typeof m==='function'){
+  const lm=m(lastCup.recipe);
+  const w=lm.postIce>0?lm.totalInput:lm.water;
+  if(w>0)lastRatio=w/lastCup.recipe.dose;
+ }
+ return{temp:r.temp,ratio,lastRatio,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
 }
 
 function applyActionToCurrentRecipe(action){

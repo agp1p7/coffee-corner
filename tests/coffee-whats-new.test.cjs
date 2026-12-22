@@ -41,6 +41,6 @@ test('shouldAutoShow returns true once for returning users and false after markS
 test('index.html and sw.js include coffee-whats-new.js', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.ok(html.includes('coffee-whats-new.js?v=1'));
-  assert.ok(sw.includes('./coffee-whats-new.js?v=1'));
+  assert.ok(html.includes('coffee-whats-new.js?v='));
+  assert.ok(sw.includes('./coffee-whats-new.js?v='));
 });

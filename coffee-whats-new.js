@@ -27,9 +27,9 @@
         descEn: 'Open Report in My Coffee to review monthly brews, ratings, top brewer, and favorite beans, with 4:5 PNG export.'
       },
       {
-        titleZh: '咖啡廳外喝紀錄',
+        titleZh: '店家紀錄（外喝日記）',
         titleEn: 'Café Log',
-        descZh: '在「我的咖啡」點「外喝」，不用綁定手沖配方也能快速記下在咖啡廳喝到的店名、品項、價格與風味。',
+        descZh: '在「我的咖啡」點「店家紀錄」，不用綁定手沖配方也能快速記下在咖啡廳喝到的店名、品項、價格與風味。',
         descEn: 'Log café drinks with shop name, style, price, and flavor notes without binding a pour-over recipe.'
       },
       {

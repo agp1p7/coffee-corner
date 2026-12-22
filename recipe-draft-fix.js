@@ -22,6 +22,7 @@ $('recipes').onchange=x=>{noUndo();stash();selected=x.target.value;reset();load(
 $('form').onsubmit=x=>{
  x.preventDefault();const r=valid();if(!r)return;noUndo();const i=db.recipes.findIndex(x=>x.id===selected);
  if(i<0){if(db.recipes.length>=500){msg('配方已達上限');return;}db.recipes.push(r);}else db.recipes[i]=r;
+ selected=r.id;
  drafts.delete(selected);for(const [k,id]of draftKinds)if(id===selected)draftKinds.delete(k);
  const ok=save();load();if(ok)msg(i<0?'新配方已儲存':'配方已更新');
 };

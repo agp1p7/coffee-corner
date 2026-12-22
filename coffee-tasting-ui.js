@@ -123,7 +123,7 @@ for(let n=1;n<=5;n++){
   b.setAttribute('aria-label',String(n));
   b.onclick=()=>{
     const sel=$('rating');
-    if(sel){sel.value=String(n);sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(sel){sel.value=sel.value===String(n)?'':String(n);sel.dispatchEvent(new Event('change',{bubbles:true}));}
     syncFromNative();
   };
   starBtns.push(b);
@@ -142,7 +142,7 @@ const strengthBtns=STRENGTH_OPTS.map(opt=>{
   b.dataset.value=opt.val;
   b.onclick=()=>{
     const sel=$('strength');
-    if(sel){sel.value=opt.val;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(sel){sel.value=sel.value===opt.val?'':opt.val;sel.dispatchEvent(new Event('change',{bubbles:true}));}
     syncFromNative();
   };
   strengthGroup.append(b);
@@ -366,19 +366,21 @@ function renderNextChips(){
 }
 
 function syncFromNative(){
-  const ratingVal=Number($('rating')?.value||3);
+  const ratingVal=Number($('rating')?.value||0);
   starBtns.forEach(b=>{
     const n=Number(b.dataset.value);
-    const on=n<=ratingVal;
+    const on=ratingVal>0&&n<=ratingVal;
     b.classList.toggle('is-on',on);
-    b.setAttribute('aria-pressed',String(n===ratingVal));
+    b.setAttribute('aria-pressed',String(ratingVal>0&&n===ratingVal));
   });
-  ratingHint.textContent=(document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[ratingVal]||'';
+  ratingHint.textContent=ratingVal>0
+    ?((document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[ratingVal]||'')
+    :L('未評分（點星星評分，選填）','Unrated (tap to rate, optional)');
 
-  const strengthVal=$('strength')?.value||'剛好';
+  const strengthVal=$('strength')?.value||'';
   strengthBtns.forEach(({opt,btn})=>{
     btn.textContent=L(opt.zh,opt.en);
-    const active=opt.val===strengthVal;
+    const active=!!strengthVal&&opt.val===strengthVal;
     btn.classList.toggle('is-active',active);
     btn.setAttribute('aria-pressed',String(active));
   });
@@ -630,16 +632,18 @@ function mountTastingControls(opts){
   }
 
   function sync(){
-    const rv=Number(ratingEl?ratingEl.value:3);
+    const rv=Number(ratingEl?ratingEl.value:0);
     sBtns.forEach(b=>{
       const n=Number(b.dataset.value);
-      b.classList.toggle('is-on',n<=rv);
-      b.setAttribute('aria-pressed',String(n===rv));
+      b.classList.toggle('is-on',rv>0&&n<=rv);
+      b.setAttribute('aria-pressed',String(rv>0&&n===rv));
     });
-    rHint.textContent=(document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[rv]||'';
-    const sv=strengthEl?strengthEl.value:'剛好';
+    rHint.textContent=rv>0
+      ?((document.documentElement.lang==='en'?RATING_LABELS_EN:RATING_LABELS_ZH)[rv]||'')
+      :L('未評分（選填）','Unrated (optional)');
+    const sv=strengthEl?strengthEl.value:'';
     stBtns.forEach(({opt,btn})=>{
-      const active=opt.val===sv;
+      const active=!!sv&&opt.val===sv;
       btn.classList.toggle('is-active',active);
       btn.setAttribute('aria-pressed',String(active));
     });
