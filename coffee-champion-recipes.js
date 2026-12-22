@@ -4592,7 +4592,7 @@
     const panel = document.getElementById('coffeeRecipePanel');
     if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (typeof msg === 'function') {
-      msg(L(`已載入「${r.name}」為工作室草稿，可自由調整後按「儲存為新配方」`, `Loaded "${r.name}" into Recipe Studio`));
+      msg(L(`已載入「${r.name}」至沖煮台，可微調參數或點「編輯」另存配方`, `Loaded "${r.name}" into Brew Studio`));
     }
   }
 
@@ -4661,7 +4661,7 @@
     };
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => dialog.close();
     const detailStarBtn = document.createElement('button');
     detailStarBtn.type = 'button';
@@ -4742,10 +4742,11 @@
     const doseLabel = document.createElement('span');
     doseLabel.style.fontSize = '13.5px';
     doseLabel.style.color = '#e4e4e7';
-    doseLabel.textContent = en ? '⚖️ Scale Coffee Dose:' : '⚖️ 目標粉量（自動換算水量）：';
+    doseLabel.textContent = en ? 'Scale Coffee Dose:' : '目標粉量（自動換算水量）：';
     const doseBar = document.createElement('div');
     doseBar.className = 'champ-dose-bar';
-    for (const val of [null, 12, 15, 18, 20, 25]) {
+    const dosePresets = [null, ...[12, 15, 18, 20, 25].filter(v => Math.abs(v - Number(tpl.dose)) > 1e-6)];
+    for (const val of dosePresets) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'champ-pill';
@@ -4926,7 +4927,7 @@
     head.className = 'champ-head';
     head.innerHTML = `
       <div>
-        <h2>🏆 ${en ? 'Master & Champion Recipes' : '名家與世界賽配方總覽'}</h2>
+        <h2>${en ? 'Master & Champion Recipes' : '名家與世界賽配方總覽'}</h2>
         <p class="hint" style="margin:4px 0 0">${en
           ? 'Tap any recipe to view full overview, scale dose, inspect steps, and start brewing.'
           : '點選任一配方查看完整概覽、換算粉量、檢視步驟並一鍵帶入沖煮。'}</p>
@@ -4934,7 +4935,7 @@
     `;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.style.margin = '0';
     closeBtn.onclick = () => dialog.close();
     head.append(closeBtn);
@@ -5157,7 +5158,7 @@
       studioBtn.type = 'button';
       studioBtn.className = 'champ-trigger-btn';
       studioBtn.setAttribute('data-coffee-user-text', 'true');
-      studioBtn.textContent = L('🏆 名家／世界賽配方庫', '🏆 Master & Champion Recipes');
+      studioBtn.textContent = L('名家／世界賽配方庫', 'Master & Champion Recipes');
       studioBtn.onclick = openChampionDialog;
       aeroBtn.after(studioBtn);
     }
@@ -5170,7 +5171,7 @@
       guideBtn.type = 'button';
       guideBtn.className = 'champ-trigger-btn';
       guideBtn.setAttribute('data-coffee-user-text', 'true');
-      guideBtn.textContent = L('🏆 載入名家／冠軍配方', '🏆 Champion Recipes');
+      guideBtn.textContent = L('載入名家／冠軍配方', 'Champion Recipes');
       guideBtn.onclick = openChampionDialog;
       const beginBtn = document.getElementById('flowBegin');
       if (beginBtn) beginBtn.after(guideBtn);
@@ -5180,9 +5181,9 @@
 
   function refreshTriggerLabels() {
     const sBtn = document.getElementById('openChampionLibraryStudio');
-    if (sBtn) sBtn.textContent = L('🏆 名家／世界賽配方庫', '🏆 Master & Champion Recipes');
+    if (sBtn) sBtn.textContent = L('名家／世界賽配方庫', 'Master & Champion Recipes');
     const gBtn = document.getElementById('openChampionLibraryGuide');
-    if (gBtn) gBtn.textContent = L('🏆 載入名家／冠軍配方', '🏆 Champion Recipes');
+    if (gBtn) gBtn.textContent = L('載入名家／冠軍配方', 'Champion Recipes');
   }
 
   mountTriggers();

@@ -908,12 +908,12 @@
       min-width: 0;
     }
     .cv-studio-right {
-      padding: 22px 24px;
+      padding: 18px 20px;
       border-left: 1px solid var(--rule);
       background: var(--surface);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       min-width: 0;
     }
 
@@ -1220,10 +1220,29 @@
       }
     }
 
-    /* 隱藏被 #cvJournalHeader 接管的重複標題 */
+    /* 隱藏被 #cvJournalHeader 接管的重複標題與重複工具列按鈕 */
     #history.cv-journal-enhanced #coffeeWorkspace > h2:first-child,
-    #history.cv-journal-enhanced > div:last-child > h2:first-child {
+    #history.cv-journal-enhanced > div:last-child > h2:first-child,
+    #history.cv-journal-enhanced #compare,
+    #history.cv-journal-enhanced #addCupEntry,
+    #history.cv-journal-enhanced #openMonthlyReportBtn {
       display: none !important;
+    }
+    #history.cv-journal-enhanced #count {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 12px;
+    }
+    .cv-empty-state {
+      border: 1px dashed var(--rule-strong);
+      border-radius: 6px;
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--ink-2);
+      font-size: 13px;
+      line-height: 1.65;
+      background: var(--surface);
+      margin-top: 10px;
     }
 
     /* 總覽雙欄模式 (桌機 & 小米 Pad 橫向 >= 960px) */
@@ -2885,6 +2904,9 @@
       border: 1px solid var(--rule-strong) !important;
       border-radius: 4px !important;
       padding: 10px 16px !important;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38) !important;
       font-weight: 600;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
       opacity: 1;
@@ -3381,7 +3403,7 @@
     head.innerHTML = `<h3><span class="cv-btn-content" style="justify-content:flex-start">${UI_ICONS.palette}<span>${en ? 'Choose Color Theme' : '選擇介面色彩風格'}</span></span></h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => themeDialog.close();
     head.append(closeBtn);
 
@@ -3755,7 +3777,7 @@
     head.innerHTML = `<h3>${en ? 'Scale Coffee Dose' : '調整粉量與水量'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => dlg.close();
     head.append(closeBtn);
 
@@ -3861,7 +3883,7 @@
     head.innerHTML = `<h3>☕ ${en ? 'Select Coffee Bean' : '快速切換咖啡豆'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => dlg.close();
     head.append(closeBtn);
 
@@ -3922,7 +3944,7 @@
     head.innerHTML = `<h3>${en ? 'Adjust Water Temperature' : '調整水溫'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => dlg.close();
     head.append(closeBtn);
 
@@ -3988,7 +4010,7 @@
     head.innerHTML = `<h3>${en ? 'Select Dripper & Grinder' : '切換濾杯與磨豆機'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = en ? 'Close ✕' : '關閉 ✕';
+    closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.onclick = () => dlg.close();
     head.append(closeBtn);
 
@@ -4292,7 +4314,6 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="cv-kicker">${L('注水曲線', 'POUR PROFILE')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
-              <span class="cv-mono" style="font-size:11px;color:var(--ink-2);">${esc(defaultGrind)}</span>
               ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機換算', 'Switch grinder calibration')}">${studioGrinderOptionsHtml}</select>` : ''}
             </div>
           </div>
@@ -4337,7 +4358,7 @@
           <span style="font-size:11.5px;color:var(--ink-2);">${esc(calibrationSub)}</span>
         </div>
 
-        <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:8px;">
+        <div style="margin-top:4px;display:flex;flex-direction:column;gap:8px;padding-top:4px;">
           <button type="button" class="cv-primary-cta" id="cvStudioStartBtn">
             <span class="cv-btn-content">${UI_ICONS.play}<span>${isBrewActive ? L('返回進行中的沖煮計時', 'Return to Active Brew') : L('開始 10 秒預備沖煮', 'Start 10s Prep & Brew')}</span></span>
           </button>
@@ -4348,7 +4369,6 @@
             <button type="button" id="cvStudioDiagBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;text-decoration:underline;text-underline-offset:3px;">
               ${L('萃取診斷', 'Diagnose')}
             </button>
-            <span class="cv-mono">${esc(syncTxt)}</span>
           </div>
         </div>
       </aside>
@@ -4865,10 +4885,10 @@
         ? fmt(leftSec * 1000)
         : '+' + fmt(Math.abs(leftSec) * 1000);
     const centerSubText = isManStep
-      ? `+${curStep.water || 0}g`
+      ? `+${Math.round((Number(curStep.water) || 0) * 10) / 10}g`
       : leftSec >= 0
-        ? 'REMAINING'
-        : 'OVERRUN';
+        ? L('剩餘時間', 'REMAINING')
+        : L('已超時', 'OVERRUN');
 
     const segKey = JSON.stringify([activeRecipe.steps, stepIdx, document.documentElement.lang, isManStep]);
     if (segKey !== lastGaugeKey || !gaugeRefs) {
@@ -4903,7 +4923,7 @@
           </div>
           <div class="cv-telemetry-cell highlight">
             <div class="cv-telemetry-label">${L('累計萃取水', 'Brew Total')}</div>
-            <div class="cv-telemetry-val">${cumWater}<span style="font-size:12px;font-weight:400;color:var(--ink-2)">g</span></div>
+            <div class="cv-telemetry-val">${Math.round(cumWater * 10) / 10}<span style="font-size:12px;font-weight:400;color:var(--ink-2)">g</span></div>
           </div>
           <div class="cv-telemetry-cell">
             <div class="cv-telemetry-label">${L('目標流速', 'Flow Rate')}</div>
@@ -5046,6 +5066,14 @@
     if (!historySec) return;
     const activeOverview = overviewActive && window.innerWidth >= 960;
     historySec.classList.toggle('cv-overview-active', activeOverview);
+    const beanPane = document.querySelector('#coffeeWorkspace > div:nth-of-type(2)');
+    const gearPane = document.querySelector('#coffeeWorkspace > div:nth-of-type(3)');
+    const recordsPane = document.querySelector('#history > div:last-child');
+    if (activeOverview) {
+      if (beanPane) beanPane.hidden = false;
+      if (gearPane) gearPane.hidden = true;
+      if (recordsPane) recordsPane.hidden = false;
+    }
     if (ovBtn) {
       ovBtn.setAttribute('aria-pressed', String(activeOverview));
       if (wsTabs) {
@@ -5157,6 +5185,24 @@
     const en = isEn();
     const langKey = document.documentElement.lang;
 
+    const existingEmpty = entriesRoot.querySelector('.cv-empty-state');
+    if (!list.length) {
+      if (!existingEmpty || existingEmpty.dataset.lang !== langKey) {
+        if (existingEmpty) existingEmpty.remove();
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'cv-empty-state';
+        emptyCard.dataset.lang = langKey;
+        emptyCard.setAttribute('data-coffee-user-text', 'true');
+        emptyCard.textContent = q
+          ? L('找不到符合條件的沖煮紀錄。', 'No matching brew entries found.')
+          : L('尚未記錄沖煮日記。沖完一杯或點上方「補記」開始累積你的風味庫。', 'No brews logged yet. Finish a brew or tap Log above to start your journal.');
+        entriesRoot.append(emptyCard);
+      }
+      return;
+    } else if (existingEmpty) {
+      existingEmpty.remove();
+    }
+
     Array.from(entriesRoot.children).forEach((card, idx) => {
       const cup = card.dataset.cupId ? db.cups.find(c => c.id === card.dataset.cupId) : list[idx];
       if (!cup) return;
@@ -5265,9 +5311,6 @@
         btnWrap.className = 'cv-bean-actions-wrap';
         btnWrap.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px;';
         btnWrap.setAttribute('data-coffee-user-text', 'true');
-        const kicker = document.createElement('span');
-        kicker.className = 'cv-kicker';
-        kicker.id = 'cvBeanPanelKicker';
         const btnGroup = document.createElement('div');
         btnGroup.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
         for (const b of topBtns) {
@@ -5275,15 +5318,9 @@
           b.style.margin = '0';
           btnGroup.append(b);
         }
-        btnWrap.append(kicker, btnGroup);
+        btnWrap.append(btnGroup);
         beanPanel.prepend(btnWrap);
       }
-    }
-    const kickerEl = document.getElementById('cvBeanPanelKicker');
-    if (kickerEl) {
-      const activeCount = db.beanCatalog.items.filter(x => x && x.active).length;
-      const doneCount = db.beanCatalog.items.filter(x => x && !x.active).length;
-      kickerEl.textContent = L(`喝中 ${activeCount} · 沖完 ${doneCount}`, `${activeCount} active · ${doneCount} finished`);
     }
 
     const beanBoxes = Array.from(beanPanel.querySelectorAll('.ws-bean-list > article.box, :scope > article.box'));

@@ -48,7 +48,7 @@ function stampGear(r,t,id){if(id==='__snapshot')return;const x=(db.equipment?.it
 const nav=document.querySelector('nav'),history=$('history'),records=E('div'),my=own(E('div'));my.id='coffeeWorkspace';for(const child of [...history.children])records.append(child);history.append(my,records);const title=text(E('h2'),'我的咖啡','My coffee'),tabs=E('div'),beanPanel=E('div'),gearPanel=E('div');my.append(title,tabs,beanPanel,gearPanel);tabs.className='workspace-tabs';let sub='beans';const subButtons={};function showSub(v){sub=v;beanPanel.hidden=v!=='beans';gearPanel.hidden=v!=='gear';records.hidden=v!=='records';for(const k of Object.keys(subButtons))subButtons[k].setAttribute('aria-pressed',String(k===v));}
 for(const [v,a,b]of [['beans','咖啡豆','Coffee beans'],['gear','我的器材','Equipment'],['records','沖煮紀錄','Brew journal']])subButtons[v]=button(tabs,a,b,()=>{showSub(v);refresh();});
 const toolbar=$('coffeeEquipmentManager');if(toolbar)gearPanel.append(toolbar);const gearList=E('div');gearPanel.append(gearList);
-function go(id,push=true){const raw=id;if(id==='brew-edit')id='brew';if(!['brew','guide','history','settings'].includes(id))id='brew';document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);nav.querySelectorAll('button').forEach(b=>{if(b.dataset.tab==='guide')b.hidden=id!=='guide';b.classList.toggle('coffee-current-tab',b.dataset.tab===id);if(b.dataset.tab===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(id==='history'){logs();refresh();}if(push&&location.hash!=='#'+id)window.history.pushState(null,'','#'+id);if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')try{window.dispatchEvent(new CustomEvent('coffee-tab-change',{detail:{id,raw}}));}catch(e){}}
+function go(id,push=true){const raw=id;if(id==='brew-edit')id='brew';if(!['brew','guide','history','settings'].includes(id))id='brew';const navId=id==='guide'?'brew':id;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);nav.querySelectorAll('button').forEach(b=>{if(b.dataset.tab==='guide')b.hidden=id!=='guide';const isCur=b.dataset.tab===navId;b.classList.toggle('coffee-current-tab',isCur);if(isCur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(id==='history'){logs();refresh();}if(push&&location.hash!=='#'+id)window.history.pushState(null,'','#'+id);if(typeof window!=='undefined'&&typeof window.scrollTo==='function')try{window.scrollTo(0,0);}catch(e){}if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')try{window.dispatchEvent(new CustomEvent('coffee-tab-change',{detail:{id,raw}}));}catch(e){}}
 for(const b of nav.querySelectorAll('button')){b.onclick=()=>go(b.dataset.tab);if(b.dataset.tab==='history')text(own(b),'我的咖啡','My coffee');if(b.dataset.tab==='brew')text(own(b),'沖煮台','Brew');if(b.dataset.tab==='settings'){text(own(b),'設定','Settings');b.classList.add('workspace-settings');}}
 for(const key of ['brew','history','guide','settings']){const b=nav.querySelector('[data-tab='+key+']');if(b){if(key==='guide'&&location.hash!=='#guide')b.hidden=true;nav.append(b);}}
 for(const event of ['popstate','hashchange'])window.addEventListener(event,e=>{e.stopImmediatePropagation();go(location.hash.slice(1),false);},true);
@@ -92,8 +92,8 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   }
   return true;
  }
- const camBtn=button(scanActions,'📷 拍豆袋辨識','📷 Snap bag',()=>{if(!scanning&&ensureScannerReady())camInput.click();});
- const pickBtn=button(scanActions,'🖼️ 選豆袋照片','🖼️ Choose photo',()=>{if(!scanning&&ensureScannerReady())fileInput.click();});
+ const camBtn=button(scanActions,'拍豆袋辨識','Snap bag',()=>{if(!scanning&&ensureScannerReady())camInput.click();});
+ const pickBtn=button(scanActions,'選豆袋照片','Choose photo',()=>{if(!scanning&&ensureScannerReady())fileInput.click();});
  camBtn.className='bean-scan-btn';pickBtn.className='bean-scan-btn';
  async function handleScanFile(file){
   if(!file||scanning)return;
@@ -102,7 +102,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
    const scanner=window.CoffeeBeanScanner;
    scanning=true;camBtn.disabled=pickBtn.disabled=true;
    scanStatus.classList.remove('is-ok','is-error');
-   scanStatus.textContent=L('⏳ AI 正在辨識豆袋標籤，請稍候…','⏳ Reading coffee bag label…');
+   scanStatus.textContent=L('正在辨識豆袋標籤，請稍候…','Reading coffee bag label…');
    const res=await scanner.scanFile(file,{lang:document.documentElement.lang});
    if(res.previewDataUrl){scanPreview.src=res.previewDataUrl;scanPreview.hidden=false;}
    const d=res.beanData||{};
@@ -351,7 +351,7 @@ function syncRatioBtns(){
  const curRatio=prepared.dose>0?(pm.postIce>0?pm.totalInput:pm.water)/prepared.dose:0;
  ratioBtns.forEach(({rv,bt})=>bt.setAttribute('aria-pressed',String(Math.abs(curRatio-rv)<0.35)));
 }
-const scalePrepBtn=button(tweak,'⚖️ 依粉量等比例縮放水量','⚖️ Scale water to dose',()=>{
+const scalePrepBtn=button(tweak,'依粉量等比例縮放水量','Scale water to dose',()=>{
  if(run||!dose.reportValidity()||!(prepared.dose>0)||!(preparedDoseBase>0))return;
  const f=prepared.dose/preparedDoseBase;
  if(Math.abs(f-1)<1e-6){msg(L('粉量尚未變更，無須縮放','Dose is unchanged'));return;}

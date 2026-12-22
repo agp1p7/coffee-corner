@@ -142,7 +142,7 @@ const COMMON_PRESETS=[
 ];
 const toolbar=E('div');toolbar.id='coffeeEquipmentManager';$('coffeeRecipePanel').querySelector('h2').after(toolbar);const manage=button(toolbar,'我的器材／新增器材','My equipment / Add equipment',()=>{presetSearch.value='';presetQuery='';form.hidden=true;renderDialog();dialog.showModal();});
 const dialog=E('dialog');dialog.id='coffeeEquipmentDialog';dialog.setAttribute('data-equipment-ui','true');
-const headRow=E('div');headRow.className='equip-head';const title=E('h2');labels.push([title,'我的器材','My equipment']);const closeTop=button(headRow,'關閉 ✕','Close ✕',()=>dialog.close());headRow.prepend(title);
+const headRow=E('div');headRow.className='equip-head';const title=E('h2');labels.push([title,'我的器材','My equipment']);const closeTop=button(headRow,'關閉','Close',()=>dialog.close());headRow.prepend(title);
 const typeTabs=E('div');typeTabs.className='equip-type-tabs';
 const notice=E('div');notice.className='equip-notice';
 const ownedSec=E('section');ownedSec.className='equip-section';const ownedHead=E('div');ownedHead.className='equip-sec-head';const ownedTitle=E('h3');const clearReviewBtn=button(ownedHead,'一鍵確認舊資料','Confirm all',()=>{const r=read();for(const item of ensure().items)if(item.review)item.review=false;const ok=save();sync(r);renderDialog();if(ok)msg(L('已清除全部待確認標記','Cleared all review tags'));});clearReviewBtn.hidden=true;ownedHead.prepend(ownedTitle);const list=E('div');list.className='equip-owned-list';ownedSec.append(ownedHead,list);
