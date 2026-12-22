@@ -52,7 +52,7 @@ function topFlavors(cups,limit=5){
 
 function computeReport(cups,monthKey='all'){
  const list=(Array.isArray(cups)?cups:[]).filter(c=>{
-  if(!c||!c.recipe)return false;
+  if(!c||!c.recipe||c.incomplete)return false;
   if(!monthKey||monthKey==='all')return true;
   return extractMonthKey(c.date)===monthKey;
  });

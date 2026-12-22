@@ -43,13 +43,17 @@ function persistActiveBrew(force=false){
 }
 function restoreActiveBrew(){
  if(typeof localStorage==='undefined'||run)return false;
+ let s=null;
  try{
   const raw=localStorage.getItem(ACTIVE_BREW_KEY);
   if(!raw)return false;
-  const s=JSON.parse(raw);
-  if(!s||!s.run||!Array.isArray(s.run.steps)||!s.run.steps.length||(Date.now()-(Number(s.savedAt)||0))>7200000){
-   localStorage.removeItem(ACTIVE_BREW_KEY);return false;
-  }
+  s=JSON.parse(raw);
+ }catch(e){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e2){}return false;}
+ if(!s||!s.run||!Array.isArray(s.run.steps)||!s.run.steps.length||(Date.now()-(Number(s.savedAt)||0))>7200000){
+  try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e){}
+  return false;
+ }
+ try{
   run=s.run;
   if(typeof selected!=='undefined'&&run.id)selected=run.id;
   ms=Math.max(0,Number(s.ms)||0);
@@ -61,14 +65,19 @@ function restoreActiveBrew(){
   if(typeof fill==='function')fill(run);
   if(typeof lock==='function')lock(true);
   render();
-  setTimeout(()=>{
+  const showGuide=()=>{
+   document.querySelectorAll('main>section').forEach(sec=>sec.hidden=sec.id!=='guide');
    const guideTab=document.querySelector('nav button[data-tab="guide"]');
    if(guideTab)guideTab.click();
    else if(typeof location!=='undefined')location.hash='#guide';
+  };
+  showGuide();
+  setTimeout(()=>{
+   showGuide();
    if(typeof msg==='function')msg(L('已自動恢復進行中的沖煮計時','Restored your active brew timer'));
-  },60);
+  },120);
   return true;
- }catch(e){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e2){}return false;}
+ }catch(e){return false;}
 }
 function readAutoFinish(){try{return typeof localStorage!=='undefined'&&localStorage.getItem(AUTO_FINISH_KEY)==='1';}catch(e){return false;}}
 function saveAutoFinish(v){try{if(typeof localStorage!=='undefined')localStorage.setItem(AUTO_FINISH_KEY,v?'1':'0');}catch(e){}}
@@ -145,9 +154,10 @@ render=function(){
  set(instruction,s.note||'');set(nextHint,future?L('下一步：','Next: ')+type(future.type,future.note)+' · '+(isPost(future)?rnd(future.water)+' g · '+L('手動確認','Confirm manually'):isPour(future)&&future.water>0?'+'+rnd(future.water)+' g'+L('（至 ',' (to ')+targetWater(run.steps,engine.i+1)+L(' g）· ',' g) · ')+future.sec+L(' 秒',' s'):future.sec+L(' 秒',' s')):manual?L('完成本段後加操作後，再確認完成。','Confirm completion after making this addition.'):isFinalTimedDue?L('已達沖煮目標時間！請移開濾杯並按下完成。','Target brew time reached! Remove brewer and tap Finish.'):L('確認沖煮完成後，按下完成。','Confirm the brew is finished, then tap Finish.'));
  set(next,!running?L('暫停中（請先按繼續計時）','Paused (tap Resume first)'):manual?(future?L('確認本段後加完成','Confirm this addition'):L('確認後加完成，完成沖煮','Confirm addition & finish')):future?L('下一步','Next step'):L('完成沖煮','Finish brewing'));next.disabled=!running;drawTimeline(run);
 };
-function finish(overrideMs){if(!run)return;noUndo();ms=Number.isFinite(overrideMs)&&overrideMs>=0?overrideMs:now();running=false;done=true;if(!engine||engine.ref!==run)initialize();engine.events.push({step:engine.i,atMs:ms,trigger:'finish'});persistActiveBrew(true);render();const h=review.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}review.scrollIntoView({block:'start'});}
+function finish(overrideMs){if(!run)return;noUndo();ms=Number.isFinite(overrideMs)&&overrideMs>=0?overrideMs:now();const actualSec=Math.round(ms/1000),targetSec=m(run).total;if(actualSec<30||(targetSec>=60&&actualSec<targetSec*0.45))run._incompleteBrew=true;else delete run._incompleteBrew;running=false;done=true;if(!engine||engine.ref!==run)initialize();engine.events.push({step:engine.i,atMs:ms,trigger:'finish'});persistActiveBrew(true);render();const h=review.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}review.scrollIntoView({block:'start'});}
 begin.onclick=event=>{oldStart.call(startButton,event);persistActiveBrew(true);if(run&&run.steps&&run.steps[0])speakStep(run.steps[0],targetWater(run.steps,0));};next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);render();}else finish();};finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
-if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&running&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{if(run)persistActiveBrew(true);});}
+if(typeof window!=='undefined'){window.CoffeeBrewFlow={persistActiveBrew,restoreActiveBrew};}
 resetButton.onclick=()=>{const saved=run?{r:copy(run),elapsed:now(),marks:copy(marks),done,engine:engine?{i:engine.i,start:engine.start,mode:engine.mode}:null}:null;reset();msg(L('已重設，配方與筆記保留','Reset; recipe and notes kept'),saved?()=>{if(run)return;run=saved.r;selected=run.id;ms=saved.elapsed;marks=saved.marks;done=saved.done;running=false;engine=saved.engine?{...saved.engine,ref:run,events:run.guideEvents||[]}:null;fill(run);lock(true);render();}:null);};again.onclick=()=>resetButton.onclick();
 timelineButton.onclick=()=>{const expanded=aside.classList.toggle('expanded');timelineButton.setAttribute('aria-expanded',String(expanded));};
 let language=document.documentElement.lang;new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==language){language=next;prepKey='';timelineKey='';render();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

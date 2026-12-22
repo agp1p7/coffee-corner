@@ -5069,9 +5069,14 @@
       brewVisualBox.id = 'cvBrewVisualBox';
       brewVisualBox.className = 'cv-brew-visual';
       brewVisualBox.setAttribute('data-coffee-user-text', 'true');
-      const actionHeading = focus.querySelector('h3');
-      if (actionHeading) actionHeading.after(brewVisualBox);
-      else focus.prepend(brewVisualBox);
+      const targetEl = focus.querySelector('#flowTarget');
+      const addedEl = targetEl && targetEl.nextElementSibling && targetEl.nextElementSibling.tagName === 'P' ? targetEl.nextElementSibling : targetEl;
+      if (addedEl) addedEl.after(brewVisualBox);
+      else {
+        const actionHeading = focus.querySelector('h3');
+        if (actionHeading) actionHeading.after(brewVisualBox);
+        else focus.prepend(brewVisualBox);
+      }
     }
 
     enhanceTimelineIcons();
@@ -5208,12 +5213,13 @@
       ? db.beanCatalog.items.filter(b => b.active)
       : [];
 
-    const ratedCups = cups.filter(c => Number.isFinite(Number(c.rating)) && Number(c.rating) >= 1 && Number(c.rating) <= 5);
+    const completedCups = cups.filter(c => c && !c.incomplete);
+    const ratedCups = completedCups.filter(c => Number.isFinite(Number(c.rating)) && Number(c.rating) >= 1 && Number(c.rating) <= 5);
     const avgRating = ratedCups.length
       ? (ratedCups.reduce((acc, c) => acc + Number(c.rating), 0) / ratedCups.length).toFixed(1)
       : '—';
     const dripCounts = {};
-    for (const c of cups) {
+    for (const c of completedCups) {
       const d = (c.recipe && (c.recipe.dripper || c.recipe.method)) || '';
       if (d) dripCounts[d] = (dripCounts[d] || 0) + 1;
     }
@@ -5236,7 +5242,7 @@
           </div>
         </div>
         <div class="cv-spec-bar cv-mono">
-          <span class="cv-spec-stat"><strong>${cups.length}</strong>${L('已沖杯數', 'BREWS')}</span>
+          <span class="cv-spec-stat"><strong>${completedCups.length}</strong>${L('已沖杯數', 'BREWS')}</span>
           <span class="cv-spec-sep">/</span>
           <span class="cv-spec-stat"><strong>${esc(avgRating)}</strong>${L('平均評分', 'AVG RATING')}</span>
           <span class="cv-spec-sep">/</span>

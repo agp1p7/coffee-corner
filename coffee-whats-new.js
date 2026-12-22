@@ -240,7 +240,7 @@
     if (!shouldAutoShow(localStorage)) return;
     setTimeout(() => {
       // 避免蓋住任何已經開啟的 modal（如新手教學或分享匯入預覽）
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open]') || (typeof run !== 'undefined' && run)) return;
       openWhatsNew();
     }, 650);
   }
