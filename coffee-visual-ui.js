@@ -2103,6 +2103,15 @@
     .ws-bean-bar-fill.is-low {
       background: var(--danger);
     }
+    .cv-scale-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 0 4px;
+      border-bottom: 1px solid var(--rule);
+    }
     .cv-ice-callout {
       display: flex;
       flex-direction: column;
@@ -4224,8 +4233,7 @@
             <select id="cvStudioRecipeSelect" aria-label="${L('切換配方', 'Switch recipe')}">${recipeOptionsHtml}</select>
             <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvStudioDiagBtn">${UI_ICONS.sliders}<span>${L('診斷', 'Diagnose')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯配方', 'Edit')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯', 'Edit')}</span></button>
           </div>
         </div>
 
@@ -4255,13 +4263,16 @@
             <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${esc(r.bean || L('尚未指定咖啡豆', 'No coffee bean selected'))}</span>
             <span style="font-size:11.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;">${esc(beanMetaLine)}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="cv-dose-group" title="${L('粉量快速縮放', 'Quick dose scale')}">${doseTabsHtml}</div>
-            <div class="cv-dose-group" title="${L('粉水比（熱水與冰一起縮放）', 'Ratio (scales water & ice together)')}">${ratioTabsHtml}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvStudioBeanBtn" style="padding:4px 9px !important;">${UI_ICONS.bean}<span>${L('換豆', 'Beans')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioGearBtn" style="padding:4px 9px !important;">${UI_ICONS.sliders}<span>${L('換器材', 'Gear')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioScanBtn" style="padding:4px 9px !important;">${UI_ICONS.camera}<span>${L('拍豆袋', 'Scan')}</span></button>
           </div>
+        </div>
+
+        <div class="cv-scale-bar">
+          <div class="cv-dose-group" title="${L('粉水比（熱水與冰一起縮放）', 'Ratio (scales water & ice together)')}">${ratioTabsHtml}</div>
+          <button type="button" class="cv-hair-btn" data-cv-dose="custom" style="padding:4px 10px !important;">${UI_ICONS.scale}<span>${L('粉量／成品量', 'Dose / Yield')}</span></button>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -4317,9 +4328,12 @@
           <button type="button" class="cv-primary-cta" id="cvStudioStartBtn">
             <span class="cv-btn-content">${UI_ICONS.play}<span>${isBrewActive ? L('返回進行中的沖煮計時', 'Return to Active Brew') : L('開始 10 秒預備沖煮', 'Start 10s Prep & Brew')}</span></span>
           </button>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3);">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3);gap:8px;flex-wrap:wrap;">
             <button type="button" id="cvStudioSoundBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;">
-              ${L('分段提示音：', 'Audio cue: ')}${soundOn ? L('開啟', 'ON') : L('關閉', 'OFF')}
+              ${L('提示音：', 'Audio: ')}${soundOn ? L('開', 'ON') : L('關', 'OFF')}
+            </button>
+            <button type="button" id="cvStudioDiagBtn" style="background:none !important;border:0 !important;padding:2px 0 !important;min-height:auto !important;color:var(--ink-2) !important;font-size:11px !important;text-decoration:underline;text-underline-offset:3px;">
+              ${L('萃取診斷', 'Diagnose')}
             </button>
             <span class="cv-mono">${esc(syncTxt)}</span>
           </div>
@@ -4949,11 +4963,11 @@
             <div class="cv-kicker">TASTING ARCHIVE &amp; ROASTERY LEDGER</div>
             <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);margin-top:3px;">${L('我的咖啡手札與豆單', 'My Coffee Journal & Beans')}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('外喝紀錄', 'Café log')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('咖啡月報', 'Monthly report')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('雙杯比較', 'Compare')}</span></button>
-            <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記沖煮', 'Log brew')}</span></button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('外喝', 'Café')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('月報', 'Report')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('比較', 'Compare')}</span></button>
+            <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記', 'Log')}</span></button>
           </div>
         </div>
         <div class="cv-spec-bar cv-mono">
