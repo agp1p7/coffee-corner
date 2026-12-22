@@ -229,6 +229,9 @@ if(tasteLabelEl){
   tasteSheet.append(flavorChipsWrap,tasteLabelEl);
 }
 if(nextLabelEl){
+  if(window.CoffeeDiagnostic&&window.CoffeeDiagnostic.mountInline){
+    window.CoffeeDiagnostic.mountInline({anchorEl:nextLabelEl,nextEl:nextInput,getRecipe:()=>(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null)});
+  }
   tasteSheet.append(nextLabelEl,nextChipsWrap);
 }
 if(advancedDetails){
@@ -564,7 +567,12 @@ function mountTastingControls(opts){
   const nList=E('div');nList.className='cv-chips-list';
   nWrap.append(nLbl,nList);
   const nextLbl=nextEl?nextEl.closest('label'):null;
-  if(nextLbl&&nextLbl.parentElement)nextLbl.after(nWrap);
+  if(nextLbl&&nextLbl.parentElement){
+    if(window.CoffeeDiagnostic&&window.CoffeeDiagnostic.mountInline){
+      window.CoffeeDiagnostic.mountInline({anchorEl:nextLbl,nextEl,getRecipe});
+    }
+    nextLbl.after(nWrap);
+  }
 
   function drawFlavor(){
     fCatRow.replaceChildren();

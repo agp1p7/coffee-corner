@@ -2118,6 +2118,124 @@
       color: var(--bg) !important;
       font-weight: 700 !important;
     }
+
+    /* ── Extraction Diagnostic Helper ── */
+    .cv-diag-details {
+      margin: 4px 0 6px;
+      padding: 8px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .cv-diag-details summary {
+      font-size: 13px !important;
+      font-weight: 500;
+      color: var(--ink-2) !important;
+      margin: 0 !important;
+      cursor: pointer;
+    }
+    .cv-diag-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cv-diag-body.is-compact { margin-top: 10px; }
+    .cv-diag-hint {
+      margin: 0 !important;
+      font-size: 12.5px !important;
+      color: var(--ink-3) !important;
+    }
+    .cv-diag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cv-diag-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .cv-diag-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .cv-diag-title {
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .cv-diag-why {
+      margin: 0 !important;
+      font-size: 13px !important;
+      line-height: 1.55 !important;
+      color: var(--ink-2) !important;
+    }
+    .cv-diag-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    html body button.cv-diag-btn-primary {
+      min-height: 36px !important;
+      padding: 5px 12px !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      background: var(--accent) !important;
+      border: 1px solid var(--accent) !important;
+      color: var(--accent-ink) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+    }
+    html body button.cv-diag-btn-sec {
+      min-height: 36px !important;
+      padding: 5px 12px !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      background: var(--surface) !important;
+      border: 1px solid var(--rule-strong) !important;
+      color: var(--ink) !important;
+      font-size: 13px !important;
+    }
+    .cv-diag-alts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+    .cv-diag-alt-label {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cv-diag-alt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    html body button.cv-diag-alt-btn {
+      min-height: 28px !important;
+      padding: 2px 9px !important;
+      margin: 0 !important;
+      font-size: 12px !important;
+      background: transparent !important;
+      border: 1px solid var(--rule-strong) !important;
+      color: var(--ink-2) !important;
+      flex-shrink: 0;
+    }
+    html body dialog.cv-diag-dialog {
+      width: min(560px, calc(100vw - 24px)) !important;
+    }
     .cv-edit-cup-meta {
       margin: -4px 0 14px !important;
       font-size: 13px !important;
@@ -3848,6 +3966,7 @@
             <select id="cvStudioRecipeSelect" aria-label="${L('切換配方', 'Switch recipe')}">${recipeOptionsHtml}</select>
             <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvStudioDiagBtn">${UI_ICONS.sliders}<span>${L('診斷', 'Diagnose')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯配方', 'Edit')}</span></button>
           </div>
         </div>
@@ -3985,6 +4104,14 @@
       champBtn.onclick = () => {
         const realChamp = document.getElementById('openChampionLibraryStudio');
         if (realChamp) realChamp.click();
+      };
+    }
+    const diagBtn = document.getElementById('cvStudioDiagBtn');
+    if (diagBtn) {
+      diagBtn.onclick = () => {
+        if (window.CoffeeDiagnostic && typeof window.CoffeeDiagnostic.openDialog === 'function') {
+          window.CoffeeDiagnostic.openDialog({ getRecipe: () => (typeof read === 'function' ? read() : null) });
+        }
       };
     }
     const editBtn = document.getElementById('cvStudioEditBtn');
