@@ -3842,8 +3842,9 @@
         : L('目前僅存本機，清除瀏覽器快取會遺失資料；點此登入 Google 同步', 'Saved locally only — clearing browser cache will erase data. Tap to sign in.');
     }
     const footerStatus = document.getElementById('storageStatus');
-    if (footerStatus && !nextDotClass.includes('online') && !footerStatus.textContent.includes('未同步')) {
-      footerStatus.textContent = L('本機模式・尚未同步（清快取會遺失，建議登入或定期備份）', 'Local mode · Not synced (clearing cache erases data; sign in or export JSON)');
+    if (footerStatus && !nextDotClass.includes('online')) {
+      const fTxt = L('本機模式・尚未同步（清快取會遺失，建議登入或定期備份）', 'Local mode · Not synced (clearing cache erases data; sign in or export JSON)');
+      if (footerStatus.textContent !== fTxt) footerStatus.textContent = fTxt;
     }
     const syncKey = `${nextDotClass}|${iconKey}|${nextText}`;
     if (dot.className !== nextDotClass) dot.className = nextDotClass;

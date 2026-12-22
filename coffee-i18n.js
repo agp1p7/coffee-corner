@@ -209,6 +209,16 @@ TDS需測量；成品重與TDS須屬同一份無未融冰、混合均勻的飲�
 資料保存在此瀏覽器，建議定期匯出 JSON 備份；匯入 JSON 會覆蓋現有資料。|Data stays in this browser. Export a JSON backup regularly; importing JSON replaces existing data.
 使用說明|Usage notes
 計時暫停不會停止咖啡萃取；背景或鎖屏可能延後提示音。|Pausing the timer does not stop extraction; backgrounding or locking the screen may delay audio cues.
+豆名 *|Coffee name *
+配方名稱 *|Recipe name *
+儲存失敗，已還原原本資料|Save failed; original data restored
+☁️ Google 雲端同步|Google Cloud Sync
+Google 雲端同步|Google Cloud Sync
+使用 Google 登入同步|Sign in with Google to sync
+登出帳號|Sign out
+立即同步|Sync now
+未登入。資料僅保存在此裝置中。|Not signed in. Data is stored only on this device.
+※ 登入後將自動雙向同步您的配方、沖煮日記、豆庫與器材；如需離線留存可隨時使用下方「JSON 備份」。|Signing in enables automatic two-way sync for your recipes, journal, beans, and equipment. Use JSON backup below anytime for offline copies.
 風味紀錄|Tasting record`.split('\n').map(line=>line.split('|')));
 const scoreKeys=['acidity','sweetness','bitterness','body'];
 function tr(s){return D[s]||s;}
@@ -226,13 +236,13 @@ function translate(raw,id=''){
  m=s.match(/^(\d+)\.(後加水（bypass）|後加冰塊) 手動確認(?: ＋([\d.]+)g)?(.*)$/s);if(id==='live'&&m)return `${m[1]}. ${tr(m[2])} · confirm manually${m[3]?' · +'+m[3]+' g':''}${m[4]}`;
  m=s.match(/^(\d+)\.(悶蒸注水|注水|等待／斷水|攪拌／繞圈|下壓|開關閥門|滴濾／等待完成|繞圈注水|中心注水|攪拌) (\d+)秒(?: ＋([\d.]+)g → 累計([\d.]+)g)?(.*)$/s);if(id==='live'&&m)return `${m[1]}. ${tr(m[2])} · ${m[3]} s${m[4]?' · +'+m[4]+' g → Total '+m[5]+' g':''}${m[6]}`;
  m=s.match(/^(手機窄螢幕|平板／中型視窗|寬螢幕(?:雙欄)?) · (直向|橫向)$/);if(m)return ({'手機窄螢幕':'Narrow / mobile','平板／中型視窗':'Medium / tablet','寬螢幕':'Wide screen','寬螢幕雙欄':'Wide / two columns'}[m[1]])+' · '+(m[2]==='直向'?'Portrait':'Landscape');
- m=s.match(/^以\s*(\d+)\s*個配方、\s*(\d+)\s*筆紀錄取代現有資料？請先備份。$/);if(m)return `Replace current data with ${m[1]} recipes and ${m[2]} entries? Back up first.`;
+ m=s.match(/^(?:格式驗證通過！)?以\s*(\d+)\s*個配方、\s*(\d+)\s*筆紀錄取代現有資料？/);if(m)return `Format validated! Replace current data with ${m[1]} recipes and ${m[2]} entries? Back up first.`;
  if(s.startsWith('匯入失敗：'))return 'Import failed: '+tr(s.slice(5));
  return raw;
 }
 function recordAmounts(r){const shared=typeof globalThis!=='undefined'?globalThis.CoffeeSteps:null;if(shared&&typeof shared.summary==='function')return shared.summary(r);let water=0,pours=0,breaks=0,total=0,seen=false,gap=false,postCold=r.cold||0,postRoom=0,postHot=0,postIce=r.ice||0;for(const s of r.steps){if(['後加水（bypass）','後加冰塊'].includes(s.type)){if(s.type==='後加冰塊')postIce+=s.water;else if((s.waterKind||'cold')==='cold')postCold+=s.water;else if(s.waterKind==='room')postRoom+=s.water;else postHot+=s.water;continue;}total+=s.sec;if(['悶蒸注水','注水','繞圈注水','中心注水'].includes(s.type)){water+=s.water;if(seen&&gap)breaks++;pours++;seen=true;gap=false;}else if(seen&&s.sec>0)gap=true;}return{water,pours,breaks,total,postCold,postRoom,postHot,postWater:postCold+postRoom+postHot,postIce};}
 function additionInfo(x){return[[x.postCold,'Cold bypass'],[x.postRoom,'Room-temperature bypass'],[x.postHot,'Hot bypass'],[x.postIce,'Ice added']].filter(a=>a[0]>0).map(a=>a[1]+': '+a[0]+' g').join(' · ');}
-function formatInfo(c){const r=c.recipe,x=recordAmounts(r),extra=additionInfo(x);return `${r.bean||'Coffee not specified'} · ${r.dripper||tr(r.method)}\n${r.dose} g coffee · ${x.water} g water · ${r.temp}°C${extra?'\n'+extra:''}\n${x.pours} pours · ${x.breaks} planned pauses · ${c.breaks} logged pauses\nTimed ${c.seconds} s · Enjoyment ${c.rating}/5 · ${tr(c.strength)}`;}
+function formatInfo(c){const r=c.recipe,x=recordAmounts(r),extra=additionInfo(x);const wText=Number(c.actualWater)>0&&Math.abs(Number(c.actualWater)-x.water)>0.05?`${c.actualWater} g actual (${x.water} g plan)`:`${x.water} g water`;return `${r.bean||'Coffee not specified'} · ${r.dripper||tr(r.method)}\n${r.dose} g coffee · ${wText} · ${r.temp}°C${extra?'\n'+extra:''}\n${x.pours} pours · ${x.breaks} planned pauses · ${c.breaks} logged pauses\nTimed ${c.seconds} s${c.rating?` · Enjoyment ${c.rating}/5`:''}${c.strength?` · ${tr(c.strength)}`:''}`;}
 function formatStep(s){if(['後加水（bypass）','後加冰塊'].includes(s.type))return tr(s.type)+' · confirm manually · +'+s.water+' g'+(s.type==='後加水（bypass）'?' ('+({cold:'cold water',room:'room-temperature water',hot:'hot water'}[s.waterKind||'cold']||'water')+')':'')+(s.note?' · '+s.note:'');return tr(s.type)+' '+s.sec+' s +'+s.water+' g '+s.note;}
 function formatDetail(c){const r=c.recipe,x=recordAmounts(r),extra=[[x.postRoom,'Room-temperature bypass'],[x.postHot,'Hot bypass']].filter(a=>a[0]>0).map(a=>a[1]+': '+a[0]+' g').join(' · ');return `${tr(r.shape)} · ${tr(r.material)} · Filter: ${r.filter}\nGrinder: ${r.grinder} · Setting: ${r.grind} · Water: ${r.waterSource}\n${r.roaster} ${r.origin} ${r.process} ${tr(r.roast)}\nRoasted: ${r.roastDate} · Opened: ${r.openDate}\nCold water: ${x.postCold} g · Ice: ${x.postIce} g${extra?'\n'+extra:''}\nAcidity / Sweetness / Bitterness / Body: ${scoreKeys.map(k=>c[k]??'—').join(' / ')}\nBeverage: ${c.yieldMass??'—'} g · TDS: ${c.tds??'—'}%\nPause times: ${c.markers.join(', ')||'Not logged'} s\n${r.notes}\n${r.steps.map(formatStep).join('\n')}`;}
 if(typeof module!=='undefined'&&module.exports)module.exports={translate,formatInfo,formatDetail,recordAmounts,formatStep};
@@ -247,7 +257,7 @@ const style=document.createElement('style');style.textContent='#coffeeLanguageSw
 const originalInfo=typeof info==='function'?info:null,originalDetail=typeof detail==='function'?detail:null,originalLogs=typeof logs==='function'?logs:null;
 if(originalInfo)info=function(c){return language==='en'?formatInfo(c):originalInfo(c);};
 if(originalDetail)detail=function(c){return language==='en'?formatDetail(c):originalDetail(c);};
-function diary(){if(typeof db==='undefined')return;const root=document.getElementById('entries'),search=document.getElementById('search');if(!root)return;const q=(search?search.value:'').trim().toLowerCase(),list=db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q));Array.from(root.children).forEach((entry,i)=>{const c=list[i];if(!c)return;const date=entry.querySelector('small');if(date)date.textContent=new Date(c.date).toLocaleString(language==='en'?'en-US':'zh-TW');const ps=Array.from(entry.children).filter(x=>x.tagName==='P');if(ps[2])ps[2].textContent=(language==='en'?'Next change: ':'下次只改：')+c.next;});}
+function diary(){if(typeof db==='undefined')return;const root=document.getElementById('entries'),search=document.getElementById('search');if(!root)return;const q=(search?search.value:'').trim().toLowerCase(),list=db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q));Array.from(root.children).forEach((entry,i)=>{const c=list[i];if(!c)return;const date=entry.querySelector('small');if(date)date.textContent=new Date(c.date).toLocaleString(language==='en'?'en-US':'zh-TW');const ps=Array.from(entry.children).filter(x=>x.tagName==='P');if(ps[2]&&c.next)ps[2].textContent=(language==='en'?'Next change: ':'下次只改：')+c.next;});}
 if(originalLogs)logs=function(){originalLogs();diary();};
 function context(parent){for(const id of ['recipes','stats','phase','target','actual','ey','count','live','coffeeLayoutStatus'])if(parent.closest('#'+id))return id;return '';}
 function skip(parent){if(!parent||parent.closest('[data-coffee-user-text]')||parent===version||parent.closest('script,style,textarea,input,pre,code,datalist,#coffeeLanguageSwitch,#coffeeGuideRecipe'))return true;if(parent.closest('#comparison td'))return true;if(parent.closest('#entries')&&!parent.closest('button,label,summary,small'))return true;return false;}

@@ -30,12 +30,13 @@ $('form').onsubmit=x=>{
  };
  const sm=typeof m==='function'?m(r):{water:0};
  const ratio=r.dose>0?sm.water/r.dose:0;
+ const en=typeof document!=='undefined'&&document.documentElement&&document.documentElement.lang==='en';
  const reasons=[];
- if(Number.isFinite(Number(r.temp))&&Number(r.temp)<50)reasons.push(`水溫 ${r.temp}°C 低於 50°C`);
- if(ratio>0&&(ratio<5||ratio>30))reasons.push(`粉水比 1:${ratio.toFixed(1)} 超出常見範圍（1:5–1:30）`);
- if(Array.isArray(r.steps)&&r.steps.some(s=>(Number(s.water)||0)>500))reasons.push('單步注水超過 500g');
+ if(Number.isFinite(Number(r.temp))&&Number(r.temp)<50)reasons.push(en?`Water temp ${r.temp}°C is below 50°C`:`水溫 ${r.temp}°C 低於 50°C`);
+ if(ratio>0&&(ratio<5||ratio>30))reasons.push(en?`Brew ratio 1:${ratio.toFixed(1)} is outside typical 1:5–1:30`:`粉水比 1:${ratio.toFixed(1)} 超出常見範圍（1:5–1:30）`);
+ if(Array.isArray(r.steps)&&r.steps.some(s=>(Number(s.water)||0)>500))reasons.push(en?'A single pour step exceeds 500 g':'單步注水超過 500g');
  if(reasons.length&&typeof ask==='function'){
-  ask(`提醒：${reasons.join('、')}。確定要儲存這個配方嗎？`,doSave);
+  ask(en?`Note: ${reasons.join('; ')}. Save this recipe anyway?`:`提醒：${reasons.join('、')}。確定要儲存這個配方嗎？`,doSave);
  }else doSave();
 };
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
