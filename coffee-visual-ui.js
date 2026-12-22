@@ -2247,9 +2247,12 @@
     }
     .cv-report-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
+    }
+    @media (max-width: 440px) {
+      .cv-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .cv-report-metric {
       display: flex;
