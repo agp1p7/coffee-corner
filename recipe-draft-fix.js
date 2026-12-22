@@ -30,11 +30,26 @@ $('form').onsubmit=x=>{
  };
  const sm=typeof m==='function'?m(r):{water:0};
  const ratio=r.dose>0?sm.water/r.dose:0;
- const extreme=(Number.isFinite(Number(r.temp))&&Number(r.temp)<50)||(ratio>0&&(ratio<5||ratio>30))||(Array.isArray(r.steps)&&r.steps.some(s=>(Number(s.water)||0)>500));
- if(extreme&&typeof ask==='function'){
-  ask('目前水溫低於 50°C，或粉水比／單步水量偏極端，確定要儲存這個配方嗎？',doSave);
+ const reasons=[];
+ if(Number.isFinite(Number(r.temp))&&Number(r.temp)<50)reasons.push(`水溫 ${r.temp}°C 低於 50°C`);
+ if(ratio>0&&(ratio<5||ratio>30))reasons.push(`粉水比 1:${ratio.toFixed(1)} 超出常見範圍（1:5–1:30）`);
+ if(Array.isArray(r.steps)&&r.steps.some(s=>(Number(s.water)||0)>500))reasons.push('單步注水超過 500g');
+ if(reasons.length&&typeof ask==='function'){
+  ask(`提醒：${reasons.join('、')}。確定要儲存這個配方嗎？`,doSave);
  }else doSave();
 };
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+ window.addEventListener('beforeunload',e=>{
+  if(typeof run!=='undefined'&&run)return;
+  const saved=db&&Array.isArray(db.recipes)?db.recipes.find(x=>x&&x.id===selected):null;
+  if(!saved)return;
+  try{
+   const cur=read();
+   const dirty=String(saved.name||'')!==String(cur.name||'')||Math.abs((Number(saved.dose)||0)-(Number(cur.dose)||0))>1e-6||Math.abs((Number(saved.temp)||0)-(Number(cur.temp)||0))>1e-6||JSON.stringify(saved.steps)!==JSON.stringify(cur.steps);
+   if(dirty&&location.hash==='#brew-edit'){e.preventDefault();e.returnValue='';}
+  }catch(err){}
+ });
+}
 $('fav').onclick=()=>{if(!drafts.has(selected)){originalFavorite();return;}const r=read();r.favorite=!r.favorite;drafts.set(selected,r);load();msg('收藏設定會隨草稿一起儲存');};
 $('deleteRecipe').onclick=()=>{if(!drafts.has(selected)){originalDelete();return;}ask('放棄目前草稿？已存配方和沖煮紀錄不受影響。',()=>{const id=selected;drafts.delete(id);for(const [k,v]of draftKinds)if(v===id)draftKinds.delete(k);selected=db.recipes[0].id;reset();load();msg('已放棄草稿');});};
 $('add').textContent='手沖草稿';$('aero').textContent='愛樂壓草稿';
