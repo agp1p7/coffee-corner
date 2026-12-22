@@ -2109,8 +2109,11 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 0 4px;
+      padding: 0 0 12px;
       border-bottom: 1px solid var(--rule);
+    }
+    @media (max-width: 460px) {
+      .cv-scale-bar .cv-dose-tab { padding: 4px 7px !important; font-size: 11.5px !important; }
     }
     .cv-ice-callout {
       display: flex;
@@ -2326,7 +2329,8 @@
     }
     .cv-report-metric strong {
       font-family: var(--font-mono);
-      font-size: 22px;
+      font-size: clamp(17px, 4.2vw, 22px);
+      white-space: nowrap;
       color: var(--ink);
     }
     .cv-report-metric small {

@@ -78,7 +78,7 @@ function openDialog(editing=null){
   :L('記下在咖啡廳喝到的好豆子、店名與價格，不用綁定手沖配方。','Log café cups with shop name, price, and tasting notes—no brew recipe required.');
 
  // Quick add / edit form
- const formWrap=E('details');formWrap.className='cv-cafe-form-wrap';formWrap.open=true;
+ const formWrap=E('details');formWrap.className='cv-cafe-form-wrap';formWrap.open=!!editing||ensureList().length===0;
  const formSum=E('summary',editing?L('編輯這筆外喝紀錄','Edit café entry'):L('＋ 記一杯外喝','＋ Log a café cup'));
  const form=E('form');form.className='cv-cafe-form';
  const grid=E('div');grid.className='fields';
