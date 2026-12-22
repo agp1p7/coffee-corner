@@ -4782,6 +4782,7 @@
             <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);margin-top:3px;">${L('我的咖啡手札與豆單', 'My Coffee Journal & Beans')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('咖啡月報', 'Monthly report')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('雙杯比較', 'Compare')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記沖煮', 'Log brew')}</span></button>
           </div>
@@ -4796,8 +4797,14 @@
           <span class="cv-spec-stat"><strong>${esc(topDripper)}</strong>FAVORITE DRIPPER</span>
         </div>
       `;
+      const repBtn = document.getElementById('cvJournalReportBtn');
       const cmpBtn = document.getElementById('cvJournalCompareBtn');
       const addCupBtn = document.getElementById('cvJournalAddCupBtn');
+      if (repBtn) repBtn.onclick = () => {
+        if (window.CoffeeMonthlyReport && typeof window.CoffeeMonthlyReport.openReport === 'function') {
+          window.CoffeeMonthlyReport.openReport();
+        }
+      };
       if (cmpBtn) cmpBtn.onclick = () => document.getElementById('compare')?.click();
       if (addCupBtn) addCupBtn.onclick = () => document.getElementById('addCupEntry')?.click();
     }
