@@ -1153,15 +1153,54 @@
       border-radius: 4px;
     }
 
-    /* ================= 引導沖煮：保留清楚的目標水量 #flowTarget，只隱藏重複倒數文字 ================= */
+    /* ================= 引導沖煮：保留清楚的目標水量 #flowTarget 在最上方首屏，只隱藏重複倒數文字 ================= */
+    #guide:has(#flowBrewing:not([hidden])) > h2,
+    #guide:has(#flowBrewing:not([hidden])) > p.hint {
+      display: none !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) > button:first-child {
+      margin: 0 0 8px !important;
+      padding: 6px 12px !important;
+      min-height: 36px !important;
+      font-size: 13px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) .flow-progress {
+      margin: 4px 0 10px !important;
+      gap: 6px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) .flow-progress span {
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) #coffeeTimerPanel {
+      padding: 14px 16px !important;
+    }
+    #flowBrewing .flow-focus > p:first-child {
+      margin: 0 0 2px !important;
+      font-size: 12px !important;
+    }
+    #flowBrewing .flow-focus > h3 {
+      margin: 0 0 4px !important;
+      font-size: 1.25rem !important;
+    }
     #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowTarget {
-      font-size: clamp(2.4rem, 7vw, 3.6rem) !important;
+      font-size: clamp(2.5rem, 9vw, 3.6rem) !important;
       font-weight: 700 !important;
       color: var(--accent) !important;
-      line-height: 1.1 !important;
-      margin: 2px 0 8px !important;
+      line-height: 1.08 !important;
+      margin: 0 0 4px !important;
       font-family: var(--font-mono), var(--font-ui) !important;
       font-variant-numeric: tabular-nums !important;
+    }
+    @media (max-width: 899px) {
+      #flowBrewing #cvBrewVisualBox .cv-gauge-wrap {
+        width: 168px !important;
+        height: 168px !important;
+      }
+      #flowBrewing #cvBrewVisualBox {
+        gap: 8px !important;
+        margin: 6px 0 10px !important;
+      }
     }
     #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowRemaining {
       position: absolute !important;
