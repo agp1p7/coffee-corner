@@ -2253,6 +2253,7 @@
     }
     @media (max-width: 440px) {
       .cv-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cv-report-grid > :last-child { grid-column: 1 / -1; }
     }
     .cv-report-metric {
       display: flex;

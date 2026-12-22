@@ -181,7 +181,12 @@ function drawReportCard(canvas,report){
   ctx.fillText(k,x+24,y+56);
 
   ctx.fillStyle=idx===2?p.accent:p.ink;
-  ctx.font='700 56px "JetBrains Mono","Noto Sans TC",sans-serif';
+  let fSize=56;
+  ctx.font=`700 ${fSize}px "JetBrains Mono","Noto Sans TC",sans-serif`;
+  while(fSize>26&&ctx.measureText(v).width>boxW-48){
+   fSize-=4;
+   ctx.font=`700 ${fSize}px "JetBrains Mono","Noto Sans TC",sans-serif`;
+  }
   ctx.fillText(v,x+24,y+136);
 
   if(sub){
@@ -191,45 +196,49 @@ function drawReportCard(canvas,report){
   }
  });
 
- // Bottom 2 wrapped text blocks: 最常喝豆子 / 最常烘豆商 (no truncation)
- let curY=620;
- const drawWrappedBlock=(lbl,val,countTxt)=>{
-  const maxW=W-240-64;
-  ctx.font='600 38px "Noto Sans TC",sans-serif';
-  const lines=wrapLines(ctx,val||'—',maxW);
-  const blockH=108+lines.length*54+(countTxt?36:0);
+ // Bottom 2 wrapped text blocks: 最常喝豆子 / 最常烘豆商 (no truncation, auto-fit before footer)
+ const blocks=[
+  [en?'TOP BEAN':'最常喝豆子',report.topBean?report.topBean.name:'—',report.topBean?`${report.topBean.count} ${en?'brews':'杯'}`:''],
+  [en?'TOP ROASTER':'最常烘豆商',report.topRoaster?report.topRoaster.name:'—',report.topRoaster?`${report.topRoaster.count} ${en?'brews':'杯'}`:'']
+ ];
+ const maxW=W-240-64;
+ const footerTop=H-172;
+ let textFont=38,lineH=54,curY=612;
+ let measured=null;
+ while(textFont>=24){
+  ctx.font=`600 ${textFont}px "Noto Sans TC",sans-serif`;
+  lineH=Math.round(textFont*1.42);
+  measured=blocks.map(([lbl,val,cnt])=>{
+   const lines=wrapLines(ctx,val||'—',maxW);
+   const h=88+lines.length*lineH+(cnt?44:16);
+   return{lbl,lines,cnt,h};
+  });
+  const totalH=measured.reduce((n,b)=>n+b.h,0)+28*(measured.length-1);
+  if(curY+totalH<=footerTop||textFont<=24)break;
+  textFont-=2;
+ }
+ for(const b of measured){
   ctx.fillStyle=p.bg;
   ctx.beginPath();
-  ctx.roundRect?ctx.roundRect(120,curY,W-240,blockH,18):ctx.rect(120,curY,W-240,blockH);
+  ctx.roundRect?ctx.roundRect(120,curY,W-240,b.h,18):ctx.rect(120,curY,W-240,b.h);
   ctx.fill();
   ctx.strokeStyle=p.border;ctx.lineWidth=2;ctx.stroke();
 
   ctx.fillStyle=p.ink2;
   ctx.font='500 24px "Noto Sans TC",sans-serif';
-  ctx.fillText(lbl,152,curY+52);
+  ctx.fillText(b.lbl,152,curY+48);
 
   ctx.fillStyle=p.ink;
-  ctx.font='600 38px "Noto Sans TC",sans-serif';
-  lines.forEach((ln,i)=>ctx.fillText(ln,152,curY+108+i*54));
+  ctx.font=`600 ${textFont}px "Noto Sans TC",sans-serif`;
+  b.lines.forEach((ln,i)=>ctx.fillText(ln,152,curY+92+i*lineH));
 
-  if(countTxt){
+  if(b.cnt){
    ctx.fillStyle=p.accent;
    ctx.font='500 24px "JetBrains Mono","Noto Sans TC",sans-serif';
-   ctx.fillText(countTxt,152,curY+108+lines.length*54+8);
+   ctx.fillText(b.cnt,152,curY+92+(b.lines.length-1)*lineH+42);
   }
-  curY+=blockH+32;
- };
-
- drawWrappedBlock(
-  en?'TOP BEAN':'最常喝豆子',
-  report.topBean?report.topBean.name:'—',
-  report.topBean?`${report.topBean.count} ${en?'brews':'杯'}`:''
- );
- drawWrappedBlock(
-  en?'TOP ROASTER':'最常烘豆商',
-  report.topRoaster?report.topRoaster.name:'—',
-  report.topRoaster?`${report.topRoaster.count} ${en?'brews':'杯'}`:''
- );
+  curY+=b.h+28;
+ }
 
  // Minimal Footer
  ctx.strokeStyle=p.border;ctx.lineWidth=1.5;
