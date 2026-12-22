@@ -22,6 +22,38 @@ function packageRecipe(r,options){const a={},keepNotes=options.stepNotes!==false
 if(typeof module!=='undefined'&&module.exports)module.exports={validate,parse,encode,decode,encodeCompressed,decodeAny,packageRecipe,totals,previewSteps};
 if(typeof document==='undefined'||typeof window==='undefined')return;
 const base=new URL('.',document.currentScript?document.currentScript.src:document.baseURI);
+window.CoffeeRecipeShare={
+ buildOfflineUrl(recipe,opts={}){
+  const pack=packageRecipe(recipe,{
+   bean:!!opts.includeBean,
+   gear:opts.includeEquipment!==false,
+   notes:!!opts.includeNotes,
+   stepNotes:opts.includeStepNotes!==false
+  });
+  const link=new URL(base.href);
+  link.hash=PREFIX.slice(1)+encode(pack);
+  return{url:link.href,short:false,pack};
+ },
+ async buildShareUrl(recipe,opts={}){
+  const off=this.buildOfflineUrl(recipe,opts);
+  if(window.CoffeeShortShare&&typeof window.CoffeeShortShare.create==='function'){
+   try{
+    const id=await window.CoffeeShortShare.create(off.pack);
+    const shortLink=new URL(base.href);
+    shortLink.hash=SHORT_PREFIX.slice(1)+id;
+    return{url:shortLink.href,short:true};
+   }catch(e){}
+  }
+  try{
+   const code=await encodeCompressed(off.pack);
+   const link=new URL(base.href);
+   link.hash=PREFIX.slice(1)+code;
+   return{url:link.href.length<off.url.length?link.href:off.url,short:false};
+  }catch(e){
+   return{url:off.url,short:false};
+  }
+ }
+};
 function init(){if(document.getElementById('coffeeRecipeSharing'))return;const $=id=>document.getElementById(id),host=$('coffeeRecipePanel');if(!host)return;const L=(a,b)=>document.documentElement.lang==='en'?b:a,copy=x=>JSON.parse(JSON.stringify(x)),labels=[];
 function E(tag,s){const x=document.createElement(tag);if(s!==undefined)x.textContent=s;return x;}function label(x,a,b){labels.push([x,a,b]);x.textContent=L(a,b);return x;}function button(p,a,b,f){const x=label(E('button'),a,b);x.type='button';x.onclick=f;p.append(x);return x;}function dialog(){const x=E('dialog');x.className='recipe-share-dialog';x.setAttribute('data-coffee-user-text','true');document.body.append(x);return x;}function open(x){if(!x.open)x.showModal();}function status(p,a,b){p.textContent=L(a,b);}function field(p,a,b,value,tag='input'){const w=E('label'),x=E(tag);w.append(label(E('span'),a,b),x);x.value=value;x.maxLength=300;p.append(w);return x;}
 function action(s){return document.documentElement.lang==='en'?(['Bloom pour','Pour','Wait / pause pouring','Stir / swirl','Press','Operate valve','Drawdown / finish','Circle pour','Center pour','Stir','Bypass water','Add ice'][TYPES.indexOf(s)]||s):s;}
@@ -38,30 +70,6 @@ button(toolbar,'分享配方','Share recipe',shareCurrent);button(toolbar,'匯�
 async function resolveShort(id){for(let i=0;i<30;i++){if(typeof window!=='undefined'&&window.CoffeeShortShare&&typeof window.CoffeeShortShare.resolve==='function')return window.CoffeeShortShare.resolve(id);await new Promise(r=>setTimeout(r,100));}throw Error('Short link service unavailable');}
 function consume(){const hash=location.hash,isShort=hash.startsWith(SHORT_PREFIX),prefix=isShort?SHORT_PREFIX:hash.startsWith(PREFIX)?PREFIX:hash.startsWith(LEGACY_PREFIX)?LEGACY_PREFIX:null;if(!prefix)return;const url=new URL(location.href);url.hash='brew';try{window.history.replaceState(window.history.state,'',url.href);}catch(e){return;}const payload=hash.slice(prefix.length);if(isShort){resolveShort(payload).then(preview,errorPreview);return;}if(payload.startsWith('2.')){decodeAny(payload).then(preview,errorPreview);return;}try{preview(decode(payload));}catch(e){errorPreview(e);}}
 window.addEventListener('hashchange',consume,true);window.addEventListener('popstate',consume,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)consume();});window.setInterval(()=>{if(!document.hidden)consume();},500);consume();
-if(typeof window!=='undefined'){
- window.CoffeeRecipeShare={
-  async buildShareUrl(recipe,opts={}){
-   const pack=packageRecipe(recipe,{
-    bean:!!opts.includeBean,
-    equipment:opts.includeEquipment!==false,
-    notes:!!opts.includeNotes,
-    stepNotes:opts.includeStepNotes!==false
-   });
-   if(window.CoffeeShortShare&&typeof window.CoffeeShortShare.create==='function'){
-    try{
-     const id=await window.CoffeeShortShare.create(pack);
-     const shortLink=new URL(base.href);
-     shortLink.hash=SHORT_PREFIX.slice(1)+id;
-     return{url:shortLink.href,short:true};
-    }catch(e){}
-   }
-   const code=await encodeCompressed(pack);
-   const link=new URL(base.href);
-   link.hash=PREFIX.slice(1)+code;
-   return{url:link.href,short:false};
-  }
- };
-}
 let language=document.documentElement.lang;new MutationObserver(()=>{if(language===document.documentElement.lang)return;language=document.documentElement.lang;for(let i=labels.length-1;i>=0;i--){const [x,a,b]=labels[i];if(x.isConnected)x.textContent=L(a,b);else labels.splice(i,1);}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const style=E('style');style.textContent='.recipe-share-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 24px));max-height:88vh;overflow:auto}.recipe-share-dialog h2{margin:0 0 10px}.recipe-share-dialog input,.recipe-share-dialog select,.recipe-share-dialog textarea{width:100%}.recipe-share-dialog label{margin:8px 0}.recipe-share-dialog .recipe-share-check{display:flex;align-items:center;gap:10px;margin:6px 0}.recipe-share-dialog input[type=checkbox]{width:22px;min-height:22px}.recipe-share-dialog textarea{min-height:80px}.recipe-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 8px}.recipe-share-actions button{width:100%;margin:0!important}.recipe-share-actions .recipe-share-primary{grid-column:1/-1;background:#ffffff!important;color:#000000!important;border-color:#ffffff!important;font-weight:600!important}.recipe-share-actions button:last-child:nth-child(even){grid-column:1/-1}#coffeeRecipeSharing{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}';document.head.append(style);
 }

@@ -21,8 +21,8 @@ if(secure()&&'serviceWorker' in navigator){const hadController=!!navigator.servi
 refresh();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 (function(){
-if(typeof document==='undefined'||document.getElementById('coffeeRecipeShareLoader'))return;
-const base=new URL('.',document.currentScript?document.currentScript.src:document.baseURI),script=document.createElement('script');script.id='coffeeRecipeShareLoader';script.src=new URL('coffee-recipe-share.js?v=6',base).href;script.defer=true;document.head.append(script);
+if(typeof document==='undefined'||document.getElementById('coffeeRecipeShareLoader')||window.CoffeeRecipeShare)return;
+const base=new URL('.',document.currentScript?document.currentScript.src:document.baseURI),script=document.createElement('script');script.id='coffeeRecipeShareLoader';script.src=new URL('coffee-recipe-share.js?v=7',base).href;script.defer=true;document.head.append(script);
 })();
 (function(){
 if(typeof document==='undefined'||document.getElementById('coffeeHeaderSizeSheet'))return;
