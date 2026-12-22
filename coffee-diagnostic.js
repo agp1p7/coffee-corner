@@ -104,12 +104,12 @@ function diagnose(selected,ctx={}){
  }
 
  if(has('sour')){
-  if(temp<=89&&!isAero){
+  if(temp<=93&&!isAero){
    const nextTemp=clamp(Math.round((temp+2)*2)/2,80,99);
-   push(90,'temp-up',
-    T(`水溫提高 2°C（至 ${nextTemp}°C）`,`Raise water temp +2°C (to ${nextTemp}°C)`),
-    T('目前水溫偏低，稍微拉高能更快帶出甜感、柔化尖酸。','Current water temperature is low; +2°C unlocks sweetness and softens sharp acidity.'),
-    T(`水溫升至 ${nextTemp}°C`,`Raise temp to ${nextTemp}°C`),
+   push(temp<=89?90:74,'temp-up',
+    T(`目前水溫 ${temp}°C，建議提高至 ${nextTemp}°C`,`Current temp is ${temp}°C — raise to ${nextTemp}°C`),
+    T(`這杯水溫 ${temp}°C，提高 2°C 能更快帶出甜感、柔化尖酸。`,`Raising water temp from ${temp}°C to ${nextTemp}°C unlocks sweetness and softens sharp acidity.`),
+    T(`水溫由 ${temp}°C 升至 ${nextTemp}°C`,`Raise temp ${temp}°C → ${nextTemp}°C`),
     {kind:'temp',target:nextTemp,delta:+2}
    );
   }
@@ -126,12 +126,12 @@ function diagnose(selected,ctx={}){
  }
 
  if(has('bitter')){
-  if(temp>=93){
+  if(temp>=91){
    const nextTemp=clamp(Math.round((temp-2)*2)/2,78,98);
-   push(92,'temp-down',
-    T(`水溫降低 2°C（至 ${nextTemp}°C）`,`Lower water temp -2°C (to ${nextTemp}°C)`),
-    T('目前水溫偏高，降 2°C 是最容易保留香氣又壓下苦韻的方法。','High water temperature pulls out bitter compounds quickly; -2°C tames bitterness safely.'),
-    T(`水溫降至 ${nextTemp}°C`,`Lower temp to ${nextTemp}°C`),
+   push(temp>=93?92:74,'temp-down',
+    T(`目前水溫 ${temp}°C，建議降至 ${nextTemp}°C`,`Current temp is ${temp}°C — lower to ${nextTemp}°C`),
+    T(`這杯水溫 ${temp}°C，降 2°C 是最容易保留香氣又壓下苦韻的方法。`,`Lowering temp from ${temp}°C to ${nextTemp}°C tames bitterness safely.`),
+    T(`水溫由 ${temp}°C 降至 ${nextTemp}°C`,`Lower temp ${temp}°C → ${nextTemp}°C`),
     {kind:'temp',target:nextTemp,delta:-2}
    );
   }

@@ -3,52 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-22-v2.3';
+  const RELEASE_ID = '2026-12-23-v2.4';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.3 更新說明',
-    versionEn: 'What’s New in v2.3',
-    subtitleZh: '最近新增與整理好的幾項實用功能',
-    subtitleEn: 'Recent additions and refinements to Coffee Corner',
+    versionZh: '2.4 更新說明',
+    versionEn: 'What’s New in v2.4',
+    subtitleZh: '根據實測回饋整理的重點升級與修復',
+    subtitleEn: 'Recent reliability, diagnostic, and workflow upgrades',
     items: [
       {
-        titleZh: '粉水比縮放與「成品量反推」',
-        titleEn: 'Ratio Scaling & Target Yield Mode',
-        descZh: '在沖煮台可直接切換 1:14–1:18，或輸入想喝的總杯量（200–500 ml）自動反推粉量、熱水與冰塊；冰沖會先提示下壺冰塊克數。',
-        descEn: 'Switch 1:14–1:18 ratios or enter a target yield (200–500 ml) to back-calculate dose, water, and ice automatically.'
+        titleZh: '沖煮中重整自動恢復＋首屏大字注水目標',
+        titleEn: 'Active Brew Recovery & Top Target Water',
+        descZh: '沖煮到一半誤觸重整或切頁，重開會自動恢復步驟與計時；手機版「注水至」大字直接置於計時器正上方首屏，並新增語音報水量開關。',
+        descEn: 'Reloading mid-brew automatically restores your active step and timer, with large target water pinned above the gauge and optional voice cues.'
       },
       {
-        titleZh: '咖啡月報與 4:5 圖卡',
-        titleEn: 'Monthly Coffee Report & 4:5 Card',
-        descZh: '在「我的咖啡」點上方「月報」，自動整理當月杯數、評分、常用濾杯與最常喝的豆子，可下載成圖卡留存。',
-        descEn: 'Open Report in My Coffee to review monthly brews, ratings, top brewer, and favorite beans, with 4:5 PNG export.'
+        titleZh: '實際水量與滴濾時間紀錄＋真實數據診斷',
+        titleEn: 'Actual Brew Values & Data-Driven Diagnostics',
+        descZh: '沖煮完成可微調實際總水量與滴濾秒數；萃取診斷會直接引用你的實際時間、水溫、豆齡與上一杯比例給出具體建議。',
+        descEn: 'Record actual water poured and drawdown time; extraction diagnostics now cite real elapsed time, temp, roast age, and last brew ratio.'
       },
       {
-        titleZh: '店家紀錄（外喝日記）',
-        titleEn: 'Café Log',
-        descZh: '在「我的咖啡」點「店家紀錄」，不用綁定手沖配方也能快速記下在咖啡廳喝到的店名、品項、價格與風味。',
-        descEn: 'Log café drinks with shop name, style, price, and flavor notes without binding a pour-over recipe.'
+        titleZh: '整袋價格、每杯成本與 > 45 天老豆提醒',
+        titleEn: 'Bean Cost Per Cup & 45-Day Freshness Alerts',
+        descZh: '豆卡新增價格欄位，自動以目前粉量換算每杯成本並彙總至月報；超過 45 天的豆子在選豆與沖煮台都會醒目提醒。',
+        descEn: 'Add bag price to track per-cup cost and monthly bean spend, with clear freshness alerts once beans pass 45 days off roast.'
       },
       {
-        titleZh: '萃取診斷小幫手',
-        titleEn: 'Extraction Diagnostic Helper',
-        descZh: '在沖煮台右下角點「萃取診斷」，勾選過酸、過苦、流速過快或偏淡等狀況，即可看到優先調整方向。',
-        descEn: 'Tap Diagnose on the Brew Deck to pick taste or drawdown symptoms and get prioritized next-brew adjustments.'
+        titleZh: '未完成口徑統一＋預設未評分不灌水',
+        titleEn: 'Consistent Incomplete Tracking & Unrated Default',
+        descZh: '短時提早結束預設存為「未完成（不計統計也不扣豆）」，也可自行勾選計入；星等與濃淡預設留空，不再產生假評分。',
+        descEn: 'Short/aborted brews exclude stats and bean deduction by default, and ratings/strength start unselected.'
       },
       {
-        titleZh: '豆袋餘量、養豆天數與「沖完的咖啡」',
-        titleEn: 'Bag Weight, Resting Days & Finished Shelf',
-        descZh: '填寫豆袋克數後每沖一杯會自動扣重並顯示養豆天數；喝完的豆子可移至「沖完的咖啡」獨立保存。',
-        descEn: 'Track remaining bean weight and resting days automatically, and move empty bags to the Finished shelf.'
-      },
-      {
-        titleZh: '沖煮台磨豆機切換與介面整理',
-        titleEn: 'Grinder Switch Fix & Cleaner Layout',
-        descZh: '沖煮台切換磨豆機可即時換算刻度不再跳回，並簡化重複按鈕、統一中文標籤與修復計時畫面顯示。',
-        descEn: 'Grinder switching now sticks and converts dials immediately, with duplicate buttons and stray labels cleaned up.'
+        titleZh: '分享卡一鍵匯入連結＋粉量篩選＋無障礙升級',
+        titleEn: '1-Click Import Links, Dose Filter & Accessibility',
+        descZh: '分享卡可直接複製配方匯入連結；專家配方支援粉量篩選與分頁載入；放大手機按鈕與修復無障礙結構。',
+        descEn: 'Copy 1-click recipe import links right from the share card, filter 100 recipes by dose, and enjoy larger mobile tap targets.'
       }
     ]
   };

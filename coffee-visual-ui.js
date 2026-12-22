@@ -1313,6 +1313,15 @@
         min-width: 44px !important;
       }
     }
+    .ws-bean-rest.is-old {
+      color: var(--danger) !important;
+      font-weight: 700 !important;
+      background: var(--danger-soft) !important;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--danger-border);
+      display: inline-block;
+    }
     .cv-roaster-card h3,
     .ws-bean-list h3 {
       display: -webkit-box;
@@ -4045,7 +4054,7 @@
 
     const head = document.createElement('div');
     head.className = 'cv-quick-head';
-    head.innerHTML = `<h3>☕ ${en ? 'Select Coffee Bean' : '快速切換咖啡豆'}</h3>`;
+    head.innerHTML = `<h3>${en ? 'Select Coffee Bean' : '快速切換咖啡豆'}</h3>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close' : '關閉';
@@ -4064,7 +4073,15 @@
         const sub = b
           ? [b.roaster, b.roast && b.roast !== '未填' ? b.roast : '', b.process, b.beanFlavor].filter(Boolean).join(' · ')
           : '';
-        btn.innerHTML = `<strong>${esc(opt.textContent)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+        let agedBadge = '';
+        if (b && b.roastDate) {
+          const rt = Date.parse(b.roastDate + 'T00:00:00');
+          if (Number.isFinite(rt)) {
+            const d = Math.floor((Date.now() - rt) / 86400000);
+            if (d > 45) agedBadge = `<span style="color:var(--danger);font-weight:700;font-size:11.5px;">${L(`已烘 ${d} 天（偏老豆，風味可能老化）`, `${d}d off roast (aged)`)}</span>`;
+          }
+        }
+        btn.innerHTML = `<strong>${esc(opt.textContent)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
         btn.onclick = () => {
           beanSel.value = opt.value;
           beanSel.dispatchEvent(new Event('change'));
@@ -5463,10 +5480,15 @@
       polyBHtml = shapeB + dotsB;
     }
 
+    const sparseNote = (countA < 3 && (!cupB || axes.filter(a => getVal(cupB, a.key) > 0).length < 3))
+      ? `<text x="75" y="146" fill="var(--ink-3)" font-size="8.5" text-anchor="middle">${L('維度未滿 3 項，以點標示', '<3 axes rated (points)')}</text>`
+      : '';
+
     return `<svg width="${size}" height="${size}" viewBox="0 0 150 150" style="display:block;margin:0 auto">
       ${rings}${spokes}${polyBHtml}
       ${polyA}
       ${dotsA}
+      ${sparseNote}
     </svg>`;
   }
 
@@ -5553,6 +5575,13 @@
           ? L(`實注 ${actualW}g（計畫 ${sum.water}g）`, `${actualW}g actual (${sum.water}g plan)`)
           : `${esc(sum.water)}g`;
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.dose)}g / ${waterDisp}</span>`);
+        if (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items) && r.bean && Number(r.dose) > 0) {
+          const bm = db.beanCatalog.items.find(x => x && (x.id === r.beanId || x.bean === r.bean));
+          if (bm && Number(bm.bagPrice) > 0 && Number(bm.bagWeight) > 0) {
+            const cCost = Math.round((Number(bm.bagPrice) / Number(bm.bagWeight)) * Number(r.dose));
+            specs.push(`<span class="cv-cup-inline-spec cv-mono">${L(`約 $${cCost}`, `~$${cCost}`)}</span>`);
+          }
+        }
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);
         const ratingMeta = [
           Number(cup.rating) > 0 ? `${esc(cup.rating)}/5` : L('未評分', 'Unrated'),
