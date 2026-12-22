@@ -2056,6 +2056,53 @@
     article.box.ws-bean-finished {
       opacity: 0.9;
     }
+    .ws-bean-tracker {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 12.5px;
+    }
+    .ws-bean-rest {
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .ws-bean-rest.is-peak { color: var(--success); }
+    .ws-bean-rest.is-rest { color: var(--accent); }
+    .ws-bean-rest.is-old { color: var(--ink-3); }
+    .ws-bean-stock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .ws-bean-stock-pct.is-low {
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .ws-bean-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--rule);
+      overflow: hidden;
+    }
+    .ws-bean-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s var(--ease-out);
+    }
+    .ws-bean-bar-fill.is-low {
+      background: var(--danger);
+    }
     .cv-ice-callout {
       display: flex;
       flex-direction: column;

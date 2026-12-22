@@ -135,14 +135,16 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  scanBox.append(scanActions,camInput,fileInput,scanHint,scanPreview,scanStatus);
  beanDialog.append(scanBox);
  for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],c[1],item?item[k]:c[3],c[2]);}
+ const bagWeightInput=field(form,'袋重 / 總克數 g（選填）','Bag weight g (optional)',item&&Number.isFinite(Number(item.bagWeight))&&Number(item.bagWeight)>0?String(item.bagWeight):'','number');
+ bagWeightInput.min='0';bagWeightInput.max='5000';bagWeightInput.step='0.1';bagWeightInput.placeholder=L('例如 227 或 200','e.g. 227 or 200');
  controls[FLAVOR]=field(form,'風味描述（選填）','Flavor description (optional)',item?flavor(item):'','textarea');
  controls[FLAVOR].maxLength=3000;controls[FLAVOR].rows=3;controls[FLAVOR].style.width='100%';
- form.append(text(E('p'),'記錄這支豆子的風味，與每杯品飲筆記分開。','Describe this coffee separately from each cup’s tasting notes.'));
+ form.append(text(E('p'),'記錄這支豆子的風味，與每杯品飲筆記分開。填寫袋重後，每沖一杯會自動計算剩餘克數。','Describe this coffee separately from cup notes. Adding bag weight auto-tracks remaining grams per brew.'));
  controls.bean.required=true;
  const submit=text(E('button'),'儲存咖啡豆','Save coffee');submit.type='submit';form.append(submit);
  beanDialog.append(form);
  button(beanDialog,'取消','Cancel',()=>beanDialog.close());
- form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
+ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
  beanDialog.showModal();
  if(opts&&opts.focusScan){
   if(window.CoffeeBeanScanner&&typeof window.CoffeeBeanScanner.isSignedIn==='function'&&!window.CoffeeBeanScanner.isSignedIn()){
@@ -155,9 +157,27 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
 let beanListTab='active';
 function beanCupStats(b){
  const cups=Array.isArray(db.cups)?db.cups.filter(c=>c&&c.recipe&&(c.recipe.beanId===b.id||same(c.recipe,b))):[];
- let lastMs=0;
- for(const c of cups){const t=Date.parse(c.date);if(Number.isFinite(t)&&t>lastMs)lastMs=t;}
- return{count:cups.length,lastDate:lastMs?new Date(lastMs).toISOString().slice(0,10):''};
+ let lastMs=0,usedGrams=0;
+ for(const c of cups){
+  const t=Date.parse(c.date);if(Number.isFinite(t)&&t>lastMs)lastMs=t;
+  usedGrams+=Number(c.recipe.dose)||0;
+ }
+ return{count:cups.length,usedGrams:Math.round(usedGrams*10)/10,lastDate:lastMs?new Date(lastMs).toISOString().slice(0,10):''};
+}
+function beanRestInfo(b){
+ if(!b||!b.roastDate)return null;
+ const t=Date.parse(b.roastDate+'T00:00:00');
+ if(!Number.isFinite(t))return null;
+ const days=Math.floor((Date.now()-t)/86400000);
+ if(days<0)return null;
+ const roast=String(b.roast||'');
+ const minRest=/淺/.test(roast)?7:/中深|深/.test(roast)?3:5;
+ const maxPeak=/深/.test(roast)?18:21;
+ let tag='',tone='ok';
+ if(days<minRest){tag=L(`建議再養 ${minRest-days} 天`,`Rest ${minRest-days}d more`);tone='rest';}
+ else if(days<=maxPeak){tag=L('適飲期','Peak window');tone='peak';}
+ else if(days>60){tag=L('風味漸淡','Past peak');tone='old';}
+ return{days,tag,tone};
 }
 function refresh(){
  const items=beans();
@@ -205,6 +225,32 @@ function refresh(){
    metaParts.push(L(`已沖 ${st.count} 杯`,`${st.count} brew${st.count>1?'s':''}`));
   }
   box.append(E('p',metaParts.filter(Boolean).join(' · ')));
+  if(b.active){
+   const rest=beanRestInfo(b);
+   const bw=Number(b.bagWeight);
+   if(rest||(Number.isFinite(bw)&&bw>0)){
+    const tracker=own(E('div'));tracker.className='ws-bean-tracker';
+    if(rest){
+     const restLine=E('div');restLine.className=`ws-bean-rest is-${rest.tone}`;
+     restLine.textContent=L(`烘後第 ${rest.days} 天`,`Day ${rest.days} off roast`)+(rest.tag?` · ${rest.tag}`:'');
+     tracker.append(restLine);
+    }
+    if(Number.isFinite(bw)&&bw>0){
+     const rem=Math.max(0,Math.round((bw-st.usedGrams)*10)/10);
+     const pct=Math.max(0,Math.min(100,Math.round((rem/bw)*100)));
+     const stockRow=E('div');stockRow.className='ws-bean-stock-row';
+     const stockLbl=E('span',L(`剩餘 ${rem} g / ${bw} g`,`${rem} g / ${bw} g left`));
+     const stockState=E('span',rem===0?L('已用完','Empty'):rem<=30?L('快喝完','Running low'):`${pct}%`);
+     stockState.className='ws-bean-stock-pct'+(rem<=30?' is-low':'');
+     stockRow.append(stockLbl,stockState);
+     const bar=E('div');bar.className='ws-bean-bar';
+     const fillEl=E('div');fillEl.className='ws-bean-bar-fill'+(rem<=30?' is-low':'');fillEl.style.width=pct+'%';
+     bar.append(fillEl);
+     tracker.append(stockRow,bar);
+    }
+    box.append(tracker);
+   }
+  }
   if(flavor(b))box.append(E('p',flavor(b)));
   button(box,'編輯','Edit',()=>editBean(b));
   button(box,b.active?'喝完了':'再喝一包',b.active?'Finished':'Brew again',()=>{
