@@ -4935,12 +4935,25 @@
           : '點選任一配方查看完整概覽、換算粉量、檢視步驟並一鍵帶入沖煮。'}</p>
       </div>
     `;
+    const headActs = document.createElement('div');
+    headActs.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    const importBtn = document.createElement('button');
+    importBtn.type = 'button';
+    importBtn.textContent = en ? 'Import link / code' : '匯入連結／代碼';
+    importBtn.style.margin = '0';
+    importBtn.onclick = () => {
+      dialog.close();
+      if (window.CoffeeRecipeShare && typeof window.CoffeeRecipeShare.openPasteImport === 'function') {
+        window.CoffeeRecipeShare.openPasteImport();
+      }
+    };
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.textContent = en ? 'Close' : '關閉';
     closeBtn.style.margin = '0';
     closeBtn.onclick = () => dialog.close();
-    head.append(closeBtn);
+    headActs.append(importBtn, closeBtn);
+    head.append(headActs);
     dialog.append(head);
 
     const controls = document.createElement('div');
