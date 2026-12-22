@@ -2056,6 +2056,68 @@
     article.box.ws-bean-finished {
       opacity: 0.9;
     }
+    .cv-ice-callout {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid var(--cup-b);
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .cv-ice-callout strong {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cv-ice-callout span {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .prep-countdown-ice {
+      text-align: center;
+      margin: 8px auto 4px;
+    }
+    .ws-autoscale-label {
+      display: flex !important;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 6px !important;
+      font-size: 13.5px !important;
+      color: var(--ink) !important;
+      cursor: pointer;
+    }
+    .ws-ratio-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .ws-ratio-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    html body button.ws-ratio-btn {
+      min-height: 38px !important;
+      padding: 4px 2px !important;
+      margin: 0 !important;
+      border-radius: 6px !important;
+      border: 1px solid var(--rule-strong) !important;
+      background: var(--surface) !important;
+      color: var(--ink-2) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+    }
+    html body button.ws-ratio-btn[aria-pressed="true"] {
+      background: var(--ink) !important;
+      border-color: var(--ink) !important;
+      color: var(--bg) !important;
+      font-weight: 700 !important;
+    }
     .cv-edit-cup-meta {
       margin: -4px 0 14px !important;
       font-size: 13px !important;
@@ -3765,6 +3827,16 @@
     if (summary.postIce > 0) extraLineParts.push(`+${summary.postIce}g ${L('冰', 'Ice')}`);
     const calibrationSub = [r.dripper || r.method, ...extraLineParts].filter(Boolean).join(' · ');
 
+    const activeRatioVal = r.dose > 0 ? (summary.postIce > 0 ? summary.totalInput : summary.water) / r.dose : 0;
+    const ratioTabsHtml = [14, 15, 16, 17, 18].map(rv => (
+      `<button type="button" class="cv-dose-tab ${Math.abs(activeRatioVal - rv) < 0.35 ? 'active' : ''}" data-cv-ratio="${rv}">1:${rv}</button>`
+    )).join('');
+    const iceCalloutHtml = summary.postIce > 0 ? `
+      <div class="cv-ice-callout">
+        <strong>${L(`下壺先放 ${Math.round(summary.postIce * 10) / 10} g 冰塊`, `Put ${Math.round(summary.postIce * 10) / 10} g ice in carafe first`)}</strong>
+        <span>${L('沖煮前先備好冰塊，直接對冰萃取', 'Chill your carafe with ice before pouring')}</span>
+      </div>` : '';
+
     studio.innerHTML = `
       <div class="cv-studio-left">
         <div class="cv-studio-head">
@@ -3799,13 +3871,16 @@
           </div>
         </div>
 
+        ${iceCalloutHtml}
+
         <div class="cv-bean-strip">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;">
             <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${esc(r.bean || L('尚未指定咖啡豆', 'No coffee bean selected'))}</span>
             <span style="font-size:11.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;">${esc(beanMetaLine)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="cv-dose-group">${doseTabsHtml}</div>
+            <div class="cv-dose-group" title="${L('粉量快速縮放', 'Quick dose scale')}">${doseTabsHtml}</div>
+            <div class="cv-dose-group" title="${L('粉水比（熱水與冰一起縮放）', 'Ratio (scales water & ice together)')}">${ratioTabsHtml}</div>
             <button type="button" class="cv-hair-btn" id="cvStudioBeanBtn" style="padding:4px 9px !important;">${UI_ICONS.bean}<span>${L('換豆', 'Beans')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioGearBtn" style="padding:4px 9px !important;">${UI_ICONS.sliders}<span>${L('換器材', 'Gear')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioScanBtn" style="padding:4px 9px !important;">${UI_ICONS.camera}<span>${L('拍豆袋', 'Scan')}</span></button>
@@ -3960,6 +4035,25 @@
           scaleBtn.click();
           renderStudioView(true);
         }
+      };
+    });
+    studio.querySelectorAll('[data-cv-ratio]').forEach(btn => {
+      btn.onclick = () => {
+        if (typeof run !== 'undefined' && run) {
+          if (typeof msg === 'function') msg(L('沖煮計時中無法調整粉水比', 'Cannot adjust ratio during active brew'));
+          return;
+        }
+        const rv = Number(btn.dataset.cvRatio);
+        if (typeof window.CoffeeScaleRecipeByRatio !== 'function' || typeof read !== 'function' || typeof fill !== 'function') return;
+        const scaled = window.CoffeeScaleRecipeByRatio(read(), rv);
+        if (!scaled) {
+          if (typeof msg === 'function') msg(L('縮放後超出範圍', 'Scaled amounts out of range'));
+          return;
+        }
+        if (typeof noUndo === 'function') noUndo();
+        fill(scaled);
+        if (typeof msg === 'function') msg(L(`已調整粉水比為 1:${rv}（熱水與冰塊已同步縮放）`, `Scaled ratio to 1:${rv} (water & ice scaled together)`));
+        renderStudioView(true);
       };
     });
     const startBtn = document.getElementById('cvStudioStartBtn');

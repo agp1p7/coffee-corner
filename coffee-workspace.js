@@ -243,11 +243,12 @@ const totals=own(E('p'));$('fields').after(totals);
 const recordHeading=records.querySelector('h2');if(recordHeading)text(own(recordHeading),'沖煮紀錄','Brew journal');
 const oldPrepare=$('flowPrepare'),begin=$('flowBegin'),mode=$('flowMode'),modeDetails=mode.closest('details'),prepHeading=text(E('h3'),'選配方，準備沖煮','Choose a recipe and brew'),prepGrid=E('div');prepGrid.className='fields';const recipePick=field(prepGrid,'配方','Recipe','',[]),beanPick=field(prepGrid,'咖啡豆','Coffee','',[]),dripperPick=field(prepGrid,'沖煮器具','Brewer','',[]),grinderPick=field(prepGrid,'磨豆機','Grinder','',[]),prepInfo=E('div');prepInfo.className='flow-prepare-summary';const tweak=detail(oldPrepare,'本次微調','Adjust this brew');const dose=field(tweak,'粉量 g','Coffee dose g',20,'number'),temp=field(tweak,'水溫 °C','Temperature °C',92,'number'),grind=field(tweak,'研磨刻度','Grind setting','');const tweakGrindHint=E('p');tweakGrindHint.className='hint';grind.closest('label').append(tweakGrindHint);dose.min='.1';dose.max='200';dose.required=true;temp.max='100';temp.required=true;
 let prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]),preparedDoseBase=prepared.dose,editorRun=null;
-const scalePrepBtn=button(tweak,'⚖️ 依粉量等比例縮放水量','⚖️ Scale water to dose',()=>{
- if(run||!dose.reportValidity()||!(prepared.dose>0)||!(preparedDoseBase>0))return;
- const f=prepared.dose/preparedDoseBase;
- if(Math.abs(f-1)<1e-6){msg(L('粉量尚未變更，無須縮放','Dose is unchanged'));return;}
- const scaled=copy(prepared);
+const prepIceCallout=own(E('div'));prepIceCallout.className='cv-ice-callout';prepIceCallout.hidden=true;
+const autoScaleKey='yiyu-coffee-autoscale-dose';
+const readAutoScale=()=>{try{return localStorage.getItem(autoScaleKey)!=='0';}catch(e){return true;}};
+const saveAutoScale=v=>{try{localStorage.setItem(autoScaleKey,v?'1':'0');}catch(e){}};
+function scaleRecipeAmounts(src,f){
+ const scaled=copy(src);
  for(const s of scaled.steps){
   if(['悶蒸注水','注水','繞圈注水','中心注水','後加水（bypass）','後加冰塊'].includes(s.type))s.water=Math.round(s.water*f*10)/10;
   if(typeof window.CoffeeScaleGramText==='function'&&s.note)s.note=window.CoffeeScaleGramText(s.note,f).slice(0,1000);
@@ -255,15 +256,73 @@ const scalePrepBtn=button(tweak,'⚖️ 依粉量等比例縮放水量','⚖️ 
  scaled.cold=Math.round((Number(scaled.cold)||0)*f*10)/10;
  scaled.ice=Math.round((Number(scaled.ice)||0)*f*10)/10;
  if(typeof window.CoffeeScaleGramText==='function'&&scaled.notes)scaled.notes=window.CoffeeScaleGramText(scaled.notes,f).slice(0,3000);
+ return scaled;
+}
+function scaleByTargetRatio(src,targetRatio){
+ if(!(src&&src.dose>0&&targetRatio>0))return null;
+ const pm=m(src);
+ const baseWater=pm.postIce>0?pm.totalInput:pm.water;
+ if(!(baseWater>0))return null;
+ const targetTotal=src.dose*targetRatio;
+ const f=targetTotal/baseWater;
+ const scaled=scaleRecipeAmounts(src,f);
+ return vr(scaled)?scaled:null;
+}
+window.CoffeeScaleRecipeByRatio=scaleByTargetRatio;
+const autoScaleLabel=own(E('label'));autoScaleLabel.className='ws-autoscale-label';
+const autoScaleCheck=E('input');autoScaleCheck.type='checkbox';autoScaleCheck.id='wsAutoScaleDose';autoScaleCheck.checked=readAutoScale();
+const autoScaleText=E('span',L('改粉量時自動等比連動水量與冰塊','Auto-scale water & ice when dose changes'));
+autoScaleLabel.append(autoScaleCheck,autoScaleText);
+const ratioWrap=own(E('div'));ratioWrap.className='ws-ratio-wrap';
+const ratioLabel=E('span',L('粉水比（含冰總量／熱水與冰一起縮放）','Ratio (scales water & ice together)'));ratioLabel.className='hint';
+const ratioRow=E('div');ratioRow.className='ws-ratio-row';
+const RATIO_PRESETS=[14,15,16,17,18];
+const ratioBtns=RATIO_PRESETS.map(rv=>{
+ const bt=E('button','1:'+rv);bt.type='button';bt.className='ws-ratio-btn';bt.dataset.ratio=String(rv);
+ bt.onclick=()=>{
+  if(run)return;
+  const scaled=scaleByTargetRatio(prepared,rv);
+  if(!scaled){msg(L('縮放後超出範圍','Scaled amounts out of range'));return;}
+  prepared=scaled;preparedDoseBase=prepared.dose;render();
+  msg(L(`已調整粉水比為 1:${rv}`,`Scaled ratio to 1:${rv}`));
+ };
+ ratioRow.append(bt);
+ return {rv,bt};
+});
+ratioWrap.append(ratioLabel,ratioRow);
+function syncRatioBtns(){
+ const pm=m(prepared);
+ const curRatio=prepared.dose>0?(pm.postIce>0?pm.totalInput:pm.water)/prepared.dose:0;
+ ratioBtns.forEach(({rv,bt})=>bt.setAttribute('aria-pressed',String(Math.abs(curRatio-rv)<0.35)));
+}
+const scalePrepBtn=button(tweak,'⚖️ 依粉量等比例縮放水量','⚖️ Scale water to dose',()=>{
+ if(run||!dose.reportValidity()||!(prepared.dose>0)||!(preparedDoseBase>0))return;
+ const f=prepared.dose/preparedDoseBase;
+ if(Math.abs(f-1)<1e-6){msg(L('粉量尚未變更，無須縮放','Dose is unchanged'));return;}
+ const scaled=scaleRecipeAmounts(prepared,f);
  if(!vr(scaled)){msg(L('縮放後超出範圍','Scaled amounts out of range'));return;}
  prepared=scaled;preparedDoseBase=prepared.dose;render();
  msg(L('已依目前粉量等比例縮放本次水量','Water scaled proportionally to dose'));
 });
 scalePrepBtn.className='ws-scale-prep-btn';
-const prepStepsWrap=E('div');tweak.append(text(E('p'),'只影響這一杯，不覆蓋原配方；改粉量後可按上方按鈕等比例縮放水量。','Only this brew changes. After changing dose, tap the button above to scale water proportionally.'));oldPrepare.replaceChildren(prepHeading,prepInfo,begin,prepStepsWrap,prepGrid,tweak,modeDetails);
+autoScaleCheck.onchange=()=>{saveAutoScale(autoScaleCheck.checked);scalePrepBtn.hidden=autoScaleCheck.checked;};
+scalePrepBtn.hidden=autoScaleCheck.checked;
+tweak.prepend(ratioWrap,autoScaleLabel);
+const prepStepsWrap=E('div');tweak.append(text(E('p'),'只影響這一杯，不覆蓋原配方；改粉量或點粉水比按鈕都會等比調整水量與冰塊。','Only this brew changes. Changing dose or tapping a ratio scales water and ice proportionally.'));oldPrepare.replaceChildren(prepHeading,prepInfo,prepIceCallout,begin,prepStepsWrap,prepGrid,tweak,modeDetails);
 function syncPrepared(){beanSelect(beanPick,prepared);gearSelect(dripperPick,prepared,'dripper');gearSelect(grinderPick,prepared,'grinder');dose.value=prepared.dose;temp.value=prepared.temp;grind.value=prepared.grind;}
 function refreshPickers(){beanSelect(defaultSelect,read());recipePick.replaceChildren();const sorted=[...db.recipes].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite));for(const r of sorted){const o=E('option',(r.favorite?'★ ':'')+r.name);o.value=r.id;recipePick.append(o);}if(!db.recipes.some(r=>r.id===prepared.id)||JSON.stringify(prepared)!==JSON.stringify(clean(db.recipes.find(r=>r.id===prepared.id)))){const o=E('option',L('本次設定：','This brew: ')+prepared.name);o.value='__current';recipePick.append(o);recipePick.value='__current';}else recipePick.value=prepared.id;syncPrepared();}
-recipePick.onchange=()=>{const r=db.recipes.find(x=>x.id===recipePick.value);if(r){prepared=clean(r);preparedDoseBase=prepared.dose;syncPrepared();render();}};beanPick.onchange=()=>{stampBean(prepared,beanPick.value);render();};dripperPick.onchange=()=>{stampGear(prepared,'dripper',dripperPick.value);render();};grinderPick.onchange=()=>{stampGear(prepared,'grinder',grinderPick.value);grind.value=prepared.grind;render();};for(const [x,k]of [[dose,'dose'],[temp,'temp'],[grind,'grind']])x.oninput=()=>{prepared[k]=k==='grind'?x.value:x.value===''?NaN:Number(x.value);render();};
+recipePick.onchange=()=>{const r=db.recipes.find(x=>x.id===recipePick.value);if(r){prepared=clean(r);preparedDoseBase=prepared.dose;syncPrepared();render();}};beanPick.onchange=()=>{stampBean(prepared,beanPick.value);render();};dripperPick.onchange=()=>{stampGear(prepared,'dripper',dripperPick.value);render();};grinderPick.onchange=()=>{stampGear(prepared,'grinder',grinderPick.value);grind.value=prepared.grind;render();};
+dose.oninput=()=>{
+ const nextDose=dose.value===''?NaN:Number(dose.value);
+ if(!run&&autoScaleCheck.checked&&Number.isFinite(nextDose)&&nextDose>=0.1&&nextDose<=200&&preparedDoseBase>0){
+  const f=nextDose/preparedDoseBase;
+  const scaled=scaleRecipeAmounts(prepared,f);
+  scaled.dose=nextDose;
+  if(vr(scaled)){prepared=scaled;preparedDoseBase=nextDose;render();return;}
+ }
+ prepared.dose=nextDose;render();
+};
+for(const [x,k]of [[temp,'temp'],[grind,'grind']])x.oninput=()=>{prepared[k]=k==='grind'?x.value:x.value===''?NaN:Number(x.value);render();};
 const addBeanForBrew=b=>{stampBean(prepared,b.id);syncPrepared();};button(oldPrepare,'＋新增咖啡豆','＋ Add coffee',()=>editBean(null,addBeanForBrew));button(oldPrepare,'📷 拍豆袋新增','📷 Scan coffee bag',()=>editBean(null,addBeanForBrew,{focusScan:true}));let newGearIds=null;button(oldPrepare,'管理／新增器材','Manage / add equipment',()=>{newGearIds=new Set((db.equipment?.items||[]).map(x=>x.id));toolbar.querySelector('button').click();});$('coffeeEquipmentDialog').addEventListener('close',()=>{newGearIds=null;});
 const originalStart=$('start').onclick;
 const countdownDialog=modal();countdownDialog.id='coffeePrepCountdown';countdownDialog.classList.add('prep-countdown-dialog');
@@ -278,10 +337,17 @@ function runPrepCountdown(e){
  const firstDesc=first?(first.type+(first.water>0?' · '+first.water+' g':'')+(first.sec>0?' · '+first.sec+L(' 秒',' s'):'')):'';
  const titleEl=E('h3',L('準備開始沖煮','Get ready to brew')),nameEl=E('p',prepared.name),numEl=E('div',String(left)),stepEl=E('p',firstDesc?L('第 1 步：','Step 1: ')+firstDesc:''),actions=E('div');
  nameEl.className='hint';numEl.className='prep-countdown-num';stepEl.className='prep-countdown-step';actions.className='prep-countdown-actions';
+ const pmIce=m(prepared).postIce;
+ const iceBanner=pmIce>0?own(E('div')):null;
+ if(iceBanner){
+  iceBanner.className='cv-ice-callout prep-countdown-ice';
+  const b1=E('strong',L(`下壺先放 ${Math.round(pmIce*10)/10} g 冰塊`,`Put ${Math.round(pmIce*10)/10} g ice in carafe first`));
+  iceBanner.append(b1);
+ }
  const nowBtn=E('button',L('立即開始','Start now'));nowBtn.type='button';nowBtn.className='flow-primary';nowBtn.onclick=()=>{stopCountdown();startBrewNow(e);};
  const cancelBtn=E('button',L('取消','Cancel'));cancelBtn.type='button';cancelBtn.onclick=stopCountdown;
  actions.append(nowBtn,cancelBtn);
- countdownDialog.replaceChildren(titleEl,nameEl,numEl,stepEl,actions);
+ countdownDialog.replaceChildren(...[titleEl,nameEl,iceBanner,numEl,stepEl,actions].filter(Boolean));
  countdownDialog.showModal();
  countdownTimer=setInterval(()=>{
   left--;
@@ -529,7 +595,7 @@ function buildPrepSteps(steps){
  wrap.append(ol);
  return wrap;
 }
-const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';prepInfo.replaceChildren(h4,grid,gearP);prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
+const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';prepInfo.replaceChildren(h4,grid,gearP);if(pm.postIce>0){prepIceCallout.hidden=false;const iceVal=Math.round(pm.postIce*10)/10;prepIceCallout.replaceChildren(E('strong',L(`下壺先放 ${iceVal} g 冰塊`,`Put ${iceVal} g ice in carafe first`)),E('span',L('沖煮前先備好冰塊，直接對冰萃取','Chill your carafe with ice before pouring')));}else{prepIceCallout.hidden=true;}syncRatioBtns();prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
 let language=document.documentElement.lang;new MutationObserver(()=>{if(language===document.documentElement.lang)return;language=document.documentElement.lang;for(let i=labels.length-1;i>=0;i--){const [x,a,b]=labels[i];if(x.isConnected)x.textContent=L(a,b);else labels.splice(i,1);}updateSortLabel();refresh();if(shareDialog.open)drawCard();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepSummaryKey='';render();});
 const style=E('style');style.textContent=String.raw`.workspace-tabs{display:flex;gap:6px;margin:16px 0;padding:4px;border-radius:16px;background:#14110f;border:1px solid rgba(245,222,195,.1)}.workspace-tabs button{flex:1;min-width:0;margin:0!important;border-color:transparent!important;background:transparent!important}.workspace-tabs [aria-pressed=true]{background:linear-gradient(135deg,#e7b26f,#d3944b)!important;color:#140e09!important;font-weight:700!important}.workspace-dialog{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto}.workspace-dialog form{display:grid;gap:12px}.workspace-dialog input,.workspace-dialog select{width:100%}.workspace-dialog canvas{display:block;width:100%;height:auto;margin:18px auto;max-width:480px}.workspace-dialog input[type=checkbox]{width:24px}.bean-scan-box{margin:12px 0 16px;padding:12px;border:1px dashed rgba(226,168,99,.38);border-radius:14px;background:rgba(226,168,99,.05)}.bean-scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bean-scan-btn{margin:0!important;width:100%;font-size:15px}.bean-scan-hint{margin:8px 0 0;font-size:13px!important;line-height:1.5!important}.bean-scan-preview{display:block;max-width:100%;max-height:180px;margin:10px auto 0;border-radius:10px;border:1px solid rgba(245,222,195,.18);object-fit:contain}.bean-scan-status{margin:8px 0 0;font-size:14px!important}.bean-scan-status.is-ok{color:#86efac!important}.bean-scan-status.is-error{color:#fca5a5!important}.bean-scan-login{margin:8px 0 0!important;display:inline-block;padding:6px 12px!important;min-height:36px!important;font-size:14px!important}.ws-scale-prep-btn{width:100%;margin:6px 0 4px!important;background:rgba(226,168,99,.13)!important;border:1px solid rgba(226,168,99,.38)!important;color:#f3cfa0!important;font-weight:600!important}#history>div>h2:first-child{margin-top:20px}#coffeeWorkspace [hidden]{display:none!important}#coffeeWorkspace .box,#entries>.box{margin:14px 0}#entries .box h3{margin:6px 0 2px;font-size:1.15rem;color:#f5efe6}#entries .box small{color:#b5a899;display:inline-block;margin-bottom:6px}#guide #flowPrepare .fields{margin-bottom:18px}#guide #flowPrepare details{margin:12px 0}.flow-prepare-summary h4{margin:10px 0 8px;font-size:20px;color:#f5efe6}.flow-prepare-gear{margin:8px 0 0}.prep-countdown-dialog{text-align:center;max-width:420px!important}.prep-countdown-num{font-size:clamp(4.5rem,18vw,6.5rem);font-weight:700;line-height:1.1;margin:12px 0;color:#e2a863;text-shadow:0 0 28px rgba(226,168,99,.28);font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}.prep-countdown-step{font-size:15px;color:#d6cbbd;margin:8px 0 16px}.prep-countdown-actions{display:grid;gap:8px}.prep-countdown-actions button{width:100%;margin:0!important}#coffeeReviewPanel>details label{margin:12px 0}nav .workspace-settings{font-size:.9em}@media(max-width:599px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px}.workspace-tabs button{font-size:15.5px;padding:10px 6px}.bean-scan-actions{grid-template-columns:1fr}}`;
