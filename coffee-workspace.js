@@ -315,6 +315,16 @@ function scaleByTargetRatio(src,targetRatio){
  return vr(scaled)?scaled:null;
 }
 window.CoffeeScaleRecipeByRatio=scaleByTargetRatio;
+function scaleByTargetYield(src,targetYield){
+ if(!(src&&src.dose>0&&Number.isFinite(targetYield)&&targetYield>=20&&targetYield<=5000))return null;
+ const pm=m(src);
+ const curYield=Math.max(1,pm.totalInput-2*src.dose);
+ const f=targetYield/curYield;
+ const scaled=scaleRecipeAmounts(src,f);
+ scaled.dose=Math.max(0.1,Math.round(src.dose*f*10)/10);
+ return vr(scaled)?scaled:null;
+}
+window.CoffeeScaleRecipeByYield=scaleByTargetYield;
 const autoScaleLabel=own(E('label'));autoScaleLabel.className='ws-autoscale-label';
 const autoScaleCheck=E('input');autoScaleCheck.type='checkbox';autoScaleCheck.id='wsAutoScaleDose';autoScaleCheck.checked=readAutoScale();
 const autoScaleText=E('span',L('改粉量時自動等比連動水量與冰塊','Auto-scale water & ice when dose changes'));
@@ -353,7 +363,22 @@ const scalePrepBtn=button(tweak,'⚖️ 依粉量等比例縮放水量','⚖️ 
 scalePrepBtn.className='ws-scale-prep-btn';
 autoScaleCheck.onchange=()=>{saveAutoScale(autoScaleCheck.checked);scalePrepBtn.hidden=autoScaleCheck.checked;};
 scalePrepBtn.hidden=autoScaleCheck.checked;
-tweak.prepend(ratioWrap,autoScaleLabel);
+const yieldWrap=own(E('div'));yieldWrap.className='ws-ratio-wrap';
+const yieldLabel=E('span',L('依成品量反推粉量／水／冰（ml，含扣粉吸水量 ≈ 粉×2）','Reverse-scale by target yield (ml, accounts for ~2× dose absorption)'));yieldLabel.className='hint';
+const yieldRow=E('div');yieldRow.className='ws-ratio-row';
+[200,250,300,350,500].forEach(yv=>{
+ const bt=E('button',yv+'ml');bt.type='button';bt.className='ws-ratio-btn';
+ bt.onclick=()=>{
+  if(run)return;
+  const scaled=scaleByTargetYield(prepared,yv);
+  if(!scaled){msg(L('反推結果超出範圍','Scaled amounts out of range'));return;}
+  prepared=scaled;preparedDoseBase=prepared.dose;syncPrepared();render();
+  msg(L(`已依目標成品 ${yv} ml 反推：粉 ${prepared.dose} g`,`Reverse-scaled for ${yv} ml yield: ${prepared.dose} g dose`));
+ };
+ yieldRow.append(bt);
+});
+yieldWrap.append(yieldLabel,yieldRow);
+tweak.prepend(ratioWrap,yieldWrap,autoScaleLabel);
 const prepStepsWrap=E('div');tweak.append(text(E('p'),'只影響這一杯，不覆蓋原配方；改粉量或點粉水比按鈕都會等比調整水量與冰塊。','Only this brew changes. Changing dose or tapping a ratio scales water and ice proportionally.'));oldPrepare.replaceChildren(prepHeading,prepInfo,prepIceCallout,begin,prepStepsWrap,prepGrid,tweak,modeDetails);
 function syncPrepared(){beanSelect(beanPick,prepared);gearSelect(dripperPick,prepared,'dripper');gearSelect(grinderPick,prepared,'grinder');dose.value=prepared.dose;temp.value=prepared.temp;grind.value=prepared.grind;}
 function refreshPickers(){beanSelect(defaultSelect,read());recipePick.replaceChildren();const sorted=[...db.recipes].sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite));for(const r of sorted){const o=E('option',(r.favorite?'★ ':'')+r.name);o.value=r.id;recipePick.append(o);}if(!db.recipes.some(r=>r.id===prepared.id)||JSON.stringify(prepared)!==JSON.stringify(clean(db.recipes.find(r=>r.id===prepared.id)))){const o=E('option',L('本次設定：','This brew: ')+prepared.name);o.value='__current';recipePick.append(o);recipePick.value='__current';}else recipePick.value=prepared.id;syncPrepared();}

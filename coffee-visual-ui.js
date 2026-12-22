@@ -3801,7 +3801,35 @@
       if (Number.isFinite(v) && v > 0) applyDose(v);
     };
 
-    dlg.append(head, hint, presets, form);
+    const yieldTitle = document.createElement('p');
+    yieldTitle.className = 'hint';
+    yieldTitle.style.margin = '12px 0 6px';
+    yieldTitle.textContent = en
+      ? 'Reverse-scale by target cup yield (ml, accounts for ~2× dose absorption):'
+      : '或依「目標成品量」反推粉量、熱水與冰塊（已扣粉吸水約 粉×2）：';
+    const yieldPresets = document.createElement('div');
+    yieldPresets.className = 'cv-scale-presets';
+    for (const yv of [200, 250, 300, 350, 500]) {
+      const yb = document.createElement('button');
+      yb.type = 'button';
+      yb.textContent = `${yv}ml`;
+      yb.onclick = () => {
+        if (typeof window.CoffeeScaleRecipeByYield !== 'function' || typeof read !== 'function' || typeof fill !== 'function') return;
+        const scaled = window.CoffeeScaleRecipeByYield(read(), yv);
+        if (!scaled) {
+          if (typeof msg === 'function') msg(en ? 'Scaled amounts out of range' : '反推結果超出範圍');
+          return;
+        }
+        if (typeof noUndo === 'function') noUndo();
+        fill(scaled);
+        renderStudioView(true);
+        if (typeof msg === 'function') msg(en ? `Reverse-scaled for ${yv}ml: ${scaled.dose}g dose` : `已依目標成品 ${yv} ml 反推：粉 ${scaled.dose} g`);
+        dlg.close();
+      };
+      yieldPresets.append(yb);
+    }
+
+    dlg.append(head, hint, presets, yieldTitle, yieldPresets, form);
     dlg.showModal();
   }
 
