@@ -25,6 +25,51 @@ const workspace=guide.querySelector('.coffee-guide-grid'),startButton=$('start')
 const oldRender=render,oldStart=startButton.onclick;let engine=null,prepKey='',timelineKey='',stage='prepare',lastNotifiedRun=null,pendingTargetMs=null;
 const AUTO_FINISH_KEY='yiyu-coffee-auto-finish';
 const VOICE_CUE_KEY='yiyu-coffee-voice-cue';
+const ACTIVE_BREW_KEY='yiyu-coffee-active-brew-v1';
+let lastPersistAt=0;
+function persistActiveBrew(force=false){
+ if(typeof localStorage==='undefined')return;
+ if(!run){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e){}return;}
+ const t=Date.now();
+ if(!force&&t-lastPersistAt<1000)return;
+ lastPersistAt=t;
+ try{
+  localStorage.setItem(ACTIVE_BREW_KEY,JSON.stringify({
+   savedAt:t,run,running:!!running,startAt:Number(startAt)||0,ms:Number(ms)||0,done:!!done,
+   marks:Array.isArray(marks)?marks:[],
+   engine:engine?{i:engine.i,start:engine.start,mode:engine.mode,events:engine.events||[]}:null
+  }));
+ }catch(e){}
+}
+function restoreActiveBrew(){
+ if(typeof localStorage==='undefined'||run)return false;
+ try{
+  const raw=localStorage.getItem(ACTIVE_BREW_KEY);
+  if(!raw)return false;
+  const s=JSON.parse(raw);
+  if(!s||!s.run||!Array.isArray(s.run.steps)||!s.run.steps.length||(Date.now()-(Number(s.savedAt)||0))>7200000){
+   localStorage.removeItem(ACTIVE_BREW_KEY);return false;
+  }
+  run=s.run;
+  if(typeof selected!=='undefined'&&run.id)selected=run.id;
+  ms=Math.max(0,Number(s.ms)||0);
+  startAt=Number(s.startAt)||Date.now()-ms;
+  running=!!s.running&&!s.done;
+  done=!!s.done;
+  marks=Array.isArray(s.marks)?s.marks:[];
+  engine=s.engine?{ref:run,i:Math.min(Math.max(0,Number(s.engine.i)||0),run.steps.length-1),start:Math.max(0,Number(s.engine.start)||0),mode:['auto','manual'].includes(s.engine.mode)?s.engine.mode:'auto',events:Array.isArray(s.engine.events)?s.engine.events:[]}:null;
+  if(typeof fill==='function')fill(run);
+  if(typeof lock==='function')lock(true);
+  render();
+  setTimeout(()=>{
+   const guideTab=document.querySelector('nav button[data-tab="guide"]');
+   if(guideTab)guideTab.click();
+   else if(typeof location!=='undefined')location.hash='#guide';
+   if(typeof msg==='function')msg(L('已自動恢復進行中的沖煮計時','Restored your active brew timer'));
+  },60);
+  return true;
+ }catch(e){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e2){}return false;}
+}
 function readAutoFinish(){try{return typeof localStorage!=='undefined'&&localStorage.getItem(AUTO_FINISH_KEY)==='1';}catch(e){return false;}}
 function saveAutoFinish(v){try{if(typeof localStorage!=='undefined')localStorage.setItem(AUTO_FINISH_KEY,v?'1':'0');}catch(e){}}
 function readVoiceCue(){try{return typeof localStorage!=='undefined'&&localStorage.getItem(VOICE_CUE_KEY)==='1';}catch(e){return false;}}
@@ -65,9 +110,9 @@ function prep(){const r=read(),x=m(r),key=JSON.stringify([r.name,r.dose,x.water,
 function drawTimeline(r){const key=JSON.stringify([r.steps,document.documentElement.lang]);if(timelineKey!==key){timelineKey=key;timeline.replaceChildren();let t=0,w=0,afterManual=false;r.steps.forEach(s=>{const manual=isPost(s);if(isPour(s))w=rnd(w+s.water);const time=manual?L('手動確認','Confirm manually'):afterManual?L('確認後 +','After confirmation +')+clock(t*1000):clock(t*1000);const amount=manual?' +'+rnd(s.water)+' g'+(s.type==='後加水（bypass）'?' '+kind(s):''):isPour(s)?' → '+w+' g':'';const row=E('div');row.className='flow-step';row.setAttribute('role','listitem');row.append(E('span'),E('span',time+' · '+type(s.type,s.note)+amount+(s.note?' · '+s.note:'')));timeline.append(row);if(manual){afterManual=true;t=0;}else t+=s.sec;});}Array.from(timeline.children).forEach((row,i)=>{const past=i<engine.i||done&&i===engine.i,current=!done&&i===engine.i;set(row.children[0],past?'✓':current?'▶':'○');row.classList.toggle('current',current);if(current)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');});set(timelineTitle,L('配方時間軸（目標）','Recipe timeline (targets)'));set(timelineNote,L('時間與水量是配方目標；後加量不計入萃取注水，手動步驟不預設完成時間。','Times and weights are recipe targets. Post additions are separate from brew water; manual steps have no preset completion time.'));set(timelineButton,L('查看／收合完整流程','Show / hide full timeline'));}
 function initialize(){const cursor=run.guideCursor,elapsed=now();engine={ref:run,i:cursor&&Number.isInteger(cursor.i)&&cursor.i>=0&&cursor.i<run.steps.length?cursor.i:0,start:cursor&&Number.isFinite(cursor.start)&&cursor.start>=0&&cursor.start<=elapsed?cursor.start:0,mode:['auto','manual'].includes(run.guideMode)?run.guideMode:mode.value,events:Array.isArray(run.guideEvents)?run.guideEvents:[]};run.guideMode=engine.mode;run.guideEvents=engine.events;timelineKey='';}
 render=function(){
- if(!run){engine=null;lastNotifiedRun=null;pendingTargetMs=null;oldRender();show('prepare');mode.disabled=false;autoFinish.disabled=false;prep();return;}
+ if(!run){engine=null;lastNotifiedRun=null;pendingTargetMs=null;persistActiveBrew(true);oldRender();show('prepare');mode.disabled=false;autoFinish.disabled=false;prep();return;}
  if(!engine||engine.ref!==run)initialize();mode.disabled=true;autoFinish.disabled=true;const elapsed=now();
- if(!done&&running&&tick(engine,elapsed,run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));}run.guideCursor={i:engine.i,start:engine.start};
+ if(!done&&running&&tick(engine,elapsed,run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);}run.guideCursor={i:engine.i,start:engine.start};persistActiveBrew(false);
  set($('timer'),clock(elapsed));set(totalLabel,L('總計時','Total time'));startButton.disabled=done;set(startButton,running?L('暫停計時','Pause timer'):L('繼續計時','Resume timer'));set(finishButton,L('提前結束','Finish early'));set(resetButton,L('長按重設','Hold to reset'));set(extrasTitle,L('更多操作與停注紀錄','More actions & pause log'));set(warning,L('暫停只會停止App計時，不會停止咖啡萃取。','Pausing only stops the app timer, not extraction.'));set(again,L('重新準備一杯','Prepare another cup'));
  if(done){next.classList.toggle('is-complete-due',false);finishTarget.hidden=true;pendingTargetMs=null;show('taste');set(reviewSummary,L('本次實際計時 ','Actual timed duration ')+clock(ms)+' · '+L('配方目標 ','Recipe target ')+clock(m(run).total*1000)+(run.steps.some(isPost)?L('（不含手動後加等待）',' (excluding manual post-addition waiting)'):''));return;}
  show('brew');const s=run.steps[engine.i],manual=isPost(s),pour=isPour(s),targetEndMs=engine.start+s.sec*1000,left=Math.max(0,Math.ceil((targetEndMs-elapsed)/1000)),over=Math.max(0,Math.floor((elapsed-targetEndMs)/1000)),water=targetWater(run.steps,engine.i);set(counter,L('第 ','Step ')+(engine.i+1)+' / '+run.steps.length);set(action,type(s.type,s.note));
@@ -100,14 +145,15 @@ render=function(){
  set(instruction,s.note||'');set(nextHint,future?L('下一步：','Next: ')+type(future.type,future.note)+' · '+(isPost(future)?rnd(future.water)+' g · '+L('手動確認','Confirm manually'):isPour(future)&&future.water>0?'+'+rnd(future.water)+' g'+L('（至 ',' (to ')+targetWater(run.steps,engine.i+1)+L(' g）· ',' g) · ')+future.sec+L(' 秒',' s'):future.sec+L(' 秒',' s')):manual?L('完成本段後加操作後，再確認完成。','Confirm completion after making this addition.'):isFinalTimedDue?L('已達沖煮目標時間！請移開濾杯並按下完成。','Target brew time reached! Remove brewer and tap Finish.'):L('確認沖煮完成後，按下完成。','Confirm the brew is finished, then tap Finish.'));
  set(next,!running?L('暫停中（請先按繼續計時）','Paused (tap Resume first)'):manual?(future?L('確認本段後加完成','Confirm this addition'):L('確認後加完成，完成沖煮','Confirm addition & finish')):future?L('下一步','Next step'):L('完成沖煮','Finish brewing'));next.disabled=!running;drawTimeline(run);
 };
-function finish(overrideMs){if(!run)return;noUndo();ms=Number.isFinite(overrideMs)&&overrideMs>=0?overrideMs:now();running=false;done=true;if(!engine||engine.ref!==run)initialize();engine.events.push({step:engine.i,atMs:ms,trigger:'finish'});render();const h=review.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}review.scrollIntoView({block:'start'});}
-begin.onclick=event=>{oldStart.call(startButton,event);if(run&&run.steps&&run.steps[0])speakStep(run.steps[0],targetWater(run.steps,0));};next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));render();}else finish();};finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
+function finish(overrideMs){if(!run)return;noUndo();ms=Number.isFinite(overrideMs)&&overrideMs>=0?overrideMs:now();running=false;done=true;if(!engine||engine.ref!==run)initialize();engine.events.push({step:engine.i,atMs:ms,trigger:'finish'});persistActiveBrew(true);render();const h=review.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}review.scrollIntoView({block:'start'});}
+begin.onclick=event=>{oldStart.call(startButton,event);persistActiveBrew(true);if(run&&run.steps&&run.steps[0])speakStep(run.steps[0],targetWater(run.steps,0));};next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);render();}else finish();};finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&running&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});}
 resetButton.onclick=()=>{const saved=run?{r:copy(run),elapsed:now(),marks:copy(marks),done,engine:engine?{i:engine.i,start:engine.start,mode:engine.mode}:null}:null;reset();msg(L('已重設，配方與筆記保留','Reset; recipe and notes kept'),saved?()=>{if(run)return;run=saved.r;selected=run.id;ms=saved.elapsed;marks=saved.marks;done=saved.done;running=false;engine=saved.engine?{...saved.engine,ref:run,events:run.guideEvents||[]}:null;fill(run);lock(true);render();}:null);};again.onclick=()=>resetButton.onclick();
 timelineButton.onclick=()=>{const expanded=aside.classList.toggle('expanded');timelineButton.setAttribute('aria-expanded',String(expanded));};
 let language=document.documentElement.lang;new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==language){language=next;prepKey='';timelineKey='';render();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepKey='';render();});
 const style=E('style');style.textContent=String.raw`#guide .coffee-guide-grid{display:block}#coffeeBrewFlow{min-width:0}.flow-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.flow-progress span{padding:12px;text-align:center;border:1px solid #555;border-radius:10px;color:#aaa}.flow-progress .active{background:white;color:black}.flow-prepare{max-width:760px;margin:20px auto}.flow-prepare h3{font-size:26px}.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.flow-metric{border:1px solid #444;border-radius:10px;padding:10px 8px;text-align:center;background:#191919}.flow-metric span{display:block;font-size:13px;color:#aaa}.flow-metric strong{display:block;font-size:20px;font-weight:600;margin-top:4px}@media(max-width:520px){.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.flow-primary{display:block;width:100%;min-height:56px;background:white;color:black;font-size:22px;margin:16px 0}.flow-brewing{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.flow-focus{text-align:center}.flow-focus h3{font-size:28px}.flow-target{font-size:clamp(2.5rem,8vw,5.5rem);line-height:1.25;overflow-wrap:anywhere}.flow-remaining{font-size:clamp(1.8rem,4vw,2.8rem);margin:18px 0}.flow-total{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}#guide .flow-total #timer{font-size:2rem}.flow-timeline{min-width:0;border:1px solid #555;border-radius:16px;padding:20px}.flow-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px;border:1px solid #444;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.flow-step.current{border:2px solid white}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:none}.flow-timeline.expanded>h3,.flow-timeline.expanded>p,.flow-timeline.expanded>[role=list]{display:block}#coffeeReviewPanel{max-width:900px;margin:20px auto}#coffeeReviewPanel #saveCup{width:100%;min-height:56px}#coffeeBrewFlow #coffeeTimerPanel{position:static;max-height:none;overflow:visible;margin:0}#coffeeBrewFlow details{margin-top:16px}@media(min-width:860px){.flow-brewing{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.flow-timeline-toggle{display:none}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:block}}@media(pointer:coarse){#coffeeBrewFlow button{min-height:52px}}`;
-document.head.append(style);render();
+document.head.append(style);if(!restoreActiveBrew())render();
 })();
 (function(){
 if(typeof document==='undefined'||document.getElementById('coffeePwaLoader'))return;

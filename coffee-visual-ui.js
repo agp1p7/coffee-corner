@@ -4358,6 +4358,27 @@
     const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? r.roast : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
       || L('點選右方「換豆／拍豆袋」或編輯配方設定豆單', 'Select a coffee bean or scan a coffee bag');
 
+    const savedRecipeRef = (typeof db !== 'undefined' && Array.isArray(db.recipes))
+      ? db.recipes.find(x => x && x.id === r.id)
+      : null;
+    const isTweakedFromSaved = Boolean(
+      !isBrewActive && savedRecipeRef && (
+        Math.abs((Number(savedRecipeRef.dose) || 0) - (Number(r.dose) || 0)) > 1e-6 ||
+        Math.abs((Number(savedRecipeRef.temp) || 0) - (Number(r.temp) || 0)) > 1e-6 ||
+        String(savedRecipeRef.grind || '') !== String(r.grind || '') ||
+        JSON.stringify(savedRecipeRef.steps) !== JSON.stringify(r.steps)
+      )
+    );
+    const tweakedBarHtml = isTweakedFromSaved ? `
+      <div class="cv-last-cup-callout" style="border-style:dashed;">
+        <span>${L('已微調本杯參數（尚未覆蓋原配方）', 'Tweaked for this brew (saved recipe unchanged)')}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="cv-hair-btn" id="cvStudioRevertBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('還原原配方', 'Revert')}</button>
+          <button type="button" class="cv-hair-btn accent" id="cvStudioSaveTweakBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('存回配方', 'Save')}</button>
+        </div>
+      </div>
+    ` : '';
+
     const lastCupMatch = (typeof db !== 'undefined' && Array.isArray(db.cups))
       ? db.cups.find(c => c && c.recipe && ((r.bean && c.recipe.bean === r.bean) || (r.name && c.recipe.name === r.name)))
       : null;
@@ -4436,6 +4457,7 @@
         </div>
 
         ${iceCalloutHtml}
+        ${tweakedBarHtml}
         ${lastCupBannerHtml}
 
         <div class="cv-bean-strip">
@@ -4603,6 +4625,25 @@
     if (editBtn) {
       editBtn.onclick = () => {
         setStudioEditorExpanded(true);
+      };
+    }
+    const revertBtn = document.getElementById('cvStudioRevertBtn');
+    if (revertBtn && savedRecipeRef) {
+      revertBtn.onclick = () => {
+        if (typeof fill === 'function') {
+          fill(JSON.parse(JSON.stringify(savedRecipeRef)));
+          studioGrinderOverrideId = null;
+          renderStudioView(true);
+          if (typeof msg === 'function') msg(L('已還原為原本儲存的配方參數', 'Reverted to saved recipe'));
+        }
+      };
+    }
+    const saveTweakBtn = document.getElementById('cvStudioSaveTweakBtn');
+    if (saveTweakBtn) {
+      saveTweakBtn.onclick = () => {
+        const realSave = document.getElementById('saveRecipe');
+        if (realSave) realSave.click();
+        setTimeout(() => renderStudioView(true), 40);
       };
     }
     const beanBtn = document.getElementById('cvStudioBeanBtn');
@@ -4856,7 +4897,7 @@
         roastDotsHtml += `<span class="cv-roast-dot ${i <= roastCount ? 'filled' : ''}"></span>`;
       }
     }
-    const ratioStr = r.dose > 0 ? `1:${(summary.water / r.dose).toFixed(1)}` : '—';
+    const ratioStr = (r.dose > 0 && summary.water > 0) ? `1:${(summary.water / r.dose).toFixed(1)}` : '—';
     const postParts = [];
     if (summary.postWater > 0) postParts.push(`<span class="cv-spec-item cv-mono">+${summary.postWater}g ${L('後加水', 'Bypass')}</span>`);
     if (summary.postIce > 0) postParts.push(`<span class="cv-spec-item cv-mono">+${summary.postIce}g ${L('冰', 'Ice')}</span>`);
@@ -5678,6 +5719,9 @@
           renderStudioView(true);
         }
       });
+    }
+    if (typeof location !== 'undefined' && location.hash === '#brew-edit') {
+      setStudioEditorExpanded(true, false);
     }
 
     let lastLang = document.documentElement.lang;

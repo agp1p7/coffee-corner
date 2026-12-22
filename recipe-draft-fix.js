@@ -24,7 +24,13 @@ $('form').onsubmit=x=>{
  if(i<0){if(db.recipes.length>=500){msg('配方已達上限');return;}db.recipes.push(r);}else db.recipes[i]=r;
  selected=r.id;
  drafts.delete(selected);for(const [k,id]of draftKinds)if(id===selected)draftKinds.delete(k);
- const ok=save();load();if(ok)msg(i<0?'新配方已儲存':'配方已更新');
+ const ok=save();load();
+ if(ok){
+  const sm=typeof m==='function'?m(r):{water:0};
+  const ratio=r.dose>0?sm.water/r.dose:0;
+  const extreme=(Number.isFinite(Number(r.temp))&&Number(r.temp)<50)||(ratio>0&&(ratio<5||ratio>30))||(Array.isArray(r.steps)&&r.steps.some(s=>(Number(s.water)||0)>500));
+  msg((i<0?'新配方已儲存':'配方已更新')+(extreme?'（提醒：水溫、粉水比或單步水量偏極端，沖煮前請再確認）':''));
+ }
 };
 $('fav').onclick=()=>{if(!drafts.has(selected)){originalFavorite();return;}const r=read();r.favorite=!r.favorite;drafts.set(selected,r);load();msg('收藏設定會隨草稿一起儲存');};
 $('deleteRecipe').onclick=()=>{if(!drafts.has(selected)){originalDelete();return;}ask('放棄目前草稿？已存配方和沖煮紀錄不受影響。',()=>{const id=selected;drafts.delete(id);for(const [k,v]of draftKinds)if(v===id)draftKinds.delete(k);selected=db.recipes[0].id;reset();load();msg('已放棄草稿');});};
