@@ -2236,6 +2236,96 @@
     html body dialog.cv-diag-dialog {
       width: min(560px, calc(100vw - 24px)) !important;
     }
+
+    /* ── Monthly Coffee Report ── */
+    html body dialog.cv-report-dialog {
+      width: min(600px, calc(100vw - 24px)) !important;
+    }
+    .cv-report-select {
+      width: 100%;
+      margin: 6px 0 12px !important;
+    }
+    .cv-report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cv-report-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface-2);
+    }
+    .cv-report-metric span {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cv-report-metric strong {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      color: var(--ink);
+    }
+    .cv-report-metric small {
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .cv-report-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+    .cv-report-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 5px;
+    }
+    .cv-report-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .cv-report-row span {
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+    .cv-report-row strong {
+      color: var(--ink);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+    .cv-report-canvas {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      margin: 0 auto 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+    }
+    .cv-report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    html body button#openMonthlyReportBtn {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+      font-weight: 600 !important;
+    }
     .cv-edit-cup-meta {
       margin: -4px 0 14px !important;
       font-size: 13px !important;
