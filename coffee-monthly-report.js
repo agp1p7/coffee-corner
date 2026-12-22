@@ -350,6 +350,8 @@ function openReport(initialMonth){
   };
   addLine(L('最常喝豆子','Top bean'),rep.topBean?`${rep.topBean.name}（${rep.topBean.count}${L(' 杯','x')}）`:'—');
   addLine(L('最常烘豆商','Top roaster'),rep.topRoaster?`${rep.topRoaster.name}（${rep.topRoaster.count}${L(' 杯','x')}）`:'—');
+  if(rep.topDripper)addLine(L('最常用濾杯','Top brewer'),`${rep.topDripper.name}（${rep.topDripper.count}${L(' 杯','x')}）`);
+  if(rep.bestCup)addLine(L('本月最高分','Highest rated'),`${rep.bestCup.recipe?.name||'—'}（${rep.bestCup.rating} ★）`);
   if(rep.totalCost>0)addLine(L('豆子花費','Bean spend'),L(`約 $${rep.totalCost}（均 $${rep.avgCost}/杯）`,`~$${rep.totalCost} (~$${rep.avgCost}/cup)`));
   body.append(grid,hi);
 

@@ -4395,7 +4395,9 @@
 
   let activeCategory = 'all';
   let activeDripper = 'all';
+  let activeDoseBand = 'all';
   let searchQuery = '';
+  let champPageLimit = 36;
   let activeRecipeId = null;
   let listScrollTop = 0;
   let targetDose = null;
@@ -4990,6 +4992,29 @@
     };
     selectRow.append(dripperSel);
 
+    const doseSel = document.createElement('select');
+    doseSel.id = 'champDoseSelect';
+    doseSel.className = 'champ-grinder-select';
+    doseSel.setAttribute('aria-label', en ? 'Filter by dose' : '依粉量篩選');
+    for (const [val, zh, enLbl] of [
+      ['all', '粉量：全部', 'Dose: All'],
+      ['small', '≤ 15g（小杯）', '≤ 15g (Small)'],
+      ['medium', '16–20g（標準）', '16–20g (Standard)'],
+      ['large', '> 20g（大壺／分享）', '> 20g (Large)']
+    ]) {
+      const o = document.createElement('option');
+      o.value = val;
+      o.textContent = en ? enLbl : zh;
+      if (val === activeDoseBand) o.selected = true;
+      doseSel.append(o);
+    }
+    doseSel.onchange = () => {
+      activeDoseBand = doseSel.value;
+      champPageLimit = 36;
+      renderCardsGrid();
+    };
+    selectRow.append(doseSel);
+
     const grinderSel = makeGrinderSelect('champGrinderSelect', en, () => renderCardsGrid());
     if (grinderSel) selectRow.append(grinderSel);
     controls.append(selectRow);
@@ -5021,7 +5046,9 @@
     resetFilterBtn.onclick = () => {
       activeCategory = 'all';
       activeDripper = 'all';
+      activeDoseBand = 'all';
       searchQuery = '';
+      champPageLimit = 36;
       renderDialogContent();
     };
     countRow.append(countNote, resetFilterBtn);
@@ -5033,11 +5060,16 @@
     dialog.append(grid);
 
     function renderCardsGrid() {
-      const items = filteredRecipes();
+      const items = filteredRecipes().filter(tpl => {
+        if (activeDoseBand === 'small') return Number(tpl.dose) <= 15;
+        if (activeDoseBand === 'medium') return Number(tpl.dose) > 15 && Number(tpl.dose) <= 20;
+        if (activeDoseBand === 'large') return Number(tpl.dose) > 20;
+        return true;
+      });
       countNote.textContent = en
         ? `Showing ${items.length} / ${CHAMPIONS.length} recipes`
         : `顯示 ${items.length} / ${CHAMPIONS.length} 支配方`;
-      resetFilterBtn.hidden = activeCategory === 'all' && activeDripper === 'all' && !searchQuery.trim();
+      resetFilterBtn.hidden = activeCategory === 'all' && activeDripper === 'all' && activeDoseBand === 'all' && !searchQuery.trim();
       grid.replaceChildren();
 
       if (!items.length) {
@@ -5050,15 +5082,14 @@
         return;
       }
 
-      for (const tpl of items) {
+      const visibleItems = items.slice(0, champPageLimit);
+      for (const tpl of visibleItems) {
         const built = buildRecipeFromTemplate(tpl, { lang: en ? 'en' : 'zh-Hant' });
         const sums = recipeSums(built);
         const ratio = built.dose > 0 ? (sums.brewWater / built.dose).toFixed(1) : '—';
 
         const card = document.createElement('article');
         card.className = 'champ-card champ-card-clickable';
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
 
         const openDetail = () => {
           listScrollTop = dialog.scrollTop;
@@ -5067,12 +5098,9 @@
           renderDialogContent();
           dialog.scrollTop = 0;
         };
-        card.onclick = openDetail;
-        card.onkeydown = e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openDetail();
-          }
+        card.onclick = e => {
+          if (e.target && e.target.closest('button')) return;
+          openDetail();
         };
 
         const top = document.createElement('div');
@@ -5101,7 +5129,12 @@
 
         const h3 = document.createElement('h3');
         h3.className = 'champ-title';
-        h3.textContent = en ? tpl.titleEn : tpl.title;
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.style.cssText = 'background:none !important;border:0 !important;padding:0 !important;margin:0 !important;min-height:auto !important;color:inherit !important;font:inherit !important;text-align:left !important;width:100% !important;box-shadow:none !important;';
+        titleBtn.textContent = en ? tpl.titleEn : tpl.title;
+        titleBtn.onclick = openDetail;
+        h3.append(titleBtn);
         card.append(h3);
 
         const meta = document.createElement('div');
@@ -5129,6 +5162,19 @@
         card.append(cue);
 
         grid.append(card);
+      }
+      if (items.length > champPageLimit) {
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'champ-reset-filter';
+        moreBtn.style.cssText = 'grid-column:1/-1;width:100%;min-height:44px;margin-top:4px;';
+        const rem = items.length - champPageLimit;
+        moreBtn.textContent = en ? `Show more recipes (${rem} left)` : `載入更多配方（還有 ${rem} 支）`;
+        moreBtn.onclick = () => {
+          champPageLimit += 36;
+          renderCardsGrid();
+        };
+        grid.append(moreBtn);
       }
     }
 

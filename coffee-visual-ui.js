@@ -1304,6 +1304,21 @@
         margin: 0 !important;
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
       }
+      #toast, #coffeeUpdateBanner {
+        bottom: 112px !important;
+      }
+      .cv-card-actions button,
+      #coffeeOnboardingTrigger {
+        min-height: 44px !important;
+        min-width: 44px !important;
+      }
+    }
+    .cv-roaster-card h3,
+    .ws-bean-list h3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     #flowBrewing .flow-focus > h3 {
       font-size: 1.35rem !important;
@@ -4469,13 +4484,14 @@
     const calibrationSub = [r.dripper || r.method, ...extraLineParts].filter(Boolean).join(' · ');
 
     const activeRatioVal = r.dose > 0 ? (summary.postIce > 0 ? summary.totalInput : summary.water) / r.dose : 0;
-    const ratioTabsHtml = [14, 15, 16, 17, 18].map(rv => (
-      `<button type="button" class="cv-dose-tab ${Math.abs(activeRatioVal - rv) < 0.35 ? 'active' : ''}" data-cv-ratio="${rv}">1:${rv}</button>`
-    )).join('');
+    const ratioTabsHtml = [14, 15, 16, 17, 18].map(rv => {
+      const isAct = Math.abs(activeRatioVal - rv) < 0.35;
+      return `<button type="button" class="cv-dose-tab ${isAct ? 'active' : ''}" aria-pressed="${isAct}" data-cv-ratio="${rv}">1:${rv}</button>`;
+    }).join('');
     const iceCalloutHtml = summary.postIce > 0 ? `
       <div class="cv-ice-callout">
         <strong>${L(`下壺先放 ${Math.round(summary.postIce * 10) / 10} g 冰塊`, `Put ${Math.round(summary.postIce * 10) / 10} g ice in carafe first`)}</strong>
-        <span>${L('沖煮前先備好冰塊，直接對冰萃取', 'Chill your carafe with ice before pouring')}</span>
+        <span>${L('冰量會隨粉量與粉水比同步等比縮放，直接對冰萃取', 'Ice scales proportionally with dose & ratio')}</span>
       </div>` : '';
 
     studio.innerHTML = `
@@ -5425,23 +5441,31 @@
               <text x="${labelPos[0]}" y="${Number(labelPos[1]) + 3.5}" fill="var(--ink-2)" font-size="10" text-anchor="middle">${a.label}</text>`;
     }).join('');
 
-    const polyA = axes.map((a, i) => pt(i, getVal(cupA, a.key))).join(' ');
+    const countA = axes.filter(a => getVal(cupA, a.key) > 0).length;
+    const polyA = countA >= 3 ? `<polygon points="${axes.map((a, i) => pt(i, getVal(cupA, a.key))).join(' ')}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.8"/>` : '';
     const dotsA = axes.map((a, i) => {
       const val = getVal(cupA, a.key);
       if (val <= 0) return '';
       const [px, py] = pt(i, val).split(',');
-      return `<circle cx="${px}" cy="${py}" r="2.5" fill="var(--accent)"/>`;
+      return `<circle cx="${px}" cy="${py}" r="${countA < 3 ? '3.8' : '2.5'}" fill="var(--accent)"/>`;
     }).join('');
 
     let polyBHtml = '';
     if (cupB) {
-      const polyB = axes.map((a, i) => pt(i, getVal(cupB, a.key))).join(' ');
-      polyBHtml = `<polygon points="${polyB}" fill="var(--cup-b)" fill-opacity="0.16" stroke="var(--cup-b)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      const countB = axes.filter(a => getVal(cupB, a.key) > 0).length;
+      const shapeB = countB >= 3 ? `<polygon points="${axes.map((a, i) => pt(i, getVal(cupB, a.key))).join(' ')}" fill="var(--cup-b)" fill-opacity="0.16" stroke="var(--cup-b)" stroke-width="1.6" stroke-dasharray="4 3"/>` : '';
+      const dotsB = axes.map((a, i) => {
+        const val = getVal(cupB, a.key);
+        if (val <= 0) return '';
+        const [px, py] = pt(i, val).split(',');
+        return `<circle cx="${px}" cy="${py}" r="${countB < 3 ? '3.5' : '2.3'}" fill="var(--cup-b)"/>`;
+      }).join('');
+      polyBHtml = shapeB + dotsB;
     }
 
     return `<svg width="${size}" height="${size}" viewBox="0 0 150 150" style="display:block;margin:0 auto">
       ${rings}${spokes}${polyBHtml}
-      <polygon points="${polyA}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1.8"/>
+      ${polyA}
       ${dotsA}
     </svg>`;
   }
