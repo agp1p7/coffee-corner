@@ -2377,6 +2377,95 @@
       color: var(--accent) !important;
       font-weight: 600 !important;
     }
+
+    /* ── Café Log Dialog ── */
+    html body dialog.cv-cafe-dialog {
+      width: min(640px, calc(100vw - 24px)) !important;
+    }
+    .cv-cafe-sum {
+      font-size: 13px;
+      color: var(--ink-2);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .cv-cafe-form-wrap {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    .cv-cafe-form-wrap summary {
+      margin: 0 !important;
+      font-size: 14px !important;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cv-cafe-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cv-cafe-form-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cv-cafe-search {
+      width: 100%;
+      margin-bottom: 8px !important;
+    }
+    .cv-cafe-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      overflow: auto;
+    }
+    .cv-cafe-card {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cv-cafe-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .cv-cafe-stars {
+      color: var(--accent);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .cv-cafe-card-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cv-cafe-card-notes {
+      margin: 2px 0 0 !important;
+      font-size: 13px !important;
+      color: var(--ink-2) !important;
+    }
+    .cv-cafe-card-acts {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .cv-cafe-card-acts button {
+      margin: 0 !important;
+      min-height: 30px !important;
+      padding: 2px 10px !important;
+      font-size: 12px !important;
+    }
     .cv-edit-cup-meta {
       margin: -4px 0 14px !important;
       font-size: 13px !important;
@@ -4833,6 +4922,7 @@
             <div class="cv-serif" style="font-size:clamp(1.28rem,2.4vw,1.5rem);font-weight:600;color:var(--ink);margin-top:3px;">${L('我的咖啡手札與豆單', 'My Coffee Journal & Beans')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('外喝紀錄', 'Café log')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('咖啡月報', 'Monthly report')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('雙杯比較', 'Compare')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記沖煮', 'Log brew')}</span></button>
@@ -4848,9 +4938,15 @@
           <span class="cv-spec-stat"><strong>${esc(topDripper)}</strong>FAVORITE DRIPPER</span>
         </div>
       `;
+      const cafeBtn = document.getElementById('cvJournalCafeBtn');
       const repBtn = document.getElementById('cvJournalReportBtn');
       const cmpBtn = document.getElementById('cvJournalCompareBtn');
       const addCupBtn = document.getElementById('cvJournalAddCupBtn');
+      if (cafeBtn) cafeBtn.onclick = () => {
+        if (window.CoffeeCafeLog && typeof window.CoffeeCafeLog.openDialog === 'function') {
+          window.CoffeeCafeLog.openDialog();
+        }
+      };
       if (repBtn) repBtn.onclick = () => {
         if (window.CoffeeMonthlyReport && typeof window.CoffeeMonthlyReport.openReport === 'function') {
           window.CoffeeMonthlyReport.openReport();
