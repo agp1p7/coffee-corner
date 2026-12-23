@@ -116,9 +116,12 @@ test('aligns multi-source calibrated curves for C5 ESP Pro, Q Air, K-Ultra, X-Ul
   assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-k-ultra', 550, 680, 'zh-Hant').rangeText, '5.8–7.0');
   assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-x-ultra', 550, 680, 'zh-Hant').rangeText, '1.3.8–1.5.8');
   assert.equal(GrinderGuide.convertMicronsToDial('niche-zero', 550, 680, 'zh-Hant').rangeText, '31–39');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-zp6', 400, 400, 'zh-Hant').rangeText, '3.1');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-zp6', 550, 750, 'zh-Hant').rangeText, '3.8–4.8');
+  assert.equal(GrinderGuide.convertMicronsToDial('1zpresso-zp6', 820, 950, 'zh-Hant').rangeText, '5.2–5.8');
 });
 
-test('all 100 champion recipes convert cleanly across all 13 grinders', () => {
+test('all 136 champion and drink recipes convert cleanly across all 13 grinders', () => {
   for (const tpl of Champs.CHAMPIONS) {
     for (const g of GrinderGuide.GRINDERS) {
       const text = GrinderGuide.formatGrindGuide(tpl, { lang: 'zh-Hant', grinderId: g.id });

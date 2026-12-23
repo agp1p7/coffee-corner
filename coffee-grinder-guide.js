@@ -68,12 +68,12 @@
       shortName: '1Z ZP6',
       brand: '1Zpresso',
       kind: 'hand',
-      zeroZh: '鎖死歸零 · 0.0起算',
-      zeroEn: 'Burr-lock zero · 0.0 start',
-      unitZh: '刻度 (號.小格)',
-      unitEn: 'Dial (num.click)',
+      zeroZh: '鎖死歸零 · 0.0起算 · 約22μm/格',
+      zeroEn: 'Burr-lock zero · 0.0 start · ~22μm/click',
+      unitZh: '刻度 (號.小格，一圈90格)',
+      unitEn: 'Dial (num.click, 90/rot)',
       aliases: ['1zpresso zp6', 'zp6 special', 'zp6', '1z zp6'],
-      anchors: [32, 38, 43, 48, 53, 58, 63],
+      anchors: [31, 38, 43, 48, 53, 58, 63],
       format: '1z-decimal'
     },
     {
