@@ -631,9 +631,30 @@ function editCupParams(c){
  brewTime.required=true;
  const seconds=field(topGrid,'實際計時（秒）','Actual timed seconds',c.seconds,'number');seconds.min='0';seconds.max='86400';seconds.step='1';seconds.required=true;
  const editSecSpan=seconds.closest('label')?.querySelector('span');const syncEditSec=()=>{if(!editSecSpan)return;const v=Number(seconds.value);editSecSpan.textContent=L('實際計時（秒）','Actual timed seconds')+(Number.isFinite(v)&&v>=0?' · '+fmt(v*1000):'');};seconds.addEventListener('input',syncEditSec);syncEditSec();
- const r=copy(c.recipe),controls={},paramGrid=E('div');paramGrid.className='fields';form.append(paramGrid);
+ const r=copy(c.recipe);
+ const pickGrid=E('div');pickGrid.className='fields';form.append(pickGrid);
+ const bPick=field(pickGrid,'快速選豆（豆庫）','Select coffee (catalog)','',[]);
+ const dPick=field(pickGrid,'快速選濾杯（器材庫）','Select brewer (gear)','',[]);
+ const gPick=field(pickGrid,'快速選磨豆機（器材庫）','Select grinder (gear)','',[]);
+ beanSelect(bPick,r);gearSelect(dPick,r,'dripper');gearSelect(gPick,r,'grinder');
+ const controls={},paramGrid=E('div');paramGrid.className='fields';form.append(paramGrid);
  for(const spec of C)controls[spec[0]]=field(paramGrid,spec[1],spec[1],r[spec[0]],spec[2]);
  controls.name.required=true;
+ bPick.onchange=()=>{
+  if(bPick.value==='__snapshot')return;
+  stampBean(r,bPick.value);
+  for(const k of B)if(controls[k])controls[k].value=r[k]??'';
+ };
+ dPick.onchange=()=>{
+  if(dPick.value==='__snapshot')return;
+  stampGear(r,'dripper',dPick.value);
+  for(const k of ['dripper','shape','material'])if(controls[k])controls[k].value=r[k]??'';
+ };
+ gPick.onchange=()=>{
+  if(gPick.value==='__snapshot')return;
+  stampGear(r,'grinder',gPick.value);
+  for(const k of ['grinder','grindUnit'])if(controls[k])controls[k].value=r[k]??'';
+ };
  const stepsBox=detail(form,'分段注水與步驟','Pouring steps');
  const rows=cupStepEditor(stepsBox,r.steps);
  form.append(text(E('p'),'只更新這杯的參數與步驟，不改原配方與其他紀錄。','Only this entry’s parameters change; the source recipe and other entries are untouched.'));
@@ -644,13 +665,20 @@ function editCupParams(c){
   const n=copy(c);
   const parsedTime=Date.parse(brewTime.value);
   if(Number.isFinite(parsedTime))n.date=new Date(parsedTime).toISOString();
+  n.recipe=copy(r);
   for(const spec of C)n.recipe[spec[0]]=spec[2]==='number'?Number(controls[spec[0]].value):controls[spec[0]].value.trim();
   n.recipe.steps=rows.map(stepValue);
   n.seconds=seconds.value===''?NaN:Number(seconds.value);
   if(!vd({...db,cups:[n]})){msg(L('請確認數值、步驟與欄位長度','Check values, steps and field lengths'));return;}
-  if(!same(n.recipe,c.recipe)){delete n.recipe.beanId;delete n.recipe.beanSnapshot;delete n.recipe[FLAVOR];}
-  for(const t of ['dripper','grinder'])if(n.recipe[t]!==c.recipe[t]){delete n.recipe[t+'EquipmentId'];if(n.recipe.equipmentSnapshot)delete n.recipe.equipmentSnapshot[t];}
-  if(n.recipe.grinder!==c.recipe.grinder)delete n.recipe.grindUnit;
+  const matchedBean=beans().find(b=>b.id===r.beanId&&same(b,n.recipe))||beans().find(b=>same(b,n.recipe));
+  if(matchedBean){n.recipe.beanId=matchedBean.id;n.recipe.beanSnapshot=copy(matchedBean);n.recipe[FLAVOR]=flavor(matchedBean);}
+  else if(!same(n.recipe,c.recipe)){delete n.recipe.beanId;delete n.recipe.beanSnapshot;delete n.recipe[FLAVOR];}
+  for(const t of ['dripper','grinder']){
+   const matchedGear=(db.equipment?.items||[]).find(x=>x.type===t&&x.id===r[t+'EquipmentId']&&x.name===n.recipe[t]);
+   if(matchedGear){n.recipe[t+'EquipmentId']=matchedGear.id;n.recipe.equipmentSnapshot=n.recipe.equipmentSnapshot||{};n.recipe.equipmentSnapshot[t]=copy(matchedGear);}
+   else if(n.recipe[t]!==c.recipe[t]){delete n.recipe[t+'EquipmentId'];if(n.recipe.equipmentSnapshot)delete n.recipe.equipmentSnapshot[t];}
+  }
+  if(n.recipe.grinder!==c.recipe.grinder&&!r.grinderEquipmentId)delete n.recipe.grindUnit;
   n.recipe.grindValue=n.recipe.grind.trim()!==''&&Number.isFinite(Number(n.recipe.grind))&&Number(n.recipe.grind)>=0?Number(n.recipe.grind):null;
   n.originalRecipe=n.originalRecipe||copy(c.recipe);
   if(JSON.stringify(n.recipe.steps)!==JSON.stringify(c.recipe.steps))for(const k of ['guideEvents','guideCursor','guideMode'])delete n.recipe[k];
@@ -658,7 +686,7 @@ function editCupParams(c){
   const i=db.cups.findIndex(x=>x.id===c.id);if(i<0)return;
   db.cups[i]=n;
   if(!save()){db.cups[i]=c;msg(L('未能儲存修改，原紀錄保留；請先備份並檢查儲存狀態。','Could not save the edit. The original entry was kept; back up and check storage.'));return;}
-  editDialog.close();logs();msg(L('本次沖煮參數已更新','Brew parameters saved'));
+  editDialog.close();logs();refresh();msg(L('本次沖煮參數已更新','Brew parameters saved'));
  };
  editDialog.showModal();
 }
