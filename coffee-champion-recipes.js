@@ -944,6 +944,11 @@
     {
       id: 'aeropress-espresso-base',
       category: 'aeropress',
+      drinkGroup: 'milk',
+      drinkIngredients: [
+        { name: '冰鮮奶（或冰冷水做冰美式）', nameEn: 'Cold milk (or cold water for Americano)', amount: 150, unit: 'g', note: '依口味調整', noteEn: 'adjust to taste' },
+        { name: '冰塊', nameEn: 'Ice cubes', amount: 80, unit: 'g' }
+      ],
       barista: '愛樂壓特調濃萃流派',
       baristaEn: 'AeroPress Espresso-Style Concentrate',
       title: '1:5 濃萃基底（冰美式／冰拿鐵萬用）',
@@ -981,6 +986,11 @@
     {
       id: 'aeropress-iced-latte-espresso',
       category: 'aeropress',
+      drinkGroup: 'milk',
+      drinkIngredients: [
+        { name: '冰鮮奶／燕麥奶', nameEn: 'Cold milk or oat milk', amount: 150, unit: 'g' },
+        { name: '冰塊', nameEn: 'Ice cubes', amount: 80, unit: 'g' }
+      ],
       barista: '愛樂壓義式冰拿鐵經典',
       baristaEn: 'Classic AeroPress Iced Latte',
       title: '經典義式濃郁冰拿鐵（1:4.2 細磨濃萃 ＋ 冰鮮奶）',
@@ -1017,6 +1027,11 @@
     {
       id: 'hoffmann-aeropress-iced-latte',
       category: 'aeropress',
+      drinkGroup: 'milk',
+      drinkIngredients: [
+        { name: '冰鮮奶／燕麥奶', nameEn: 'Cold milk or oat milk', amount: 160, unit: 'g' },
+        { name: '冰塊', nameEn: 'Ice cubes', amount: 70, unit: 'g' }
+      ],
       barista: 'James Hoffmann',
       baristaEn: 'James Hoffmann',
       title: 'James Hoffmann 牛奶基底冰拿鐵（1:5 正壓免反轉）',
@@ -1053,6 +1068,11 @@
     {
       id: 'vietnamese-phin-iced',
       category: 'iced',
+      drinkGroup: 'milk',
+      drinkIngredients: [
+        { name: '煉乳', nameEn: 'Sweetened condensed milk', amount: 25, unit: 'g', note: '減糖可改 12–15g 或不加', noteEn: 'use 12–15g for less sweet or omit' },
+        { name: '冰塊', nameEn: 'Ice cubes', amount: 120, unit: 'g' }
+      ],
       barista: '越式傳統滴濾流派（Cà Phê Sữa Đá）',
       baristaEn: 'Traditional Vietnamese Phin (Cà Phê Sữa Đá)',
       title: '越式滴濾壺 Phin｜傳統濃萃／煉乳冰咖啡',
@@ -3128,6 +3148,10 @@
     {
       id: "aeropress-oat-latte-base",
       category: "aeropress",
+      drinkGroup: "milk",
+      drinkIngredients: [
+        { name: "燕麥奶（冰或熱）", nameEn: "Oat milk (cold or steamed)", amount: 180, unit: "g" }
+      ],
       barista: "愛樂壓燕麥拿鐵",
       baristaEn: "AeroPress Oat Latte Base",
       title: "愛樂壓燕麥拿鐵基底｜20g 焦糖厚實濃萃",
@@ -3703,7 +3727,3068 @@
         { type: "滴濾／等待完成", sec: 220, water: 0, note: "靜待緩慢滴濾約 4:30 完成濃郁萃取" },
         { type: "後加冰塊", sec: 0, water: 120, note: "將濃郁咖啡液倒入裝滿 120g 冰塊的杯中拌勻" }
       ]
-    }
+    },
+      {
+        "id": "drink-espresso-tonic-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "經典通寧氣泡冰咖啡（Espresso Tonic）",
+        "titleEn": "Classic Espresso Tonic (AeroPress Official)",
+        "name": "AeroPress｜通寧氣泡冰咖啡",
+        "badge": "官方氣泡特調",
+        "badgeEn": "Official Tonic Drink",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙（建議控流蓋）",
+        "roast": "中焙",
+        "dose": 18,
+        "temp": 95,
+        "waterSource": "軟水 ＋ 冰鎮通寧水 120g ＋ 柑橘角",
+        "grindGuide": "細研磨（C5 Pro 刻度 5–7.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5–7.1)",
+        "grindMinUm": 320,
+        "grindMaxUm": 420,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "AeroPress 官方通寧咖啡：18g 細粉配 54g 95°C 熱水（1:3）搭配雙層濾紙與控流蓋萃出濃郁基底，緩慢浮於冰塊與通寧水上，可依喜好擠入萊姆、檸檬、柳橙或葡萄柚角。",
+        "summaryEn": "Official AeroPress Espresso Tonic: 18 g fine roast with 54 g water at 95°C (1:3), floated gently over chilled tonic water and ice with a lime, lemon, orange, or grapefruit twist.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5–7.1，約 320–420 μm）。原食譜搭 10–12 oz 通寧水；居家 300ml 杯建議先抓 120–150g 通寧水最平衡。淺中焙果香豆搭奎寧微苦最清爽，避免深焙焦苦堆疊。倒咖啡液時沿湯匙背面緩慢導流可做出分層。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "冰鎮通寧水",
+            "nameEn": "Chilled tonic water",
+            "amount": 120,
+            "unit": "g",
+            "note": "可依杯型增至 150g",
+            "noteEn": "up to 150g for taller glasses"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "萊姆／檸檬／柳橙角",
+            "nameEn": "Lime, lemon, or orange wedge",
+            "amount": 0,
+            "unit": "",
+            "note": "1 角輕擠提香",
+            "noteEn": "1 wedge, gently squeezed"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 54,
+            "note": "【控流蓋＋雙層濾紙】倒入 54g 95°C 熱水（1:3 極濃比例）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "快速攪拌 10 下確保粉層完全濕潤"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 35,
+            "water": 0,
+            "note": "靜置浸泡至總時間 0:45 建立醇厚度"
+          },
+          {
+            "type": "下壓",
+            "sec": 20,
+            "water": 0,
+            "note": "穩定壓入小量杯取得濃郁咖啡液（約 35g）"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "高杯裝滿 100g 冰塊與 120g 冰通寧水，沿湯匙背緩緩浮上咖啡液與柑橘角"
+          }
+        ]
+      },
+      {
+        "id": "drink-sicilian-lemon-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "順風咖啡 / 樹人咖啡 / InsingerKaffee",
+        "barista": "順風咖啡 / 樹人咖啡",
+        "baristaEn": "Shunfeng Coffee / Treeman TW",
+        "title": "經典西西里檸檬冰咖啡（愛樂壓濃萃）",
+        "titleEn": "Sicilian Lemon Iced Coffee (AeroPress Concentrate)",
+        "name": "愛樂壓｜西西里檸檬冰咖啡",
+        "badge": "台灣咖啡館經典",
+        "badgeEn": "Sicilian Lemon Classic",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中淺焙",
+        "dose": 18,
+        "temp": 89,
+        "waterSource": "軟水 ＋ 新鮮檸檬汁 20g ＋ 糖漿 20g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "台灣實測經典黃金三角比例：18g 柑橘調中淺焙細磨搭配 75g 89°C 熱水反壓出類濃縮液，結合 20g 現榨檸檬汁與 20g 糖漿（減糖可改 10–12g），酸甜清爽不稀水。",
+        "summaryEn": "Taiwanese café favorite built for no-espresso setups: 18 g fine roast with 75 g water at 89°C pressed over 20 g fresh lemon juice, 20 g simple syrup (reduce to 10–12 g for less sweet), and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。榨檸檬時切忌用力擠壓外皮，避免精油過多產生苦澀感。糖漿可用蜂蜜替換；追求微糖建議減為 10–12g。可把冰水換成 80–100g 氣泡水升級氣泡版。【資料來源】順風咖啡 / 樹人咖啡 / InsingerKaffee",
+        "drinkIngredients": [
+          {
+            "name": "新鮮檸檬汁（綠／黃各半尤佳）",
+            "nameEn": "Fresh lemon juice",
+            "amount": 20,
+            "unit": "g"
+          },
+          {
+            "name": "糖漿（1:1）或蜂蜜",
+            "nameEn": "Simple syrup or honey",
+            "amount": 15,
+            "unit": "g",
+            "note": "標準 20g／減糖 10g",
+            "noteEn": "20g classic / 10g light sweet"
+          },
+          {
+            "name": "冰水（或無糖氣泡水）",
+            "nameEn": "Cold water (or sparkling water)",
+            "amount": 60,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 75,
+            "note": "【反壓法】以 89°C 熱水倒入 75g（1:4.2 濃萃）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 20,
+            "water": 0,
+            "note": "充分攪拌 20 秒釋放明亮柑橘果酸與甜感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 20,
+            "water": 0,
+            "note": "鎖緊濕濾紙蓋並排氣準備翻轉"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "翻轉均勻下壓出約 45–50g 濃郁咖啡液"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "杯底先拌勻 20g 檸檬汁＋15g 糖漿，填滿 100g 冰塊與冰水後緩倒咖啡液分層"
+          }
+        ]
+      },
+      {
+        "id": "drink-sicilian-lemon-pourover",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "順風咖啡 / GirlStyle 台灣",
+        "barista": "順風咖啡",
+        "baristaEn": "Shunfeng Coffee",
+        "title": "西西里檸檬氣泡冰咖啡（手沖急冷高濃度）",
+        "titleEn": "Sparkling Sicilian Lemon Coffee (Flash Pour-Over)",
+        "name": "手沖急冷｜西西里檸檬氣泡咖啡",
+        "badge": "超商人氣升級版",
+        "badgeEn": "Sparkling Sicilian",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "樹脂／塑膠",
+        "filter": "V60 漂白濾紙",
+        "roast": "淺焙",
+        "dose": 22,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 檸檬汁 20g ＋ 氣泡水 100g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 9–11.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 9–11.2)",
+        "grindMinUm": 480,
+        "grindMaxUm": 580,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "免愛樂壓、免義式機也能做出濃郁西西里氣泡：採 22g 粉對 120g 熱水的高粉水比直滴 100g 冰塊鎖香，再與 20g 檸檬汁、15g 糖漿與 100g 無糖氣泡水層層結合。",
+        "summaryEn": "Flash-chilled concentrated pour-over Sicilian fizz: 22 g bright washed coffee brewed with 120 g water over 100 g ice, layered with 20 g lemon juice, syrup, and 100 g sparkling water.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 9–11.2，約 480–580 μm）。切勿用 1:15 一般手沖比例做西西里，否則加檸檬與氣泡會稀如檸檬水。推薦水洗衣索比亞，花香柑橘與檸檬最合拍。糖漿採微糖 15g，無糖愛好者可減至 5–10g。【資料來源】順風咖啡 / GirlStyle 台灣",
+        "drinkIngredients": [
+          {
+            "name": "新鮮檸檬汁",
+            "nameEn": "Fresh lemon juice",
+            "amount": 20,
+            "unit": "g"
+          },
+          {
+            "name": "糖漿（1:1）或蜂蜜",
+            "nameEn": "Simple syrup or honey",
+            "amount": 15,
+            "unit": "g",
+            "note": "經典 20g／微糖 10g",
+            "noteEn": "20g classic / 10g light sweet"
+          },
+          {
+            "name": "冰鎮無糖氣泡水",
+            "nameEn": "Chilled sparkling water",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊（急冷下壺用）",
+            "nameEn": "Ice cubes (for flash chill)",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 30,
+            "water": 35,
+            "note": "【下壺預放 100g 冰塊】0:00 注入 35g 92°C 熱水悶蒸"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 20,
+            "water": 45,
+            "note": "0:30 柔和繞圈注水 45g（累計 80g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 10,
+            "water": 0,
+            "note": "略等粉床下降約一半"
+          },
+          {
+            "type": "中心注水",
+            "sec": 20,
+            "water": 40,
+            "note": "1:00 注入最後 40g（累計 120g）"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 35,
+            "water": 0,
+            "note": "約 1:45–1:55 完成急冷濃萃"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "另杯拌勻 20g 檸檬汁＋15g 糖漿，倒 100g 冰氣泡水與急冷咖啡液 120g 即成"
+          }
+        ]
+      },
+      {
+        "id": "drink-lemon-iced-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "鮮檸檬皮屑急冷冰愛樂壓（Lemon Iced AeroPress）",
+        "titleEn": "Lemon Iced AeroPress (Official)",
+        "name": "AeroPress｜鮮檸檬急冷冰萃",
+        "badge": "官方無糖果香",
+        "badgeEn": "Official Citrus Brew",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 99,
+        "waterSource": "軟水 ＋ 新鮮檸檬片與皮屑 ＋ 冰塊 100g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "AeroPress 官方零糖鮮萃配方：把半顆檸檬皮屑直接撒在咖啡粉上、濾紙上方鋪一片薄檸檬片，用 99°C 熱水萃出並直壓在 100g 冰塊上，柑橘精油香氣極為乾淨立體。",
+        "summaryEn": "Official AeroPress Lemon Iced brew: zest half a lemon onto the grounds and place a thin lemon slice on the paper filter, then press a 20 g : 200 g brew directly over 100 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。本款不加糖即可呈現明亮清爽的天然檸檬香氣。刨檸檬皮屑時只取黃／綠表皮，避開白色中果皮以免苦澀。推薦搭配肯亞或水洗衣索比亞淺焙豆。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "冰塊（建議大冰塊）",
+            "nameEn": "Ice cubes (large cube preferred)",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "新鮮檸檬薄片",
+            "nameEn": "Thin fresh lemon slice",
+            "amount": 0,
+            "unit": "",
+            "note": "1 片墊在濾紙上",
+            "noteEn": "1 slice placed on filter"
+          },
+          {
+            "name": "新鮮檸檬皮屑",
+            "nameEn": "Fresh lemon zest",
+            "amount": 0,
+            "unit": "",
+            "note": "半顆撒在粉面",
+            "noteEn": "zest of ½ lemon on grounds"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 15,
+            "water": 60,
+            "note": "濾蓋鋪濕濾紙＋薄檸檬片；粉面撒檸檬皮屑，0:00 倒入 60g 99°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "輕柔攪拌 10 下帶出柑橘精油香氣"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 140,
+            "note": "續注 140g 熱水（累計 200g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 50,
+            "water": 0,
+            "note": "插活塞防漏，浸泡至 1:30"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "穩定慢壓直入預放 100g 冰塊的分享壺中"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "確認壺內 100g 冰塊充分降溫，輕搖即可享用"
+          }
+        ]
+      },
+      {
+        "id": "drink-coffee-lemonade-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "經典咖啡檸檬水（Coffee Lemonade）",
+        "titleEn": "AeroPress Coffee Lemonade (Official)",
+        "name": "AeroPress｜咖啡檸檬水",
+        "badge": "官方夏日特調",
+        "badgeEn": "Official Summer Drink",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中淺焙",
+        "dose": 18,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 現榨檸檬汁 60g ＋ 糖 25g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "AeroPress 官方版咖啡檸檬水：18g 粉配 160g 93°C 熱水浸泡 2 分鐘緩壓出醇厚基底，倒入由 60g 新鮮檸檬汁、25g 糖與 60g 溫水調成的冰鎮檸檬汁分層飲用。",
+        "summaryEn": "Official AeroPress Coffee Lemonade: 18 g : 160 g steeped 2 min and pressed slowly over homemade lemonade (60 g lemon juice, 25 g sugar dissolved in 60 g warm water) and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。原食譜為歐美經典酸甜比（60g 檸檬汁＋25g 糖），偏好台灣微糖口感可將砂糖調整為 15g，或改用蜂蜜水。略放涼 2–3 分鐘再倒上冰檸檬汁，分層更漂亮且冰塊不易融化。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "新鮮檸檬汁",
+            "nameEn": "Fresh lemon juice",
+            "amount": 60,
+            "unit": "g"
+          },
+          {
+            "name": "砂糖（微糖可改 15g）",
+            "nameEn": "Sugar (15g for lighter sweetness)",
+            "amount": 25,
+            "unit": "g"
+          },
+          {
+            "name": "溫水（融糖用）",
+            "nameEn": "Warm water (to dissolve sugar)",
+            "amount": 60,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 120,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 160,
+            "note": "0:00 注入 160g 93°C 熱水浸潤咖啡粉"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "柔和攪拌 10 秒確保無結塊"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 95,
+            "water": 0,
+            "note": "靜置浸泡滿 2:00 累積完整甜感"
+          },
+          {
+            "type": "下壓",
+            "sec": 45,
+            "water": 0,
+            "note": "緩慢下壓 45 秒取得醇厚咖啡液，略放涼備用"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 120,
+            "note": "高杯放 120g 冰塊與調好的檸檬糖水，緩倒咖啡液分層後拌勻"
+          }
+        ]
+      },
+      {
+        "id": "drink-orange-iced-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Pull & Pour Coffee / AeroPrecipe",
+        "barista": "Pull & Pour Coffee",
+        "baristaEn": "Pull & Pour Coffee",
+        "title": "鮮橙片急冷冰愛樂壓（Orange Iced AeroPress）",
+        "titleEn": "Orange-Infused Iced AeroPress",
+        "name": "Pull & Pour｜橙片急冷冰愛樂壓",
+        "badge": "柑橘精油急冷",
+        "badgeEn": "Citrus-Infused Iced",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 鮮橙片 ＋ 冰塊 130g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "在濕濾紙上墊一片薄柳橙片，讓熱萃咖啡穿過橙片帶著淡淡柑橘皮油香直壓冰塊；最後再擠 1–2 茶匙鮮榨橙汁提味，無須加糖就清甜迷人。",
+        "summaryEn": "Place a thin fresh orange slice directly over the paper filter, brew 20 g : 150 g in two pours, and press onto 130 g ice; finish with a small squeeze of fresh orange juice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。原食譜建議搭配淺中焙果香豆，50g 悶蒸攪拌 10 次後於 0:30 補注 100g，1:30 起緩壓至裝冰塊杯中。適合不愛重甜的柑橘咖啡入門者。【資料來源】Pull & Pour Coffee / AeroPrecipe",
+        "drinkIngredients": [
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 130,
+            "unit": "g"
+          },
+          {
+            "name": "新鮮柳橙汁（提味用）",
+            "nameEn": "Fresh orange juice (splash)",
+            "amount": 10,
+            "unit": "g",
+            "note": "約 1–2 茶匙，可依口味增減",
+            "noteEn": "1–2 tsp to taste"
+          },
+          {
+            "name": "柳橙薄片",
+            "nameEn": "Thin orange slice",
+            "amount": 0,
+            "unit": "",
+            "note": "1 片墊濾紙上＋裝飾",
+            "noteEn": "1 slice on filter + garnish"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 10,
+            "water": 50,
+            "note": "濾紙上放薄柳橙片，0:00 倒入 50g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "快速攪拌 10 下"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 10,
+            "water": 0,
+            "note": "靜置悶蒸至 0:30"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 100,
+            "note": "0:30 續注 100g（累計 150g）並輕拌勻"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 45,
+            "water": 0,
+            "note": "插活塞靜置浸泡至 1:30"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "1:30 起緩壓直入裝有 130g 冰塊的玻璃杯"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 130,
+            "note": "拌入 10g 新鮮柳橙汁與橙片裝飾即成"
+          }
+        ]
+      },
+      {
+        "id": "drink-orange-freshpresso",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "The Barn Berlin / Brewcasso",
+        "barista": "The Barn Berlin",
+        "baristaEn": "The Barn Berlin",
+        "title": "鮮榨柳橙冰美式（Orange Freshpresso）",
+        "titleEn": "Iced Orange Americano (Orange Freshpresso)",
+        "name": "The Barn｜鮮榨柳橙冰美式",
+        "badge": "人氣果汁美式",
+        "badgeEn": "Orange Americano",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中淺焙",
+        "dose": 18,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 冰鮮榨柳橙汁 140g ＋ 冰塊 100g",
+        "grindGuide": "細研磨（C5 Pro 刻度 6–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 6–8.1)",
+        "grindMinUm": 360,
+        "grindMaxUm": 460,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "歐洲精品館爆紅的橘子冰美式居家版：18g 中淺焙配 100g 水壓出飽滿濃萃，緩慢倒在 140g 冰鎮 100% 鮮榨柳橙汁與冰塊上，免加糖就擁有自然甜酸層次。",
+        "summaryEn": "Crisp café-style Orange Americano without espresso gear: press an 18 g : 100 g AeroPress concentrate slowly over 140 g chilled 100% fresh orange juice and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 6–8.1，約 360–460 μm）。建議使用無加糖鮮榨或 NFC 柳橙汁（濃縮還原汁偏甜易蓋掉咖啡花香）。倒咖啡液時沿湯匙背導流可呈現金黃與深棕的絕美雙層漸層。【資料來源】The Barn Berlin / Brewcasso",
+        "drinkIngredients": [
+          {
+            "name": "冰鎮 100% 鮮榨柳橙汁",
+            "nameEn": "Chilled fresh orange juice",
+            "amount": 140,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 100,
+            "note": "【反壓法或控流蓋】倒入 100g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "前後攪拌 15 秒充分萃取柑橘與焦糖甜"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "浸泡至 1:00 準備下壓"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "穩定慢壓取得約 70g 濃萃，略放涼 1 分鐘"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "高杯裝 100g 冰塊與 140g 冰柳橙汁，沿匙背緩倒咖啡液分層"
+          }
+        ]
+      },
+      {
+        "id": "drink-grapefruit-tonic-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "r/AeroPress / The Double Strainer",
+        "barista": "The Double Strainer / r/AeroPress",
+        "baristaEn": "The Double Strainer / r/AeroPress",
+        "title": "葡萄柚蜂蜜通寧氣泡咖啡",
+        "titleEn": "Pink Grapefruit Honey Espresso Tonic",
+        "name": "愛樂壓｜葡萄柚蜂蜜通寧",
+        "badge": "苦甜氣泡調飲",
+        "badgeEn": "Grapefruit Tonic",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 粉紅葡萄柚汁 56g ＋ 蜂蜜糖漿 15g ＋ 通寧水 180g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "20g 果香淺焙配 56g 熱水反壓浸泡 2 分鐘取得極濃精華，搭配 56g 新鮮葡萄柚汁、15g 蜂蜜糖漿與冰鎮通寧水，微苦葡萄柚與奎寧層次極為迷人。",
+        "summaryEn": "20 g bright light roast inverted with 56 g water for 2 minutes, floated over 56 g pink grapefruit juice, 15 g honey syrup, ice, and 180 g chilled tonic water.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。葡萄柚本身帶微苦，蜂蜜糖漿 15g 能漂亮圓潤化酸苦感；偏好俐落微甜可減至 8–10g。可另搭一小枝迷迭香輕拍釋放木質草本香。【資料來源】r/AeroPress / The Double Strainer",
+        "drinkIngredients": [
+          {
+            "name": "新鮮粉紅葡萄柚汁",
+            "nameEn": "Fresh pink grapefruit juice",
+            "amount": 56,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜糖漿（2:1 蜂蜜：水）",
+            "nameEn": "Honey simple syrup",
+            "amount": 15,
+            "unit": "g",
+            "note": "減糖可改 8g",
+            "noteEn": "use 8g for less sweet"
+          },
+          {
+            "name": "冰鎮通寧水",
+            "nameEn": "Chilled tonic water",
+            "amount": 180,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "迷迭香／葡萄柚皮",
+            "nameEn": "Rosemary / grapefruit peel",
+            "amount": 0,
+            "unit": "",
+            "note": "選填裝飾",
+            "noteEn": "optional garnish"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 56,
+            "note": "【反壓法】倒入 56g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "用力攪拌 15 秒避免粉塊乾結"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 90,
+            "water": 0,
+            "note": "蓋濾紙蓋浸泡至總時間 2:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "翻轉用力下壓 30 秒榨出極濃咖啡液"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "高杯依序放 100g 冰塊、56g 葡萄柚汁、15g 蜂蜜糖漿與 180g 通寧水，最後浮上咖啡液"
+          }
+        ]
+      },
+      {
+        "id": "drink-elderflower-tonic",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Morgan Drinks Coffee / Syra Coffee",
+        "barista": "Morgan Drinks Coffee",
+        "baristaEn": "Morgan Drinks Coffee",
+        "title": "接骨木花通寧氣泡咖啡",
+        "titleEn": "Elderflower Espresso Tonic",
+        "name": "愛樂壓｜接骨木花通寧咖啡",
+        "badge": "花香派氣泡特調",
+        "badgeEn": "Floral Tonic Mocktail",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙",
+        "roast": "淺焙",
+        "dose": 18,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 接骨木花糖漿 12g ＋ 通寧水 150g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "靈感來自咖啡師圈廣受歡迎的接骨木花湯力：花香型水洗淺焙豆用愛樂壓 1:3.3 濃萃，搭 12g 接骨木花濃縮糖漿與 150g 冰通寧水，喝起來宛如高級無酒精香檳調飲。",
+        "summaryEn": "Floral café mocktail inspired by Morgan Drinks Coffee & Syra: 18 g : 60 g bright floral AeroPress concentrate floated over 12 g elderflower cordial, ice, and 150 g chilled tonic.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。亦可用市售接骨木花風味通寧水（150g）直接省略糖漿，更清爽低糖。推薦搭水洗衣索比亞耶加雪菲，白花香與接骨木花完美疊加。【資料來源】Morgan Drinks Coffee / Syra Coffee",
+        "drinkIngredients": [
+          {
+            "name": "接骨木花濃縮糖漿",
+            "nameEn": "Elderflower cordial / syrup",
+            "amount": 12,
+            "unit": "g",
+            "note": "用花香通寧水可省略",
+            "noteEn": "omit if using elderflower tonic"
+          },
+          {
+            "name": "冰鎮通寧水",
+            "nameEn": "Chilled tonic water",
+            "amount": 150,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "萊姆薄片",
+            "nameEn": "Lime wheel",
+            "amount": 0,
+            "unit": "",
+            "note": "1 片裝飾",
+            "noteEn": "1 wheel for garnish"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 60,
+            "note": "【反壓法或控流蓋】倒入 60g 93°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 12,
+            "water": 0,
+            "note": "快速攪拌 12 秒喚醒白花與柑橘香氣"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 36,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "穩定壓出約 40g 濃郁咖啡液並略降溫"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "杯內先加 12g 接骨木花糖漿、100g 冰塊與 150g 通寧水，最後緩倒咖啡液"
+          }
+        ]
+      },
+      {
+        "id": "drink-yuzu-iced-v60",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "順風咖啡 / yozcoffee.com",
+        "barista": "順風咖啡 / Yoz Coffee",
+        "baristaEn": "Shunfeng / Yoz Coffee",
+        "title": "黃金蜂蜜柚子冰手沖（V60 高濃度）",
+        "titleEn": "Iced Honey Yuzu Pour-Over (V60)",
+        "name": "V60 手沖｜蜂蜜柚子氣泡冰咖啡",
+        "badge": "日韓人氣柑橘",
+        "badgeEn": "Yuzu Citrus Iced",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "樹脂／塑膠",
+        "filter": "V60 漂白濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 韓國柚子茶醬 28g ＋ 氣泡水 120g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 9–11.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 9–11.2)",
+        "grindMinUm": 480,
+        "grindMaxUm": 580,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "以 1:8 緊湊手沖萃出乾淨明亮的果酸基底（20g 粉配 160g 水），直接注入預拌好的 28g 韓國柚子醬、120g 冰氣泡水與 120g 冰塊杯中，柑橘果皮與花香層次超療癒。",
+        "summaryEn": "Concentrated 1:8 V60 brew (20 g : 160 g at 92°C) poured over 28 g Korean yuzu jam, 120 g chilled sparkling (or cold) water, and 120 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 9–11.2，約 480–580 μm）。原食譜柚子醬為 25–30g；偏好低糖可減至 18–20g，或改用純柚子汁 20g＋蜂蜜 10g。氣泡水亦可換成冰開水變清爽柚子冰美式。【資料來源】順風咖啡 / yozcoffee.com",
+        "drinkIngredients": [
+          {
+            "name": "韓國／日本柚子茶醬",
+            "nameEn": "Yuzu tea jam / marmalade",
+            "amount": 28,
+            "unit": "g",
+            "note": "減糖可改 18–20g",
+            "noteEn": "use 18–20g for less sweet"
+          },
+          {
+            "name": "冰氣泡水（或冰開水）",
+            "nameEn": "Chilled sparkling or cold water",
+            "amount": 120,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 120,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 30,
+            "water": 40,
+            "note": "0:00 注入 40g 92°C 熱水均勻悶蒸 30 秒"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 30,
+            "water": 60,
+            "note": "0:30 緩慢螺旋注水至 100g"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 15,
+            "water": 0,
+            "note": "略等液面下降約 1/2"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 30,
+            "water": 60,
+            "note": "1:15 注完最後 60g（累計 160g）"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 45,
+            "water": 0,
+            "note": "約 2:30 滴濾完成，獲得乾淨濃萃"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 120,
+            "note": "杯底放入 28g 柚子醬、120g 冰塊與 120g 冰氣泡水，倒入咖啡液拌勻"
+          }
+        ]
+      },
+      {
+        "id": "drink-passionfruit-mazagran",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Nespresso / 飛利浦台灣 / iCook",
+        "barista": "飛利浦台灣 / Mazagran 經典",
+        "baristaEn": "Philips TW / Classic Mazagran",
+        "title": "熱帶百香果瑪札格蘭冰咖啡",
+        "titleEn": "Tropical Passion Fruit Mazagran",
+        "name": "愛樂壓｜百香果氣泡冰咖啡",
+        "badge": "熱帶果酸系",
+        "badgeEn": "Tropical Fizz",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "淺焙",
+        "dose": 18,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 新鮮百香果肉 45g ＋ 氣泡水 60g",
+        "grindGuide": "細研磨（C5 Pro 刻度 6.2–9）",
+        "grindGuideEn": "Fine (C5 Pro dial 6.2–9)",
+        "grindMinUm": 380,
+        "grindMaxUm": 480,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "把葡萄牙經典檸檬冰咖啡 Mazagran 升級成熱帶百香果版本：約 2 顆新鮮百香果肉（45g）搭微糖蜂蜜 12g、60g 冰氣泡水與愛樂壓濃萃，酸甜爆汁又開胃。",
+        "summaryEn": "A tropical fusion take on classic Mazagran: 45 g fresh passion fruit pulp (~2 fruits), 12 g honey/syrup, 60 g sparkling water, and ice topped with an 18 g : 80 g AeroPress concentrate.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 6.2–9，約 380–480 μm）。不喜歡咬百香果籽者可先過濾留汁。若百香果偏酸可將蜂蜜增至 15–18g；偏好清爽原味則可降至 5–8g。建議搭配日曬或蜜處理中淺焙豆。【資料來源】Nespresso / 飛利浦台灣 / iCook",
+        "drinkIngredients": [
+          {
+            "name": "新鮮百香果肉（約 2 顆）",
+            "nameEn": "Fresh passion fruit pulp (~2 fruits)",
+            "amount": 45,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜或糖漿",
+            "nameEn": "Honey or simple syrup",
+            "amount": 12,
+            "unit": "g",
+            "note": "依果酸微調 8–15g",
+            "noteEn": "adjust 8–15g to fruit tartness"
+          },
+          {
+            "name": "冰氣泡水／通寧水",
+            "nameEn": "Chilled sparkling or tonic water",
+            "amount": 60,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 120,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 80,
+            "note": "【反壓法或控流蓋】倒入 80g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "快速攪拌 15 秒釋放熱帶水果酯類香氣"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "穩定壓出約 55g 濃萃咖啡液，略放涼"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 120,
+            "note": "杯底拌勻 45g 百香果肉＋12g 蜂蜜，加 120g 冰塊、60g 氣泡水後緩倒咖啡液"
+          }
+        ]
+      },
+      {
+        "id": "drink-coconut-water-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "AeroPrecipe (aeroprecipe.com)",
+        "barista": "AeroPrecipe 社群",
+        "baristaEn": "AeroPrecipe Community",
+        "title": "清爽椰子水冰愛樂壓（CocoSpresso）",
+        "titleEn": "Coconut Water Iced AeroPress",
+        "name": "AeroPress｜椰子水冰美式",
+        "badge": "天然零加糖",
+        "badgeEn": "Naturally Sweet",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中焙",
+        "dose": 16,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 冰鎮純椰子水 150g ＋ 冰塊 100g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "來自 AeroPrecipe 的經典清爽配方：16g 粉以 70g 熱水快速攪拌 15 下即壓出濃萃，倒入 150g 冰鎮天然椰子水與 100g 冰塊中，完全不需加糖就清甜解渴。",
+        "summaryEn": "Crisp AeroPrecipe favorite: brew 16 g coffee with 70 g hot water, stir 15 times, press immediately, and combine with 150 g chilled pure coconut water and 100 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。務必選用「100% 純椰子水（透明無奶感）」而非椰奶。搭配帶紅莓或可可調性的中焙豆口感最佳。快速正壓流程總計不用 1 分鐘即可出杯。【資料來源】AeroPrecipe (aeroprecipe.com)",
+        "drinkIngredients": [
+          {
+            "name": "冰鎮 100% 純椰子水",
+            "nameEn": "Chilled pure coconut water",
+            "amount": 150,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 70,
+            "note": "【正壓法】10 秒內快速倒入 70g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "快速攪拌 15 下確保均勻萃取"
+          },
+          {
+            "type": "下壓",
+            "sec": 20,
+            "water": 0,
+            "note": "立即插活塞並緩壓至杯中（約得 50g 濃萃）"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "倒入預放 150g 冰椰子水與 100g 冰塊的玻璃杯中拌勻即飲"
+          }
+        ]
+      },
+      {
+        "id": "drink-white-peach-fizz",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Foodpros TW / Caffeine Supply / 下廚房",
+        "barista": "Foodpros / Caffeine Supply",
+        "baristaEn": "Foodpros / Caffeine Supply",
+        "title": "白桃氣泡冰美式（AeroPress 濃萃）",
+        "titleEn": "White Peach Sparkling Coffee (AeroPress)",
+        "name": "愛樂壓｜白桃氣泡冰美式",
+        "badge": "花果香氣泡系",
+        "badgeEn": "White Peach Fizz",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "淺焙",
+        "dose": 18,
+        "temp": 90,
+        "waterSource": "軟水 ＋ 白桃果露 18g ＋ 氣泡水 130g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "以 18g 淺焙果香豆搭 90g 90°C 熱水萃出乾淨濃萃，緩慢浮於 18g 白桃果露／果泥、100g 冰塊與 130g 強氣泡水上方，蜜桃香氣柔和甜美、層次討喜。",
+        "summaryEn": "Clean floral 18 g : 90 g AeroPress concentrate layered over 18 g white peach syrup or puree, 100 g ice, and 130 g chilled high-carbonation sparkling water.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。原比例為 15–20g 果露／果泥，微糖建議抓 12–15g。推薦搭配哥倫比亞或衣索比亞桃子調性淺焙豆，並先讓咖啡液降溫再倒入以免氣泡快速消散。【資料來源】Foodpros TW / Caffeine Supply / 下廚房",
+        "drinkIngredients": [
+          {
+            "name": "白桃果露或白桃果泥",
+            "nameEn": "White peach syrup or puree",
+            "amount": 18,
+            "unit": "g",
+            "note": "微糖可減至 12g",
+            "noteEn": "reduce to 12g for lighter sweet"
+          },
+          {
+            "name": "冰鎮無糖氣泡水",
+            "nameEn": "Chilled sparkling water",
+            "amount": 130,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 90,
+            "note": "【反壓法或控流蓋】倒入 90g 90°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 12,
+            "water": 0,
+            "note": "輕快攪拌 12 秒帶出花香與甜感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 36,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "穩定壓出約 65g 濃萃咖啡液，略降溫"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "高杯依序放 18g 白桃果露、100g 冰塊、130g 氣泡水，最後浮倒咖啡液"
+          }
+        ]
+      },
+      {
+        "id": "drink-apple-sparkle-coffee",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "木質調手沖實測（2:2:1 水果氣泡比例）",
+        "barista": "水果氣泡手沖實測",
+        "baristaEn": "Sparkling Pour-Over Guide",
+        "title": "青森蘋果氣泡冰手沖（2:2:1 黃金比例）",
+        "titleEn": "Sparkling Apple Iced Pour-Over (2:2:1 Ratio)",
+        "name": "手沖｜蘋果氣泡冰咖啡",
+        "badge": "清爽 2:2:1 比例",
+        "badgeEn": "Crisp Apple Fizz",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "樹脂／塑膠",
+        "filter": "V60 漂白濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 100% 蘋果汁 100g ＋ 氣泡水 100g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 9–11.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 9–11.2)",
+        "grindMinUm": 480,
+        "grindMaxUm": 580,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "遵循台灣咖啡玩家常用的果汁：氣泡水：咖啡＝2:2:1 黃金比例，20g 淺焙粉以 150g 熱水高濃度萃取，取冰鎮咖啡液 60g 浮在 100g 蘋果汁與 100g 氣泡水上。",
+        "summaryEn": "Balanced 2:2:1 juice-to-fizz-to-coffee ratio: brew 20 g light roast with 150 g water, chill, and float ~60 g concentrate over 100 g 100% apple juice, 100 g sparkling water, and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 9–11.2，約 480–580 μm）。原食譜果汁：氣泡水：咖啡＝100g：100g：50–60g；剩餘的濃萃手沖可直接加冰享用第二杯或依人數放大。蘋果汁本身有天然甜味，無需再額外加糖。【資料來源】木質調手沖實測（2:2:1 水果氣泡比例）",
+        "drinkIngredients": [
+          {
+            "name": "100% 無糖蘋果汁（青森尤佳）",
+            "nameEn": "100% apple juice (unsweetened)",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "冰鎮無糖氣泡水",
+            "nameEn": "Chilled sparkling water",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 30,
+            "water": 40,
+            "note": "0:00 注入 40g 92°C 熱水悶蒸 30 秒"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 25,
+            "water": 55,
+            "note": "0:30 緩慢繞圈注水 55g（累計 95g）"
+          },
+          {
+            "type": "中心注水",
+            "sec": 25,
+            "water": 55,
+            "note": "0:55 補注 55g（累計 150g）"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 40,
+            "water": 0,
+            "note": "滴濾完成後先冰鎮冷卻（約得 120g 濃萃，單杯用 55–60g）"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "杯內放 90g 冰塊、100g 蘋果汁與 100g 氣泡水，緩倒 55–60g 冰咖啡分層"
+          }
+        ]
+      },
+      {
+        "id": "drink-guava-sparkle-coffee",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "iKuk / JoyInKitchen 台灣果咖實測",
+        "barista": "iKuk / JoyInKitchen",
+        "baristaEn": "iKuk / JoyInKitchen",
+        "title": "紅心芭樂氣泡咖啡（愛樂壓濃萃）",
+        "titleEn": "Pink Guava Sparkling Coffee (AeroPress)",
+        "name": "愛樂壓｜紅心芭樂氣泡咖啡",
+        "badge": "台味熱帶果咖",
+        "badgeEn": "Taiwanese Guava Fizz",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "淺焙",
+        "dose": 20,
+        "temp": 90,
+        "waterSource": "軟水 ＋ 芭樂汁 100g ＋ 氣泡水 75g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "台灣咖啡館夏季必點芭樂咖啡：20g 中細粉配 100g 水濃萃，搭 100g 紅心／白芭樂汁與 75g 氣泡水（2:1.5:1 比例），果膠稠度遇氣泡會產生綿密奶泡般層次！",
+        "summaryEn": "Taiwanese summer hit: 2:1.5:1 ratio of guava juice (100 g), sparkling water (75 g), and cooled AeroPress concentrate (50–70 g from a 20 g : 100 g brew) over ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。市售芭樂汁多已帶甜味可不加糖；若使用現打過濾芭樂泥，建議加 5–8g 蜂蜜提香。倒氣泡水時緩慢滑入杯壁可鎖住最綿密的氣泡頂層。【資料來源】iKuk / JoyInKitchen 台灣果咖實測",
+        "drinkIngredients": [
+          {
+            "name": "紅心芭樂汁或白芭樂汁",
+            "nameEn": "Pink or white guava juice",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "冰鎮無糖氣泡水",
+            "nameEn": "Chilled sparkling water",
+            "amount": 75,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜（市售甜汁可省略）",
+            "nameEn": "Honey (omit if juice is sweetened)",
+            "amount": 5,
+            "unit": "g",
+            "note": "選填",
+            "noteEn": "optional"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 100,
+            "note": "【正壓或反壓】倒入 100g 90°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 12,
+            "water": 0,
+            "note": "快速攪拌 12 秒釋放明亮果酸"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 36,
+            "water": 0,
+            "note": "靜置浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "下壓得約 70g 濃萃，放涼後單杯取約 50g 使用"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "杯內放 90g 冰塊、100g 芭樂汁與 75g 氣泡水，緩淋咖啡液產生綿密泡沫"
+          }
+        ]
+      },
+      {
+        "id": "drink-hot-kumquat-honey-lemon",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "順風咖啡 / Felala / 台灣柑橘手沖實測",
+        "barista": "順風咖啡 / Felala",
+        "baristaEn": "Shunfeng / Felala",
+        "title": "熱蜂蜜金桔檸檬手沖",
+        "titleEn": "Hot Honey Kumquat Lemon Pour-Over",
+        "name": "手沖熱飲｜蜂蜜金桔檸檬咖啡",
+        "badge": "秋冬暖胃果香",
+        "badgeEn": "Hot Citrus Brew",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "陶瓷",
+        "filter": "V60 漂白濾紙",
+        "roast": "中淺焙",
+        "dose": 18,
+        "temp": 91,
+        "waterSource": "軟水 ＋ 蜂蜜 15g ＋ 金桔汁 10g ＋ 檸檬汁 5g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 9–11.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 9–11.2)",
+        "grindMinUm": 480,
+        "grindMaxUm": 580,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "專為秋冬設計的溫暖果咖：刻意以 18g 粉配 150g 熱水拉高濃度，注入杯底 15g 蜂蜜、10g 現榨金桔汁與 5g 檸檬汁，最後依濃淡補入約 90g 熱水，溫潤酸甜不鎖喉。",
+        "summaryEn": "Warming winter citrus pour-over: concentrated 18 g : 150 g brew poured onto 15 g honey, 10 g fresh kumquat juice, and 5 g lemon juice, finished with 90 g hot bypass water.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 9–11.2，約 480–580 μm）。避免深焙焦苦豆碰熱檸檬酸產生藥水感，務必挑柑橘或花香調中淺焙豆；榨金桔／檸檬切勿重擠外皮精油。蜂蜜減糖可改 8–10g。【資料來源】順風咖啡 / Felala / 台灣柑橘手沖實測",
+        "drinkIngredients": [
+          {
+            "name": "蜂蜜（龍眼蜜或百花蜜）",
+            "nameEn": "Honey",
+            "amount": 15,
+            "unit": "g",
+            "note": "減糖可改 8–10g",
+            "noteEn": "use 8–10g for lighter sweet"
+          },
+          {
+            "name": "新鮮金桔汁",
+            "nameEn": "Fresh kumquat juice",
+            "amount": 10,
+            "unit": "g"
+          },
+          {
+            "name": "新鮮檸檬汁",
+            "nameEn": "Fresh lemon juice",
+            "amount": 5,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 30,
+            "water": 30,
+            "note": "杯底預放 15g 蜂蜜、10g 金桔汁與 5g 檸檬汁；0:00 悶蒸 30g"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 25,
+            "water": 60,
+            "note": "0:30 繞圈注水 60g（累計 90g）"
+          },
+          {
+            "type": "中心注水",
+            "sec": 25,
+            "water": 60,
+            "note": "0:55 補注 60g（累計 150g）"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 30,
+            "water": 0,
+            "note": "約 1:50 完成高濃度熱萃取，拌勻融化蜂蜜"
+          },
+          {
+            "type": "後加水（bypass）",
+            "sec": 0,
+            "water": 90,
+            "waterKind": "hot",
+            "note": "補入約 90g 熱開水調整濃淡與溫度即成"
+          }
+        ]
+      },
+      {
+        "id": "drink-hot-spiced-orange-cinnamon",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Safar Coffee / Lifehacker",
+        "barista": "Safar Coffee / Lifehacker",
+        "baristaEn": "Safar Coffee / Lifehacker",
+        "title": "熱香料柳橙肉桂手沖",
+        "titleEn": "Hot Spiced Orange & Cinnamon Pour-Over",
+        "name": "手沖熱飲｜香料柳橙肉桂",
+        "badge": "秋冬香料熱沖",
+        "badgeEn": "Spiced Hot Pour-Over",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "陶瓷",
+        "filter": "V60 漂白濾紙",
+        "roast": "中焙",
+        "dose": 18,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 新鮮柳橙皮屑 2g ＋ 肉桂粉 0.5g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 9–11.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 9–11.2)",
+        "grindMinUm": 480,
+        "grindMaxUm": 580,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "不直接往杯裡混進厚重糖漿：將 2g 鮮刨柳橙皮屑與 ¼ 茶匙（約 0.5g）肉桂粉直接鋪在粉層一起手沖（18g : 280g），濾出澄澈暖心的橙香肉桂咖啡。",
+        "summaryEn": "Clean aromatic hot brew from Safar Coffee & Lifehacker: scatter 2 g fresh orange zest and 0.5 g cinnamon directly onto the 18 g coffee bed and pour over 280 g water at 92°C.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 9–11.2，約 480–580 μm）。刨橙皮時務必避開白色中果皮避免苦味；亦可用小段肉桂棒放分享壺取代肉桂粉讓尾韻更乾淨。原食譜可選加 1–2 茶匙楓糖漿或紅糖提升甜點圓潤感。【資料來源】Safar Coffee / Lifehacker",
+        "drinkIngredients": [
+          {
+            "name": "新鮮柳橙皮屑",
+            "nameEn": "Fresh orange zest",
+            "amount": 2,
+            "unit": "g",
+            "note": "避開白色苦皮",
+            "noteEn": "avoid white pith"
+          },
+          {
+            "name": "肉桂粉（或肉桂棒 1 支）",
+            "nameEn": "Ground cinnamon (¼ tsp)",
+            "amount": 0.5,
+            "unit": "g"
+          },
+          {
+            "name": "楓糖漿／紅糖（選填）",
+            "nameEn": "Maple syrup / brown sugar (optional)",
+            "amount": 8,
+            "unit": "g",
+            "note": "無糖喝法可省略",
+            "noteEn": "omit for unsweetened"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 45,
+            "water": 50,
+            "note": "粉面均勻鋪 2g 鮮橙皮屑與 0.5g 肉桂粉；0:00 悶蒸 50g 並輕晃"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 45,
+            "water": 110,
+            "note": "0:45 穩定螺旋注水至 160g"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 45,
+            "water": 120,
+            "note": "1:30 柔和分注或連續注完至 280g"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 45,
+            "water": 0,
+            "note": "約 3:00 滴濾完成，晃勻即可熱飲（可加少許楓糖提甜）"
+          }
+        ]
+      },
+      {
+        "id": "drink-hot-honey-ginger-aeropress",
+        "category": "drinks",
+        "drinkGroup": "fruit",
+        "source": "Dispatch Coffee / Nespresso / 順風咖啡",
+        "barista": "Dispatch Coffee",
+        "baristaEn": "Dispatch Coffee",
+        "title": "熱蜂蜜生薑愛樂壓",
+        "titleEn": "Hot Honey Ginger AeroPress",
+        "name": "愛樂壓熱飲｜蜂蜜生薑咖啡",
+        "badge": "驅寒辛香暖飲",
+        "badgeEn": "Warming Ginger Brew",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中焙",
+        "dose": 18,
+        "temp": 88,
+        "waterSource": "軟水 ＋ 鮮薑末 8g ＋ 蜂蜜 15g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "以 8g 細切嫩薑／薑末與 18g 巧克力堅果調中焙豆一同在愛樂壓浸泡萃取，直接壓在 15g 蜂蜜杯底融化，溫辣生薑尾韻與溫甜蜂蜜超適合寒流早晨。",
+        "summaryEn": "Cozy warming brew: steep 8 g finely grated fresh ginger alongside 18 g medium roast in an inverted AeroPress (180 g at 88°C), pressed straight over 15 g honey.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。薑味辛辣度可依喜好在 5–10g 間微調。建議選用焦糖、堅果或可可調性中焙豆，避開高酸淺焙以免辛酸打架。蜂蜜可改減至 8–10g。【資料來源】Dispatch Coffee / Nespresso / 順風咖啡",
+        "drinkIngredients": [
+          {
+            "name": "新鮮嫩薑末／薑片",
+            "nameEn": "Fresh ginger (grated or thin slices)",
+            "amount": 8,
+            "unit": "g",
+            "note": "微辣可改 5g",
+            "noteEn": "use 5g for milder spice"
+          },
+          {
+            "name": "蜂蜜",
+            "nameEn": "Honey",
+            "amount": 15,
+            "unit": "g",
+            "note": "減糖可改 8–10g",
+            "noteEn": "use 8–10g for less sweet"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 10,
+            "water": 50,
+            "note": "【反壓法】放入 18g 粉＋8g 薑末，倒入 50g 88°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "快速攪拌 10 秒充分濕潤咖啡與生薑"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 130,
+            "note": "補注 130g 熱水（累計 180g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 55,
+            "water": 0,
+            "note": "鎖緊濕濾紙蓋靜置浸泡至 1:30"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "翻轉緩壓直入預放 15g 蜂蜜的馬克杯中，拌勻即飲"
+          }
+        ]
+      },
+      {
+        "id": "drink-brown-sugar-vanilla-oat-latte",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "黑糖香草燕麥冰拿鐵",
+        "titleEn": "Brown Sugar Vanilla Iced Oat Latte (Official)",
+        "name": "AeroPress｜黑糖香草燕麥冰拿鐵",
+        "badge": "官方人氣植物奶",
+        "badgeEn": "Official Oat Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 96,
+        "waterSource": "軟水 ＋ 燕麥奶 180g ＋ 黑糖 12g ＋ 香草精",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "AeroPress 官方食譜：18g 細粉配 100g 96°C 熱水直接壓在 1 大匙黑糖（約 12g）與 ½ 茶匙香草精上趁熱融化，再倒入 ¾ 杯（約 180g）冰燕麥奶與冰塊，焦糖香氣滿溢。",
+        "summaryEn": "Official AeroPress recipe: press 18 g fine roast with 100 g water at 96°C directly over 12 g packed brown sugar and 2.5 g vanilla extract, then top with 180 g oat milk and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。趁咖啡液溫熱先將黑糖徹底拌融，再加冰塊與燕麥奶才不會沉底。偏好微糖可將黑糖調整為 6–8g；建議選咖啡師版（Barista Edition）燕麥奶口感最滑順。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "燕麥奶（咖啡師版佳）",
+            "nameEn": "Oat milk (barista edition)",
+            "amount": 180,
+            "unit": "g"
+          },
+          {
+            "name": "黑糖（1 大匙，微糖減半）",
+            "nameEn": "Packed brown sugar (1 Tbsp)",
+            "amount": 12,
+            "unit": "g",
+            "note": "減糖可改 6–8g",
+            "noteEn": "use 6–8g for less sweet"
+          },
+          {
+            "name": "香草精（約 ½ 茶匙）",
+            "nameEn": "Vanilla extract (½ tsp)",
+            "amount": 2.5,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 100,
+            "note": "【控流蓋或反壓法】倒入 100g 96°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "攪拌 15 秒建立濃厚焦糖醇厚度"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "靜置浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "直壓入預放 12g 黑糖＋2.5g 香草精的杯中拌融"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "填滿 100g 冰塊並倒入 180g 冰燕麥奶拌勻享用"
+          }
+        ]
+      },
+      {
+        "id": "drink-pistachio-honey-iced-latte",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "開心果蜂蜜奶蓋冰拿鐵",
+        "titleEn": "Pistachio Honey Iced Latte (Official)",
+        "name": "AeroPress｜開心果蜂蜜冰拿鐵",
+        "badge": "官方堅果奶蓋系",
+        "badgeEn": "Official Nut Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中焙",
+        "dose": 18,
+        "temp": 96,
+        "waterSource": "軟水 ＋ 鮮奶 180g ＋ 蜂蜜 15g ＋ 開心果奶蓋",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "AeroPress 官方話題特調：18g 細粉配 100g 水濃萃，搭 180g 蜂蜜香草鮮奶與頂層 30g（2 大匙）打發開心果鮮奶油，堅果香與溫潤奶甜讓人驚豔。",
+        "summaryEn": "Official AeroPress café treat: 18 g : 100 g concentrate at 96°C over 180 g milk sweetened with honey & vanilla paste, crowned with 30 g whipped pistachio cream.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。原食譜蜂蜜 1 大匙（約 20g），此處微調為 15g 平衡甜度，亦可減至 8–10g。開心果奶蓋可用開心果醬混合鮮奶油打發，或直接取用無糖開心果醬抹杯壁代替。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "冰鮮奶（或植物奶）",
+            "nameEn": "Cold milk of choice",
+            "amount": 180,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜（減糖可改 10g）",
+            "nameEn": "Honey",
+            "amount": 15,
+            "unit": "g",
+            "note": "官方 1 大匙約 20g",
+            "noteEn": "official 1 Tbsp (~20g)"
+          },
+          {
+            "name": "開心果奶蓋（2 大匙）",
+            "nameEn": "Pistachio cream (2 Tbsp)",
+            "amount": 30,
+            "unit": "g"
+          },
+          {
+            "name": "香草醬（選填）",
+            "nameEn": "Vanilla paste (optional)",
+            "amount": 3,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 100,
+            "note": "【控流蓋或反壓法】倒入 100g 96°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "攪拌 15 秒充分萃取堅果甜感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "壓出約 70g 濃萃並趁溫拌融蜂蜜與香草醬"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "杯內放 90g 冰塊＋180g 鮮奶，倒入咖啡液後頂層鋪上 30g 開心果奶蓋"
+          }
+        ]
+      },
+      {
+        "id": "drink-honey-lavender-iced-coffee",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPress Official (aeropress.com)",
+        "barista": "AeroPress 官方",
+        "baristaEn": "AeroPress Official",
+        "title": "蜂蜜薰衣草牛奶冰咖啡",
+        "titleEn": "Honey Lavender Iced Coffee (Official)",
+        "name": "AeroPress｜蜂蜜薰衣草冰咖啡",
+        "badge": "官方花香牛奶飲",
+        "badgeEn": "Official Floral Milk",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中淺焙",
+        "dose": 20,
+        "temp": 99,
+        "waterSource": "軟水 ＋ 鮮奶 100g ＋ 蜂蜜薰衣草糖漿 18g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "AeroPress 官方花香奶咖：20g 中細粉以兩段各 100g 的 99°C 熱水萃取，急冷直壓在 100g 冰塊上，最後加入 100g 鮮奶與 1–2 大匙蜂蜜薰衣草糖漿，優雅舒壓。",
+        "summaryEn": "Official AeroPress recipe: 20 g medium-fine coffee with two 100 g pours at 99°C, pressed onto 100 g ice and finished with 100 g milk and 18 g honey lavender syrup.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。本款口感比拿鐵更輕盈、咖啡感更明顯（咖啡液多於牛奶）。微糖建議將蜂蜜薰衣草糖漿減至 10–12g。若無薰衣草糖漿可用一般蜂蜜＋少許食用級乾燥薰衣草泡製。【資料來源】AeroPress Official (aeropress.com)",
+        "drinkIngredients": [
+          {
+            "name": "冰鮮奶（或燕麥奶）",
+            "nameEn": "Cold milk (or oat milk)",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "蜂蜜薰衣草糖漿（1–2 大匙）",
+            "nameEn": "Honey lavender syrup",
+            "amount": 18,
+            "unit": "g",
+            "note": "減糖可改 10–12g",
+            "noteEn": "use 10–12g for less sweet"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 20,
+            "water": 100,
+            "note": "0:00 倒入第一段 100g 99°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "輕柔攪拌 10 下"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 100,
+            "note": "續注第二段 100g 熱水（累計 200g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 45,
+            "water": 0,
+            "note": "插活塞防漏，浸泡至 1:30"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "穩定壓入裝有 100g 冰塊的壺中降溫"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "拌入 18g 蜂蜜薰衣草糖漿與 100g 冰鮮奶即完成"
+          }
+        ]
+      },
+      {
+        "id": "drink-raw-coconut-latte-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "順風咖啡 / 孔雀咖啡 / Cafe Belt",
+        "barista": "順風咖啡 / 孔雀咖啡",
+        "baristaEn": "Shunfeng / Peacocks TW",
+        "title": "生椰冰拿鐵（愛樂壓 1:3:1 黃金比例）",
+        "titleEn": "Iced Raw Coconut Latte (AeroPress)",
+        "name": "愛樂壓｜生椰冰拿鐵",
+        "badge": "人氣椰乳特調",
+        "badgeEn": "Raw Coconut Hit",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 90,
+        "waterSource": "軟水 ＋ 冰厚椰乳 140g ＋ 鮮奶 40g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5–7.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5–7.1)",
+        "grindMinUm": 320,
+        "grindMaxUm": 420,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "還原人氣咖啡館生椰拿鐵：18g 中深焙細粉配 70g 熱水反壓出約 45–50g 濃萃，搭 140g 調飲用厚椰乳與 40g 鮮奶（1:3:1 黃金比例），免加糖就濃滑甜香。",
+        "summaryEn": "Popular café-style Iced Coconut Latte at home: 18 g : 70 g inverted AeroPress concentrate floated over 140 g chilled barista coconut milk, 40 g cold milk, and ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5–7.1，約 320–420 μm）。務必選用調飲用「厚椰乳」（如菲諾），而非料理用濃稠椰漿。厚椰乳本身帶微甜與油脂感通常不必再加糖；純素者可將 40g 鮮奶全改為厚椰乳（共 180g）。【資料來源】順風咖啡 / 孔雀咖啡 / Cafe Belt",
+        "drinkIngredients": [
+          {
+            "name": "冰厚椰乳（調飲用）",
+            "nameEn": "Chilled thick coconut milk (beverage)",
+            "amount": 140,
+            "unit": "g"
+          },
+          {
+            "name": "冰全脂鮮奶（純素可改椰乳）",
+            "nameEn": "Cold whole milk (or more coconut milk)",
+            "amount": 40,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 70,
+            "note": "【反壓法】倒入 70g 90°C 熱水（1:3.9 極濃比例）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "快速攪拌 15 秒充分萃取可可堅果香氣"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 35,
+            "water": 0,
+            "note": "鎖緊雙層濕濾紙浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "穩定壓出約 45–50g 濃厚咖啡液"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "高杯裝 100g 冰塊、140g 厚椰乳與 40g 鮮奶，緩倒咖啡液做出黑白分層"
+          }
+        ]
+      },
+      {
+        "id": "drink-raw-coconut-latte-pourover",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "順風咖啡 / 樹人咖啡",
+        "barista": "順風咖啡 / 樹人咖啡",
+        "baristaEn": "Shunfeng / Treeman TW",
+        "title": "生椰冰拿鐵（手沖 1:6.5 極限濃萃）",
+        "titleEn": "Iced Raw Coconut Latte (Concentrated Pour-Over)",
+        "name": "手沖濃萃｜生椰冰拿鐵",
+        "badge": "免愛樂壓奶咖",
+        "badgeEn": "Pour-Over Coconut Latte",
+        "method": "手沖",
+        "dripper": "HARIO V60 02",
+        "shape": "錐形",
+        "material": "樹脂／塑膠",
+        "filter": "V60 漂白濾紙",
+        "roast": "中深焙",
+        "dose": 20,
+        "temp": 90,
+        "waterSource": "軟水 ＋ 冰厚椰乳 140g ＋ 冰塊 90g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 8.1–10.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 8.1–10.2)",
+        "grindMinUm": 450,
+        "grindMaxUm": 550,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "手邊只有手沖濾杯也能做生椰拿鐵：將 20g 中深焙粉的總注水量縮緊在 130g（1:6.5），萃出約 90–100g 厚實咖啡精華再結合 140g 冰厚椰乳，不會淡如椰子水咖啡。",
+        "summaryEn": "No AeroPress needed: pull a tight 1:6.5 V60 concentrate (20 g : 130 g at 90°C) yielding ~95 g rich coffee, then layer over 140 g chilled thick coconut milk and 90 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 8.1–10.2，約 450–550 μm）。一般 1:15 手沖加椰乳會水掉，必須採增粉減水策略並略調細研磨。推薦堅果、巧克力調性中深焙配方豆。厚椰乳已帶甜度，嗜甜者可自行補 5–8g 糖漿。【資料來源】順風咖啡 / 樹人咖啡",
+        "drinkIngredients": [
+          {
+            "name": "冰厚椰乳（調飲用）",
+            "nameEn": "Chilled thick coconut milk",
+            "amount": 140,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          },
+          {
+            "name": "糖漿（選填，厚椰乳已微甜）",
+            "nameEn": "Simple syrup (optional)",
+            "amount": 0,
+            "unit": "",
+            "note": "嗜甜加 5–8g",
+            "noteEn": "5–8g if desired"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 30,
+            "water": 30,
+            "note": "0:00 注入 30g 90°C 熱水悶蒸 30 秒"
+          },
+          {
+            "type": "繞圈注水",
+            "sec": 25,
+            "water": 50,
+            "note": "0:30 小水流慢繞注水 50g（累計 80g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 15,
+            "water": 0,
+            "note": "略等液面下降集中風味"
+          },
+          {
+            "type": "中心注水",
+            "sec": 25,
+            "water": 50,
+            "note": "1:10 小水流注完 50g（累計 130g）"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 35,
+            "water": 0,
+            "note": "濾出約 95g 濃厚咖啡液，略降溫"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "杯內放 90g 冰塊與 140g 冰厚椰乳，緩倒咖啡液分層享用"
+          }
+        ]
+      },
+      {
+        "id": "drink-dirty-coffee-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "1Zpresso / 順風咖啡 / 咖啡誌",
+        "barista": "1Zpresso / 順風咖啡",
+        "baristaEn": "1Zpresso / Shunfeng Coffee",
+        "title": "冰火髒髒咖啡 Dirty（愛樂壓無冰分層）",
+        "titleEn": "Dirty Coffee (AeroPress No-Ice Layered)",
+        "name": "愛樂壓｜髒髒咖啡 Dirty",
+        "badge": "冰火雙層口感",
+        "badgeEn": "Layered Hot-Cold Milk",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙（建議控流蓋）",
+        "roast": "深焙",
+        "dose": 18,
+        "temp": 90,
+        "waterSource": "軟水 ＋ 極冰全脂鮮奶 150g（絕不加冰塊）",
+        "grindGuide": "細研磨（C5 Pro 刻度 4.2–7）",
+        "grindGuideEn": "Fine (C5 Pro dial 4.2–7)",
+        "grindMinUm": 300,
+        "grindMaxUm": 400,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "重現咖啡館爆紅 Dirty 的冰火驚艷感：玻璃杯預先冷凍並倒入 150g 4°C 全脂鮮奶，愛樂壓極濃萃 18g : 50g 透過湯匙背輕緩浮於奶面，絕不加冰、不攪拌，大口直飲！",
+        "summaryEn": "Layered hot-over-cold Dirty Coffee without an espresso machine: float a tight 18 g : 50 g AeroPress shot gently over the back of a spoon onto 150 g ice-cold milk in a chilled glass—no ice, no straw.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 4.2–7，約 300–400 μm）。三大成功關鍵：① 杯子先冷凍 5–10 分鐘；② 牛奶越冰越濃（冰博客或高乳脂全脂鮮乳最佳）；③ 咖啡液務必貼湯匙背極慢導流。飲用時不要用吸管或攪拌，直接就口享受前苦熱、後冰甜的轉場。【資料來源】1Zpresso / 順風咖啡 / 咖啡誌",
+        "drinkIngredients": [
+          {
+            "name": "4°C 極冰全脂鮮奶（或冰博客）",
+            "nameEn": "Ice-cold full-fat milk (4°C)",
+            "amount": 150,
+            "unit": "g",
+            "note": "杯子先冷凍 5–10 分鐘",
+            "noteEn": "chill glass in freezer 5–10 min"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 50,
+            "note": "【反壓法或控流蓋＋雙層濾紙】倒入 50g 90°C 熱水（1:2.8 極濃比例）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "強力攪拌 15 秒榨出最大厚度與香氣"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 25,
+            "water": 0,
+            "note": "靜置至 0:50"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "壓出約 35g 極濃咖啡液，貼湯匙背極慢浮於冷凍杯內 150g 冰鮮奶上方（無冰塊！）"
+          }
+        ]
+      },
+      {
+        "id": "drink-iced-caramel-macchiato-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "JetBean Coffee / Feast & West",
+        "barista": "JetBean Coffee",
+        "baristaEn": "JetBean Coffee",
+        "title": "焦糖瑪奇朵冰拿鐵（AeroPress 版）",
+        "titleEn": "Iced Caramel Macchiato (AeroPress)",
+        "name": "愛樂壓｜焦糖瑪奇朵冰拿鐵",
+        "badge": "甜點系漸層奶咖",
+        "badgeEn": "Caramel Macchiato",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 冰鮮奶 160g ＋ 香草糖漿 15g ＋ 焦糖醬 20g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "經典連鎖咖啡館焦糖瑪奇朵比例：杯壁先淋焦糖醬，底層以 15g 香草糖漿拌勻 160g 冰鮮奶與冰塊，再將 18g : 70g 愛樂壓濃萃緩倒頂層並淋上格紋焦糖。",
+        "summaryEn": "Café-style layered Iced Caramel Macchiato: 15 g vanilla syrup + 160 g cold milk + ice, topped with an 18 g : 70 g AeroPress concentrate and a 20 g caramel sauce drizzle.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。原食譜焦糖醬 1–2 大匙（15–30g），偏好微甜可減至 10g 香草糖漿＋10g 焦糖醬。咖啡液略放涼 1 分鐘再浮倒，分層更鮮明且冰塊不易融化。【資料來源】JetBean Coffee / Feast & West",
+        "drinkIngredients": [
+          {
+            "name": "冰鮮奶（或燕麥奶）",
+            "nameEn": "Cold milk of choice",
+            "amount": 160,
+            "unit": "g"
+          },
+          {
+            "name": "香草糖漿（1 大匙）",
+            "nameEn": "Vanilla syrup (1 Tbsp)",
+            "amount": 15,
+            "unit": "g",
+            "note": "減糖可改 8–10g",
+            "noteEn": "use 8–10g for less sweet"
+          },
+          {
+            "name": "焦糖淋醬（杯壁＋頂層）",
+            "nameEn": "Caramel sauce (cup + drizzle)",
+            "amount": 20,
+            "unit": "g",
+            "note": "微甜減至 10g",
+            "noteEn": "10g for lighter sweet"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 70,
+            "note": "【反壓法】倒入 70g 93°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "快速攪拌 15 秒釋放濃厚焦香"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "壓出約 50g 濃萃略降溫備用"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "杯壁淋焦糖，拌 15g 香草糖漿＋160g 鮮奶＋100g 冰塊，浮倒咖啡液並淋焦糖格紋"
+          }
+        ]
+      },
+      {
+        "id": "drink-vanilla-almond-latte-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPress / Perfect Daily Grind",
+        "barista": "Perfect Daily Grind / AeroPress",
+        "baristaEn": "Perfect Daily Grind / AeroPress",
+        "title": "香草杏仁奶冰拿鐵",
+        "titleEn": "Vanilla Almond Milk Iced Latte",
+        "name": "愛樂壓｜香草杏仁奶冰拿鐵",
+        "badge": "低卡堅果植物奶",
+        "badgeEn": "Almond Milk Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中焙",
+        "dose": 18,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 杏仁奶 160g ＋ 香草糖漿 15g",
+        "grindGuide": "細研磨（C5 Pro 刻度 6.2–9）",
+        "grindGuideEn": "Fine (C5 Pro dial 6.2–9)",
+        "grindMinUm": 380,
+        "grindMaxUm": 480,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "比一般鮮奶拿鐵更輕盈無負擔的堅果植物奶特調：18g 中焙細粉搭 95g 熱水反壓攪拌浸泡出飽滿基底，直接壓進 15g 香草糖漿、160g 冰杏仁奶與 90g 冰塊中。",
+        "summaryEn": "Light nutty plant-milk latte: 18 g fine roast with 95 g water at 93°C pressed directly over 15 g vanilla syrup, 160 g cold almond milk, and 90 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 6.2–9，約 380–480 μm）。建議使用「無糖杏仁奶」再自行控制香草糖漿甜度（減糖可改 8g，或搭微甜香草杏仁奶並省略糖漿）。杏仁奶質地較輕薄，反壓充分攪拌 30 秒更能撐住咖啡厚度。【資料來源】AeroPress / Perfect Daily Grind",
+        "drinkIngredients": [
+          {
+            "name": "無糖冰杏仁奶",
+            "nameEn": "Unsweetened cold almond milk",
+            "amount": 160,
+            "unit": "g"
+          },
+          {
+            "name": "香草糖漿（減糖可改 8g）",
+            "nameEn": "Vanilla syrup",
+            "amount": 15,
+            "unit": "g",
+            "note": "用香草杏仁奶可省略",
+            "noteEn": "omit if milk is sweetened"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 95,
+            "note": "【反壓法】倒入 95g 93°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 30,
+            "water": 0,
+            "note": "持續攪拌 30 秒補足杏仁奶較輕盈的口感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 18,
+            "water": 0,
+            "note": "蓋上濕濾紙蓋準備翻轉"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "直接緩壓進裝有冰塊與香草杏仁奶的杯中"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "確認杯內 90g 冰塊、160g 杏仁奶與 15g 香草糖漿均勻融合"
+          }
+        ]
+      },
+      {
+        "id": "drink-soy-latte-iced",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "豆漿俱樂部 soyclub.com.tw / urchois",
+        "barista": "豆漿俱樂部",
+        "baristaEn": "Soyclub Taiwan",
+        "title": "無糖濃豆乳冰拿鐵（防結塊版本）",
+        "titleEn": "Unsweetened Iced Soy Latte (No-Curdle)",
+        "name": "愛樂壓｜無糖豆乳冰拿鐵",
+        "badge": "清爽高蛋白豆乳",
+        "badgeEn": "Iced Soy Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 88,
+        "waterSource": "軟水 ＋ 無糖濃豆漿 160g ＋ 冰塊 90g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "台灣實測 1:6 黃金比例：以中深焙低酸豆萃出 18g : 70g 濃郁咖啡液，務必「先倒冰豆乳與冰塊、再緩倒咖啡液」，有效防止豆漿蛋白質遇熱酸結塊成豆花狀。",
+        "summaryEn": "Clean, protein-rich iced soy latte using a low-acid medium-dark roast (18 g : 70 g at 88°C), poured slowly over 160 g cold unsweetened thick soy milk and ice to prevent curdling.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。三大不結塊祕訣：① 挑中深焙低酸堅果調咖啡豆；② 先冰豆漿後咖啡液（切勿熱咖啡直接沖進冷豆漿底部）；③ 選用無糖濃豆漿或全豆豆乳香氣最醇厚。嗜甜可加 5–8g 黑糖或蜂蜜。【資料來源】豆漿俱樂部 soyclub.com.tw / urchois",
+        "drinkIngredients": [
+          {
+            "name": "冰無糖濃豆漿／全豆豆乳",
+            "nameEn": "Cold unsweetened thick soy milk",
+            "amount": 160,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          },
+          {
+            "name": "黑糖／蜂蜜（選填）",
+            "nameEn": "Brown sugar / honey (optional)",
+            "amount": 0,
+            "unit": "",
+            "note": "嗜甜加 5–8g",
+            "noteEn": "5–8g if desired"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 70,
+            "note": "【反壓法】倒入 70g 88°C 熱水降低酸感"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "攪拌 15 秒充分萃取堅果可可香"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 35,
+            "water": 0,
+            "note": "靜置浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "壓出約 50g 濃萃，略放涼 1 分鐘"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "【先奶後咖防結塊】杯內先放 90g 冰塊與 160g 冰豆漿，沿杯壁緩倒咖啡液"
+          }
+        ]
+      },
+      {
+        "id": "drink-spanish-latte-iced",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPrecipe / The Coffee Twins / Manual Coffee Brewing",
+        "barista": "The Coffee Twins / AeroPrecipe",
+        "baristaEn": "The Coffee Twins / AeroPrecipe",
+        "title": "西班牙煉乳冰拿鐵（Iced Spanish Latte）",
+        "titleEn": "Iced Spanish Latte (Condensed Milk)",
+        "name": "愛樂壓｜西班牙煉乳冰拿鐵",
+        "badge": "絲滑煉乳甜香",
+        "badgeEn": "Spanish Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 92,
+        "waterSource": "軟水 ＋ 煉乳 25g ＋ 冰全脂鮮奶 130g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "比一般拿鐵更圓潤濃甜、又不像純越式咖啡強烈：杯底先秤 25g 煉乳，壓入 18g : 75g 愛樂壓熱濃萃趁熱拌勻，最後加滿 100g 冰塊與 130g 冰全脂鮮奶。",
+        "summaryEn": "Velvety café classic: press an 18 g : 75 g AeroPress concentrate directly onto 25 g sweetened condensed milk, stir smooth, then top with 100 g ice and 130 g cold whole milk.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。省略 130g 鮮奶即變成經典濃縮甜點「Café Bombón」！減糖版可將煉乳調降至 12–15g。推薦搭配深烘焙或義式配方豆與煉乳最平衡。【資料來源】AeroPrecipe / The Coffee Twins / Manual Coffee Brewing",
+        "drinkIngredients": [
+          {
+            "name": "甜煉乳（減糖可改 12–15g）",
+            "nameEn": "Sweetened condensed milk",
+            "amount": 25,
+            "unit": "g",
+            "note": "減糖改 12–15g",
+            "noteEn": "use 12–15g for lighter sweet"
+          },
+          {
+            "name": "冰全脂鮮奶",
+            "nameEn": "Cold whole milk",
+            "amount": 130,
+            "unit": "g",
+            "note": "省略即為 Café Bombón",
+            "noteEn": "omit for Café Bombón"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 75,
+            "note": "【反壓法】倒入 75g 92°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "快速攪拌 15 秒"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 48,
+            "water": 0,
+            "note": "浸泡至總時間 1:15 建立醇厚甜感"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "直壓入預放 25g 煉乳的杯中，趁熱徹底拌融"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "填滿 100g 冰塊並緩倒 130g 冰鮮奶即成"
+          }
+        ]
+      },
+      {
+        "id": "drink-vietnamese-coconut-coffee",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "Hanoi Drip / VietnameseIced.coffee",
+        "barista": "Hanoi Drip / VietnameseIced",
+        "baristaEn": "Hanoi Drip / VietnameseIced",
+        "title": "越式椰奶煉乳冰咖啡（Cà Phê Cốt Dừa）",
+        "titleEn": "Vietnamese Coconut Coffee (Ca Phe Dua)",
+        "name": "越式 Phin｜椰奶煉乳冰咖啡",
+        "badge": "河內街頭人氣飲",
+        "badgeEn": "Hanoi Coconut Coffee",
+        "method": "越南滴濾壺",
+        "dripper": "越南滴濾壺 Phin",
+        "shape": "平底",
+        "material": "金屬",
+        "filter": "金屬濾網",
+        "roast": "深焙",
+        "dose": 20,
+        "temp": 94,
+        "waterSource": "軟水 ＋ 全脂罐裝椰奶 110g ＋ 煉乳 35g ＋ 冰塊 100g",
+        "grindGuide": "中細研磨（C5 Pro 刻度 10–13.2）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 10–13.2)",
+        "grindMinUm": 520,
+        "grindMaxUm": 640,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "重現越南河內名店 Cộng Cà Phê 經典冰沙版椰奶咖啡：Phin 慢滴 20g 深焙羅布斯塔／重焙豆，將 110g 全脂椰奶、35g 煉乳與 100g 冰塊打成綿密椰奶冰沙，再緩淋黑咖啡。",
+        "summaryEn": "Iconic Hanoi café treat: slow-drip 20 g dark roast with 95 g water in a Phin filter, then float over a blended slush of 110 g canned full-fat coconut milk, 35 g condensed milk, and 100 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 10–13.2，約 520–640 μm）。本款需使用全脂「罐裝椰奶／椰漿」才有冰沙奶昔厚度，減糖者可將煉乳減為 20g。無果汁機也可改直接冰塊搖勻倒入。先啜飲分層感受濃苦與椰甜對比，再攪拌享受！【資料來源】Hanoi Drip / VietnameseIced.coffee",
+        "drinkIngredients": [
+          {
+            "name": "全脂罐裝椰奶／椰漿",
+            "nameEn": "Full-fat canned coconut milk",
+            "amount": 110,
+            "unit": "g"
+          },
+          {
+            "name": "甜煉乳（減糖可改 20g）",
+            "nameEn": "Sweetened condensed milk",
+            "amount": 35,
+            "unit": "g",
+            "note": "經典偏甜 35g／微甜 20g",
+            "noteEn": "35g classic / 20g lighter"
+          },
+          {
+            "name": "冰塊（打冰沙用）",
+            "nameEn": "Ice cubes (for slush)",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 35,
+            "water": 30,
+            "note": "輕放金屬壓片，0:00 倒入 30g 94°C 熱水悶蒸"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 65,
+            "note": "0:35 補滿 65g 熱水（累計 95g）並蓋蓋保溫"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 240,
+            "water": 0,
+            "note": "慢滴約 4–5 分鐘完成；同時把椰奶、煉乳與冰塊打成綿密冰沙"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 100,
+            "note": "椰奶冰沙先盛入玻璃杯，緩淋 Phin 深焙黑咖啡做出大理石分層"
+          }
+        ]
+      },
+      {
+        "id": "drink-iced-cafe-au-lait-switch",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "矩陣咖啡 / Cup-Timer / ReShock Coffee",
+        "barista": "HARIO Switch 浸泡流派",
+        "baristaEn": "HARIO Switch Immersion",
+        "title": "冰咖啡歐蕾（HARIO Switch 浸泡濃萃）",
+        "titleEn": "Iced Café au Lait (HARIO Switch)",
+        "name": "Switch 浸泡｜冰咖啡歐蕾",
+        "badge": "溫潤高體脂奶咖",
+        "badgeEn": "Switch Iced au Lait",
+        "method": "浸泡式",
+        "dripper": "HARIO Switch",
+        "shape": "浸泡／閥門式",
+        "material": "玻璃",
+        "filter": "V60 漂白濾紙",
+        "roast": "中深焙",
+        "dose": 20,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 冰全脂鮮奶 160g ＋ 冰塊 90g",
+        "grindGuide": "中研磨（C5 Pro 刻度 12.1 ～ 1圈0.2）",
+        "grindGuideEn": "Medium (C5 Pro dial 12.1 to 1r 0.2)",
+        "grindMinUm": 600,
+        "grindMaxUm": 720,
+        "grindLevel": "中研磨",
+        "grindLevelEn": "Medium",
+        "summary": "利用 HARIO Switch 關閥全浸泡 2 分鐘，採緊繃的 1:7.5 粉水比（20g : 150g）萃出圓潤厚實的甜感基底，搭 160g 冰鮮奶與 90g 冰塊清爽順口不水。",
+        "summaryEn": "Rich immersion-brewed iced Café au Lait: close the Switch valve for a tight 20 g : 150 g (1:7.5) 2-minute steep at 93°C, release, and pour over 160 g cold milk and 90 g ice.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 12.1 ～ 1圈0.2，約 600–720 μm）。浸泡式能提升 Body 與甜感，比傳統快流 V60 更能撐起牛奶的厚重質地。無糖即很好喝，亦適合搭配燕麥奶或加入少許黑糖漿。【資料來源】矩陣咖啡 / Cup-Timer / ReShock Coffee",
+        "drinkIngredients": [
+          {
+            "name": "冰全脂鮮奶（或燕麥奶）",
+            "nameEn": "Cold whole milk (or oat milk)",
+            "amount": 160,
+            "unit": "g"
+          },
+          {
+            "name": "冰塊",
+            "nameEn": "Ice cubes",
+            "amount": 90,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "開關閥門",
+            "sec": 5,
+            "water": 0,
+            "note": "關閉 Switch 閥門"
+          },
+          {
+            "type": "注水",
+            "sec": 20,
+            "water": 150,
+            "note": "0:05 一次注入 150g 93°C 熱水（1:7.5 濃萃）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 10,
+            "water": 0,
+            "note": "輕柔攪拌確保咖啡粉全數浸潤無乾團"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 90,
+            "water": 0,
+            "note": "關閥全浸泡至總時間約 2:00"
+          },
+          {
+            "type": "開關閥門",
+            "sec": 5,
+            "water": 0,
+            "note": "開啟閥門放流"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 40,
+            "water": 0,
+            "note": "約 2:45 滴濾完成，獲得約 115g 濃萃咖啡液"
+          },
+          {
+            "type": "後加冰塊",
+            "sec": 0,
+            "water": 90,
+            "note": "高杯放 90g 冰塊與 160g 冰鮮奶，緩倒濃萃咖啡液享用"
+          }
+        ]
+      },
+      {
+        "id": "drink-hoffmann-hot-latte-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "James Hoffmann / AeroPrecipe / The Roasters Pack",
+        "barista": "James Hoffmann",
+        "baristaEn": "James Hoffmann",
+        "title": "熱經典鮮奶拿鐵（免義式機 1:5 濃萃）",
+        "titleEn": "Hot Café Latte (James Hoffmann 1:5 AeroPress)",
+        "name": "James Hoffmann｜熱愛樂壓拿鐵",
+        "badge": "名家熱奶咖經典",
+        "badgeEn": "Hoffmann Hot Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 98,
+        "waterSource": "軟水 ＋ 溫熱全脂鮮奶 170g（60°C）",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "改編自 James Hoffmann 免義式機奶咖經典比例：18g 細粉反壓配 90g 近沸水強力攪拌浸泡 90 秒，搖勻壓出約 65g 濃萃，融合 170g 溫熱奶泡鮮奶香甜厚實。",
+        "summaryEn": "James Hoffmann’s espresso-style hot milk drink: 18 g fine roast inverted with 90 g water at 98°C, stirred well, steeped 90s, swirled, pressed, and combined with 170 g steamed milk.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。原食譜牛奶量建議 150–200g（約 60°C 溫熱，勿超過 65°C 以免奶甜流失）；家中沒有蒸氣棒可用法壓壺上下抽打 20 秒或手持打奶泡器製作絲滑微奶泡。【資料來源】James Hoffmann / AeroPrecipe / The Roasters Pack",
+        "drinkIngredients": [
+          {
+            "name": "溫熱全脂鮮奶（約 60°C）",
+            "nameEn": "Steamed/warm whole milk (~60°C)",
+            "amount": 170,
+            "unit": "g",
+            "note": "150–200g 依杯型調整",
+            "noteEn": "adjust 150–200g to cup size"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 90,
+            "note": "【反壓法】倒入 90g 98°C 近沸水（1:5）"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "用力攪拌 15 秒確保無任何乾粉結塊"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 63,
+            "water": 0,
+            "note": "蓋濾紙蓋浸泡滿 1:30"
+          },
+          {
+            "type": "下壓",
+            "sec": 30,
+            "water": 0,
+            "note": "翻轉輕搖均勻後慢壓至氣音，榨出約 65g 濃萃倒入溫熱奶泡 170g"
+          }
+        ]
+      },
+      {
+        "id": "drink-cappuccino-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPrecipe (aeroprecipe.com)",
+        "barista": "AeroPrecipe 社群",
+        "baristaEn": "AeroPrecipe Community",
+        "title": "熱卡布奇諾（手壓綿密厚奶泡版）",
+        "titleEn": "Hot AeroPress Cappuccino",
+        "name": "愛樂壓｜熱卡布奇諾",
+        "badge": "綿密厚奶泡經典",
+        "badgeEn": "Thick Foam Cappuccino",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中焙",
+        "dose": 22,
+        "temp": 94,
+        "waterSource": "軟水 ＋ 溫熱全脂鮮奶 125g（乳脂 ≥ 3.7%）",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "重現經典卡布的豐厚咖啡感與雲朵奶泡：使用高粉量 22g 配 90g 94°C 熱水反壓攪拌 45 秒榨出飽滿基底，融合 125g 打發至體積兩倍大的全脂厚奶泡。",
+        "summaryEn": "Bold home cappuccino from AeroPrecipe: 22 g coffee inverted with 90 g water at 94°C, stirred 45s and pressed, topped with 125 g whole milk frothed to double volume.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。乳脂含量 3.7% 以上的全脂鮮奶打出來的厚奶泡最綿密耐久。法壓壺抽打牛奶約 30–40 秒即可達到接近卡布奇諾的豐盈泡沫厚度。【資料來源】AeroPrecipe (aeroprecipe.com)",
+        "drinkIngredients": [
+          {
+            "name": "溫熱全脂鮮奶（乳脂 ≥ 3.7%）",
+            "nameEn": "Warm whole milk (≥3.7% fat)",
+            "amount": 125,
+            "unit": "g",
+            "note": "打發至體積約 2 倍",
+            "noteEn": "froth until doubled in volume"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 90,
+            "note": "【反壓法】倒入 90g 94°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 45,
+            "water": 0,
+            "note": "持續攪拌 45 秒拉高萃取強度與厚實感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 15,
+            "water": 0,
+            "note": "鎖緊濕濾紙蓋並排氣翻轉"
+          },
+          {
+            "type": "下壓",
+            "sec": 28,
+            "water": 0,
+            "note": "穩定壓出約 55g 濃萃，倒入 125g 打發兩倍大的熱厚奶泡"
+          }
+        ]
+      },
+      {
+        "id": "drink-flat-white-aeropress",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "AeroPrecipe (aeroprecipe.com)",
+        "barista": "AeroPrecipe 社群",
+        "baristaEn": "AeroPrecipe Community",
+        "title": "熱澳白 Flat White（愛樂壓雙份濃萃）",
+        "titleEn": "Hot AeroPress Flat White",
+        "name": "愛樂壓｜熱澳白 Flat White",
+        "badge": "紐澳絲滑濃奶咖",
+        "badgeEn": "Silky Flat White",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 雙層濾紙",
+        "roast": "中深焙",
+        "dose": 18,
+        "temp": 94,
+        "waterSource": "軟水 ＋ 溫熱全脂鮮奶 100g（60°C）",
+        "grindGuide": "細研磨（C5 Pro 刻度 5–7.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5–7.1)",
+        "grindMinUm": 320,
+        "grindMaxUm": 420,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "強調咖啡主角地位的澳式奶咖：以 18g 粉配 70g 水壓出約 50g 高濃度基底，搭配比例精準的 100g（1:2）60°C 細薄絲滑微奶泡，口感飽滿集中。",
+        "summaryEn": "Coffee-forward Flat White ratio (1:2): brew an 18 g : 70 g concentrate yielding ~50 g rich coffee, finished with 100 g velvety microfoamed whole milk at 60°C.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5–7.1，約 320–420 μm）。和卡布／拿鐵最大差別在於「薄奶泡＋小杯高濃度（約 150ml 總量）」。加熱牛奶控制在 58–62°C 乳糖甜感最高，搭配法壓壺輕打 10–15 下即可形成薄微泡。【資料來源】AeroPrecipe (aeroprecipe.com)",
+        "drinkIngredients": [
+          {
+            "name": "溫熱全脂鮮奶（60°C 薄奶泡）",
+            "nameEn": "Warm whole milk (60°C microfoam)",
+            "amount": 100,
+            "unit": "g"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 10,
+            "water": 70,
+            "note": "【反壓法或控流蓋】倒入 70g 94°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 20,
+            "water": 0,
+            "note": "攪拌 20 秒最大化醇厚咖啡感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 30,
+            "water": 0,
+            "note": "浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "穩定壓出約 50g 濃萃，融合 100g 60°C 薄奶泡全脂鮮奶"
+          }
+        ]
+      },
+      {
+        "id": "drink-brown-sugar-hot-latte",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "茶維亞 teavoya.com.tw / 成真咖啡",
+        "barista": "茶維亞 / 成真咖啡",
+        "baristaEn": "Teavoya / ComeTrue Coffee",
+        "title": "熱黑糖鮮奶拿鐵（愛樂壓）",
+        "titleEn": "Hot Brown Sugar Latte (AeroPress)",
+        "name": "愛樂壓熱飲｜黑糖鮮奶拿鐵",
+        "badge": "暖甜黑糖奶咖",
+        "badgeEn": "Hot Brown Sugar Latte",
+        "method": "愛樂壓",
+        "dripper": "AeroPress",
+        "shape": "其他／不適用",
+        "material": "樹脂／塑膠",
+        "filter": "AeroPress 單層濾紙",
+        "roast": "中深焙",
+        "dose": 16,
+        "temp": 88,
+        "waterSource": "軟水 ＋ 熱全脂鮮奶 180g ＋ 黑糖粉 12g",
+        "grindGuide": "細研磨（C5 Pro 刻度 5.2–8.1）",
+        "grindGuideEn": "Fine (C5 Pro dial 5.2–8.1)",
+        "grindMinUm": 350,
+        "grindMaxUm": 450,
+        "grindLevel": "細研磨",
+        "grindLevelEn": "Fine",
+        "summary": "台灣咖啡館秋冬經典口訣「15–16g 粉配 100g 水＋12g 黑糖＋180g 熱牛奶」：熱濃萃直接壓在杯底黑糖粉上化開，倒入 60°C 熱奶泡並於表面薄撒黑糖。",
+        "summaryEn": "Taiwanese café classic hot latte: press a 16 g : 100 g concentrate at 88°C directly over 12 g brown sugar, top with 180 g steamed whole milk, and dust the foam with brown sugar.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 5.2–8.1，約 350–450 μm）。若換成 12g 龍眼蜜即變成「熱蜂蜜鮮奶拿鐵」，同樣趁熱先融化再加奶。偏好微糖可將黑糖調整為 6–8g，或省略頂層黑糖粉裝飾。【資料來源】茶維亞 teavoya.com.tw / 成真咖啡",
+        "drinkIngredients": [
+          {
+            "name": "熱全脂鮮奶（60°C）",
+            "nameEn": "Hot whole milk (~60°C)",
+            "amount": 180,
+            "unit": "g"
+          },
+          {
+            "name": "黑糖粉（減糖可改 6–8g）",
+            "nameEn": "Brown sugar",
+            "amount": 12,
+            "unit": "g",
+            "note": "可改蜂蜜做蜂蜜拿鐵",
+            "noteEn": "swap for honey if desired"
+          }
+        ],
+        "steps": [
+          {
+            "type": "注水",
+            "sec": 12,
+            "water": 100,
+            "note": "【反壓法】倒入 100g 88°C 熱水"
+          },
+          {
+            "type": "攪拌",
+            "sec": 15,
+            "water": 0,
+            "note": "攪拌 15 秒帶出堅果可可圓潤感"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 33,
+            "water": 0,
+            "note": "靜置浸泡至 1:00"
+          },
+          {
+            "type": "下壓",
+            "sec": 25,
+            "water": 0,
+            "note": "壓入預放 12g 黑糖粉的溫杯中拌融，再倒入 180g 熱鮮奶／奶泡"
+          }
+        ]
+      },
+      {
+        "id": "drink-vietnamese-egg-coffee-hot",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "Tara’s Multicultural Table / 矩陣咖啡 / iCook",
+        "barista": "河內傳統蛋咖啡",
+        "baristaEn": "Hanoi Egg Coffee Classic",
+        "title": "越式蛋咖啡（熱・Cà Phê Trứng）",
+        "titleEn": "Hot Vietnamese Egg Coffee (Ca Phe Trung)",
+        "name": "越式 Phin｜熱蛋咖啡",
+        "badge": "液體提拉米蘇",
+        "badgeEn": "Vietnamese Egg Coffee",
+        "method": "越南滴濾壺",
+        "dripper": "越南滴濾壺 Phin",
+        "shape": "平底",
+        "material": "金屬",
+        "filter": "金屬濾網",
+        "roast": "深焙",
+        "dose": 15,
+        "temp": 95,
+        "waterSource": "軟水 ＋ 蛋黃 1 顆 ＋ 煉乳 40g ＋ 香草精",
+        "grindGuide": "中細研磨（C5 Pro 刻度 10.2–15.1）",
+        "grindGuideEn": "Medium-fine (C5 Pro dial 10.2–15.1)",
+        "grindMinUm": 550,
+        "grindMaxUm": 680,
+        "grindLevel": "中細研磨",
+        "grindLevelEn": "Medium-fine",
+        "summary": "重現河內百年老店傳奇「液體提拉米蘇」：Phin 滴濾 15g 深焙粉（15g 悶蒸＋65g 續注），頂層鋪上以 1 顆殺菌蛋黃、40g 煉乳與香草精打發 3–5 分鐘的雲朵蛋奶霜。",
+        "summaryEn": "Legendary Hanoi “liquid tiramisu”: slow-drip 15 g dark roast with 80 g hot water in a Phin filter, crowned with a glossy whipped custard of 1 pasteurized egg yolk, 40 g condensed milk, and vanilla.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 10.2–15.1，約 550–680 μm）。務必選用新鮮「生食級／巴氏殺菌蛋」製作蛋奶霜，亦可用 70°C 溫水隔水打發增添安心感與綿密度。減糖可將煉乳調整至 25–30g。表面可薄撒無糖可可粉提香。【資料來源】Tara’s Multicultural Table / 矩陣咖啡 / iCook",
+        "drinkIngredients": [
+          {
+            "name": "生食級／殺菌蛋黃（1 顆）",
+            "nameEn": "Pasteurized egg yolk (1 large)",
+            "amount": 16,
+            "unit": "g"
+          },
+          {
+            "name": "甜煉乳（打發蛋霜用）",
+            "nameEn": "Sweetened condensed milk",
+            "amount": 40,
+            "unit": "g",
+            "note": "減糖可改 25–30g",
+            "noteEn": "use 25–30g for lighter sweet"
+          },
+          {
+            "name": "香草精（約 ½ 茶匙）",
+            "nameEn": "Vanilla extract (½ tsp)",
+            "amount": 2.5,
+            "unit": "g"
+          },
+          {
+            "name": "無糖可可粉（裝飾）",
+            "nameEn": "Cocoa powder (dusting)",
+            "amount": 0,
+            "unit": "",
+            "note": "少許撒表面",
+            "noteEn": "light dusting"
+          }
+        ],
+        "steps": [
+          {
+            "type": "悶蒸注水",
+            "sec": 60,
+            "water": 15,
+            "note": "輕放金屬壓片，倒入 15g 95°C 熱水悶蒸 1 分鐘"
+          },
+          {
+            "type": "注水",
+            "sec": 15,
+            "water": 65,
+            "note": "補注 65g 熱水（累計 80g）並蓋上壺蓋"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 240,
+            "water": 0,
+            "note": "慢滴約 4–5 分鐘；同時把蛋黃 16g＋煉乳 40g＋香草精 2.5g 高速打發至淡黃濃稠緞帶狀"
+          },
+          {
+            "type": "攪拌",
+            "sec": 30,
+            "water": 0,
+            "note": "將厚蛋奶霜輕輕勺浮於熱咖啡表面，薄撒無糖可可粉即可享用"
+          }
+        ]
+      },
+      {
+        "id": "drink-hot-cafe-au-lait-switch",
+        "category": "drinks",
+        "drinkGroup": "milk",
+        "source": "Rethink Cafe / Good Switch Coffee",
+        "barista": "Rethink Cafe / Good Switch",
+        "baristaEn": "Rethink Cafe / Good Switch",
+        "title": "法式熱咖啡歐蕾（HARIO Switch 1:13）",
+        "titleEn": "Hot French Café au Lait (HARIO Switch)",
+        "name": "Switch 浸泡｜法式熱歐蕾",
+        "badge": "溫潤經典歐蕾",
+        "badgeEn": "Classic Hot au Lait",
+        "method": "浸泡式",
+        "dripper": "HARIO Switch",
+        "shape": "浸泡／閥門式",
+        "material": "玻璃",
+        "filter": "V60 漂白濾紙",
+        "roast": "中深焙",
+        "dose": 20,
+        "temp": 93,
+        "waterSource": "軟水 ＋ 溫熱全脂鮮奶 200g（1:1 比例）",
+        "grindGuide": "中研磨（C5 Pro 刻度 12.1 ～ 1圈0.2）",
+        "grindGuideEn": "Medium (C5 Pro dial 12.1 to 1r 0.2)",
+        "grindMinUm": 600,
+        "grindMaxUm": 720,
+        "grindLevel": "中研磨",
+        "grindLevelEn": "Medium",
+        "summary": "遵循法式歐蕾「1:1 濃咖啡配熱牛奶」傳統：HARIO Switch 關閥採 1:13 比例（20g : 260g）全浸泡 90 秒後放流取得約 215g 飽滿咖啡液，與 200g 熱牛奶溫柔融合。",
+        "summaryEn": "Traditional 1:1 French Café au Lait brewed on HARIO Switch: close the valve for a 20 g : 260 g (1:13) 90-second steep at 93°C, draw down (~215 g yield), and mix with 200 g hot milk.",
+        "notes": "【推薦研磨】undefined（C5 Pro 刻度約 12.1 ～ 1圈0.2，約 600–720 μm）。傳統法式歐蕾不需厚奶泡，只需溫熱至 60°C 滑順牛奶直接倒入馬克杯／大碗享用；Switch 的浸泡萃取能帶來溫厚圓潤的堅果焦糖甜，早晨配可頌絕佳。【資料來源】Rethink Cafe / Good Switch Coffee",
+        "drinkIngredients": [
+          {
+            "name": "溫熱全脂鮮奶（60°C）",
+            "nameEn": "Hot whole milk (~60°C)",
+            "amount": 200,
+            "unit": "g",
+            "note": "傳統 1:1 等比例",
+            "noteEn": "traditional 1:1 ratio with coffee"
+          }
+        ],
+        "steps": [
+          {
+            "type": "開關閥門",
+            "sec": 5,
+            "water": 0,
+            "note": "關閉 Switch 閥門"
+          },
+          {
+            "type": "悶蒸注水",
+            "sec": 25,
+            "water": 60,
+            "note": "0:05 倒入 60g 93°C 熱水並輕拌均勻悶蒸"
+          },
+          {
+            "type": "注水",
+            "sec": 20,
+            "water": 200,
+            "note": "0:30 補注 200g 熱水（累計 260g）"
+          },
+          {
+            "type": "等待／斷水",
+            "sec": 40,
+            "water": 0,
+            "note": "關閥靜置浸泡至總時間 1:30"
+          },
+          {
+            "type": "開關閥門",
+            "sec": 5,
+            "water": 0,
+            "note": "打開閥門放流"
+          },
+          {
+            "type": "滴濾／等待完成",
+            "sec": 40,
+            "water": 0,
+            "note": "約 2:15 濾完（約得 215g 咖啡液），與 200g 熱牛奶等比調和即成"
+          }
+        ]
+      }
   ];
 
   function recipeSums(r) {
@@ -3844,11 +6929,29 @@
     return r;
   }
 
+  const isDrinkRecipe = c => Boolean(c && (c.category === 'drinks' || c.drinkGroup));
+
+  function scaleDrinkIngredients(tpl, targetDose) {
+    if (!tpl || !Array.isArray(tpl.drinkIngredients) || !tpl.drinkIngredients.length) return [];
+    const baseDose = Number(tpl.dose) || 1;
+    const nextDose = (targetDose && Number.isFinite(Number(targetDose)) && Number(targetDose) > 0) ? Number(targetDose) : baseDose;
+    const factor = nextDose / baseDose;
+    return tpl.drinkIngredients.map(item => {
+      const rawAmt = Number(item.amount);
+      const hasAmount = Number.isFinite(rawAmt) && rawAmt > 0;
+      const scaledAmount = hasAmount ? Math.round(rawAmt * factor * 10) / 10 : 0;
+      return {
+        ...item,
+        amount: scaledAmount
+      };
+    });
+  }
+
   if (typeof window !== 'undefined') {
     window.CoffeeScaleGramText = scaleGramText;
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { CHAMPIONS, buildTetsu46Steps, buildRecipeFromTemplate, scaleRecipeToDose, scaleGramText, recipeSums };
+    module.exports = { CHAMPIONS, buildTetsu46Steps, buildRecipeFromTemplate, scaleRecipeToDose, scaleGramText, recipeSums, isDrinkRecipe, scaleDrinkIngredients };
   }
 
   if (typeof document === 'undefined' || document.getElementById('coffeeChampionDialog')) return;
@@ -4363,6 +7466,55 @@
         display: block;
         flex-shrink: 0;
       }
+      .champ-subcats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px 0 2px;
+        border-top: 1px solid rgba(245, 222, 195, 0.1);
+      }
+      .champ-subcats .champ-pill {
+        min-height: 30px !important;
+        padding: 3px 11px !important;
+        font-size: 12.5px !important;
+      }
+      .champ-ing-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .champ-ing-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(245, 222, 195, 0.1);
+        font-size: 13px;
+      }
+      .champ-ing-name {
+        color: #f4efe8;
+      }
+      .champ-ing-note {
+        color: #b5a899;
+        font-size: 11.5px;
+        margin-left: 6px;
+      }
+      .champ-ing-amt {
+        color: var(--accent, #e2a863);
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .champ-source-line {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #9e9386;
+      }
     `;
     document.head.append(style);
   }
@@ -4394,6 +7546,7 @@
   const STAR_FILLED_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
 
   let activeCategory = 'all';
+  let activeDrinkGroup = 'all';
   let activeDripper = 'all';
   let activeDoseBand = 'all';
   let searchQuery = '';
@@ -4416,7 +7569,8 @@
       : id === 'favorites' ? CHAMPIONS.filter(c => isChampFav(c.id)).length
         : id === 'switch' ? CHAMPIONS.filter(isSwitchRecipe).length
           : id === 'iced' ? CHAMPIONS.filter(isIcedRecipe).length
-            : CHAMPIONS.filter(c => c.category === id).length
+            : id === 'drinks' ? CHAMPIONS.filter(isDrinkRecipe).length
+              : CHAMPIONS.filter(c => c.category === id).length
   );
   function getCats() {
     return [
@@ -4425,7 +7579,8 @@
       { id: 'wbrc', zh: `世界冠軍 (${catCount('wbrc')})`, en: `WBrC (${catCount('wbrc')})` },
       { id: 'masters', zh: `名家經典 (${catCount('masters')})`, en: `Masters (${catCount('masters')})` },
       { id: 'switch', zh: `Switch (${catCount('switch')})`, en: `Switch (${catCount('switch')})` },
-      { id: 'iced', zh: `冰沖／冰飲 (${catCount('iced')})`, en: `Iced (${catCount('iced')})` }
+      { id: 'iced', zh: `冰沖／冰飲 (${catCount('iced')})`, en: `Iced (${catCount('iced')})` },
+      { id: 'drinks', zh: `咖啡調飲 (${catCount('drinks')})`, en: `Drinks (${catCount('drinks')})` }
     ];
   }
 
@@ -4511,10 +7666,16 @@
       if (activeCategory === 'favorites' && !isChampFav(c.id)) return false;
       if (activeCategory === 'switch' && !isSwitchRecipe(c)) return false;
       if (activeCategory === 'iced' && !isIcedRecipe(c)) return false;
-      if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'switch' && activeCategory !== 'iced' && c.category !== activeCategory) return false;
+      if (activeCategory === 'drinks') {
+        if (!isDrinkRecipe(c)) return false;
+        if (activeDrinkGroup !== 'all' && c.drinkGroup !== activeDrinkGroup) return false;
+      } else if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'switch' && activeCategory !== 'iced' && c.category !== activeCategory) {
+        return false;
+      }
       if (!dripperRule.match(c)) return false;
       if (!qRaw) return true;
-      const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.shape, c.roast, c.grindLevel, c.waterSource, c.summary, c.summaryEn, c.notes, c.badge, c.badgeEn].join(' ').toLowerCase();
+      const ingText = Array.isArray(c.drinkIngredients) ? c.drinkIngredients.map(i => `${i.name || ''} ${i.nameEn || ''}`).join(' ') : '';
+      const hay = [c.name, c.title, c.titleEn, c.barista, c.baristaEn, c.dripper, c.filter, c.method, c.shape, c.roast, c.grindLevel, c.waterSource, c.summary, c.summaryEn, c.notes, c.badge, c.badgeEn, c.source || '', ingText].join(' ').toLowerCase();
       return hay.includes(qRaw) || (qNorm !== qRaw && hay.includes(qNorm));
     }).sort((a, b) => Number(isChampFav(b.id)) - Number(isChampFav(a.id)));
   }
@@ -4736,7 +7897,40 @@
     if (isScaled) gearChips.push(`<span class="champ-chip scaled">${en ? `Scaled from ${tpl.dose}g` : `原 ${tpl.dose}g 已換算`}</span>`);
     gearMeta.innerHTML = gearChips.join('');
     gearBox.append(gearHead, gearMeta);
+    if (tpl.source) {
+      const srcP = document.createElement('p');
+      srcP.className = 'champ-source-line';
+      srcP.textContent = (en ? 'Source: ' : '資料來源：') + tpl.source;
+      gearBox.append(srcP);
+    }
     wrap.append(gearBox);
+
+    // Drink Ingredients Card (auto-scaled with targetDose)
+    const scaledIngs = scaleDrinkIngredients(tpl, built.dose);
+    if (scaledIngs.length > 0) {
+      const ingBox = document.createElement('div');
+      ingBox.className = 'champ-detail-box';
+      const ingTitle = document.createElement('h4');
+      ingTitle.textContent = en
+        ? `Drink Ingredients${isScaled ? ` (scaled to ${built.dose}g)` : ''}`
+        : `調飲材料清單${isScaled ? `（已隨 ${built.dose}g 粉量換算）` : '（隨目標粉量自動換算）'}`;
+      const ingUl = document.createElement('ul');
+      ingUl.className = 'champ-ing-list';
+      for (const item of scaledIngs) {
+        const li = document.createElement('li');
+        li.className = 'champ-ing-item';
+        const nameText = en ? (item.nameEn || item.name) : item.name;
+        const noteText = en ? (item.noteEn || item.note || '') : (item.note || '');
+        const amtText = item.amount > 0
+          ? `${item.amount}${item.unit || 'g'}`
+          : (noteText || (en ? 'to taste' : '適量'));
+        const showSubNote = item.amount > 0 && noteText;
+        li.innerHTML = `<span class="champ-ing-name">${esc(nameText)}${showSubNote ? `<span class="champ-ing-note">(${esc(noteText)})</span>` : ''}</span><span class="champ-ing-amt">${esc(amtText)}</span>`;
+        ingUl.append(li);
+      }
+      ingBox.append(ingTitle, ingUl);
+      wrap.append(ingBox);
+    }
 
     // Dose Scaler
     const doseWrap = document.createElement('div');
@@ -5042,11 +8236,40 @@
       btn.textContent = en ? c.en : c.zh;
       btn.onclick = () => {
         activeCategory = c.id;
+        if (c.id !== 'drinks') activeDrinkGroup = 'all';
+        champPageLimit = c.id === 'drinks' ? 48 : 36;
         renderDialogContent();
       };
       catRow.append(btn);
     }
     controls.append(catRow);
+
+    if (activeCategory === 'drinks') {
+      const drinksAll = CHAMPIONS.filter(isDrinkRecipe);
+      const fruitCnt = drinksAll.filter(c => c.drinkGroup === 'fruit').length;
+      const milkCnt = drinksAll.filter(c => c.drinkGroup === 'milk').length;
+      const subRow = document.createElement('div');
+      subRow.className = 'champ-subcats';
+      subRow.setAttribute('role', 'group');
+      subRow.setAttribute('aria-label', en ? 'Drink type filter' : '調飲類型子篩選');
+      for (const [id, zhLbl, enLbl] of [
+        ['all', `全部調飲 (${drinksAll.length})`, `All drinks (${drinksAll.length})`],
+        ['fruit', `果香氣泡 (${fruitCnt})`, `Fruit & sparkling (${fruitCnt})`],
+        ['milk', `奶類與植物奶 (${milkCnt})`, `Milk & plant-milk (${milkCnt})`]
+      ]) {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'champ-pill';
+        sb.setAttribute('aria-pressed', String(activeDrinkGroup === id));
+        sb.textContent = en ? enLbl : zhLbl;
+        sb.onclick = () => {
+          activeDrinkGroup = id;
+          renderDialogContent();
+        };
+        subRow.append(sb);
+      }
+      controls.append(subRow);
+    }
 
     const countRow = document.createElement('div');
     countRow.className = 'champ-count-row';
@@ -5058,6 +8281,7 @@
     resetFilterBtn.textContent = en ? 'Reset filters' : '清除篩選';
     resetFilterBtn.onclick = () => {
       activeCategory = 'all';
+      activeDrinkGroup = 'all';
       activeDripper = 'all';
       activeDoseBand = 'all';
       searchQuery = '';
@@ -5079,10 +8303,8 @@
         if (activeDoseBand === 'large') return Number(tpl.dose) > 20;
         return true;
       });
-      countNote.textContent = en
-        ? `Showing ${items.length} / ${CHAMPIONS.length} recipes`
-        : `顯示 ${items.length} / ${CHAMPIONS.length} 支配方`;
-      resetFilterBtn.hidden = activeCategory === 'all' && activeDripper === 'all' && activeDoseBand === 'all' && !searchQuery.trim();
+      const isFiltered = !(activeCategory === 'all' && activeDrinkGroup === 'all' && activeDripper === 'all' && activeDoseBand === 'all' && !searchQuery.trim());
+      resetFilterBtn.hidden = !isFiltered;
       grid.replaceChildren();
 
       const qLower = searchQuery.trim().toLowerCase();
@@ -5092,8 +8314,33 @@
           /冷泡|冷萃|cold\s*brew|immersion|浸泡|12\s*小|長時/.test(qLower)
         )
       );
-      if (showColdBrewCards) {
-        for (const cb of window.CoffeeColdBrew.COLD_BREW_PRESETS) {
+      const cbList = showColdBrewCards
+        ? window.CoffeeColdBrew.COLD_BREW_PRESETS.filter(cb => {
+            if (activeDoseBand === 'small') return Number(cb.dose) <= 15;
+            if (activeDoseBand === 'medium') return Number(cb.dose) > 15 && Number(cb.dose) <= 20;
+            if (activeDoseBand === 'large') return Number(cb.dose) > 20;
+            return true;
+          })
+        : [];
+      const visibleItems = items.slice(0, champPageLimit);
+      const totalMatched = cbList.length + items.length;
+      const shownCount = cbList.length + visibleItems.length;
+      if (shownCount < totalMatched) {
+        countNote.textContent = en
+          ? `Showing ${shownCount} / ${totalMatched} recipes`
+          : `已顯示 ${shownCount} / 共 ${totalMatched} 筆`;
+      } else if (isFiltered) {
+        countNote.textContent = en
+          ? `${totalMatched} matching recipes`
+          : `符合 ${totalMatched} 筆`;
+      } else {
+        countNote.textContent = en
+          ? `Showing ${shownCount} / ${totalMatched} recipes`
+          : `已顯示 ${shownCount} / 共 ${totalMatched} 筆`;
+      }
+
+      if (cbList.length) {
+        for (const cb of cbList) {
           const cbCard = document.createElement('article');
           cbCard.className = 'champ-card';
           cbCard.style.borderColor = 'var(--accent-border)';
@@ -5123,7 +8370,7 @@
         }
       }
 
-      if (!items.length && !showColdBrewCards) {
+      if (!items.length && !cbList.length) {
         const empty = document.createElement('div');
         empty.className = 'champ-empty';
         empty.textContent = activeCategory === 'favorites'
@@ -5133,7 +8380,6 @@
         return;
       }
 
-      const visibleItems = items.slice(0, champPageLimit);
       for (const tpl of visibleItems) {
         const built = buildRecipeFromTemplate(tpl, { lang: en ? 'en' : 'zh-Hant' });
         const sums = recipeSums(built);

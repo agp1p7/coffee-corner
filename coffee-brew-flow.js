@@ -27,19 +27,65 @@ const AUTO_FINISH_KEY='yiyu-coffee-auto-finish';
 const VOICE_CUE_KEY='yiyu-coffee-voice-cue';
 const ACTIVE_BREW_KEY='yiyu-coffee-active-brew-v1';
 let lastPersistAt=0;
-function persistActiveBrew(force=false){
+let restoredCountdown=null;
+let recoveredInfo=null;
+function clearActiveBrew(){
  if(typeof localStorage==='undefined')return;
- if(!run){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e){}return;}
+ try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e){}
+}
+function persistPrepCountdown(prepRecipe,countdownEndAt){
+ if(typeof localStorage==='undefined'||!prepRecipe||!Array.isArray(prepRecipe.steps)||!prepRecipe.steps.length)return;
+ try{
+  localStorage.setItem(ACTIVE_BREW_KEY,JSON.stringify({
+   version:2,
+   phase:'countdown',
+   savedAt:Date.now(),
+   countdownEndAt:Number(countdownEndAt)||Date.now()+10000,
+   prepared:copy(prepRecipe)
+  }));
+ }catch(e){}
+}
+function persistActiveBrew(force=false){
+ if(typeof localStorage==='undefined'||!run)return;
  const t=Date.now();
  if(!force&&t-lastPersistAt<1000)return;
  lastPersistAt=t;
  try{
   localStorage.setItem(ACTIVE_BREW_KEY,JSON.stringify({
-   savedAt:t,run,running:!!running,startAt:Number(startAt)||0,ms:Number(ms)||0,done:!!done,
-   marks:Array.isArray(marks)?marks:[],
-   engine:engine?{i:engine.i,start:engine.start,mode:engine.mode,events:engine.events||[]}:null
+   version:2,
+   phase:done?'done':(running?'running':'paused'),
+   savedAt:t,
+   run:copy(run),
+   selectedBeanId:run.beanId||(run.beanSnapshot&&run.beanSnapshot.id)||'',
+   running:!!running,
+   startAt:Number(startAt)||0,
+   ms:Number(ms)||0,
+   done:!!done,
+   marks:Array.isArray(marks)?copy(marks):[],
+   engine:engine?{i:engine.i,start:engine.start,mode:engine.mode,events:Array.isArray(engine.events)?copy(engine.events):[]}:null
   }));
  }catch(e){}
+}
+function consumeRestoredCountdown(){
+ const out=restoredCountdown;
+ restoredCountdown=null;
+ return out;
+}
+function updateRecoveryBanner(){
+ if(!recoveryBanner)return;
+ if(!recoveredInfo||!run||done){
+  recoveryBanner.hidden=true;
+  return;
+ }
+ const beanLbl=run.bean||L('未指定咖啡豆','No coffee selected');
+ const tempLbl=Number.isFinite(Number(run.temp))?`${run.temp}°C`:'';
+ const stepLbl=engine&&run.steps?L(`第 ${engine.i+1}/${run.steps.length} 步`,`Step ${engine.i+1}/${run.steps.length}`):'';
+ const stateLbl=!running?L(' · 暫停中',' · Paused'):'';
+ const detail=[beanLbl,tempLbl,stepLbl].filter(Boolean).join(' · ')+stateLbl;
+ set(recoveryText,L(`已恢復中斷的沖煮（${detail}）`,`Recovered interrupted brew (${detail})`));
+ set(recoveryAbandonBtn,L('放棄這杯','Abandon cup'));
+ set(recoveryDismissBtn,L('知道了','Dismiss'));
+ recoveryBanner.hidden=false;
 }
 function restoreActiveBrew(){
  if(typeof localStorage==='undefined'||run)return false;
@@ -48,22 +94,36 @@ function restoreActiveBrew(){
   const raw=localStorage.getItem(ACTIVE_BREW_KEY);
   if(!raw)return false;
   s=JSON.parse(raw);
- }catch(e){try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e2){}return false;}
- if(!s||!s.run||!Array.isArray(s.run.steps)||!s.run.steps.length||(Date.now()-(Number(s.savedAt)||0))>7200000){
-  try{localStorage.removeItem(ACTIVE_BREW_KEY);}catch(e){}
+ }catch(e){clearActiveBrew();return false;}
+ if(!s||(Date.now()-(Number(s.savedAt)||0))>7200000){
+  clearActiveBrew();
+  return false;
+ }
+ if(s.phase==='countdown'&&s.prepared&&Array.isArray(s.prepared.steps)&&s.prepared.steps.length){
+  restoredCountdown=s;
+  return false;
+ }
+ if(!s.run||!Array.isArray(s.run.steps)||!s.run.steps.length){
+  clearActiveBrew();
   return false;
  }
  try{
   run=s.run;
   if(typeof selected!=='undefined'&&run.id)selected=run.id;
   ms=Math.max(0,Number(s.ms)||0);
-  startAt=Number(s.startAt)||Date.now()-ms;
   running=!!s.running&&!s.done;
   done=!!s.done;
+  startAt=running?(Number(s.startAt)||Date.now()-ms):(Date.now()-ms);
   marks=Array.isArray(s.marks)?s.marks:[];
   engine=s.engine?{ref:run,i:Math.min(Math.max(0,Number(s.engine.i)||0),run.steps.length-1),start:Math.max(0,Number(s.engine.start)||0),mode:['auto','manual'].includes(s.engine.mode)?s.engine.mode:'auto',events:Array.isArray(s.engine.events)?s.engine.events:[]}:null;
-  if(typeof fill==='function')fill(run);
-  if(typeof lock==='function')lock(true);
+  if(!engine)initialize();
+  if(!done&&running){
+   tick(engine,now(),run.steps);
+   run.guideCursor={i:engine.i,start:engine.start};
+  }
+  recoveredInfo={savedAt:s.savedAt,phase:s.phase||(running?'running':'paused')};
+  if(typeof fill==='function')try{fill(run);}catch(e){}
+  if(typeof lock==='function')try{lock(true);}catch(e){}
   render();
   const showGuide=()=>{
    document.querySelectorAll('main>section').forEach(sec=>sec.hidden=sec.id!=='guide');
@@ -74,7 +134,8 @@ function restoreActiveBrew(){
   showGuide();
   setTimeout(()=>{
    showGuide();
-   if(typeof msg==='function')msg(L('已自動恢復進行中的沖煮計時','Restored your active brew timer'));
+   updateRecoveryBanner();
+   if(typeof msg==='function')msg(L('已恢復中斷的沖煮','Recovered interrupted brew'));
   },120);
   return true;
  }catch(e){return false;}
@@ -110,7 +171,7 @@ function kind(s){return s.waterKind==='hot'?L('熱水','hot water'):s.waterKind=
 function now(){return running?Math.max(0,Date.now()-startAt):ms;}
 const root=E('div');root.id='coffeeBrewFlow';const progress=owned(E('div'));progress.className='flow-progress';progress.setAttribute('aria-label','Brewing stages');const stages=['prepare','brew','taste'],stageLabels=stages.map(()=>E('span'));progress.append(...stageLabels);
 const prepare=owned(E('article'));prepare.id='flowPrepare';prepare.className='card flow-prepare';const prepTitle=E('h3'),recipeTitle=E('h3'),prepInfo=E('div'),prepEquipment=E('p'),prepHelp=E('p'),begin=E('button');begin.type='button';begin.id='flowBegin';begin.className='flow-primary';const settings=E('details'),settingsTitle=E('summary'),mode=E('select');for(const v of ['auto','manual']){const o=E('option');o.value=v;mode.append(o);}mode.id='flowMode';mode.value='auto';mode.setAttribute('aria-label','Step progression / 步驟控制');const autoFinishLabel=E('label'),autoFinish=E('input'),autoFinishText=E('span');autoFinishLabel.className='flow-autofinish-label';autoFinish.type='checkbox';autoFinish.id='flowAutoFinish';autoFinish.checked=readAutoFinish();autoFinish.onchange=()=>saveAutoFinish(autoFinish.checked);autoFinishLabel.append(autoFinish,autoFinishText);settings.append(settingsTitle,mode,autoFinishLabel);prepare.append(prepTitle,recipeTitle,prepInfo,prepEquipment,prepHelp,settings,begin);
-const brew=E('div');brew.id='flowBrewing';brew.className='flow-brewing';const focus=owned(E('div'));focus.className='flow-focus';const srAnnounce=E('div');srAnnounce.id='flowSrAnnounce';srAnnounce.className='flow-sr-only';srAnnounce.setAttribute('aria-live','polite');srAnnounce.setAttribute('aria-atomic','true');const counter=E('p'),action=E('h3'),targetLabel=E('p'),targetNumber=E('div'),added=E('p'),remaining=E('div'),nextHint=E('p'),instruction=E('p'),next=E('button'),finishTarget=E('button'),totalLabel=E('span'),total=E('div');targetNumber.id='flowTarget';targetNumber.className='flow-target';remaining.id='flowRemaining';remaining.className='flow-remaining';next.type='button';next.id='flowNext';next.className='flow-primary';finishTarget.type='button';finishTarget.id='flowFinishTarget';finishTarget.className='flow-finish-target';finishTarget.hidden=true;action.setAttribute('aria-live','polite');total.className='flow-total';total.append(totalLabel,$('timer'));focus.append(srAnnounce,counter,action,targetLabel,targetNumber,added,remaining,instruction,nextHint,next,finishTarget,startButton,resetButton,total);
+const brew=E('div');brew.id='flowBrewing';brew.className='flow-brewing';const focus=owned(E('div'));focus.className='flow-focus';const recoveryBanner=owned(E('div'));recoveryBanner.id='flowRecoveryBanner';recoveryBanner.className='flow-recovery-banner';recoveryBanner.hidden=true;const recoveryText=E('span');const recoveryActs=E('div');recoveryActs.className='flow-recovery-acts';const recoveryAbandonBtn=E('button');recoveryAbandonBtn.type='button';recoveryAbandonBtn.id='flowAbandonRecovered';recoveryAbandonBtn.className='flow-recovery-abandon';const recoveryDismissBtn=E('button');recoveryDismissBtn.type='button';recoveryDismissBtn.id='flowDismissRecovered';recoveryDismissBtn.className='flow-recovery-dismiss';recoveryActs.append(recoveryAbandonBtn,recoveryDismissBtn);recoveryBanner.append(recoveryText,recoveryActs);const brewMetaLine=owned(E('p'));brewMetaLine.id='flowBrewMeta';brewMetaLine.className='flow-brew-meta hint';const srAnnounce=E('div');srAnnounce.id='flowSrAnnounce';srAnnounce.className='flow-sr-only';srAnnounce.setAttribute('aria-live','polite');srAnnounce.setAttribute('aria-atomic','true');const counter=E('p'),action=E('h3'),targetLabel=E('p'),targetNumber=E('div'),added=E('p'),remaining=E('div'),nextHint=E('p'),instruction=E('p'),next=E('button'),finishTarget=E('button'),totalLabel=E('span'),total=E('div');targetNumber.id='flowTarget';targetNumber.className='flow-target';remaining.id='flowRemaining';remaining.className='flow-remaining';next.type='button';next.id='flowNext';next.className='flow-primary';finishTarget.type='button';finishTarget.id='flowFinishTarget';finishTarget.className='flow-finish-target';finishTarget.hidden=true;action.setAttribute('aria-live','polite');total.className='flow-total';total.append(totalLabel,$('timer'));focus.append(recoveryBanner,brewMetaLine,srAnnounce,counter,action,targetLabel,targetNumber,added,remaining,instruction,nextHint,next,finishTarget,startButton,resetButton,total);
 const extras=E('details'),extrasTitle=owned(E('summary'));extras.append(extrasTitle,finishButton,$('mark'),$('unmark'),$('actual'));const warning=owned(E('p'));warning.className='hint';extras.append(warning);
 for(const x of [...timer.children])if(x.tagName==='H2'||x.classList.contains('hint'))x.hidden=true;
 $('phase').hidden=true;$('target').hidden=true;const oldSteps=$('coffeeGuideSteps');if(oldSteps)oldSteps.hidden=true;
@@ -125,12 +186,12 @@ function prep(){const r=read(),x=m(r),key=JSON.stringify([r.name,r.dose,x.water,
 function drawTimeline(r){const key=JSON.stringify([r.steps,document.documentElement.lang]);if(timelineKey!==key){timelineKey=key;timeline.replaceChildren();let t=0,w=0,afterManual=false;r.steps.forEach(s=>{const manual=isPost(s);if(isPour(s))w=rnd(w+s.water);const time=manual?L('手動確認','Confirm manually'):afterManual?L('確認後 +','After confirmation +')+clock(t*1000):clock(t*1000);const amount=manual?' +'+rnd(s.water)+' g'+(s.type==='後加水（bypass）'?' '+kind(s):''):isPour(s)?' → '+w+' g':'';const row=E('div');row.className='flow-step';row.setAttribute('role','listitem');row.append(E('span'),E('span',time+' · '+type(s.type,s.note)+amount+(s.note?' · '+s.note:'')));timeline.append(row);if(manual){afterManual=true;t=0;}else t+=s.sec;});}Array.from(timeline.children).forEach((row,i)=>{const past=i<engine.i||done&&i===engine.i,current=!done&&i===engine.i;set(row.children[0],past?'✓':current?'▶':'○');row.classList.toggle('current',current);if(current)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');});set(timelineTitle,L('配方時間軸（目標）','Recipe timeline (targets)'));set(timelineNote,L('時間與水量是配方目標；後加量不計入萃取注水，手動步驟不預設完成時間。','Times and weights are recipe targets. Post additions are separate from brew water; manual steps have no preset completion time.'));set(timelineButton,L('查看／收合完整流程','Show / hide full timeline'));}
 function initialize(){const cursor=run.guideCursor,elapsed=now();engine={ref:run,i:cursor&&Number.isInteger(cursor.i)&&cursor.i>=0&&cursor.i<run.steps.length?cursor.i:0,start:cursor&&Number.isFinite(cursor.start)&&cursor.start>=0&&cursor.start<=elapsed?cursor.start:0,mode:['auto','manual'].includes(run.guideMode)?run.guideMode:mode.value,events:Array.isArray(run.guideEvents)?run.guideEvents:[]};run.guideMode=engine.mode;run.guideEvents=engine.events;timelineKey='';}
 render=function(){
- if(!run){engine=null;lastNotifiedRun=null;pendingTargetMs=null;persistActiveBrew(true);oldRender();show('prepare');mode.disabled=false;autoFinish.disabled=false;prep();return;}
+ if(!run){engine=null;lastNotifiedRun=null;pendingTargetMs=null;recoveredInfo=null;if(recoveryBanner)recoveryBanner.hidden=true;oldRender();show('prepare');mode.disabled=false;autoFinish.disabled=false;prep();return;}
  if(!engine||engine.ref!==run)initialize();mode.disabled=true;autoFinish.disabled=true;const elapsed=now();
  if(!done&&running&&tick(engine,elapsed,run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);}run.guideCursor={i:engine.i,start:engine.start};persistActiveBrew(false);
  set($('timer'),clock(elapsed));set(totalLabel,L('總計時','Total time'));startButton.disabled=done;set(startButton,running?L('暫停計時','Pause timer'):L('繼續計時','Resume timer'));set(finishButton,L('提前結束','Finish early'));set(resetButton,L('長按重設','Hold to reset'));set(extrasTitle,L('更多操作與停注紀錄','More actions & pause log'));set(warning,L('暫停只會停止App計時，不會停止咖啡萃取。','Pausing only stops the app timer, not extraction.'));set(again,L('重新準備一杯','Prepare another cup'));
- if(done){next.classList.toggle('is-complete-due',false);finishTarget.hidden=true;pendingTargetMs=null;show('taste');set(reviewSummary,L('本次實際計時 ','Actual timed duration ')+clock(ms)+' · '+L('配方目標 ','Recipe target ')+clock(m(run).total*1000)+(run.steps.some(isPost)?L('（不含手動後加等待）',' (excluding manual post-addition waiting)'):''));return;}
- show('brew');const s=run.steps[engine.i],manual=isPost(s),pour=isPour(s),targetEndMs=engine.start+s.sec*1000,left=Math.max(0,Math.ceil((targetEndMs-elapsed)/1000)),over=Math.max(0,Math.floor((elapsed-targetEndMs)/1000)),water=targetWater(run.steps,engine.i);set(counter,L('第 ','Step ')+(engine.i+1)+' / '+run.steps.length);set(action,type(s.type,s.note));announceStep(s,engine.i,run.steps.length,water);
+ if(done){next.classList.toggle('is-complete-due',false);finishTarget.hidden=true;pendingTargetMs=null;if(recoveryBanner)recoveryBanner.hidden=true;show('taste');set(reviewSummary,L('本次實際計時 ','Actual timed duration ')+clock(ms)+' · '+L('配方目標 ','Recipe target ')+clock(m(run).total*1000)+(run.steps.some(isPost)?L('（不含手動後加等待）',' (excluding manual post-addition waiting)'):''));return;}
+ show('brew');const rm=typeof m==='function'?m(run):{water:0,postIce:0};const metaParts=[run.bean||L('未指定咖啡豆','No coffee selected'),`${rnd(run.dose)}g / ${rnd(rm.water)}g`,Number.isFinite(Number(run.temp))?`${run.temp}°C`:'',rm.postIce>0?`+${rnd(rm.postIce)}g ${L('冰','ice')}`:'',run.grind?`${L('刻度 ','Grind ')}${run.grind}${run.grindUnit?' '+run.grindUnit:''}`:''].filter(Boolean);set(brewMetaLine,metaParts.join(' · '));updateRecoveryBanner();const s=run.steps[engine.i],manual=isPost(s),pour=isPour(s),targetEndMs=engine.start+s.sec*1000,left=Math.max(0,Math.ceil((targetEndMs-elapsed)/1000)),over=Math.max(0,Math.floor((elapsed-targetEndMs)/1000)),water=targetWater(run.steps,engine.i);set(counter,L('第 ','Step ')+(engine.i+1)+' / '+run.steps.length);set(action,type(s.type,s.note));announceStep(s,engine.i,run.steps.length,water);
  const future=run.steps[engine.i+1];
  const isFinalTimedDue=!future&&!manual&&elapsed>=targetEndMs;
  if(isFinalTimedDue&&running&&lastNotifiedRun!==run){
@@ -161,14 +222,22 @@ render=function(){
  set(next,!running?L('暫停中（請先按繼續計時）','Paused (tap Resume first)'):manual?(future?L('確認本段後加完成','Confirm this addition'):L('確認後加完成，完成沖煮','Confirm addition & finish')):future?L('下一步','Next step'):L('完成沖煮','Finish brewing'));next.disabled=!running;drawTimeline(run);
 };
 function finish(overrideMs){if(!run)return;noUndo();ms=Number.isFinite(overrideMs)&&overrideMs>=0?overrideMs:now();const actualSec=Math.round(ms/1000),targetSec=m(run).total;if(actualSec<30||(targetSec>=60&&actualSec<targetSec*0.45))run._incompleteBrew=true;else delete run._incompleteBrew;running=false;done=true;if(!engine||engine.ref!==run)initialize();engine.events.push({step:engine.i,atMs:ms,trigger:'finish'});persistActiveBrew(true);render();const h=review.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}review.scrollIntoView({block:'start'});}
-begin.onclick=event=>{oldStart.call(startButton,event);persistActiveBrew(true);if(run&&run.steps&&run.steps[0])speakStep(run.steps[0],targetWater(run.steps,0));};next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);render();}else finish();};finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
-if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{if(run)persistActiveBrew(true);});}
-if(typeof window!=='undefined'){window.CoffeeBrewFlow={persistActiveBrew,restoreActiveBrew};}
-resetButton.onclick=()=>{const saved=run?{r:copy(run),elapsed:now(),marks:copy(marks),done,engine:engine?{i:engine.i,start:engine.start,mode:engine.mode}:null}:null;reset();msg(L('已重設，配方與筆記保留','Reset; recipe and notes kept'),saved?()=>{if(run)return;run=saved.r;selected=run.id;ms=saved.elapsed;marks=saved.marks;done=saved.done;running=false;engine=saved.engine?{...saved.engine,ref:run,events:run.guideEvents||[]}:null;fill(run);lock(true);render();}:null);};again.onclick=()=>resetButton.onclick();
+begin.onclick=event=>{oldStart.call(startButton,event);persistActiveBrew(true);if(run&&run.steps&&run.steps[0])speakStep(run.steps[0],targetWater(run.steps,0));};
+startButton.onclick=event=>{if(typeof oldStart==='function')oldStart.call(startButton,event);persistActiveBrew(true);};
+const oldMarkClick=$('mark')&&$('mark').onclick;if($('mark')&&oldMarkClick)$('mark').onclick=event=>{oldMarkClick.call($('mark'),event);persistActiveBrew(true);};
+const oldUnmarkClick=$('unmark')&&$('unmark').onclick;if($('unmark')&&oldUnmarkClick)$('unmark').onclick=event=>{oldUnmarkClick.call($('unmark'),event);persistActiveBrew(true);};
+const oldResetFn=typeof reset==='function'?reset:null;
+if(oldResetFn){reset=function(){recoveredInfo=null;clearActiveBrew();return oldResetFn.apply(this,arguments);};}
+recoveryAbandonBtn.onclick=()=>{recoveredInfo=null;clearActiveBrew();reset();if(typeof msg==='function')msg(L('已放棄這杯中斷的沖煮','Abandoned recovered brew'));};
+recoveryDismissBtn.onclick=()=>{recoveredInfo=null;recoveryBanner.hidden=true;};
+next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);render();}else finish();};finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{if(run)persistActiveBrew(true);});if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)persistActiveBrew(true);});}
+if(typeof window!=='undefined'){window.CoffeeBrewFlow={persistActiveBrew,persistPrepCountdown,clearActiveBrew,restoreActiveBrew,consumeRestoredCountdown};}
+resetButton.onclick=()=>{const saved=run?{r:copy(run),elapsed:now(),marks:copy(marks),done,engine:engine?{i:engine.i,start:engine.start,mode:engine.mode}:null}:null;reset();msg(L('已重設，配方與筆記保留','Reset; recipe and notes kept'),saved?()=>{if(run)return;run=saved.r;selected=run.id;ms=saved.elapsed;marks=saved.marks;done=saved.done;running=false;engine=saved.engine?{...saved.engine,ref:run,events:run.guideEvents||[]}:null;fill(run);lock(true);persistActiveBrew(true);render();}:null);};again.onclick=()=>resetButton.onclick();
 timelineButton.onclick=()=>{const expanded=aside.classList.toggle('expanded');timelineButton.setAttribute('aria-expanded',String(expanded));};
 let language=document.documentElement.lang;new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==language){language=next;prepKey='';timelineKey='';render();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepKey='';render();});
-const style=E('style');style.textContent=String.raw`.flow-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}#guide .coffee-guide-grid{display:block}#coffeeBrewFlow{min-width:0}.flow-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.flow-progress span{padding:12px;text-align:center;border:1px solid #555;border-radius:10px;color:#aaa}.flow-progress .active{background:white;color:black}.flow-prepare{max-width:760px;margin:20px auto}.flow-prepare h3{font-size:26px}.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.flow-metric{border:1px solid #444;border-radius:10px;padding:10px 8px;text-align:center;background:#191919}.flow-metric span{display:block;font-size:13px;color:#aaa}.flow-metric strong{display:block;font-size:20px;font-weight:600;margin-top:4px}@media(max-width:520px){.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.flow-primary{display:block;width:100%;min-height:56px;background:white;color:black;font-size:22px;margin:16px 0}.flow-brewing{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.flow-focus{text-align:center}.flow-focus h3{font-size:28px}.flow-target{font-size:clamp(2.5rem,8vw,5.5rem);line-height:1.25;overflow-wrap:anywhere}.flow-remaining{font-size:clamp(1.8rem,4vw,2.8rem);margin:18px 0}.flow-total{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}#guide .flow-total #timer{font-size:2rem}.flow-timeline{min-width:0;border:1px solid #555;border-radius:16px;padding:20px}.flow-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px;border:1px solid #444;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.flow-step.current{border:2px solid white}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:none}.flow-timeline.expanded>h3,.flow-timeline.expanded>p,.flow-timeline.expanded>[role=list]{display:block}#coffeeReviewPanel{max-width:900px;margin:20px auto}#coffeeReviewPanel #saveCup{width:100%;min-height:56px}#coffeeBrewFlow #coffeeTimerPanel{position:static;max-height:none;overflow:visible;margin:0}#coffeeBrewFlow details{margin-top:16px}@media(min-width:860px){.flow-brewing{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.flow-timeline-toggle{display:none}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:block}}@media(pointer:coarse){#coffeeBrewFlow button{min-height:52px}}`;
+const style=E('style');style.textContent=String.raw`.flow-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.flow-recovery-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;margin:0 0 10px;border-radius:8px;border:1px solid var(--accent-border,rgba(226,168,99,.55));background:var(--accent-soft,rgba(226,168,99,.14));color:var(--ink,#f4f1ea);font-size:13.5px;text-align:left}.flow-recovery-acts{display:flex;gap:6px;flex-wrap:wrap}.flow-recovery-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12.5px!important}.flow-recovery-abandon{border-color:var(--danger-border,rgba(255,107,107,.55))!important;color:var(--danger,#fca5a5)!important;background:var(--danger-soft,rgba(255,107,107,.12))!important}.flow-brew-meta{margin:0 0 6px;font-size:13px;opacity:.9}#guide .coffee-guide-grid{display:block}#coffeeBrewFlow{min-width:0}.flow-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.flow-progress span{padding:12px;text-align:center;border:1px solid #555;border-radius:10px;color:#aaa}.flow-progress .active{background:white;color:black}.flow-prepare{max-width:760px;margin:20px auto}.flow-prepare h3{font-size:26px}.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.flow-metric{border:1px solid #444;border-radius:10px;padding:10px 8px;text-align:center;background:#191919}.flow-metric span{display:block;font-size:13px;color:#aaa}.flow-metric strong{display:block;font-size:20px;font-weight:600;margin-top:4px}@media(max-width:520px){.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.flow-primary{display:block;width:100%;min-height:56px;background:white;color:black;font-size:22px;margin:16px 0}.flow-brewing{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.flow-focus{text-align:center}.flow-focus h3{font-size:28px}.flow-target{font-size:clamp(2.5rem,8vw,5.5rem);line-height:1.25;overflow-wrap:anywhere}.flow-remaining{font-size:clamp(1.8rem,4vw,2.8rem);margin:18px 0}.flow-total{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}#guide .flow-total #timer{font-size:2rem}.flow-timeline{min-width:0;border:1px solid #555;border-radius:16px;padding:20px}.flow-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px;border:1px solid #444;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.flow-step.current{border:2px solid white}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:none}.flow-timeline.expanded>h3,.flow-timeline.expanded>p,.flow-timeline.expanded>[role=list]{display:block}#coffeeReviewPanel{max-width:900px;margin:20px auto}#coffeeReviewPanel #saveCup{width:100%;min-height:56px}#coffeeBrewFlow #coffeeTimerPanel{position:static;max-height:none;overflow:visible;margin:0}#coffeeBrewFlow details{margin-top:16px}@media(min-width:860px){.flow-brewing{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.flow-timeline-toggle{display:none}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:block}}@media(pointer:coarse){#coffeeBrewFlow button{min-height:52px}}`;
 document.head.append(style);if(!restoreActiveBrew())render();
 })();
 (function(){

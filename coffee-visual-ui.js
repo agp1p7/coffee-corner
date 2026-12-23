@@ -4075,14 +4075,19 @@
           ? [b.roaster, b.roast && b.roast !== '未填' ? b.roast : '', b.process, b.beanFlavor].filter(Boolean).join(' · ')
           : '';
         let agedBadge = '';
+        let isAged = false;
         if (b && b.roastDate) {
           const rt = Date.parse(b.roastDate + 'T00:00:00');
           if (Number.isFinite(rt)) {
             const d = Math.floor((Date.now() - rt) / 86400000);
-            if (d > 45) agedBadge = `<span style="display:inline-block;margin-top:4px;padding:3px 8px;border-radius:4px;background:var(--danger-soft);border:1px solid var(--danger-border);color:var(--danger);font-weight:700;font-size:12.5px;">${L(`⚠ 已烘 ${d} 天（偏老豆，風味可能老化）`, `⚠ ${d}d off roast (aged)`)}</span>`;
+            if (d > 45) {
+              isAged = true;
+              agedBadge = `<span style="display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--danger-soft);border:1.5px solid var(--danger-border);color:var(--danger);font-weight:800;font-size:14px;line-height:1.4;">${L(`⚠ 老豆提醒：已烘 ${d} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${d}d off roast (flavor may be stale)`)}</span>`;
+            }
           }
         }
-        btn.innerHTML = `<strong>${esc(opt.textContent)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
+        if (isAged) btn.style.borderColor = 'var(--danger-border)';
+        btn.innerHTML = `<strong${isAged ? ' style="font-size:15px;font-weight:800;"' : ''}>${esc(opt.textContent)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
         btn.onclick = () => {
           beanSel.value = opt.value;
           beanSel.dispatchEvent(new Event('change'));
@@ -5663,7 +5668,7 @@
           const bm = db.beanCatalog.items.find(x => x && (x.id === r.beanId || x.bean === r.bean));
           if (bm && Number(bm.bagPrice) > 0 && Number(bm.bagWeight) > 0) {
             const cCost = Math.round((Number(bm.bagPrice) / Number(bm.bagWeight)) * Number(r.dose));
-            specs.push(`<span class="cv-cup-inline-spec cv-mono">${L(`約 $${cCost}`, `~$${cCost}`)}</span>`);
+            specs.push(`<span class="cv-cup-inline-spec cv-mono">${cup.incomplete ? L(`約 $${cCost}（未扣豆）`, `~$${cCost} (not deducted)`) : L(`約 $${cCost}`, `~$${cCost}`)}</span>`);
           }
         }
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);

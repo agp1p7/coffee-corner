@@ -57,3 +57,15 @@ test('diagnose cites actual fast drawdown and aged bean days when provided', () 
   assert.ok(res.primary.title.includes('3:00'));
   assert.ok(res.alternatives.some(a => a.key === 'aged-bean' && a.title.includes('60')));
 });
+
+test('all major symptoms (sour, bitter, astringent, weak, heavy, flat) cite actual time and temp and disclose missing metrics', () => {
+  const ctx = { temp: 88, ratio: 15, actualSec: 30, targetSec: 180, grind: '4.3' };
+  for (const sym of ['sour', 'bitter', 'astringent', 'weak', 'heavy', 'flat']) {
+    const res = diagnose([sym], ctx);
+    assert.ok(res && res.primary, `expected primary for ${sym}`);
+    assert.ok(res.primary.why.includes('0:30'), `${sym} why should cite actual time 0:30`);
+    assert.ok(res.primary.why.includes('88°C'), `${sym} why should cite actual temp 88°C`);
+    assert.ok(res.factSummary.includes('0:30') && res.factSummary.includes('88°C') && res.factSummary.includes('4.3'));
+    assert.ok(res.missingSummary.includes('烘焙日'), 'missing roast date should be disclosed honestly');
+  }
+});

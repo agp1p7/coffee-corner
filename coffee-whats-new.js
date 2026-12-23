@@ -3,46 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-23-v2.5';
+  const RELEASE_ID = '2026-12-23-v2.6';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.5 更新說明',
-    versionEn: 'What’s New in v2.5',
-    subtitleZh: '修復關鍵資料問題，並新增冷泡長時浸泡、配方版本歷史與匯入預覽',
-    subtitleEn: 'Key reliability fixes plus true Cold Brew tracking, recipe versions, and import preview',
+    versionZh: '2.6 更新說明',
+    versionEn: 'What’s New in v2.6',
+    subtitleZh: '強化沖煮中斷完整恢復、全症狀診斷實測數據對齊與細節修正',
+    subtitleEn: 'Full brew-session reload recovery, aligned real-data diagnostics, and UI polish',
     items: [
       {
-        titleZh: '修復豆價／袋重覆寫與診斷跨杯殘留',
-        titleEn: 'Fixed Bean Weight/Price Loss & Cross-Cup Diagnostic Leak',
-        descZh: '修復沖煮後重載可能清掉豆袋價格與重量的問題；統一四處每杯成本口徑；每次新沖煮自動重置診斷選項並引用本杯實際時間與水溫。',
-        descEn: 'Fixed bag weight/price persistence, unified per-cup cost across views, and reset diagnostics per brew with live actual values.'
+        titleZh: '沖煮中重新整理完整恢復（含豆子、微調水溫、暫停與倒數）',
+        titleEn: 'Full Mid-Brew Reload Recovery (Bean, Tweaks, Pause & Countdown)',
+        descZh: '沖煮計時中、暫停中與 10 秒預備倒數中皆持續保存完整狀態（選定豆子、微調水溫／粉量／冰量、目前步驟與計時時間戳），重整自動續跑並提供「放棄這杯」選項；存檔完成後自動清除。',
+        descEn: 'Persists full brew state across running, paused, and countdown phases (coffee, tweaked temp/dose/ice, step, and timer), auto-restores with an Abandon option, and clears cleanly upon save.'
       },
       {
-        titleZh: '匯入 JSON 預覽確認＋編輯草稿自動保存還原',
-        titleEn: 'Backup Import Preview & Auto-Saved Edit Drafts',
-        descZh: '匯入備份前先預覽內容筆數與備份日期，支援一鍵先備份現有資料再覆寫；編輯既有配方若不慎重整，可一鍵還原未儲存草稿。',
-        descEn: 'Preview counts and date before overwriting on JSON import (with 1-tap safety backup), plus automatic draft recovery on reload.'
+        titleZh: '萃取診斷全症狀引用本杯實測數據',
+        titleEn: 'All Diagnostic Symptoms Cite Actual Cup Metrics',
+        descZh: '不論選太酸、苦味重、澀口、水感、厚重或空洞，皆同步列出並引用本杯實際時間 vs 目標、水溫、粉水比、豆齡與研磨刻度（未填項目不編造），給出具體調整量。',
+        descEn: 'Every symptom now cites this cup’s actual drawdown vs target, water temp, ratio, bean age, and grind setting with concrete tweak amounts, honestly noting any unrecorded fields.'
       },
       {
-        titleZh: '真正的冷泡長時間浸泡流程（8–16 小時）',
-        titleEn: 'True Cold Brew Immersion Flow (8–16 Hours)',
-        descZh: '沖煮台與專家配方新增冷泡浸泡追蹤：設定粉量、冷水、時長並記錄開始／預計完成時間，跨重整保留剩餘時間與到時通知，過濾後直接入帳。',
-        descEn: 'Track 8–16h cold brew steeps across reloads with finish time, live countdown, optional alerts, and filter-to-journal logging.'
+        titleZh: '專家配方計數與卡片數即時一致',
+        titleEn: 'Accurate Expert Recipe Counts Across Search & Pagination',
+        descZh: '搜尋冷泡、切換分類篩選或點「載入更多」時，上方計數（如「符合 4 筆」「已顯示 36 / 共 100 筆」）與實際卡片數完全對齊。',
+        descEn: 'Header counts now always match rendered cards during search (including Cold Brew presets), filters, and pagination.'
       },
       {
-        titleZh: '配方版本歷史與一鍵還原',
-        titleEn: 'Recipe Version History & Restore',
-        descZh: '每次儲存配方自動保存版本快照（粉量、水量、水溫、研磨、步驟），隨時可查看並還原任一舊版，並隨備份與雲端同步保留。',
-        descEn: 'Every recipe save records a snapshot you can inspect and restore anytime, synced and backed up automatically.'
+        titleZh: '未扣豆成本標示、0 杯預估成本文案與醒目老豆提醒',
+        titleEn: 'Un-Deducted Cost Tag, 0-Brew Estimate Copy & Bolder Aged-Bean Alert',
+        descZh: '未計入統計紀錄卡於成本旁標註「未扣豆」；尚未沖煮的豆卡改顯示「預估每杯約 NT$X」；選豆清單超過 45 天老豆警示放大加粗，手機上更易辨識。',
+        descEn: 'Incomplete brews tag cost as not deducted, unbrewed beans display estimated per-cup cost, and >45d aged-bean warnings are larger and bolder on mobile.'
       },
       {
-        titleZh: '離線 QR Code 分享、豆子刪除與月報趨勢',
-        titleEn: 'Offline QR Sharing, Bean Deletion & Report Trends',
-        descZh: '分享卡與配方彈窗支援離線 QR Code 與複製連結提示；咖啡豆新增刪除功能（保留舊紀錄豆名快照）；月報加入近期評分與成本趨勢。',
-        descEn: 'Stamp offline QR codes on share cards, delete beans safely without breaking logs, and view rating/cost trends in Monthly Report.'
+        titleZh: '延續 v2.5 核心功能：冷泡 8–16 小時、版本歷史與備份預覽',
+        titleEn: 'Plus v2.5 Features: 8–16h Cold Brew, Version History & Import Preview',
+        descZh: '支援 8–16 小時真冷泡跨重整追蹤、配方版本快照還原、JSON 匯入預覽覆寫保護、編輯草稿還原與離線 QR Code 分享。',
+        descEn: 'Includes 8–16h Cold Brew tracking, recipe version history, JSON backup preview with safety export, edit draft recovery, and offline QR sharing.'
       }
     ]
   };

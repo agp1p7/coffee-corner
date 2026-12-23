@@ -21,15 +21,47 @@ function fmtSec(s){
 function diagnose(selected,ctx={}){
  const set=new Set(Array.isArray(selected)?selected:[]);
  if(!set.size)return null;
- const temp=Number.isFinite(Number(ctx.temp))?Number(ctx.temp):92;
- const ratio=Number.isFinite(Number(ctx.ratio))&&Number(ctx.ratio)>0?Number(ctx.ratio):16;
- const actualSec=Number.isFinite(Number(ctx.actualSec))&&Number(ctx.actualSec)>0?Math.round(Number(ctx.actualSec)):null;
- const targetSec=Number.isFinite(Number(ctx.targetSec))&&Number(ctx.targetSec)>0?Math.round(Number(ctx.targetSec)):null;
- const roastDays=Number.isFinite(Number(ctx.roastDays))&&Number(ctx.roastDays)>=0?Math.floor(Number(ctx.roastDays)):null;
+ const hasTemp=ctx.temp!==null&&ctx.temp!==undefined&&ctx.temp!==''&&Number.isFinite(Number(ctx.temp));
+ const temp=hasTemp?Number(ctx.temp):null;
+ const hasRatio=ctx.ratio!==null&&ctx.ratio!==undefined&&ctx.ratio!==''&&Number.isFinite(Number(ctx.ratio))&&Number(ctx.ratio)>0;
+ const ratio=hasRatio?Math.round(Number(ctx.ratio)*10)/10:null;
+ const actualSec=ctx.actualSec!==null&&ctx.actualSec!==undefined&&Number.isFinite(Number(ctx.actualSec))&&Number(ctx.actualSec)>0?Math.round(Number(ctx.actualSec)):null;
+ const targetSec=ctx.targetSec!==null&&ctx.targetSec!==undefined&&Number.isFinite(Number(ctx.targetSec))&&Number(ctx.targetSec)>0?Math.round(Number(ctx.targetSec)):null;
+ const roastDays=ctx.roastDays!==null&&ctx.roastDays!==undefined&&Number.isFinite(Number(ctx.roastDays))&&Number(ctx.roastDays)>=0?Math.floor(Number(ctx.roastDays)):null;
+ const grind=typeof ctx.grind==='string'?ctx.grind.trim():'';
  const method=String(ctx.method||'手沖');
  const isAero=method==='愛樂壓';
  const en=ctx.lang==='en';
  const T=(a,b)=>en?b:a;
+
+ // Build factual reference of THIS cup's actual recorded metrics (never fabricate missing ones)
+ const factParts=[];
+ const missingParts=[];
+ if(actualSec!==null&&targetSec!==null){
+  const diff=actualSec-targetSec;
+  const cmp=Math.abs(diff)<=5?T('接近目標','on target'):diff<0?T(`快 ${Math.abs(diff)} 秒`,`${Math.abs(diff)}s faster`):T(`慢 ${diff} 秒`,`${diff}s slower`);
+  factParts.push(T(`總時間 ${fmtSec(actualSec)}（目標 ${fmtSec(targetSec)}，${cmp}）`,`Time ${fmtSec(actualSec)} (target ${fmtSec(targetSec)}, ${cmp})`));
+ }else if(actualSec!==null){
+  factParts.push(T(`總時間 ${fmtSec(actualSec)}`,`Time ${fmtSec(actualSec)}`));
+ }else{
+  missingParts.push(T('實測時間','actual time'));
+ }
+ if(temp!==null)factParts.push(T(`水溫 ${temp}°C`,`Temp ${temp}°C`));
+ else missingParts.push(T('水溫','temp'));
+ if(ratio!==null)factParts.push(T(`粉水比 1:${ratio.toFixed(1)}`,`Ratio 1:${ratio.toFixed(1)}`));
+ else missingParts.push(T('粉水比','ratio'));
+ if(roastDays!==null)factParts.push(T(`豆齡 ${roastDays} 天`,`Bean age ${roastDays}d`));
+ else missingParts.push(T('烘焙日／豆齡','roast date'));
+ if(grind)factParts.push(T(`研磨 ${grind}`,`Grind ${grind}`));
+ else missingParts.push(T('研磨刻度','grind setting'));
+
+ const factSummary=factParts.length?T('本杯實測：','This cup: ')+factParts.join(' · '):T('本杯尚無實測參數','No measured parameters recorded');
+ const missingSummary=missingParts.length?T('未記錄：','Not recorded: ')+missingParts.join(T('、',', ')):'';
+ const briefRef=T(
+  `本杯${actualSec!==null?` ${fmtSec(actualSec)}`+(targetSec!==null?`（目標 ${fmtSec(targetSec)}）`:''):'（未記時間）'}${temp!==null?`、水溫 ${temp}°C`:'（未記水溫）'}${ratio!==null?`、1:${ratio.toFixed(1)}`:''}${grind?`、研磨 ${grind}`:''}${roastDays!==null?`、豆齡 ${roastDays} 天`:''}`,
+  `This cup (${actualSec!==null?fmtSec(actualSec)+(targetSec!==null?` vs ${fmtSec(targetSec)}`:''):'time unrecorded'}, ${temp!==null?`${temp}°C`:'temp unrecorded'}${ratio!==null?`, 1:${ratio.toFixed(1)}`:''}${grind?`, grind ${grind}`:''}${roastDays!==null?`, ${roastDays}d off roast`:''})`
+ );
+ const grindTag=grind?T(`（目前 ${grind}）`,` (current ${grind})`):'';
 
  const tips=[];
  const push=(prio,key,title,why,nextText,action=null)=>{
@@ -44,23 +76,23 @@ function diagnose(selected,ctx={}){
  // Real-data high-signal diagnostics first
  if(isFastActual&&(has('sour')||has('weak')||has('flat'))){
   push(105,'finer',
-   T(`這杯 ${fmtSec(actualSec)} 就滴完（遠快於目標 ${fmtSec(targetSec)}），優先調細研磨 1–2 格`,`Finished in ${fmtSec(actualSec)} vs ${fmtSec(targetSec)} target — grind 1–2 clicks finer`),
-   T(`實際時間比計畫快了 ${targetSec-actualSec} 秒，水流太快造成萃取不足，先磨細拉長接觸時間最準確。`,`Drawdown was ${targetSec-actualSec}s faster than planned, causing under-extraction. Grinding finer fixes contact time directly.`),
-   T(`磨細 1–2 格（實際 ${fmtSec(actualSec)} 太快，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks finer (${fmtSec(actualSec)} too fast vs ${fmtSec(targetSec)})`)
+   T(`這杯 ${fmtSec(actualSec)} 就滴完（目標 ${fmtSec(targetSec)}），優先調細研磨 1–2 格${grindTag}`,`Finished in ${fmtSec(actualSec)} vs ${fmtSec(targetSec)} target — grind 1–2 clicks finer${grindTag}`),
+   T(`${briefRef}：實際比目標快 ${targetSec-actualSec} 秒，水流偏快造成萃取不足，先磨細 1–2 格拉長接觸時間最直接。`,`${briefRef}: drawdown was ${targetSec-actualSec}s faster than planned, causing under-extraction. Grinding 1–2 clicks finer fixes contact time directly.`),
+   T(`磨細 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 太快，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks finer${grindTag} (${fmtSec(actualSec)} fast vs ${fmtSec(targetSec)})`)
   );
  }
  if(isSlowActual&&(has('bitter')||has('astringent')||has('heavy'))){
   push(105,'coarser',
-   T(`這杯拖到 ${fmtSec(actualSec)}（比目標 ${fmtSec(targetSec)} 慢 ${actualSec-targetSec} 秒），優先調粗研磨 1–2 格`,`Took ${fmtSec(actualSec)} (+${actualSec-targetSec}s vs ${fmtSec(targetSec)} target) — grind 1–2 clicks coarser`),
-   T('實際滴濾時間明顯拉長，通常是細粉阻塞導致尾段過萃苦澀。','Significantly longer drawdown indicates fines choking and tail over-extraction.'),
-   T(`磨粗 1–2 格（實際 ${fmtSec(actualSec)} 偏慢，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks coarser (${fmtSec(actualSec)} slow vs ${fmtSec(targetSec)})`)
+   T(`這杯拖到 ${fmtSec(actualSec)}（比目標 ${fmtSec(targetSec)} 慢 ${actualSec-targetSec} 秒），優先調粗研磨 1–2 格${grindTag}`,`Took ${fmtSec(actualSec)} (+${actualSec-targetSec}s vs ${fmtSec(targetSec)} target) — grind 1–2 clicks coarser${grindTag}`),
+   T(`${briefRef}：實際滴濾明顯拉長，通常是細粉阻塞導致尾段過萃苦澀，先調粗 1–2 格改善流速。`,`${briefRef}: significantly longer drawdown indicates fines choking and tail over-extraction; grind 1–2 clicks coarser.`),
+   T(`磨粗 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 偏慢，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks coarser${grindTag} (${fmtSec(actualSec)} slow vs ${fmtSec(targetSec)})`)
   );
  }
  if(roastDays!==null&&roastDays>=45&&(has('sour')||has('flat')||has('weak'))){
-  const targetRatio=clamp(Math.round(ratio)-1,14,17);
+  const targetRatio=ratio!==null?clamp(Math.round(ratio)-1,14,17):15;
   push(96,'aged-bean',
    T(`豆子已烘 ${roastDays} 天（偏老豆），可改濃至 1:${targetRatio} 或提高粉量`,`Bean is ${roastDays} days off roast — try tightening ratio to 1:${targetRatio}`),
-   T(`超過 45 天的豆子芳香物質已明顯流失，空洞或尖酸感往往來自老化，不一定是手法問題。`,`After 45 days off roast, muted aroma or hollow acidity often comes from staling rather than pouring error.`),
+   T(`${briefRef}：超過 45 天的豆子芳香物質已明顯流失，空洞或尖酸感往往來自老化，改濃至 1:${targetRatio} 可補回厚實感。`,`${briefRef}: after 45 days off roast, muted aroma or hollow acidity often comes from staling; tightening to 1:${targetRatio} restores body.`),
    T(`老豆（${roastDays}天）改濃至 1:${targetRatio}`,`Aged bean (${roastDays}d): tighten to 1:${targetRatio}`),
    {kind:'ratio',target:targetRatio}
   );
@@ -68,165 +100,189 @@ function diagnose(selected,ctx={}){
  if(roastDays!==null&&roastDays<=3&&(has('sour')||has('astringent')||has('flat'))){
   push(94,'fresh-degas',
    T(`豆子剛烘 ${roastDays} 天（排氣旺盛），先拉長悶蒸 15 秒`,`Very fresh (${roastDays}d off roast) — extend bloom by 15s`),
-   T('二氧化碳還沒排完會阻礙水穿透粉層，造成萃取不均或尖澀。','Heavy CO2 degassing blocks water contact and causes uneven extraction.'),
+   T(`${briefRef}：剛烘好的豆子二氧化碳排氣強，容易阻礙水穿透粉層造成萃取不均或尖澀。`,`${briefRef}: heavy CO2 degassing blocks water contact and causes uneven extraction.`),
    T(`剛烘 ${roastDays} 天，悶蒸延長 15 秒`,`Fresh bean (${roastDays}d): extend bloom +15s`)
   );
  }
 
- // Combined high-signal cases first
+ // Combined high-signal cases
  if(has('slow')&&(has('bitter')||has('astringent'))){
   push(100,'coarser',
-   T('磨粗一點（調粗 1–2 格）','Grind coarser (1–2 clicks)'),
-   T('流速偏慢又伴隨苦澀，通常是細粉塞住濾紙造成過度萃取。','Slow drawdown with bitterness/dryness usually signals over-extraction from fines clogging.'),
-   T('磨粗 1–2 格','Grind 1–2 clicks coarser')
+   T(`調粗研磨 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`),
+   T(`${briefRef}：流速偏慢又伴隨苦澀，通常是細粉塞住濾紙造成過度萃取，先調粗 1–2 格。`,`${briefRef}: slow drawdown with bitterness/dryness signals over-extraction from fines clogging.`),
+   T(`磨粗 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`)
   );
   push(65,'less-agit',
    T('減少攪拌與繞大圈，改穩柔注水','Reduce agitation & pour gentler'),
-   T('過多擾動會把細粉沖向濾紙壁面，讓尾段拖慢變澀。','Heavy agitation pushes fines to the filter wall and slows the tail.'),
+   T(`${briefRef}：過多擾動會把細粉沖向濾紙壁面，讓尾段拖慢變澀。`,`${briefRef}: heavy agitation pushes fines to the filter wall and slows the tail.`),
    T('減少擾動，水流放柔','Pour gentler with less agitation')
   );
  }
 
  if(has('fast')&&(has('sour')||has('weak'))){
   push(100,'finer',
-   T('磨細一點（調細 1–2 格）','Grind finer (1–2 clicks)'),
-   T('水流太快通過粉層，接觸時間不足導致萃取不夠、偏酸偏淡。','Water rushed through the bed too quickly, leaving the brew under-extracted.'),
-   T('磨細 1–2 格','Grind 1–2 clicks finer')
+   T(`調細研磨 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`),
+   T(`${briefRef}：水流太快通過粉層，接觸時間不足導致萃取不夠、偏酸偏淡。`,`${briefRef}: water rushed through the bed too quickly, leaving the brew under-extracted.`),
+   T(`磨細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`)
   );
  }
 
  if(has('astringent')&&has('fast')){
   push(98,'channeling',
    T('先修通道效應（注水均勻、輕搖整平）','Fix channeling (even pours & gentle swirl)'),
-   T('流速快卻喝到乾澀，代表部分水流走捷徑造成局部過萃。','Fast drawdown with dryness means water found shortcuts through the bed.'),
+   T(`${briefRef}：流速偏快卻喝到乾澀，代表部分水流走捷徑造成局部過萃。`,`${briefRef}: fast drawdown with dryness means water found shortcuts through the bed.`),
    T('注水更均勻，悶蒸後輕晃粉床','Pour evenly and swirl gently after bloom')
   );
  }
 
  if(has('sour')){
-  if(temp<=93&&!isAero){
+  if(temp!==null&&temp<=93&&!isAero){
    const nextTemp=clamp(Math.round((temp+2)*2)/2,80,99);
    push(temp<=89?90:74,'temp-up',
-    T(`目前水溫 ${temp}°C，建議提高至 ${nextTemp}°C`,`Current temp is ${temp}°C — raise to ${nextTemp}°C`),
-    T(`這杯水溫 ${temp}°C，提高 2°C 能更快帶出甜感、柔化尖酸。`,`Raising water temp from ${temp}°C to ${nextTemp}°C unlocks sweetness and softens sharp acidity.`),
-    T(`水溫由 ${temp}°C 升至 ${nextTemp}°C`,`Raise temp ${temp}°C → ${nextTemp}°C`),
+    T(`目前水溫 ${temp}°C，建議提高 +2°C 至 ${nextTemp}°C`,`Current temp ${temp}°C — raise +2°C to ${nextTemp}°C`),
+    T(`${briefRef}：提高 2°C（${temp}°C → ${nextTemp}°C）能更快帶出甜感、柔化尖酸。`,`${briefRef}: raising temp +2°C (${temp}°C → ${nextTemp}°C) unlocks sweetness and softens sharp acidity.`),
+    T(`水溫 ${temp}°C → ${nextTemp}°C`,`Raise temp ${temp}°C → ${nextTemp}°C`),
     {kind:'temp',target:nextTemp,delta:+2}
    );
   }
   push(84,'finer',
-   T('磨細一點（調細 1–2 格）','Grind finer (1–2 clicks)'),
-   T('尖酸通常代表萃取不足，稍微磨細能提高萃取率與甜感平衡。','Sharp acidity usually indicates under-extraction; grinding finer boosts sweetness and balance.'),
-   T('磨細 1–2 格','Grind 1–2 clicks finer')
+   T(`研磨調細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`),
+   T(`${briefRef}：尖酸通常代表萃取不足，調細 1–2 格拉長接觸時間能提高甜感平衡。`,`${briefRef}: sharp acidity usually indicates under-extraction; grinding 1–2 clicks finer boosts sweetness.`),
+   T(`磨細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`)
   );
   push(55,'bloom-longer',
    T('拉長悶蒸 10–15 秒','Extend bloom by 10–15s'),
-   T('讓粉層充分排氣浸潤，後段萃取會更均勻圓潤。','Complete degassing helps subsequent pours extract more evenly.'),
+   T(`${briefRef}：讓粉層充分排氣浸潤，後段萃取會更均勻圓潤。`,`${briefRef}: complete degassing helps subsequent pours extract more evenly.`),
    T('悶蒸延長 10 秒','Extend bloom by 10s')
   );
  }
 
  if(has('bitter')){
-  if(temp>=91){
+  if(temp!==null&&temp>=91){
    const nextTemp=clamp(Math.round((temp-2)*2)/2,78,98);
    push(temp>=93?92:74,'temp-down',
-    T(`目前水溫 ${temp}°C，建議降至 ${nextTemp}°C`,`Current temp is ${temp}°C — lower to ${nextTemp}°C`),
-    T(`這杯水溫 ${temp}°C，降 2°C 是最容易保留香氣又壓下苦韻的方法。`,`Lowering temp from ${temp}°C to ${nextTemp}°C tames bitterness safely.`),
-    T(`水溫由 ${temp}°C 降至 ${nextTemp}°C`,`Lower temp ${temp}°C → ${nextTemp}°C`),
+    T(`目前水溫 ${temp}°C，建議降低 -2°C 至 ${nextTemp}°C`,`Current temp ${temp}°C — lower -2°C to ${nextTemp}°C`),
+    T(`${briefRef}：降溫 2°C（${temp}°C → ${nextTemp}°C）能保留香氣同時壓下苦韻。`,`${briefRef}: lowering temp -2°C (${temp}°C → ${nextTemp}°C) tames bitterness while keeping aroma.`),
+    T(`水溫 ${temp}°C → ${nextTemp}°C`,`Lower temp ${temp}°C → ${nextTemp}°C`),
     {kind:'temp',target:nextTemp,delta:-2}
    );
   }
   push(85,'coarser',
-   T('磨粗一點（調粗 1–2 格）','Grind coarser (1–2 clicks)'),
-   T('苦味重通常是過萃，稍微磨粗可縮短接觸時間、讓尾韻變乾淨。','Bitterness often means over-extraction; grinding coarser cleans up the finish.'),
-   T('磨粗 1–2 格','Grind 1–2 clicks coarser')
+   T(`研磨調粗 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`),
+   T(`${briefRef}：${temp!==null&&temp<91?`水溫 ${temp}°C 並不算高，苦味多半來自粉徑過細或細粉過萃，`:''}先調粗 1–2 格縮短萃取阻力、讓尾韻變乾淨。`,`${briefRef}: ${temp!==null&&temp<91?`temp ${temp}°C is already moderate, so bitterness likely comes from fine grind/fines; `:''}grinding 1–2 clicks coarser cleans up the finish.`),
+   T(`磨粗 1–2 格${grindTag}${temp!==null?`（維持 ${temp}°C）`:''}`,`Grind 1–2 clicks coarser${grindTag}${temp!==null?` (keep ${temp}°C)`:''}`)
   );
+  if(temp!==null&&temp<91&&temp>80){
+   const nextTemp=clamp(Math.round((temp-2)*2)/2,78,98);
+   push(64,'temp-down',
+    T(`若仍偏苦，水溫再從 ${temp}°C 降至 ${nextTemp}°C`,`If still bitter, lower temp ${temp}°C → ${nextTemp}°C`),
+    T(`${briefRef}：深焙或細粉多的豆子即使在 ${temp}°C 仍可能出苦，再降 2°C 至 ${nextTemp}°C 可柔化苦尾。`,`${briefRef}: dark roasts or fines can turn bitter even at ${temp}°C; dropping -2°C to ${nextTemp}°C softens the finish.`),
+    T(`水溫 ${temp}°C → ${nextTemp}°C`,`Lower temp ${temp}°C → ${nextTemp}°C`),
+    {kind:'temp',target:nextTemp,delta:-2}
+   );
+  }
+  if(ratio!==null&&ratio<17.5){
+   const nextR=clamp(Math.round(ratio)+1,15,18);
+   push(58,'ratio-longer',
+    T(`粉水比從 1:${ratio.toFixed(1)} 拉長至 1:${nextR}`,`Lengthen ratio 1:${ratio.toFixed(1)} → 1:${nextR}`),
+    T(`${briefRef}：把比例從 1:${ratio.toFixed(1)} 拉長到 1:${nextR} 可稀釋苦韻並提升乾淨度。`,`${briefRef}: lengthening 1:${ratio.toFixed(1)} → 1:${nextR} reduces bitter intensity.`),
+    T(`粉水比 1:${ratio.toFixed(1)} → 1:${nextR}`,`Ratio 1:${ratio.toFixed(1)} → 1:${nextR}`),
+    {kind:'ratio',target:nextR}
+   );
+  }
  }
 
  if(has('astringent')){
-  push(82,'temp-down',
-   T(`水溫降低 2°C（至 ${clamp(Math.round((temp-2)*2)/2,78,98)}°C）`,`Lower water temp -2°C (to ${clamp(Math.round((temp-2)*2)/2,78,98)}°C)`),
-   T('乾澀感常來自尾段高溫過萃，降溫或最後 20% 提早結束能明顯改善。','Astringency often comes from tail over-extraction; cooler water smooths it out.'),
-   T(`水溫降至 ${clamp(Math.round((temp-2)*2)/2,78,98)}°C`,`Lower temp to ${clamp(Math.round((temp-2)*2)/2,78,98)}°C`),
-   {kind:'temp',target:clamp(Math.round((temp-2)*2)/2,78,98),delta:-2}
-  );
-  push(72,'less-agit',
-   T('減少尾段攪拌，改小水流中心注水','Pour gently at center in the final stage'),
-   T('降低最後一段的水流衝擊，能避免把粉壁上的雜澀味洗出來。','Gentle finishing pours avoid washing astringent compounds from the filter wall.'),
-   T('尾段改小水流，不攪拌','Use gentle center pour at the end')
+  if(temp!==null){
+   const nextTemp=clamp(Math.round((temp-2)*2)/2,78,98);
+   push(82,'temp-down',
+    T(`目前水溫 ${temp}°C，建議降溫 -2°C 至 ${nextTemp}°C`,`Current temp ${temp}°C — lower -2°C to ${nextTemp}°C`),
+    T(`${briefRef}：乾澀感常來自尾段過萃或通道效應，將水溫從 ${temp}°C 降至 ${nextTemp}°C 並減少尾段擾動能明顯改善。`,`${briefRef}: astringency often comes from tail over-extraction; lowering ${temp}°C → ${nextTemp}°C smooths it out.`),
+    T(`水溫 ${temp}°C → ${nextTemp}°C`,`Lower temp ${temp}°C → ${nextTemp}°C`),
+    {kind:'temp',target:nextTemp,delta:-2}
+   );
+  }
+  push(76,'coarser',
+   T(`研磨調粗 1 格${grindTag}並減少尾段擾動`,`Grind 1 click coarser${grindTag} & pour gentler`),
+   T(`${briefRef}：調粗 1 格並於最後一段改小水流中心注水，避免把粉壁雜澀味洗出。`,`${briefRef}: 1 click coarser plus a gentle center finish avoids washing astringent compounds from the wall.`),
+   T(`磨粗 1 格${grindTag}，尾段改小水流`,`Grind 1 click coarser${grindTag}, gentle finish`)
   );
  }
 
  if(has('weak')){
-  const baseRatio=Number.isFinite(Number(ctx.lastRatio))&&Number(ctx.lastRatio)>0?Number(ctx.lastRatio):ratio;
+  const baseRatio=Number.isFinite(Number(ctx.lastRatio))&&Number(ctx.lastRatio)>0?Number(ctx.lastRatio):(ratio!==null?ratio:16);
   const targetRatio=clamp(Math.round(baseRatio)-1,14,17);
   const lastRatioLabel=Number.isFinite(Number(ctx.lastRatio))&&Number(ctx.lastRatio)>0?`1:${Math.round(Number(ctx.lastRatio)*10)/10}`:'';
   if(baseRatio>14.5){
    push(88,'ratio-shorter',
     lastRatioLabel
-     ?T(`上次 ${lastRatioLabel} 偏水感，這次可試 1:${targetRatio}`,`Last cup was ${lastRatioLabel} & watery — try 1:${targetRatio}`)
-     :T(`粉水比改濃一點（調整為 1:${targetRatio}）`,`Tighten brew ratio to 1:${targetRatio}`),
-    T('水感明顯時，直接增加粉量或減少總水量（縮短比例）最有效。','Watery cups are solved most directly by shortening the brew ratio.'),
-    T(`粉水比調整為 1:${targetRatio}`,`Adjust ratio to 1:${targetRatio}`),
+     ?T(`上次 ${lastRatioLabel} 偏水感，這次可改濃為 1:${targetRatio}`,`Last cup was ${lastRatioLabel} & watery — tighten to 1:${targetRatio}`)
+     :T(`粉水比從 1:${baseRatio.toFixed(1)} 改濃至 1:${targetRatio}`,`Tighten ratio 1:${baseRatio.toFixed(1)} → 1:${targetRatio}`),
+    T(`${briefRef}：水感明顯時，直接把粉水比從 1:${baseRatio.toFixed(1)} 縮短到 1:${targetRatio}（增粉或減水）最有效。`,`${briefRef}: shortening ratio 1:${baseRatio.toFixed(1)} → 1:${targetRatio} is the most direct fix for watery cups.`),
+    T(`粉水比 1:${baseRatio.toFixed(1)} → 1:${targetRatio}`,`Adjust ratio 1:${baseRatio.toFixed(1)} → 1:${targetRatio}`),
     {kind:'ratio',target:targetRatio}
    );
   }
   push(70,'finer',
-   T('磨細一點（提升濃度與甜感）','Grind finer (boost body & sweetness)'),
-   T('如果不想改粉水比，微微磨細也能讓口感更飽滿。','If keeping the same ratio, a finer grind lifts body and sweetness.'),
-   T('磨細 1–2 格','Grind 1–2 clicks finer')
+   T(`研磨調細 1–2 格${grindTag}（提升濃度與甜感）`,`Grind 1–2 clicks finer${grindTag} (boost body & sweetness)`),
+   T(`${briefRef}：若想維持現有比例，調細 1–2 格能提升萃取率與口感飽滿度。`,`${briefRef}: if keeping ratio unchanged, grinding 1–2 clicks finer lifts body and sweetness.`),
+   T(`磨細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`)
   );
  }
 
  if(has('heavy')){
-  const targetRatio=clamp(Math.round(ratio)+1,15,18);
-  if(ratio<17.5){
+  const curR=ratio!==null?ratio:15;
+  const targetRatio=clamp(Math.round(curR)+1,15,18);
+  if(curR<17.5){
    push(88,'ratio-longer',
-    T(`粉水比拉長一點（調整為 1:${targetRatio}）`,`Lengthen brew ratio to 1:${targetRatio}`),
-    T('覺得太濃悶重時，把總比例拉長 1 倍率（或後加 20–30g 熱水）最直覺。','A longer ratio (or a small bypass) opens up heavy, muddy brews.'),
-    T(`粉水比調整為 1:${targetRatio}`,`Adjust ratio to 1:${targetRatio}`),
+    T(`粉水比從 1:${curR.toFixed(1)} 拉長至 1:${targetRatio}`,`Lengthen ratio 1:${curR.toFixed(1)} → 1:${targetRatio}`),
+    T(`${briefRef}：太濃悶重時，將粉水比從 1:${curR.toFixed(1)} 拉長為 1:${targetRatio}（或後加 20–30g 熱水）最直覺。`,`${briefRef}: lengthening ratio 1:${curR.toFixed(1)} → 1:${targetRatio} (or small bypass) opens up heavy brews.`),
+    T(`粉水比 1:${curR.toFixed(1)} → 1:${targetRatio}`,`Adjust ratio 1:${curR.toFixed(1)} → 1:${targetRatio}`),
     {kind:'ratio',target:targetRatio}
    );
   }
   push(62,'coarser',
-   T('稍微磨粗，讓風味更透明乾淨','Grind slightly coarser for clarity'),
-   T('略粗的粉徑能降低阻力，層次感會更拉開。','Slightly coarser grinding increases clarity and separation.'),
-   T('磨粗 1 格','Grind 1 click coarser')
+   T(`研磨調粗 1 格${grindTag}，讓風味更乾淨`,`Grind 1 click coarser${grindTag} for clarity`),
+   T(`${briefRef}：略粗的粉徑能降低阻力，層次感會更拉開。`,`${briefRef}: slightly coarser grinding lowers resistance and increases clarity.`),
+   T(`磨粗 1 格${grindTag}`,`Grind 1 click coarser${grindTag}`)
   );
  }
 
  if(has('flat')){
-  const nextTemp=clamp(Math.round((temp+2)*2)/2,80,99);
-  push(78,'temp-up-flat',
-   T(`試著提高水溫 2°C（至 ${nextTemp}°C）`,`Try raising water temp +2°C (to ${nextTemp}°C)`),
-   T('香氣悶住不開時，稍微提高水溫能幫忙打開前段花果香。','Slightly hotter water helps volatile aromatics open up.'),
-   T(`水溫升至 ${nextTemp}°C`,`Raise temp to ${nextTemp}°C`),
-   {kind:'temp',target:nextTemp,delta:+2}
-  );
+  if(temp!==null){
+   const nextTemp=clamp(Math.round((temp+2)*2)/2,80,99);
+   push(78,'temp-up-flat',
+    T(`目前水溫 ${temp}°C，試著提高 +2°C 至 ${nextTemp}°C`,`Current temp ${temp}°C — try raising +2°C to ${nextTemp}°C`),
+    T(`${briefRef}：香氣悶住不開時，將水溫由 ${temp}°C 升至 ${nextTemp}°C 有助打開前段花果香。`,`${briefRef}: raising temp ${temp}°C → ${nextTemp}°C helps volatile aromatics open up.`),
+    T(`水溫 ${temp}°C → ${nextTemp}°C`,`Raise temp ${temp}°C → ${nextTemp}°C`),
+    {kind:'temp',target:nextTemp,delta:+2}
+   );
+  }
   push(58,'fresh-check',
-   T('確認豆子烘焙日與是否需要調整悶蒸','Check roast freshness & bloom'),
-   T('過新鮮或放太久的豆子都容易感覺空洞，可試著調整悶蒸時間 10–15 秒。','Very fresh or aged beans can taste muted; adjust bloom duration.'),
-   T('確認豆齡，並延長悶蒸 10 秒','Check bean freshness & extend bloom')
+   T(roastDays!==null?`目前豆齡 ${roastDays} 天，調整悶蒸 10–15 秒`:'未記錄烘焙日，建議確認豆齡並延長悶蒸 10 秒',roastDays!==null?`Bean age ${roastDays}d — adjust bloom by 10–15s`:'Roast date not recorded — check freshness & extend bloom 10s'),
+   T(`${briefRef}：過新鮮或放太久的豆子都容易空洞，可微調悶蒸 10–15 秒或改濃粉水比。`,`${briefRef}: very fresh or aged beans can taste muted; adjust bloom or tighten ratio.`),
+   T('確認豆齡，並延長悶蒸 10 秒','Check bean freshness & extend bloom 10s')
   );
  }
 
  if(has('fast')&&tips.length<2){
   push(75,'finer',
-   T('磨細一點（調細 1–2 格）','Grind finer (1–2 clicks)'),
-   T('拉長萃取時間讓水流更穩定。','Slowing the drawdown slightly gives more even extraction.'),
-   T('磨細 1–2 格','Grind 1–2 clicks finer')
+   T(`研磨調細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`),
+   T(`${briefRef}：拉長萃取時間讓水流更穩定。`,`${briefRef}: slowing drawdown slightly gives more even extraction.`),
+   T(`磨細 1–2 格${grindTag}`,`Grind 1–2 clicks finer${grindTag}`)
   );
  }
 
  if(has('slow')&&tips.length<2){
   push(75,'coarser',
-   T('磨粗一點（調粗 1–2 格）','Grind coarser (1–2 clicks)'),
-   T('避免細粉堆積阻塞，讓整體滴濾更順暢。','Reduces clogging for a cleaner, faster drawdown.'),
-   T('磨粗 1–2 格','Grind 1–2 clicks coarser')
+   T(`研磨調粗 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`),
+   T(`${briefRef}：避免細粉堆積阻塞，讓整體滴濾更順暢。`,`${briefRef}: reduces clogging for a cleaner, faster drawdown.`),
+   T(`磨粗 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`)
   );
  }
 
  tips.sort((a,b)=>b.prio-a.prio);
- return{primary:tips[0],alternatives:tips.slice(1,3)};
+ return{primary:tips[0],alternatives:tips.slice(1,3),factSummary,missingSummary};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={SYMPTOMS,diagnose};
@@ -273,7 +329,8 @@ function readCtx(recipe){
   const t=Date.parse(beanDate+'T00:00:00');
   if(Number.isFinite(t)){const d=Math.floor((Date.now()-t)/86400000);if(d>=0)roastDays=d;}
  }
- return{temp:r.temp,ratio,lastRatio,actualSec,targetSec:pm.total||null,roastDays,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
+ const grindText=r.grind?String(r.grind).trim()+(r.grindUnit?` ${String(r.grindUnit).trim()}`:''):'';
+ return{temp:Number.isFinite(Number(r.temp))?Number(r.temp):null,ratio:r.dose>0&&effWater>0?effWater/r.dose:null,lastRatio,actualSec,targetSec:pm.total||null,roastDays,grind:grindText,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
 }
 
 function applyActionToCurrentRecipe(action){
@@ -324,6 +381,12 @@ function buildDiagnosticBody({onFillNext,getRecipe,compact=false}={}){
   out.replaceChildren();
 
   const card=E('div');card.className='cv-diag-card';
+  if(res.factSummary){
+   const facts=E('p',res.factSummary+(res.missingSummary?`（${res.missingSummary}）`:''));
+   facts.className='cv-diag-facts';
+   facts.style.cssText='margin:0 0 8px;padding:6px 9px;border-radius:5px;background:var(--surface-2,rgba(255,255,255,.05));border:1px solid var(--rule,rgba(255,255,255,.12));font-size:12.5px;line-height:1.5;color:var(--ink-2,inherit);';
+   card.append(facts);
+  }
   const k=E('span',L('優先建議（只改這一件）','Primary tweak (change one thing)'));k.className='cv-diag-kicker';
   const t=E('strong',res.primary.title);t.className='cv-diag-title';
   const w=E('p',res.primary.why);w.className='cv-diag-why';
