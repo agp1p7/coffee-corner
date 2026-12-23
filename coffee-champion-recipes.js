@@ -5085,7 +5085,45 @@
       resetFilterBtn.hidden = activeCategory === 'all' && activeDripper === 'all' && activeDoseBand === 'all' && !searchQuery.trim();
       grid.replaceChildren();
 
-      if (!items.length) {
+      const qLower = searchQuery.trim().toLowerCase();
+      const showColdBrewCards = Boolean(
+        window.CoffeeColdBrew && Array.isArray(window.CoffeeColdBrew.COLD_BREW_PRESETS) && (
+          activeCategory === 'iced' ||
+          /冷泡|冷萃|cold\s*brew|immersion|浸泡|12\s*小|長時/.test(qLower)
+        )
+      );
+      if (showColdBrewCards) {
+        for (const cb of window.CoffeeColdBrew.COLD_BREW_PRESETS) {
+          const cbCard = document.createElement('article');
+          cbCard.className = 'champ-card';
+          cbCard.style.borderColor = 'var(--accent-border)';
+          const top = document.createElement('div');
+          top.className = 'champ-card-top';
+          top.innerHTML = `<span class="champ-badge">${esc(en ? cb.badgeEn : cb.badgeZh)}</span><span class="champ-barista">${en ? 'Long Steep Immersion' : '長時低溫浸泡'}</span>`;
+          const h3 = document.createElement('h3');
+          h3.className = 'champ-title';
+          h3.textContent = en ? cb.titleEn : cb.titleZh;
+          const meta = document.createElement('div');
+          meta.className = 'champ-meta';
+          meta.innerHTML = `<span class="champ-chip">${cb.dose}g : ${cb.water}g (1:${(cb.water / cb.dose).toFixed(0)})</span><span class="champ-chip">${cb.hours} ${en ? 'hours' : '小時'}</span><span class="champ-chip">${esc(en ? cb.grindEn : cb.grindZh)}</span>`;
+          const desc = document.createElement('p');
+          desc.className = 'champ-desc';
+          desc.textContent = en ? cb.summaryEn : cb.summaryZh;
+          const startCb = document.createElement('button');
+          startCb.type = 'button';
+          startCb.className = 'champ-btn-pri';
+          startCb.style.marginTop = '6px';
+          startCb.textContent = en ? `Start ${cb.hours}h Cold Brew Steep →` : `開始 ${cb.hours} 小時冷泡浸泡 →`;
+          startCb.onclick = () => {
+            dialog.close();
+            window.CoffeeColdBrew.openDialog(cb);
+          };
+          cbCard.append(top, h3, meta, desc, startCb);
+          grid.append(cbCard);
+        }
+      }
+
+      if (!items.length && !showColdBrewCards) {
         const empty = document.createElement('div');
         empty.className = 'champ-empty';
         empty.textContent = activeCategory === 'favorites'

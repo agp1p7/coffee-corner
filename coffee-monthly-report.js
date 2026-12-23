@@ -353,7 +353,32 @@ function openReport(initialMonth){
   if(rep.topDripper)addLine(L('最常用濾杯','Top brewer'),`${rep.topDripper.name}（${rep.topDripper.count}${L(' 杯','x')}）`);
   if(rep.bestCup)addLine(L('本月最高分','Highest rated'),`${rep.bestCup.recipe?.name||'—'}（${rep.bestCup.rating} ★）`);
   if(rep.totalCost>0)addLine(L('豆子花費','Bean spend'),L(`約 $${rep.totalCost}（均 $${rep.avgCost}/杯）`,`~$${rep.totalCost} (~$${rep.avgCost}/cup)`));
-  body.append(grid,hi);
+
+  // Trend section (explicit minimum requirement when < 3 cups, sparkline when >= 3)
+  const trendBox=E('div');
+  trendBox.style.cssText='margin-top:10px;padding:10px 12px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:12.5px;';
+  const periodCups=(Array.isArray(cups)?cups:[]).filter(c=>c&&!c.incomplete&&c.recipe&&(sel.value==='all'||extractMonthKey(c.date)===sel.value)).slice(0,12).reverse();
+  if(periodCups.length<3){
+   trendBox.textContent=L(`評分與成本趨勢需至少 3 筆完整紀錄（目前 ${periodCups.length} 筆）`,`Trends require at least 3 completed brews (${periodCups.length} logged)`);
+   trendBox.style.color='var(--ink-2,#a8a095)';
+  }else{
+   const ratedPts=periodCups.map(c=>Number(c.rating)||0);
+   const hasAnyRating=ratedPts.some(v=>v>0);
+   const catalog=(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items))?db.beanCatalog.items:[];
+   const costPts=periodCups.map(c=>{
+    const bm=c.recipe.bean?catalog.find(b=>b&&(b.id===c.recipe.beanId||b.bean===c.recipe.bean)):null;
+    return (bm&&Number(bm.bagPrice)>0&&Number(bm.bagWeight)>0&&Number(c.recipe.dose)>0)?Math.round((Number(bm.bagPrice)/Number(bm.bagWeight))*Number(c.recipe.dose)):0;
+   });
+   const hasAnyCost=costPts.some(v=>v>0);
+   const barsHtml=periodCups.map((c,i)=>{
+    const rt=ratedPts[i],cost=costPts[i];
+    const h=rt>0?Math.round((rt/5)*36):6;
+    const tip=`${c.recipe.name}: ${rt>0?rt+'★':L('未評','unrated')}${cost>0?' · $'+cost:''}`;
+    return `<div title="${tip.replace(/"/g,'')}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;"><div style="width:100%;max-width:18px;height:${h}px;border-radius:3px 3px 0 0;background:${rt>0?'var(--accent,#c88a4b)':'var(--rule-strong,#555)'};"></div><span style="font-size:10px;color:var(--ink-3,#888);">${cost>0?'$'+cost:(rt>0?rt:'·')}</span></div>`;
+   }).join('');
+   trendBox.innerHTML=`<div style="font-weight:600;margin-bottom:6px;color:var(--ink,#fff);">${L('近期評分與單杯成本趨勢','Recent Rating & Cost Trend')}${!hasAnyRating&&!hasAnyCost?' · '+L('尚未評分或填豆價','No ratings/prices yet'):''}</div><div style="display:flex;align-items:flex-end;gap:4px;height:56px;">${barsHtml}</div>`;
+  }
+  body.append(grid,hi,trendBox);
 
   drawReportCard(canvas,rep);
   reportBlob=null;dlBtn.disabled=shareBtn.disabled=true;

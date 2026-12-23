@@ -297,6 +297,18 @@ function refresh(){
     msg(L(`已將「${b.bean}」放回喝中清單`,`Moved "${b.bean}" back to Active`));
    }
   });
+  const delBeanBtn=button(box,'刪除','Delete',()=>{
+   ask(L(`確定刪除「${b.bean}」？不影響既有沖煮紀錄（紀錄會保留豆名快照）。`,`Delete "${b.bean}"? Existing brew logs will keep their coffee name snapshot.`),()=>{
+    const list=beans();
+    const idx=list.indexOf(b);
+    if(idx<0)return;
+    list.splice(idx,1);
+    if(!save()){list.splice(idx,0,b);msg(L('未能刪除咖啡豆，原資料保留','Could not delete bean; original kept'));return;}
+    refresh();
+    msg(L(`已刪除「${b.bean}」`,`Deleted "${b.bean}"`));
+   });
+  });
+  delBeanBtn.className='cv-icon-danger';
   listWrap.append(box);
  }
  beanPanel.append(listWrap);
@@ -707,6 +719,80 @@ function buildPrepSteps(steps){
 const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';prepInfo.replaceChildren(h4,grid,gearP);if(pm.postIce>0){prepIceCallout.hidden=false;const iceVal=Math.round(pm.postIce*10)/10;prepIceCallout.replaceChildren(E('strong',L(`下壺先放 ${iceVal} g 冰塊`,`Put ${iceVal} g ice in carafe first`)),E('span',L('沖煮前先備好冰塊，直接對冰萃取','Chill your carafe with ice before pouring')));}else{prepIceCallout.hidden=true;}syncRatioBtns();prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
 let language=document.documentElement.lang;new MutationObserver(()=>{if(language===document.documentElement.lang)return;language=document.documentElement.lang;for(let i=labels.length-1;i>=0;i--){const [x,a,b]=labels[i];if(x.isConnected)x.textContent=L(a,b);else labels.splice(i,1);}updateSortLabel();refresh();if(shareDialog.open)drawCard();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepSummaryKey='';render();});
+// P1-1: 匯入 JSON 預覽與覆寫確認對話框
+const importPreviewDialog=modal();importPreviewDialog.id='coffeeImportPreviewDialog';
+const uploadEl=$('upload');
+if(uploadEl){
+ uploadEl.onchange=async x=>{
+  const f=x.target.files[0];if(!f)return;
+  try{
+   if(f.size>15000000)throw Error(L('檔案超過 15 MB 上限','File exceeds 15 MB limit'));
+   const rawText=await f.text();
+   let parsed;
+   try{parsed=JSON.parse(rawText.replace(/^\uFEFF/,''));}catch(e){throw Error(L('JSON 格式錯誤，無法解析檔案','Invalid JSON syntax'));}
+   const d=migrate(parsed);
+   const rCnt=Array.isArray(d.recipes)?d.recipes.length:0;
+   const cCnt=Array.isArray(d.cups)?d.cups.length:0;
+   const bCnt=d.beanCatalog&&Array.isArray(d.beanCatalog.items)?d.beanCatalog.items.length:0;
+   const eCnt=d.equipment&&Array.isArray(d.equipment.items)?d.equipment.items.length:0;
+   const cfCnt=d.cafeLogs&&Array.isArray(d.cafeLogs.items)?d.cafeLogs.items.length:0;
+   const latestMs=(Array.isArray(d.cups)?d.cups:[]).reduce((mx,c)=>{const t=Date.parse(c&&c.date);return Number.isFinite(t)&&t>mx?t:mx;},0);
+   const dateStr=latestMs?localIsoDate(latestMs):(f.lastModified?localIsoDate(f.lastModified):L('未知','Unknown'));
+
+   importPreviewDialog.replaceChildren();
+   importPreviewDialog.append(text(E('h2'),'匯入備份預覽與覆寫確認','Import Backup Preview'));
+   const warnBox=own(E('div'));
+   warnBox.style.cssText='padding:10px 12px;border-radius:6px;border:1px solid var(--danger-border,rgba(255,107,107,.5));background:var(--danger-soft,rgba(255,107,107,.12));color:var(--danger,#fca5a5);font-size:13.5px;margin:8px 0 12px;';
+   warnBox.textContent=L('警告：執行匯入將會覆寫目前裝置上的全部本機資料！建議先點下方按鈕備份目前資料。','Warning: Importing will overwrite ALL current local data on this device. Export a backup of your current data first.');
+   const statsBox=own(E('div'));
+   statsBox.style.cssText='padding:12px 14px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:13.5px;line-height:1.8;margin-bottom:14px;';
+   statsBox.innerHTML=`
+    <div><strong>${L('檔案名稱：','File: ')}</strong>${String(f.name||'').replace(/[<>&]/g,'')}</div>
+    <div><strong>${L('備份／最新紀錄日期：','Backup / latest date: ')}</strong>${dateStr}</div>
+    <div><strong>${L('包含內容：','Contents: ')}</strong>${L(`配方 ${rCnt} 支 · 沖煮紀錄 ${cCnt} 筆 · 咖啡豆 ${bCnt} 支 · 器材 ${eCnt} 件 · 店家紀錄 ${cfCnt} 筆`,`${rCnt} recipes · ${cCnt} brews · ${bCnt} beans · ${eCnt} gear · ${cfCnt} café logs`)}</div>
+   `;
+   const acts=own(E('div'));acts.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;';
+   const backupBtn=button(acts,'先備份目前資料 (.json)','Back up current data first',()=>{
+    if(typeof download==='function')download(JSON.stringify(db,null,2),'application/json','coffee-before-import-backup.json');
+   });
+   const confirmBtn=button(acts,'覆寫匯入','Overwrite & import',()=>{
+    const prev=copy(db);
+    noUndo();
+    db=d;
+    chosen.clear();
+    if($('comparison'))$('comparison').replaceChildren();
+    selected=d.recipes[0].id;
+    reset();
+    const ok=save();
+    if(!ok){
+     db=prev;selected=db.recipes[0].id;load();logs();refresh();
+     importPreviewDialog.close();
+     msg(L('寫入失敗，已完整還原原本資料','Save failed; original data restored'));
+     return;
+    }
+    load();logs();refresh();
+    importPreviewDialog.close();
+    msg(L(`已匯入 ${rCnt} 個配方、${cCnt} 筆紀錄、${bCnt} 支咖啡豆`,`Imported ${rCnt} recipes, ${cCnt} brews, ${bCnt} beans`));
+   });
+   confirmBtn.className='cv-icon-danger';
+   button(acts,'取消','Cancel',()=>{importPreviewDialog.close();msg(L('已取消匯入，現有資料未變動','Import cancelled; existing data unchanged'));});
+   importPreviewDialog.append(warnBox,statsBox,acts);
+   importPreviewDialog.showModal();
+  }catch(err){
+   importPreviewDialog.replaceChildren();
+   importPreviewDialog.append(text(E('h2'),'無法匯入此備份檔','Cannot Import Backup'));
+   const errBox=own(E('p'));
+   errBox.style.cssText='color:var(--danger,#fca5a5);font-size:14px;line-height:1.6;';
+   errBox.textContent=L(`錯誤原因：${err.message||'格式不符'}。現有本機資料完全未變動。`,`Error: ${err.message||'Invalid format'}. Existing local data is untouched.`);
+   const okRow=own(E('div'));okRow.style.cssText='display:flex;justify-content:flex-end;margin-top:12px;';
+   button(okRow,'關閉','Close',()=>importPreviewDialog.close());
+   importPreviewDialog.append(errBox,okRow);
+   importPreviewDialog.showModal();
+   msg(L('匯入失敗：','Import failed: ')+(err.message||''));
+  }
+  x.target.value='';
+ };
+}
 const style=E('style');style.textContent=String.raw`.workspace-tabs{display:flex;gap:6px;margin:16px 0;padding:4px;border-radius:16px;background:#14110f;border:1px solid rgba(245,222,195,.1)}.workspace-tabs button{flex:1;min-width:0;margin:0!important;border-color:transparent!important;background:transparent!important}.workspace-tabs [aria-pressed=true]{background:linear-gradient(135deg,#e7b26f,#d3944b)!important;color:#140e09!important;font-weight:700!important}.workspace-dialog{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto}.workspace-dialog form{display:grid;gap:12px}.workspace-dialog input,.workspace-dialog select{width:100%}.workspace-dialog canvas{display:block;width:100%;height:auto;margin:18px auto;max-width:480px}.workspace-dialog input[type=checkbox]{width:24px}.bean-scan-box{margin:12px 0 16px;padding:12px;border:1px dashed rgba(226,168,99,.38);border-radius:14px;background:rgba(226,168,99,.05)}.bean-scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bean-scan-btn{margin:0!important;width:100%;font-size:15px}.bean-scan-hint{margin:8px 0 0;font-size:13px!important;line-height:1.5!important}.bean-scan-preview{display:block;max-width:100%;max-height:180px;margin:10px auto 0;border-radius:10px;border:1px solid rgba(245,222,195,.18);object-fit:contain}.bean-scan-status{margin:8px 0 0;font-size:14px!important}.bean-scan-status.is-ok{color:#86efac!important}.bean-scan-status.is-error{color:#fca5a5!important}.bean-scan-login{margin:8px 0 0!important;display:inline-block;padding:6px 12px!important;min-height:36px!important;font-size:14px!important}.ws-scale-prep-btn{width:100%;margin:6px 0 4px!important;background:rgba(226,168,99,.13)!important;border:1px solid rgba(226,168,99,.38)!important;color:#f3cfa0!important;font-weight:600!important}#history>div>h2:first-child{margin-top:20px}#coffeeWorkspace [hidden]{display:none!important}#coffeeWorkspace .box,#entries>.box{margin:14px 0}#entries .box h3{margin:6px 0 2px;font-size:1.15rem;color:#f5efe6}#entries .box small{color:#b5a899;display:inline-block;margin-bottom:6px}#guide #flowPrepare .fields{margin-bottom:18px}#guide #flowPrepare details{margin:12px 0}.flow-prepare-summary h4{margin:10px 0 8px;font-size:20px;color:#f5efe6}.flow-prepare-gear{margin:8px 0 0}.prep-countdown-dialog{text-align:center;max-width:420px!important}.prep-countdown-num{font-size:clamp(4.5rem,18vw,6.5rem);font-weight:700;line-height:1.1;margin:12px 0;color:#e2a863;text-shadow:0 0 28px rgba(226,168,99,.28);font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}.prep-countdown-step{font-size:15px;color:#d6cbbd;margin:8px 0 16px}.prep-countdown-actions{display:grid;gap:8px}.prep-countdown-actions button{width:100%;margin:0!important}#coffeeReviewPanel>details label{margin:12px 0}nav .workspace-settings{font-size:.9em}@media(max-width:599px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px}.workspace-tabs button{font-size:15.5px;padding:10px 6px}.bean-scan-actions{grid-template-columns:1fr}}`;
 document.head.append(style);refresh();showSub(location.hash==='#history'?'records':'beans');logs();render();
 })();

@@ -4079,7 +4079,7 @@
           const rt = Date.parse(b.roastDate + 'T00:00:00');
           if (Number.isFinite(rt)) {
             const d = Math.floor((Date.now() - rt) / 86400000);
-            if (d > 45) agedBadge = `<span style="color:var(--danger);font-weight:700;font-size:11.5px;">${L(`已烘 ${d} 天（偏老豆，風味可能老化）`, `${d}d off roast (aged)`)}</span>`;
+            if (d > 45) agedBadge = `<span style="display:inline-block;margin-top:4px;padding:3px 8px;border-radius:4px;background:var(--danger-soft);border:1px solid var(--danger-border);color:var(--danger);font-weight:700;font-size:12.5px;">${L(`⚠ 已烘 ${d} 天（偏老豆，風味可能老化）`, `⚠ ${d}d off roast (aged)`)}</span>`;
           }
         }
         btn.innerHTML = `<strong>${esc(opt.textContent)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
@@ -4180,6 +4180,69 @@
     };
 
     dlg.append(head, presets, form);
+    dlg.showModal();
+  }
+
+  function openStudioVersionsModal(recipe) {
+    const dlg = getQuickDialog();
+    const en = isEn();
+    const api = window.CoffeeRecipeVersions;
+    const versions = (api && typeof api.getVersions === 'function' && recipe) ? api.getVersions(recipe.id) : [];
+    dlg.replaceChildren();
+
+    const head = document.createElement('div');
+    head.className = 'cv-quick-head';
+    head.innerHTML = `<h3>${en ? 'Recipe Version History' : '配方版本歷史'} (${versions.length})</h3>`;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = en ? 'Close' : '關閉';
+    closeBtn.onclick = () => dlg.close();
+    head.append(closeBtn);
+
+    const list = document.createElement('div');
+    list.className = 'cv-quick-list';
+    if (!versions.length) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = en ? 'No saved version snapshots yet. Edit and save this recipe to record versions.' : '目前尚無版本紀錄。每次編輯並儲存配方時會自動保留一版快照，方便日後比對與還原。';
+      list.append(p);
+    } else {
+      versions.forEach((v, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cv-quick-item';
+        row.style.cssText = 'cursor:default;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;';
+        const left = document.createElement('div');
+        left.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;';
+        const dtStr = v.savedAt ? new Date(v.savedAt).toLocaleString(en ? 'en-US' : 'zh-TW') : '';
+        const tag = v.reason === 'restore' ? (en ? ' · Restored' : ' · 還原') : idx === 0 ? (en ? ' · Latest' : ' · 最新') : '';
+        left.innerHTML = `
+          <strong>${esc(`v${versions.length - idx}${tag}`)} <span style="font-weight:400;font-size:11.5px;color:var(--ink-2)">${esc(dtStr)}</span></strong>
+          <span>${esc(`${v.dose}g / ${v.water}g · ${v.temp}°C${v.grind ? ' · ' + v.grind : ''} · ${v.stepsCount} ${en ? 'steps' : '步'}`)}</span>
+        `;
+        row.append(left);
+        if (idx > 0) {
+          const restBtn = document.createElement('button');
+          restBtn.type = 'button';
+          restBtn.className = 'cv-hair-btn accent';
+          restBtn.textContent = en ? 'Restore' : '還原此版';
+          restBtn.onclick = () => {
+            const doRestore = () => {
+              if (api.restoreVersion(recipe.id, v.id)) {
+                dlg.close();
+                renderStudioView(true);
+                if (typeof msg === 'function') msg(en ? 'Restored selected recipe version' : '已還原所選配方版本（已記錄新版本）');
+              }
+            };
+            if (typeof ask === 'function') {
+              ask(en ? `Restore v${versions.length - idx} (${v.dose}g / ${v.water}g, ${v.temp}°C)? Current settings will remain in history.` : `確定還原為 v${versions.length - idx}（${v.dose}g / ${v.water}g、${v.temp}°C）？目前版本仍會保留在歷史中。`, doRestore);
+            } else doRestore();
+          };
+          row.append(restBtn);
+        }
+        list.append(row);
+      });
+    }
+    dlg.append(head, list);
     dlg.showModal();
   }
 
@@ -4523,6 +4586,8 @@
             <select id="cvStudioRecipeSelect" aria-label="${L('切換配方', 'Switch recipe')}">${recipeOptionsHtml}</select>
             <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvStudioColdBrewBtn"><span>${L('冷泡', 'Cold Brew')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn"><span>${L('版本', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯', 'Edit')}</span></button>
           </div>
         </div>
@@ -4716,13 +4781,31 @@
     if (editBtn) {
       editBtn.onclick = () => {
         setStudioEditorExpanded(true);
+        if (window.CoffeeRecipeVersions && typeof window.CoffeeRecipeVersions.renderEditDraftBanner === 'function') {
+          window.CoffeeRecipeVersions.renderEditDraftBanner();
+        }
       };
+    }
+    const coldBrewBtn = document.getElementById('cvStudioColdBrewBtn');
+    if (coldBrewBtn) {
+      coldBrewBtn.onclick = () => {
+        if (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.openDialog === 'function') {
+          window.CoffeeColdBrew.openDialog();
+        }
+      };
+    }
+    const versionsBtn = document.getElementById('cvStudioVersionsBtn');
+    if (versionsBtn) {
+      versionsBtn.onclick = () => openStudioVersionsModal(savedRecipeRef || r);
     }
     const revertBtn = document.getElementById('cvStudioRevertBtn');
     if (revertBtn && savedRecipeRef) {
       revertBtn.onclick = () => {
         if (typeof fill === 'function') {
           fill(JSON.parse(JSON.stringify(savedRecipeRef)));
+          if (window.CoffeeRecipeVersions && typeof window.CoffeeRecipeVersions.clearEditDraft === 'function') {
+            window.CoffeeRecipeVersions.clearEditDraft(savedRecipeRef.id);
+          }
           studioGrinderOverrideId = null;
           renderStudioView(true);
           if (typeof msg === 'function') msg(L('已還原為原本儲存的配方參數', 'Reverted to saved recipe'));

@@ -493,6 +493,9 @@ function refreshView(){
     delete actualWaterInp.dataset.touched;
     delete actualSecInp.dataset.touched;
     incompleteChk.checked=false;
+    if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function'){
+      window.CoffeeDiagnostic.resetInline();
+    }
     setSheetOpen(false);
   }
   populateCompleteCard();
@@ -697,13 +700,13 @@ function mountTastingControls(opts){
   return {sync};
 }
 
-actualWaterInp.addEventListener('input',()=>{actualWaterInp.dataset.touched='1';});
-actualSecInp.addEventListener('input',()=>{actualSecInp.dataset.touched='1';});
+actualWaterInp.addEventListener('input',()=>{actualWaterInp.dataset.touched='1';if(window.CoffeeDiagnostic&&window.CoffeeDiagnostic.refreshInline)window.CoffeeDiagnostic.refreshInline();});
+actualSecInp.addEventListener('input',()=>{actualSecInp.dataset.touched='1';if(window.CoffeeDiagnostic&&window.CoffeeDiagnostic.refreshInline)window.CoffeeDiagnostic.refreshInline();});
 
 window.CoffeeTastingUI={
   refresh:refreshView,
   openSheet:()=>setSheetOpen(true),
-  resetSheet:()=>{activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;setSheetOpen(false);},
+  resetSheet:()=>{activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
   mountTastingControls
 };
 refreshView();

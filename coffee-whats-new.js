@@ -3,46 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-23-v2.4';
+  const RELEASE_ID = '2026-12-23-v2.5';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.4 更新說明',
-    versionEn: 'What’s New in v2.4',
-    subtitleZh: '根據實測回饋整理的重點升級與修復',
-    subtitleEn: 'Recent reliability, diagnostic, and workflow upgrades',
+    versionZh: '2.5 更新說明',
+    versionEn: 'What’s New in v2.5',
+    subtitleZh: '修復關鍵資料問題，並新增冷泡長時浸泡、配方版本歷史與匯入預覽',
+    subtitleEn: 'Key reliability fixes plus true Cold Brew tracking, recipe versions, and import preview',
     items: [
       {
-        titleZh: '沖煮中重整自動恢復＋首屏大字注水目標',
-        titleEn: 'Active Brew Recovery & Top Target Water',
-        descZh: '沖煮到一半誤觸重整或切頁，重開會自動恢復步驟與計時；手機版「注水至」大字直接置於計時器正上方首屏，並新增語音報水量開關。',
-        descEn: 'Reloading mid-brew automatically restores your active step and timer, with large target water pinned above the gauge and optional voice cues.'
+        titleZh: '修復豆價／袋重覆寫與診斷跨杯殘留',
+        titleEn: 'Fixed Bean Weight/Price Loss & Cross-Cup Diagnostic Leak',
+        descZh: '修復沖煮後重載可能清掉豆袋價格與重量的問題；統一四處每杯成本口徑；每次新沖煮自動重置診斷選項並引用本杯實際時間與水溫。',
+        descEn: 'Fixed bag weight/price persistence, unified per-cup cost across views, and reset diagnostics per brew with live actual values.'
       },
       {
-        titleZh: '實際水量與滴濾時間紀錄＋真實數據診斷',
-        titleEn: 'Actual Brew Values & Data-Driven Diagnostics',
-        descZh: '沖煮完成可微調實際總水量與滴濾秒數；萃取診斷會直接引用你的實際時間、水溫、豆齡與上一杯比例給出具體建議。',
-        descEn: 'Record actual water poured and drawdown time; extraction diagnostics now cite real elapsed time, temp, roast age, and last brew ratio.'
+        titleZh: '匯入 JSON 預覽確認＋編輯草稿自動保存還原',
+        titleEn: 'Backup Import Preview & Auto-Saved Edit Drafts',
+        descZh: '匯入備份前先預覽內容筆數與備份日期，支援一鍵先備份現有資料再覆寫；編輯既有配方若不慎重整，可一鍵還原未儲存草稿。',
+        descEn: 'Preview counts and date before overwriting on JSON import (with 1-tap safety backup), plus automatic draft recovery on reload.'
       },
       {
-        titleZh: '整袋價格、每杯成本與 > 45 天老豆提醒',
-        titleEn: 'Bean Cost Per Cup & 45-Day Freshness Alerts',
-        descZh: '豆卡新增價格欄位，自動以目前粉量換算每杯成本並彙總至月報；超過 45 天的豆子在選豆與沖煮台都會醒目提醒。',
-        descEn: 'Add bag price to track per-cup cost and monthly bean spend, with clear freshness alerts once beans pass 45 days off roast.'
+        titleZh: '真正的冷泡長時間浸泡流程（8–16 小時）',
+        titleEn: 'True Cold Brew Immersion Flow (8–16 Hours)',
+        descZh: '沖煮台與專家配方新增冷泡浸泡追蹤：設定粉量、冷水、時長並記錄開始／預計完成時間，跨重整保留剩餘時間與到時通知，過濾後直接入帳。',
+        descEn: 'Track 8–16h cold brew steeps across reloads with finish time, live countdown, optional alerts, and filter-to-journal logging.'
       },
       {
-        titleZh: '未完成口徑統一＋預設未評分不灌水',
-        titleEn: 'Consistent Incomplete Tracking & Unrated Default',
-        descZh: '短時提早結束預設存為「未完成（不計統計也不扣豆）」，也可自行勾選計入；星等與濃淡預設留空，不再產生假評分。',
-        descEn: 'Short/aborted brews exclude stats and bean deduction by default, and ratings/strength start unselected.'
+        titleZh: '配方版本歷史與一鍵還原',
+        titleEn: 'Recipe Version History & Restore',
+        descZh: '每次儲存配方自動保存版本快照（粉量、水量、水溫、研磨、步驟），隨時可查看並還原任一舊版，並隨備份與雲端同步保留。',
+        descEn: 'Every recipe save records a snapshot you can inspect and restore anytime, synced and backed up automatically.'
       },
       {
-        titleZh: '分享卡一鍵匯入連結＋粉量篩選＋無障礙升級',
-        titleEn: '1-Click Import Links, Dose Filter & Accessibility',
-        descZh: '分享卡可直接複製配方匯入連結；專家配方支援粉量篩選與分頁載入；放大手機按鈕與修復無障礙結構。',
-        descEn: 'Copy 1-click recipe import links right from the share card, filter 100 recipes by dose, and enjoy larger mobile tap targets.'
+        titleZh: '離線 QR Code 分享、豆子刪除與月報趨勢',
+        titleEn: 'Offline QR Sharing, Bean Deletion & Report Trends',
+        descZh: '分享卡與配方彈窗支援離線 QR Code 與複製連結提示；咖啡豆新增刪除功能（保留舊紀錄豆名快照）；月報加入近期評分與成本趨勢。',
+        descEn: 'Stamp offline QR codes on share cards, delete beans safely without breaking logs, and view rating/cost trends in Monthly Report.'
       }
     ]
   };

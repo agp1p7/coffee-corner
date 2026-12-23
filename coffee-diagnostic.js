@@ -246,22 +246,27 @@ function readCtx(recipe){
  const r=recipe||(typeof run!=='undefined'&&run?run:typeof read==='function'?read():null);
  if(!r)return{temp:92,ratio:16,method:'手沖',lang:document.documentElement.lang};
  const pm=typeof m==='function'?m(r):{water:0,totalInput:0,postIce:0,total:0};
- const actualWaterEl=document.getElementById('actualWaterInput');
+ const isActiveRun=Boolean(typeof run!=='undefined'&&run&&(!recipe||recipe===run));
+ const actualWaterEl=isActiveRun?document.getElementById('actualWaterInput'):null;
  const actualWaterVal=actualWaterEl&&actualWaterEl.value!==''?Number(actualWaterEl.value):null;
  const effWater=(Number.isFinite(actualWaterVal)&&actualWaterVal>0)?actualWaterVal:(pm.postIce>0?pm.totalInput:pm.water);
  const ratio=r.dose>0?effWater/r.dose:16;
  const lastCup=findLastMatchingCup(r);
  let lastRatio=null;
- if(lastCup&&lastCup.recipe&&lastCup.recipe.dose>0&&typeof m==='function'){
+ if(!isActiveRun&&lastCup&&lastCup.recipe&&lastCup.recipe.dose>0&&typeof m==='function'){
   const lm=m(lastCup.recipe);
   const w=Number(lastCup.actualWater)>0?Number(lastCup.actualWater):(lm.postIce>0?lm.totalInput:lm.water);
   if(w>0)lastRatio=w/lastCup.recipe.dose;
  }
- const actualSecEl=document.getElementById('actualSecondsInput');
+ const actualSecEl=isActiveRun?document.getElementById('actualSecondsInput'):null;
  let actualSec=null;
- if(actualSecEl&&actualSecEl.value!==''&&Number(actualSecEl.value)>0)actualSec=Number(actualSecEl.value);
- else if(typeof ms!=='undefined'&&Number(ms)>0&&(typeof done!=='undefined'&&done||typeof running!=='undefined'&&running))actualSec=Math.round(ms/1000);
- else if(lastCup&&Number(lastCup.seconds)>0)actualSec=Number(lastCup.seconds);
+ if(isActiveRun){
+  if(actualSecEl&&actualSecEl.dataset&&actualSecEl.dataset.touched&&actualSecEl.value!==''&&Number(actualSecEl.value)>=0)actualSec=Math.round(Number(actualSecEl.value));
+  else if(typeof ms!=='undefined'&&Number(ms)>0)actualSec=Math.round(ms/1000);
+  else if(actualSecEl&&actualSecEl.value!==''&&Number(actualSecEl.value)>0)actualSec=Math.round(Number(actualSecEl.value));
+ }else if(lastCup&&Number(lastCup.seconds)>0){
+  actualSec=Number(lastCup.seconds);
+ }
  let roastDays=null;
  const beanDate=r.roastDate||(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items)&&r.bean?(db.beanCatalog.items.find(b=>b&&b.bean===r.bean)?.roastDate||''):'');
  if(beanDate){
@@ -381,9 +386,20 @@ function buildDiagnosticBody({onFillNext,getRecipe,compact=false}={}){
  });
 
  wrap.append(hint,chips,out);
+ wrap._reset=()=>{
+  selected.clear();
+  chips.querySelectorAll('button').forEach(btn=>{
+   btn.classList.remove('is-active');
+   btn.setAttribute('aria-pressed','false');
+  });
+  out.replaceChildren();
+  out.hidden=true;
+ };
+ wrap._refresh=()=>{if(selected.size)renderResult();};
  return wrap;
 }
 
+const inlineControllers=[];
 function mountInline({anchorEl,nextEl,getRecipe}){
  if(!anchorEl)return null;
  const det=own(E('details'));det.className='cv-diag-details';
@@ -399,7 +415,22 @@ function mountInline({anchorEl,nextEl,getRecipe}){
  });
  det.append(sum,body);
  anchorEl.before(det);
+ const ctrl={
+  el:det,
+  reset:()=>{det.open=false;if(body._reset)body._reset();},
+  refresh:()=>{if(body._refresh)body._refresh();}
+ };
+ inlineControllers.push(ctrl);
  return det;
+}
+function resetInline(){
+ for(let i=inlineControllers.length-1;i>=0;i--){
+  if(!inlineControllers[i].el.isConnected){inlineControllers.splice(i,1);continue;}
+  inlineControllers[i].reset();
+ }
+}
+function refreshInline(){
+ for(const c of inlineControllers)if(c.el.isConnected)c.refresh();
 }
 
 let dlg=null;
@@ -428,5 +459,5 @@ function openDialog(opts={}){
  dlg.showModal();
 }
 
-window.CoffeeDiagnostic={SYMPTOMS,diagnose,mountInline,openDialog};
+window.CoffeeDiagnostic={SYMPTOMS,diagnose,mountInline,resetInline,refreshInline,openDialog};
 })();
