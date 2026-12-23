@@ -245,7 +245,8 @@ function refresh(){
   const bpNum=Number(b.bagPrice),bwNum=Number(b.bagWeight);
   if(Number.isFinite(bpNum)&&bpNum>0){
    if(Number.isFinite(bwNum)&&bwNum>0){
-    const curDose=(typeof read==='function'&&Number(read().dose)>0)?Number(read().dose):15;
+    const savedRec=(db&&Array.isArray(db.recipes))?(db.recipes.find(x=>x&&x.id===selected)||db.recipes[0]):null;
+    const curDose=(savedRec&&Number(savedRec.dose)>0)?Number(savedRec.dose):15;
     const perCup=Math.round((bpNum/bwNum)*curDose);
     metaParts.push(st.count>0
      ?L(`$${bpNum}（約 $${perCup}/杯・以目前 ${curDose}g 計）`,`$${bpNum} (~$${perCup}/cup at ${curDose}g)`)
@@ -441,7 +442,7 @@ let countdownTimer=null;
 function stopCountdown(){if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}if(countdownDialog.open)countdownDialog.close();}
 countdownDialog.addEventListener('close',()=>{if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}});
 function startBrewNow(e){if(run)return;editorRun=copy(read());run=clean(prepared);lock(true);stats();live();originalStart.call($('start'),e);if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.persistActiveBrew)window.CoffeeBrewFlow.persistActiveBrew(true);}
-function runPrepCountdown(e,initialSec=10){
+function runPrepCountdown(e,initialSec=10,opts=null){
  stopCountdown();
  let left=Math.max(1,Math.min(10,Math.ceil(Number(initialSec)||10)));
  if(window.CoffeeBrewFlow&&typeof window.CoffeeBrewFlow.persistPrepCountdown==='function'){
@@ -450,6 +451,11 @@ function runPrepCountdown(e,initialSec=10){
  const first=prepared.steps[0];
  const firstDesc=first?(first.type+(first.water>0?' · '+first.water+' g':'')+(first.sec>0?' · '+first.sec+L(' 秒',' s'):'')):'';
  const beanLine=prepared.bean?`${prepared.bean} · ${prepared.temp}°C`:`${prepared.temp}°C`;
+ const recBadge=opts&&opts.recovered?own(E('div',L(`已恢復中斷的準備倒數（${beanLine}）`,`Recovered prep countdown (${beanLine})`))):null;
+ if(recBadge){
+  recBadge.id='prepRecoveryBadge';
+  recBadge.style.cssText='padding:8px 10px;border-radius:6px;margin-bottom:8px;border:1px solid var(--accent-border,rgba(226,168,99,.55));background:var(--accent-soft,rgba(226,168,99,.14));color:var(--ink,#f4f1ea);font-size:13px;font-weight:600;';
+ }
  const titleEl=E('h3',L('準備開始沖煮','Get ready to brew')),nameEl=E('p',`${prepared.name}（${beanLine}）`),numEl=E('div',String(left)),stepEl=E('p',firstDesc?L('第 1 步：','Step 1: ')+firstDesc:''),actions=E('div');
  nameEl.className='hint';numEl.className='prep-countdown-num';stepEl.className='prep-countdown-step';actions.className='prep-countdown-actions';
  const pmIce=m(prepared).postIce;
@@ -460,9 +466,9 @@ function runPrepCountdown(e,initialSec=10){
   iceBanner.append(b1);
  }
  const nowBtn=E('button',L('立即開始','Start now'));nowBtn.type='button';nowBtn.className='flow-primary';nowBtn.onclick=()=>{stopCountdown();startBrewNow(e);};
- const cancelBtn=E('button',L('取消','Cancel'));cancelBtn.type='button';cancelBtn.onclick=()=>{stopCountdown();if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.clearActiveBrew)window.CoffeeBrewFlow.clearActiveBrew();};
+ const cancelBtn=E('button',L('放棄／取消','Cancel'));cancelBtn.type='button';cancelBtn.onclick=()=>{stopCountdown();if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.clearActiveBrew)window.CoffeeBrewFlow.clearActiveBrew();};
  actions.append(nowBtn,cancelBtn);
- countdownDialog.replaceChildren(...[titleEl,nameEl,iceBanner,numEl,stepEl,actions].filter(Boolean));
+ countdownDialog.replaceChildren(...[recBadge,titleEl,nameEl,iceBanner,numEl,stepEl,actions].filter(Boolean));
  countdownDialog.showModal();
  countdownTimer=setInterval(()=>{
   left--;
@@ -810,8 +816,8 @@ else if(restoredCountdownState&&restoredCountdownState.prepared){
  setTimeout(()=>{
   if(run)return;
   if(remSec>0&&remSec<=10){
-   runPrepCountdown(null,remSec);
-   msg(L('已恢復準備倒數（豆子與微調參數已保留）','Recovered prep countdown (coffee & tweaks kept)'));
+   runPrepCountdown(null,remSec,{recovered:true});
+   msg(L('已恢復中斷的準備倒數（豆子與微調參數已保留）','Recovered prep countdown (coffee & tweaks kept)'));
   }else{
    if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.clearActiveBrew)window.CoffeeBrewFlow.clearActiveBrew();
    msg(L('已恢復準備中的沖煮設定（豆子與微調參數已保留）','Recovered prep brew settings (coffee & tweaks kept)'));

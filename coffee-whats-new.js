@@ -3,46 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-23-v2.6';
+  const RELEASE_ID = '2026-12-23-v2.7';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.6 更新說明',
-    versionEn: 'What’s New in v2.6',
-    subtitleZh: '強化沖煮中斷完整恢復、全症狀診斷實測數據對齊與細節修正',
-    subtitleEn: 'Full brew-session reload recovery, aligned real-data diagnostics, and UI polish',
+    versionZh: '2.7 更新說明',
+    versionEn: 'What’s New in v2.7',
+    subtitleZh: '草稿隔離與還原時機優化、離線就緒偵測修正與數值一致性收尾',
+    subtitleEn: 'Draft isolation, immediate draft prompts, reliable offline-ready status, and consistent rounding',
     items: [
       {
-        titleZh: '沖煮中重新整理完整恢復（含豆子、微調水溫、暫停與倒數）',
-        titleEn: 'Full Mid-Brew Reload Recovery (Bean, Tweaks, Pause & Countdown)',
-        descZh: '沖煮計時中、暫停中與 10 秒預備倒數中皆持續保存完整狀態（選定豆子、微調水溫／粉量／冰量、目前步驟與計時時間戳），重整自動續跑並提供「放棄這杯」選項；存檔完成後自動清除。',
-        descEn: 'Persists full brew state across running, paused, and countdown phases (coffee, tweaked temp/dose/ice, step, and timer), auto-restores with an Abandon option, and clears cleanly upon save.'
+        titleZh: '本杯微調與配方草稿完全隔離',
+        titleEn: 'Isolated Cup Tweaks from Recipe Edit Drafts',
+        descZh: '沖煮台調整這一杯的水溫、粉量或比例不再寫入配方編輯草稿；進入配方編輯頁仍維持原配方數值，不誤跳草稿提醒。',
+        descEn: 'Quick Brew Studio tweaks no longer create recipe edit drafts or pollute the recipe editor.'
       },
       {
-        titleZh: '萃取診斷全症狀引用本杯實測數據',
-        titleEn: 'All Diagnostic Symptoms Cite Actual Cup Metrics',
-        descZh: '不論選太酸、苦味重、澀口、水感、厚重或空洞，皆同步列出並引用本杯實際時間 vs 目標、水溫、粉水比、豆齡與研磨刻度（未填項目不編造），給出具體調整量。',
-        descEn: 'Every symptom now cites this cup’s actual drawdown vs target, water temp, ratio, bean age, and grind setting with concrete tweak amounts, honestly noting any unrecorded fields.'
+        titleZh: '重整保留選定配方，進站即見草稿還原提示',
+        titleEn: 'Preserves Selected Recipe & Shows Draft Prompts Immediately',
+        descZh: '重整頁面會停留在上次選定的配方；凡有未儲存的配方編輯草稿（含多筆），進入沖煮台即刻列出並提供一鍵還原或捨棄。',
+        descEn: 'Reloading keeps your selected recipe and immediately surfaces any unsaved edit drafts across recipes.'
       },
       {
-        titleZh: '專家配方計數與卡片數即時一致',
-        titleEn: 'Accurate Expert Recipe Counts Across Search & Pagination',
-        descZh: '搜尋冷泡、切換分類篩選或點「載入更多」時，上方計數（如「符合 4 筆」「已顯示 36 / 共 100 筆」）與實際卡片數完全對齊。',
-        descEn: 'Header counts now always match rendered cards during search (including Cold Brew presets), filters, and pagination.'
+        titleZh: '未存草稿不影響豆卡與正式成本計算',
+        titleEn: 'Unsaved Drafts Never Affect Formal Bean Costs or Stats',
+        descZh: '豆卡、統計與月報一律以已儲存配方／正式紀錄計算，未儲存草稿縮放粉量不會改動正式成本顯示。',
+        descEn: 'Bean cards, stats, and monthly reports always calculate from saved recipes and logged cups only.'
       },
       {
-        titleZh: '未扣豆成本標示、0 杯預估成本文案與醒目老豆提醒',
-        titleEn: 'Un-Deducted Cost Tag, 0-Brew Estimate Copy & Bolder Aged-Bean Alert',
-        descZh: '未計入統計紀錄卡於成本旁標註「未扣豆」；尚未沖煮的豆卡改顯示「預估每杯約 NT$X」；選豆清單超過 45 天老豆警示放大加粗，手機上更易辨識。',
-        descEn: 'Incomplete brews tag cost as not deducted, unbrewed beans display estimated per-cup cost, and >45d aged-bean warnings are larger and bolder on mobile.'
+        titleZh: '離線就緒狀態即時偵測與明確提示',
+        titleEn: 'Accurate Real-Time Offline-Ready Status',
+        descZh: '正確監聽 Service Worker 啟用與核心快取完成，自動切換為「離線就緒：核心頁面已快取，斷網也能開啟」，不再停在重新整理提示。',
+        descEn: 'Tracks Service Worker activation and cache readiness automatically instead of getting stuck on reload prompts.'
       },
       {
-        titleZh: '延續 v2.5 核心功能：冷泡 8–16 小時、版本歷史與備份預覽',
-        titleEn: 'Plus v2.5 Features: 8–16h Cold Brew, Version History & Import Preview',
-        descZh: '支援 8–16 小時真冷泡跨重整追蹤、配方版本快照還原、JSON 匯入預覽覆寫保護、編輯草稿還原與離線 QR Code 分享。',
-        descEn: 'Includes 8–16h Cold Brew tracking, recipe version history, JSON backup preview with safety export, edit draft recovery, and offline QR sharing.'
+        titleZh: '時間捨入統一與準備倒數恢復提示',
+        titleEn: 'Unified Time Rounding & Countdown Recovery Badge',
+        descZh: '完成頁、實測秒數與診斷建議統一四捨五入規則與配方目標總時長；準備倒數重整恢復時補上「已恢復」提示標章。',
+        descEn: 'Completion card, actual seconds, and diagnostics share identical rounding; recovered countdowns display a clear recovery banner.'
       }
     ]
   };

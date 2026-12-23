@@ -3869,7 +3869,11 @@
         try { window.history.pushState({ cvEditor: true }, '', '#brew-edit'); } catch (e) {}
       }
     }
+    if (window.CoffeeRecipeVersions && typeof window.CoffeeRecipeVersions.renderEditDraftBanner === 'function') {
+      window.CoffeeRecipeVersions.renderEditDraftBanner();
+    }
   }
+  window.CoffeeOpenRecipeEditor = (pushState = true) => setStudioEditorExpanded(true, pushState);
 
   function ensureBackToStudioBar() {
     const brewGrid = document.querySelector('#brew > .grid');
@@ -4785,10 +4789,16 @@
     const editBtn = document.getElementById('cvStudioEditBtn');
     if (editBtn) {
       editBtn.onclick = () => {
-        setStudioEditorExpanded(true);
-        if (window.CoffeeRecipeVersions && typeof window.CoffeeRecipeVersions.renderEditDraftBanner === 'function') {
-          window.CoffeeRecipeVersions.renderEditDraftBanner();
+        // P1-1 草稿隔離：從沖煮台進入配方編輯時，若僅有本杯微調，先還原為已存配方本體，避免本杯微調污染配方編輯與草稿
+        if (savedRecipeRef && typeof fill === 'function') {
+          window.__cvSuppressDraftSave = true;
+          try {
+            fill(JSON.parse(JSON.stringify(savedRecipeRef)));
+          } finally {
+            window.__cvSuppressDraftSave = false;
+          }
         }
+        setStudioEditorExpanded(true);
       };
     }
     const coldBrewBtn = document.getElementById('cvStudioColdBrewBtn');
@@ -5931,6 +5941,9 @@
     }
     if (typeof location !== 'undefined' && location.hash === '#brew-edit') {
       setStudioEditorExpanded(true, false);
+    }
+    if (window.CoffeeRecipeVersions && typeof window.CoffeeRecipeVersions.renderEditDraftBanner === 'function') {
+      window.CoffeeRecipeVersions.renderEditDraftBanner();
     }
 
     let lastLang = document.documentElement.lang;

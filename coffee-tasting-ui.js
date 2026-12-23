@@ -64,7 +64,7 @@ const NEXT_CHIPS=[
 ];
 
 function fmtClock(msVal){
-  const s=Math.max(0,Math.floor((Number(msVal)||0)/1000));
+  const s=Math.max(0,Math.round((Number(msVal)||0)/1000));
   return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
 
@@ -423,10 +423,11 @@ function syncFromNative(){
 function populateCompleteCard(){
   const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
   const actualMs=(typeof ms!=='undefined'&&Number.isFinite(ms))?ms:0;
+  const actualSec=Math.max(0,Math.round(actualMs/1000));
   const statsInfo=(r&&typeof m==='function')?m(r):{water:0,total:0};
+  const targetSec=Math.max(0,Math.round(Number(statsInfo.total)||0));
   const ratio=r&&r.dose>0?(statsInfo.water/r.dose).toFixed(1):'—';
-  const targetMs=(statsInfo.total||0)*1000;
-  const diffSec=Math.round((actualMs-targetMs)/1000);
+  const diffSec=actualSec-targetSec;
   const diffText=Math.abs(diffSec)<=2
     ?L('與預計時間相符','Right on target')
     :diffSec>0
@@ -440,7 +441,7 @@ function populateCompleteCard(){
   completeSub.hidden=!subParts.length;
 
   completeMetrics.replaceChildren(...[
-    [L('實際時間','Actual time'),fmtClock(actualMs),diffText],
+    [L('實際時間','Actual time'),fmtClock(actualSec*1000),diffText],
     [L('粉水比','Ratio'),`1 : ${ratio}`,r?`${r.dose} g / ${statsInfo.water} g`:''],
     [L('水溫','Temp'),r?`${r.temp}°C`:'—',r?.dripper||r?.method||''],
     [L('研磨','Grind'),r?.grind?(r.grind+(r.grindUnit?' '+r.grindUnit:'')):L('依推薦','Guide'),r?.grinder||'']
@@ -466,7 +467,7 @@ function populateCompleteCard(){
   actualWaterSpan.textContent=L('實際總水量 g','Actual total water g');
   actualSecSpan.textContent=L('實際滴濾秒數','Actual drawdown sec');
   if(!actualWaterInp.dataset.touched&&statsInfo.water>0)actualWaterInp.value=String(statsInfo.water);
-  if(!actualSecInp.dataset.touched)actualSecInp.value=String(Math.round(actualMs/1000));
+  if(!actualSecInp.dataset.touched)actualSecInp.value=String(actualSec);
   const isShort=Boolean(r&&r._incompleteBrew);
   incompleteWrap.hidden=!isShort;
   if(!isShort)incompleteChk.checked=false;

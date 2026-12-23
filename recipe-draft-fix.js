@@ -4,9 +4,27 @@ const drafts=new Map(),draftKinds=new Map();let sourceDB=db;
 const originalRead=read,originalFavorite=$('fav').onclick,originalDelete=$('deleteRecipe').onclick;
 read=function(){const r=originalRead();if(drafts.has(selected))r.favorite=!!drafts.get(selected).favorite;return r;};
 function stash(){if(drafts.has(selected))drafts.set(selected,read());}
+const LAST_SELECTED_KEY='yiyu-coffee-selected-recipe-v1';
+function readLastSelected(){
+ try{return typeof localStorage!=='undefined'?(localStorage.getItem(LAST_SELECTED_KEY)||''):'';}catch(e){return '';}
+}
+function persistLastSelected(id){
+ try{
+  if(typeof localStorage==='undefined'||!id||drafts.has(id))return;
+  if(db&&Array.isArray(db.recipes)&&db.recipes.some(x=>x&&x.id===id))localStorage.setItem(LAST_SELECTED_KEY,id);
+ }catch(e){}
+}
+function isRecipeEditorOpen(){
+ if(typeof document==='undefined')return false;
+ if(typeof window!=='undefined'&&window.__cvSuppressDraftSave)return false;
+ const brewSec=document.getElementById('brew');
+ if(!brewSec)return true;
+ return !(brewSec.classList&&brewSec.classList.contains('cv-editor-collapsed'));
+}
 load=function(){
  if(sourceDB!==db){drafts.clear();draftKinds.clear();sourceDB=db;}
  const all=[...db.recipes,...drafts.values()];const r=all.find(x=>x.id===selected)||db.recipes[0];selected=r.id;
+ persistLastSelected(selected);
  $('recipes').replaceChildren();all.sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)).forEach(x=>{const o=e('option',(drafts.has(x.id)?'〔未儲存草稿〕 ':'')+(x.favorite?'★ ':'')+x.name);o.value=x.id;$('recipes').append(o);});
  $('recipes').value=selected;fill(r);$('saveRecipe').textContent=drafts.has(selected)?'儲存為新配方':'儲存配方';
  if(typeof renderEditDraftBanner==='function')renderEditDraftBanner();
@@ -21,26 +39,64 @@ $('add').onclick=()=>stage(sample(),'pour');$('aero').onclick=()=>stage(sample(t
 $('copy').onclick=()=>{const r=valid();if(!r)return;r.name+='｜副本';stage(r,'copy');};
 $('recipes').onchange=x=>{noUndo();stash();selected=x.target.value;reset();load();};
 const EDIT_DRAFT_KEY='yiyu-coffee-edit-draft-v1';
-function loadEditDraft(){
+function loadEditDraftMap(){
  try{
-  if(typeof localStorage==='undefined')return null;
+  if(typeof localStorage==='undefined')return {};
   const raw=localStorage.getItem(EDIT_DRAFT_KEY);
-  return raw?JSON.parse(raw):null;
- }catch(e){return null;}
+  if(!raw)return {};
+  const parsed=JSON.parse(raw);
+  if(parsed&&parsed.version===2&&parsed.drafts&&typeof parsed.drafts==='object')return parsed.drafts;
+  if(parsed&&parsed.recipeId&&parsed.data)return {[parsed.recipeId]:parsed};
+  return {};
+ }catch(e){return {};}
+}
+function saveEditDraftMap(map){
+ try{
+  if(typeof localStorage==='undefined')return;
+  const keys=Object.keys(map||{});
+  if(!keys.length){localStorage.removeItem(EDIT_DRAFT_KEY);return;}
+  localStorage.setItem(EDIT_DRAFT_KEY,JSON.stringify({version:2,drafts:map}));
+ }catch(e){}
+}
+function loadEditDraft(recipeId=selected){
+ const map=loadEditDraftMap();
+ return recipeId&&map[recipeId]?map[recipeId]:null;
 }
 function saveEditDraft(recipeId,data){
- try{
-  if(typeof localStorage==='undefined'||!recipeId||!data)return;
-  localStorage.setItem(EDIT_DRAFT_KEY,JSON.stringify({recipeId,savedAt:Date.now(),data}));
- }catch(e){}
+ if(!recipeId||!data)return;
+ const map=loadEditDraftMap();
+ map[recipeId]={recipeId,savedAt:Date.now(),data};
+ saveEditDraftMap(map);
 }
 function clearEditDraft(recipeId=null){
  try{
   if(typeof localStorage==='undefined')return;
   if(!recipeId){localStorage.removeItem(EDIT_DRAFT_KEY);return;}
-  const cur=loadEditDraft();
-  if(cur&&cur.recipeId===recipeId)localStorage.removeItem(EDIT_DRAFT_KEY);
+  const map=loadEditDraftMap();
+  if(map[recipeId]){
+   delete map[recipeId];
+   saveEditDraftMap(map);
+  }
  }catch(e){}
+}
+function getAllValidEditDrafts(){
+ if(!db||!Array.isArray(db.recipes))return [];
+ const map=loadEditDraftMap();
+ const out=[];
+ let dirtyMap=false;
+ for(const id of Object.keys(map)){
+  const d=map[id];
+  const saved=db.recipes.find(x=>x&&x.id===id);
+  if(!saved||!d||!d.data||!isRecipeDifferent(saved,d.data)){
+   delete map[id];
+   dirtyMap=true;
+   continue;
+  }
+  out.push({recipeId:id,saved,draft:d});
+ }
+ if(dirtyMap)saveEditDraftMap(map);
+ out.sort((a,b)=>(b.draft.savedAt||0)-(a.draft.savedAt||0));
+ return out;
 }
 function isRecipeDifferent(a,b){
  if(!a||!b)return false;
@@ -71,62 +127,110 @@ function appendRecipeVersion(r,reason=''){
  const prev=Array.isArray(r.versions)?r.versions:[];
  r.versions=[entry,...prev].slice(0,20);
 }
+function describeDraftDiffs(saved,data,en){
+ const diffs=[];
+ if(Math.abs((Number(saved.temp)||0)-(Number(data.temp)||0))>1e-6)diffs.push(en?`temp ${data.temp}°C`:`水溫 ${data.temp}°C`);
+ if(Math.abs((Number(saved.dose)||0)-(Number(data.dose)||0))>1e-6)diffs.push(en?`dose ${data.dose}g`:`粉量 ${data.dose}g`);
+ if(String(saved.name||'')!==String(data.name||''))diffs.push(en?`name "${data.name}"`:`名稱「${data.name}」`);
+ if(String(saved.grind||'')!==String(data.grind||''))diffs.push(en?`grind ${data.grind||'cleared'}`:`研磨 ${data.grind||'已清空'}`);
+ if(JSON.stringify(saved.steps||[])!==JSON.stringify(data.steps||[]))diffs.push(en?'steps edited':'步驟已調整');
+ return diffs;
+}
+function buildDraftBannerEl(id,items,mode){
+ const en=document.documentElement.lang==='en';
+ const bar=document.createElement('div');
+ bar.id=id;
+ bar.setAttribute('data-coffee-user-text','true');
+ bar.style.cssText='display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:10px 0;border-radius:8px;border:1px solid var(--accent-border,#c88a4b);background:var(--accent-soft,rgba(200,138,75,0.14));font-size:13px;';
+ if(items.length>1){
+  const head=document.createElement('strong');
+  head.textContent=en?`${items.length} recipes have unsaved edit drafts:`:`共有 ${items.length} 支配方有未儲存的編輯草稿：`;
+  bar.append(head);
+ }
+ items.forEach(({recipeId,saved,draft})=>{
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+  const info=document.createElement('span');
+  const diffs=describeDraftDiffs(saved,draft.data,en);
+  info.textContent=en
+   ?`Unsaved edit draft for "${saved.name}"${diffs.length?' ('+diffs.join(', ')+')':''}. Restore it?`
+   :`偵測到「${saved.name}」有未儲存的編輯草稿${diffs.length?'（'+diffs.join('、')+'）':''}，是否還原？`;
+  const acts=document.createElement('div');
+  acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap;';
+  const restoreBtn=document.createElement('button');
+  restoreBtn.type='button';
+  restoreBtn.textContent=recipeId===selected?(en?'Restore draft':'還原草稿'):(en?'Switch & restore':'切換並還原');
+  restoreBtn.style.cssText='margin:0;min-height:34px;padding:4px 12px;font-size:12.5px;font-weight:600;background:var(--accent,#c88a4b);color:var(--accent-ink,#111);border-color:var(--accent,#c88a4b);';
+  restoreBtn.onclick=()=>{
+   if(recipeId!==selected){
+    selected=recipeId;
+    persistLastSelected(selected);
+    const selEl=document.getElementById('recipes');
+    if(selEl)selEl.value=selected;
+   }
+   if(mode==='studio'&&typeof window!=='undefined'&&typeof window.CoffeeOpenRecipeEditor==='function'){
+    window.CoffeeOpenRecipeEditor(true);
+   }
+   if(typeof window!=='undefined')window.__cvSuppressDraftSave=true;
+   try{fill(cp(draft.data));}finally{if(typeof window!=='undefined')window.__cvSuppressDraftSave=false;}
+   renderEditDraftBanner();
+   msg(en?'Restored unsaved draft (save to keep)':'已還原未儲存的編輯草稿（請按儲存以套用）');
+  };
+  const discardBtn=document.createElement('button');
+  discardBtn.type='button';
+  discardBtn.textContent=en?'Discard':'捨棄草稿';
+  discardBtn.style.cssText='margin:0;min-height:34px;padding:4px 10px;font-size:12.5px;';
+  discardBtn.onclick=()=>{
+   clearEditDraft(recipeId);
+   renderEditDraftBanner();
+   msg(en?'Draft discarded':'已捨棄未儲存草稿');
+  };
+  acts.append(restoreBtn,discardBtn);
+  row.append(info,acts);
+  bar.append(row);
+ });
+ return bar;
+}
 function renderEditDraftBanner(){
  if(typeof document==='undefined')return;
  const existing=document.getElementById('cvEditDraftBanner');
  if(existing)existing.remove();
- const saved=db&&Array.isArray(db.recipes)?db.recipes.find(x=>x&&x.id===selected):null;
- const draft=loadEditDraft();
- if(!saved||!draft||draft.recipeId!==selected||!draft.data||!isRecipeDifferent(saved,draft.data))return;
+ const existingStudio=document.getElementById('cvStudioEditDraftBanner');
+ if(existingStudio)existingStudio.remove();
+ const allDrafts=getAllValidEditDrafts();
+ if(!allDrafts.length)return;
  const cur=typeof read==='function'?read():null;
- if(cur&&!isRecipeDifferent(cur,draft.data))return;
- const panel=document.getElementById('coffeeRecipePanel')||document.getElementById('form');
- if(!panel)return;
- const en=document.documentElement.lang==='en';
- const bar=document.createElement('div');
- bar.id='cvEditDraftBanner';
- bar.setAttribute('data-coffee-user-text','true');
- bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;border-radius:6px;border:1px solid var(--accent-border,#c88a4b);background:var(--accent-soft,rgba(200,138,75,0.14));font-size:13px;';
- const info=document.createElement('span');
- const diffs=[];
- if(Math.abs((Number(saved.temp)||0)-(Number(draft.data.temp)||0))>1e-6)diffs.push(en?`temp ${draft.data.temp}°C`:`水溫 ${draft.data.temp}°C`);
- if(Math.abs((Number(saved.dose)||0)-(Number(draft.data.dose)||0))>1e-6)diffs.push(en?`dose ${draft.data.dose}g`:`粉量 ${draft.data.dose}g`);
- if(String(saved.name||'')!==String(draft.data.name||''))diffs.push(en?`name "${draft.data.name}"`:`名稱「${draft.data.name}」`);
- info.textContent=en
-  ?`Unsaved edit draft found for "${saved.name}"${diffs.length?' ('+diffs.join(', ')+')':''}. Restore it?`
-  :`偵測到「${saved.name}」有未儲存的編輯草稿${diffs.length?'（'+diffs.join('、')+'）':''}，是否還原？`;
- const acts=document.createElement('div');
- acts.style.cssText='display:flex;gap:6px;flex-wrap:wrap;';
- const restoreBtn=document.createElement('button');
- restoreBtn.type='button';
- restoreBtn.textContent=en?'Restore draft':'還原草稿';
- restoreBtn.style.cssText='margin:0;min-height:34px;padding:4px 12px;font-size:12.5px;font-weight:600;background:var(--accent,#c88a4b);color:var(--accent-ink,#111);border-color:var(--accent,#c88a4b);';
- restoreBtn.onclick=()=>{
-  fill(cp(draft.data));
-  bar.remove();
-  msg(en?'Restored unsaved draft':'已還原未儲存的編輯草稿');
- };
- const discardBtn=document.createElement('button');
- discardBtn.type='button';
- discardBtn.textContent=en?'Discard':'捨棄草稿';
- discardBtn.style.cssText='margin:0;min-height:34px;padding:4px 10px;font-size:12.5px;';
- discardBtn.onclick=()=>{
-  clearEditDraft(selected);
-  bar.remove();
-  msg(en?'Draft discarded':'已捨棄未儲存草稿');
- };
- acts.append(restoreBtn,discardBtn);
- bar.append(info,acts);
- const formEl=document.getElementById('form');
- if(formEl)formEl.before(bar);
- else panel.prepend(bar);
+ const curOpen=isRecipeEditorOpen();
+ const editorItems=allDrafts.filter(x=>{
+  if(x.recipeId!==selected)return true;
+  return !(curOpen&&cur&&!isRecipeDifferent(cur,x.draft.data));
+ });
+ if(editorItems.length){
+  const panel=document.getElementById('coffeeRecipePanel')||document.getElementById('form');
+  if(panel){
+   const bar=buildDraftBannerEl('cvEditDraftBanner',editorItems,'editor');
+   const formEl=document.getElementById('form');
+   if(formEl)formEl.before(bar);
+   else panel.prepend(bar);
+  }
+ }
+ // Also show immediately on Brew Studio landing (outside #cvStudioView so studio re-renders never wipe it)
+ const brewSection=document.getElementById('brew');
+ if(brewSection&&!curOpen&&!(typeof run!=='undefined'&&run)){
+  const studioBar=buildDraftBannerEl('cvStudioEditDraftBanner',allDrafts,'studio');
+  const studioView=document.getElementById('cvStudioView');
+  if(studioView&&studioView.parentNode===brewSection)brewSection.insertBefore(studioBar,studioView);
+  else brewSection.prepend(studioBar);
+ }
 }
 let draftTimer=null;
 function scheduleEditDraftSave(){
  if(typeof run!=='undefined'&&run)return;
  if(drafts.has(selected))return;
+ if(!isRecipeEditorOpen())return;
  clearTimeout(draftTimer);
  draftTimer=setTimeout(()=>{
+  if(!isRecipeEditorOpen())return;
   const saved=db&&Array.isArray(db.recipes)?db.recipes.find(x=>x&&x.id===selected):null;
   if(!saved||typeof read!=='function')return;
   try{
@@ -172,6 +276,7 @@ if(typeof document!=='undefined'){
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
  window.addEventListener('beforeunload',e=>{
   if(typeof run!=='undefined'&&run)return;
+  if(!isRecipeEditorOpen())return;
   const saved=db&&Array.isArray(db.recipes)?db.recipes.find(x=>x&&x.id===selected):null;
   if(!saved)return;
   try{
@@ -202,19 +307,25 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
    appendRecipeVersion(restored,'restore');
    db.recipes[idx]=restored;
    selected=restored.id;
+   persistLastSelected(selected);
    clearEditDraft(selected);
    const ok=save();
    load();
    return ok;
   },
   clearEditDraft,
+  getAllValidEditDrafts,
   renderEditDraftBanner
  };
- setTimeout(renderEditDraftBanner,120);
+ setTimeout(renderEditDraftBanner,180);
 }
 $('fav').onclick=()=>{if(!drafts.has(selected)){originalFavorite();return;}const r=read();r.favorite=!r.favorite;drafts.set(selected,r);load();msg('收藏設定會隨草稿一起儲存');};
 $('deleteRecipe').onclick=()=>{if(!drafts.has(selected)){originalDelete();return;}ask('放棄目前草稿？已存配方和沖煮紀錄不受影響。',()=>{const id=selected;drafts.delete(id);for(const [k,v]of draftKinds)if(v===id)draftKinds.delete(k);selected=db.recipes[0].id;reset();load();msg('已放棄草稿');});};
 $('add').textContent='手沖草稿';$('aero').textContent='愛樂壓草稿';
+if(!(typeof run!=='undefined'&&run)){
+ const lastId=readLastSelected();
+ if(lastId&&db&&Array.isArray(db.recipes)&&db.recipes.some(x=>x&&x.id===lastId))selected=lastId;
+}
 load();
 })();
 (function(){

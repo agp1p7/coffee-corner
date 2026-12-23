@@ -330,7 +330,8 @@ function readCtx(recipe){
   if(Number.isFinite(t)){const d=Math.floor((Date.now()-t)/86400000);if(d>=0)roastDays=d;}
  }
  const grindText=r.grind?String(r.grind).trim()+(r.grindUnit?` ${String(r.grindUnit).trim()}`:''):'';
- return{temp:Number.isFinite(Number(r.temp))?Number(r.temp):null,ratio:r.dose>0&&effWater>0?effWater/r.dose:null,lastRatio,actualSec,targetSec:pm.total||null,roastDays,grind:grindText,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
+ const targetSecVal=Number(pm.total)>0?Math.round(Number(pm.total)):null;
+ return{temp:Number.isFinite(Number(r.temp))?Number(r.temp):null,ratio:r.dose>0&&effWater>0?effWater/r.dose:null,lastRatio,actualSec,targetSec:targetSecVal,roastDays,grind:grindText,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
 }
 
 function applyActionToCurrentRecipe(action){
