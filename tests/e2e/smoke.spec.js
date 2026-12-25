@@ -4,6 +4,7 @@ const { test, expect } = require('@playwright/test');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { RELEASE_ID, STORAGE_KEY, ONBOARDING_KEY } = require('../../coffee-whats-new.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const MIME = {
@@ -56,12 +57,16 @@ for (const vp of VIEWPORTS) {
     });
 
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.addInitScript(() => {
-      localStorage.setItem('yiyu-coffee-onboarding-seen-v1', '1');
-      localStorage.setItem('yiyu-coffee-whats-new-seen', '2026-12-25-v3.1');
-    });
+    await page.addInitScript(({ onboardingKey, whatsNewKey, releaseId }) => {
+      localStorage.setItem(onboardingKey, '1');
+      localStorage.setItem(whatsNewKey, releaseId);
+    }, { onboardingKey: ONBOARDING_KEY, whatsNewKey: STORAGE_KEY, releaseId: RELEASE_ID });
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await expect(page.locator('#cvStudioStartBtn')).toBeVisible();
+
+    // Switch to Brew Guide tab where #flowBegin and #openChampionLibraryGuide live
+    await page.locator('nav button[data-tab="guide"]').click();
     await expect(page.locator('#flowBegin')).toBeVisible();
 
     // Open Champion Recipes (verifies lazy champions-data.json load)
