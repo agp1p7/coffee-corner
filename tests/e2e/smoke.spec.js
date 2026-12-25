@@ -65,12 +65,8 @@ for (const vp of VIEWPORTS) {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await expect(page.locator('#cvStudioStartBtn')).toBeVisible();
 
-    // Switch to Brew Guide tab where #flowBegin and #openChampionLibraryGuide live
-    await page.locator('nav button[data-tab="guide"]').click();
-    await expect(page.locator('#flowBegin')).toBeVisible();
-
-    // Open Champion Recipes (verifies lazy champions-data.json load)
-    await page.locator('#openChampionLibraryGuide').click();
+    // Open Champion Recipes from Brew Studio (verifies lazy champions-data.json load)
+    await page.locator('#cvStudioChampBtn').click();
     await expect(page.locator('#coffeeChampionDialog')).toBeVisible();
     await expect(page.locator('#coffeeChampionDialog')).toContainText(/136|配方/);
     await page.keyboard.press('Escape');
