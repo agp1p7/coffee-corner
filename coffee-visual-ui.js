@@ -1050,9 +1050,58 @@
     dlg.showModal();
   }
 
+  function applyStudioGrinderSelection(grinderIdOrEqId, isEquipmentId = false) {
+    const grinderApi = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
+    const realEqSel = document.getElementById('equipment-grinder');
+    const realGrinderInp = document.getElementById('grinder');
+    const curGrindVal = document.getElementById('grind') ? document.getElementById('grind').value : '';
+
+    if (isEquipmentId && realEqSel) {
+      realEqSel.value = grinderIdOrEqId;
+      realEqSel.dispatchEvent(new Event('change'));
+      // Preserve existing grind text if user didn't intend to clear it on studio switch
+      const grindEl = document.getElementById('grind');
+      if (grindEl && !grindEl.value && curGrindVal) {
+        grindEl.value = curGrindVal;
+        grindEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const eqItem = (typeof db !== 'undefined' && db.equipment && Array.isArray(db.equipment.items))
+        ? db.equipment.items.find(x => x && x.id === grinderIdOrEqId)
+        : null;
+      if (grinderApi && eqItem) {
+        const matched = grinderApi.matchGrinderByName([eqItem.brand, eqItem.model, eqItem.name].filter(Boolean).join(' '));
+        if (matched) {
+          studioGrinderOverrideId = matched;
+          grinderApi.setPreferredGrinderId(matched);
+        } else {
+          studioGrinderOverrideId = null;
+        }
+      } else {
+        studioGrinderOverrideId = null;
+      }
+      renderStudioView(true);
+      return;
+    }
+
+    if (grinderApi && grinderIdOrEqId) {
+      const g = grinderApi.getGrinder(grinderIdOrEqId);
+      studioGrinderOverrideId = g.id;
+      grinderApi.setPreferredGrinderId(g.id);
+      if (window.CoffeeEquipment && typeof window.CoffeeEquipment.selectGrinder === 'function') {
+        window.CoffeeEquipment.selectGrinder(g);
+      } else if (realGrinderInp) {
+        realGrinderInp.value = g.name;
+        realGrinderInp.dispatchEvent(new Event('input', { bubbles: true }));
+        realGrinderInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      renderStudioView(true);
+    }
+  }
+
   function openStudioGearModal() {
     const dlg = getQuickDialog();
     const en = isEn();
+    const grinderApi = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
     dlg.replaceChildren();
 
     const head = document.createElement('div');
@@ -1068,16 +1117,13 @@
     body.style.display = 'grid';
     body.style.gap = '12px';
 
-    for (const [id, labelZh, labelEn] of [
-      ['equipment-dripper', '濾杯／沖煮器具', 'Dripper / brewer'],
-      ['equipment-grinder', '我的磨豆機（自動換算刻度）', 'Grinder (auto-calibrates dial)']
-    ]) {
-      const realSel = document.getElementById(id);
-      if (!realSel) continue;
+    // 1. Dripper selector
+    const realDripper = document.getElementById('equipment-dripper');
+    if (realDripper) {
       const lbl = document.createElement('label');
-      lbl.textContent = en ? labelEn : labelZh;
+      lbl.textContent = en ? 'Dripper / brewer' : '濾杯／沖煮器具';
       const sel = document.createElement('select');
-      for (const opt of Array.from(realSel.options)) {
+      for (const opt of Array.from(realDripper.options)) {
         const o = document.createElement('option');
         o.value = opt.value;
         o.textContent = opt.textContent;
@@ -1085,14 +1131,56 @@
         sel.append(o);
       }
       sel.onchange = () => {
-        realSel.value = sel.value;
-        realSel.dispatchEvent(new Event('change'));
-        if (id === 'equipment-grinder') studioGrinderOverrideId = null;
+        realDripper.value = sel.value;
+        realDripper.dispatchEvent(new Event('change'));
         renderStudioView(true);
       };
       lbl.append(sel);
       body.append(lbl);
     }
+
+    // 2. Grinder selector (My Equipment + all 30 built-in calibrated grinders)
+    const realGrinderEq = document.getElementById('equipment-grinder');
+    const lblG = document.createElement('label');
+    lblG.textContent = en ? 'Grinder (auto-calibrates dial)' : '磨豆機（自動換算建議刻度）';
+    const selG = document.createElement('select');
+    const curRec = typeof read === 'function' ? read() : {};
+    const curResolvedId = studioGrinderOverrideId || (grinderApi ? grinderApi.resolveGrinderId(curRec) : '');
+
+    if (realGrinderEq && realGrinderEq.options.length > 1) {
+      const myGrp = document.createElement('optgroup');
+      myGrp.label = en ? 'My Equipment' : '我的器材';
+      for (const opt of Array.from(realGrinderEq.options)) {
+        if (!opt.value) continue;
+        const o = document.createElement('option');
+        o.value = 'eq:' + opt.value;
+        o.textContent = opt.textContent;
+        if (opt.selected && !studioGrinderOverrideId) o.selected = true;
+        myGrp.append(o);
+      }
+      if (myGrp.children.length) selG.append(myGrp);
+    }
+
+    if (grinderApi && Array.isArray(grinderApi.GRINDERS)) {
+      const allGrp = document.createElement('optgroup');
+      allGrp.label = en ? 'All 30 Calibrated Grinders' : '全部 30 款內建磨豆機（即時換算）';
+      for (const g of grinderApi.GRINDERS) {
+        const o = document.createElement('option');
+        o.value = 'guide:' + g.id;
+        o.textContent = g.name;
+        if (g.id === curResolvedId && !selG.querySelector('option[selected]')) o.selected = true;
+        allGrp.append(o);
+      }
+      selG.append(allGrp);
+    }
+
+    selG.onchange = () => {
+      const v = selG.value;
+      if (v.startsWith('eq:')) applyStudioGrinderSelection(v.slice(3), true);
+      else if (v.startsWith('guide:')) applyStudioGrinderSelection(v.slice(6), false);
+    };
+    lblG.append(selG);
+    body.append(lblG);
 
     const actions = document.createElement('div');
     actions.className = 'cv-quick-actions';
@@ -1256,13 +1344,10 @@
     }
     const noteMatch = String(r.notes || '').match(/【推薦研磨】([^。\n]+)/);
     const resolvedGrinderId = studioGrinderOverrideId || (grinderApi ? grinderApi.resolveGrinderId(r) : 'timemore-c5-pro');
-    const useOverrideGuide = Boolean(studioGrinderOverrideId && grinderApi);
-    const defaultGrind = (!useOverrideGuide && r.grind)
-      ? `${r.grinder ? r.grinder + ' · ' : ''}${en ? 'Dial ' : '刻度 '}${r.grind}`
-      : grinderApi
-        ? grinderApi.formatGrindGuide(r, { lang: en ? 'en' : 'zh-Hant', grinderId: resolvedGrinderId })
-        : (r.grindGuide || r.grindGuideEn)
-          ? L(r.grindGuide || r.grindGuideEn, r.grindGuideEn || r.grindGuide)
+    const defaultGrind = grinderApi
+      ? grinderApi.formatGrindGuide(r, { lang: en ? 'en' : 'zh-Hant', grinderId: resolvedGrinderId })
+      : (r.grindGuide || r.grindGuideEn)
+        ? L(r.grindGuide || r.grindGuideEn, r.grindGuideEn || r.grindGuide)
           : noteMatch
             ? noteMatch[1]
             : r.method === '愛樂壓'
@@ -1469,7 +1554,6 @@
             <span class="cv-kicker">${L('注水步驟', 'POUR STEPS')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
               <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" style="padding:3px 8px !important;font-size:11px !important;">${L('顯示曲線', 'Chart')}</button>
-              ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機換算', 'Switch grinder calibration')}">${studioGrinderOptionsHtml}</select>` : ''}
             </div>
           </div>
           <div class="cv-curve-visual is-mobile-collapsed" id="cvCurveVisualWrap">
@@ -1511,7 +1595,10 @@
         </div>
 
         <div class="cv-grind-note">
-          <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
+            ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機', 'Switch grinder')}" style="max-width:190px;min-height:30px;padding:2px 8px;font-size:12px;">${studioGrinderOptionsHtml}</select>` : ''}
+          </div>
           <span style="font-size:13px;font-weight:700;color:var(--ink);">${esc(defaultGrind)}</span>
           <span style="font-size:11.5px;color:var(--ink-2);">${esc(calibrationSub)}</span>
           ${zeroOffsetNote ? `<span style="font-size:11px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
@@ -1570,10 +1657,8 @@
     const studioGrinderSel = document.getElementById('cvStudioGrinderSelect');
     if (studioGrinderSel && grinderApi) {
       studioGrinderSel.onchange = () => {
-        studioGrinderOverrideId = studioGrinderSel.value;
         studioGrinderOverrideRecipeId = r.id;
-        grinderApi.setPreferredGrinderId(studioGrinderSel.value);
-        renderStudioView(true);
+        applyStudioGrinderSelection(studioGrinderSel.value, false);
       };
     }
     const curveToggleBtn = document.getElementById('cvCurveToggleBtn');
@@ -1594,7 +1679,6 @@
       realGrind.value = next;
       realGrind.dispatchEvent(new Event('input', { bubbles: true }));
       realGrind.dispatchEvent(new Event('change', { bubbles: true }));
-      studioGrinderOverrideId = null;
       renderStudioView(true);
     };
     const grindFinerBtn = document.getElementById('cvStudioGrindFiner');
@@ -1614,7 +1698,6 @@
           realGrind.value = personalGrindInp.value.trim();
           realGrind.dispatchEvent(new Event('input', { bubbles: true }));
           realGrind.dispatchEvent(new Event('change', { bubbles: true }));
-          studioGrinderOverrideId = null;
           renderStudioView(true);
         }
       };
