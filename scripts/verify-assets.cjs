@@ -9,10 +9,11 @@ const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const champJs = fs.readFileSync(path.join(ROOT, 'coffee-champion-recipes.js'), 'utf8');
+const schoolJs = fs.readFileSync(path.join(ROOT, 'coffee-brew-school.js'), 'utf8');
 
 function extractLocalAssets(text) {
   const found = new Set();
-  const re = /['"](\.\/[A-Za-z0-9_.\-]+\.(?:js|css|json|webmanifest|png|svg)(?:\?v=[A-Za-z0-9_.\-]+)?)['"]/g;
+  const re = /['"](\.\/[A-Za-z0-9_.\-\/]+\.(?:js|css|json|webmanifest|png|svg|webp)(?:\?v=[A-Za-z0-9_.\-]+)?)['"]/g;
   let m;
   while ((m = re.exec(text)) !== null) {
     found.add(m[1]);
@@ -22,7 +23,8 @@ function extractLocalAssets(text) {
 
 const htmlAssets = extractLocalAssets(html);
 const champAssets = extractLocalAssets(champJs);
-const requiredAssets = new Set([...htmlAssets, ...champAssets]);
+const schoolAssets = extractLocalAssets(schoolJs);
+const requiredAssets = new Set([...htmlAssets, ...champAssets, ...schoolAssets]);
 
 const swMatch = sw.match(/const PRECACHE_URLS\s*=\s*\[([\s\S]*?)\];/);
 if (!swMatch) {

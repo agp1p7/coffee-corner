@@ -1,5 +1,5 @@
 // coffee-brew-school.js
-// 新手沖煮教室：手沖（V60）與愛樂壓（AeroPress）互動向量動畫教學（支援 12 主題、雙語、慢動作、一鍵載入新手配方開沖）
+// 新手沖煮教室 v2：日系咖啡雜誌手繪圖解 ＋ ①→②→③ 依序分鏡動畫 ＋ 即時電子秤克數／時間讀數（支援手沖 V60 與愛樂壓反壓法、12 主題、雙語、慢動作、一鍵帶入開沖）
 (function () {
   'use strict';
 
@@ -35,18 +35,25 @@
         {
           id: 'po-1',
           num: '01',
+          img: './assets/brew-school/po-1.webp?v=1',
           timeZh: '沖前準備',
           timeEn: 'Prep',
           titleZh: '折濾紙、秤 15g 豆並磨成「細二砂」粗細',
           titleEn: 'Fold filter, weigh 15g beans & grind medium-fine',
           descZh: '沿濾紙壓線反折讓它服貼濾杯壁；新手建議先從 1:15 比例（15g 粉配 225g 熱水）開始，研磨像細二砂最容易成功。',
-          descEn: 'Fold the paper seam so it hugs the cone. Start with a balanced 1:15 ratio (15g coffee to 225g water) at a table-salt / fine raw sugar grind.',
+          descEn: 'Fold the paper seam so it hugs the cone. Start with a balanced 1:15 ratio (15g coffee to 225g water) at a fine raw-sugar grind.',
           tipZh: '避雷：磨太細像麵粉會塞住滴不下去（又苦又澀）；磨太粗像粗海鹽會流太快（酸又淡）。',
-          tipEn: 'Avoid: Grinding powder-fine clogs drawdown (bitter); grinding too coarse rushes through (sour & thin).'
+          tipEn: 'Avoid: Powder-fine grind clogs drawdown (bitter); coarse sea-salt grind rushes through (sour & thin).',
+          phases: [
+            { labelZh: '沿壓線反折濾紙', labelEn: 'Fold crimped seam', weightStart: 0, weightEnd: 0, secStart: null, secEnd: null, statusZh: '步驟 ① 折濾紙', statusEn: 'Step ① Fold paper' },
+            { labelZh: '放入 V60 並貼緊杯壁', labelEn: 'Seat filter in V60', weightStart: 0, weightEnd: 0, secStart: null, secEnd: null, statusZh: '步驟 ② 架上電子秤', statusEn: 'Step ② Set on scale' },
+            { labelZh: '秤 15g 豆磨成細二砂', labelEn: 'Weigh & grind 15g', weightStart: 0, weightEnd: 15, secStart: null, secEnd: null, statusZh: '步驟 ③ 秤 15g 粉', statusEn: 'Step ③ Weigh 15g' }
+          ]
         },
         {
           id: 'po-2',
           num: '02',
+          img: './assets/brew-school/po-2.webp?v=1',
           timeZh: '溫杯潤紙',
           timeEn: 'Rinse',
           titleZh: '熱水繞圈打濕濾紙，記得倒掉潤紙水！',
@@ -54,11 +61,17 @@
           descZh: '倒入少量熱水把整張濾紙淋濕，順便溫熱下壺與濾杯；把下壺裡的廢水倒掉後，再倒入咖啡粉輕拍抹平、電子秤歸零。',
           descEn: 'Wet the paper evenly to remove papery taste and preheat your carafe. Empty the rinse water, add grounds, tap level, and tare your scale.',
           tipZh: '避雷：別忘記倒掉下壺潤紙水，否則整杯咖啡會被稀釋變水！',
-          tipEn: 'Avoid: Forgetting to dump the rinse water will dilute your entire brew.'
+          tipEn: 'Avoid: Forgetting to dump the rinse water will dilute your entire brew.',
+          phases: [
+            { labelZh: '細口壺繞圈淋濕濾紙', labelEn: 'Pour water to wet paper', weightStart: null, weightEnd: null, secStart: null, secEnd: null, statusZh: '步驟 ① 繞圈潤紙', statusEn: 'Step ① Rinse filter' },
+            { labelZh: '確認濾紙服貼並溫熱下壺', labelEn: 'Paper clings & warms glass', weightStart: null, weightEnd: null, secStart: null, secEnd: null, statusZh: '步驟 ② 溫壺去紙味', statusEn: 'Step ② Preheat carafe' },
+            { labelZh: '把下壺廢水全部倒掉再歸零', labelEn: 'Dump rinse water & tare', weightStart: 0, weightEnd: 0, secStart: 0, secEnd: 0, statusZh: '步驟 ③ 務必倒掉廢水', statusEn: 'Step ③ Discard water!' }
+          ]
         },
         {
           id: 'po-3',
           num: '03',
+          img: './assets/brew-school/po-3.webp?v=1',
           timeZh: '0:00–0:40 · +40g',
           timeEn: '0:00–0:40 · +40g',
           titleZh: '悶蒸喚醒：輕注 40g 熱水，等粉層鼓起排氣',
@@ -66,11 +79,17 @@
           descZh: '按下計時，從中心由內而外輕柔注水 40g（約粉量 2.5 倍）把乾粉全部浸濕，接著停水靜置至 0:40，讓二氧化碳排出。',
           descEn: 'Start timer and gently pour 40g (~2.5× dose) to saturate all dry grounds. Pause until 0:40 so trapped CO₂ escapes evenly.',
           tipZh: '觀察重點：新鮮豆子會膨脹成圓拱形並冒出細密泡泡；若出現乾粉塊可輕輕晃一下濾杯。',
-          tipEn: 'Look for: Fresh beans puff into a dome with fine bubbles. Give a gentle swirl if dry spots remain.'
+          tipEn: 'Look for: Fresh beans puff into a dome with fine bubbles. Give a gentle swirl if dry spots remain.',
+          phases: [
+            { labelZh: '按計時，中心輕注至 40g', labelEn: 'Start timer, pour to 40g', weightStart: 0, weightEnd: 40, secStart: 0, secEnd: 10, statusZh: '步驟 ① 輕注 40g', statusEn: 'Step ① Pour 40g' },
+            { labelZh: '停水靜置，粉層鼓起冒細泡', labelEn: 'Pause as dome puffs CO₂', weightStart: 40, weightEnd: 40, secStart: 10, secEnd: 30, statusZh: '步驟 ② 悶蒸排氣中', statusEn: 'Step ② Degassing bloom' },
+            { labelZh: '等至 0:40，準備第一段主注水', labelEn: 'Hold to 0:40, ready to pour', weightStart: 40, weightEnd: 40, secStart: 30, secEnd: 40, statusZh: '步驟 ③ 悶蒸完成', statusEn: 'Step ③ Bloom complete' }
+          ]
         },
         {
           id: 'po-4',
           num: '04',
+          img: './assets/brew-school/po-4.webp?v=1',
           timeZh: '0:40–1:45 · 至 225g',
           timeEn: '0:40–1:45 · to 225g',
           titleZh: '分段畫圓注水：穩住細水柱，避開濾紙邊緣',
@@ -78,11 +97,17 @@
           descZh: '0:40 開始以穩定細水柱，在中心 50 元硬幣大小緩慢畫「の」字注至 135g；稍待 10 秒水位略降後，再緩慢繞圓補至 225g。',
           descEn: 'At 0:40, pour a calm spiral inside the center zone to 135g. Pause 10s as level drops slightly, then spiral smoothly up to 225g.',
           tipZh: '避雷：千萬別直接對著濾紙白邊沖水！水會沿紙壁繞過咖啡粉直接漏進下壺（旁通效應）。',
-          tipEn: 'Avoid: Never pour directly onto the paper wall—water bypasses the coffee bed and makes the cup hollow.'
+          tipEn: 'Avoid: Never pour directly onto the paper wall—water bypasses the coffee bed and makes the cup hollow.',
+          phases: [
+            { labelZh: '中心畫「の」字注至 135g', labelEn: 'Center spiral pour to 135g', weightStart: 40, weightEnd: 135, secStart: 40, secEnd: 70, statusZh: '步驟 ① 中心繞圓至 135g', statusEn: 'Step ① Spiral to 135g' },
+            { labelZh: '切記避開白紙邊，略停 10 秒', labelEn: 'Avoid paper rim, pause 10s', weightStart: 135, weightEnd: 135, secStart: 70, secEnd: 80, statusZh: '步驟 ② 勿沖白紙邊', statusEn: 'Step ② Keep off rim' },
+            { labelZh: '溫和中心補水至總重 225g', labelEn: 'Top up smoothly to 225g', weightStart: 135, weightEnd: 225, secStart: 80, secEnd: 105, statusZh: '步驟 ③ 補水至 225g', statusEn: 'Step ③ Finish to 225g' }
+          ]
         },
         {
           id: 'po-5',
           num: '05',
+          img: './assets/brew-school/po-5.webp?v=1',
           timeZh: '1:45–2:30 · 完成',
           timeEn: '1:45–2:30 · Finish',
           titleZh: '等表面滴完移開濾杯，搖勻下壺再倒杯',
@@ -90,7 +115,12 @@
           descZh: '當濾杯內水位降到接近粉床（約 2:20–2:35）即可移開濾杯；倒杯前輕輕畫圓搖勻下壺，讓前後段濃淡融合一致。',
           descEn: 'Once water drains to the coffee bed (~2:20–2:35), lift the dripper off. Gently swirl the carafe before pouring so layers blend evenly.',
           tipZh: '成功指標：剩下的粉床像平緩的小沙洲、沒有明顯掛壁，喝起來甜感圓潤不澀口！',
-          tipEn: 'Success cue: A flat, even coffee bed with minimal grounds stuck high on the walls means balanced extraction.'
+          tipEn: 'Success cue: A flat, even coffee bed with minimal grounds stuck high on the walls means balanced extraction.',
+          phases: [
+            { labelZh: '約 2:30 滴完，移開 V60 濾杯', labelEn: 'Lift dripper around 2:30', weightStart: 225, weightEnd: 225, secStart: 105, secEnd: 150, statusZh: '步驟 ① 滴完移開濾杯', statusEn: 'Step ① Lift dripper' },
+            { labelZh: '檢查粉床：平整均勻不掛壁', labelEn: 'Check flat, even coffee bed', weightStart: 225, weightEnd: 225, secStart: 150, secEnd: 150, statusZh: '步驟 ② 確認平整粉床', statusEn: 'Step ② Flat bed check' },
+            { labelZh: '輕搖下壺融合濃淡，倒杯享用', labelEn: 'Swirl carafe gently & serve', weightStart: 225, weightEnd: 225, secStart: 150, secEnd: 150, statusZh: '步驟 ③ 搖勻倒杯享用', statusEn: 'Step ③ Swirl & serve' }
+          ]
         }
       ],
       faqs: [
@@ -143,6 +173,7 @@
         {
           id: 'ap-1',
           num: '01',
+          img: './assets/brew-school/ap-1.webp?v=1',
           timeZh: '倒立組裝',
           timeEn: 'Invert',
           titleZh: '活塞朝下倒立站穩，膠圈務必插過刻度「4」',
@@ -150,11 +181,17 @@
           descZh: '將活塞底座穩穩立在桌面，再把外筒倒扣套上去，確認黑色橡膠圈至少插入超過刻度「4」（約 1.5–2 公分），開口朝上準備加粉。',
           descEn: 'Stand the plunger base firmly on the counter and slide the chamber upside-down over it—seat the rubber seal past mark 4 (~1.5–2 cm) so it stays rock-solid.',
           tipZh: '安全第一：插太淺很容易在注水或翻轉時滑開噴濺！一定要確實插超過刻度 4 才穩。',
-          tipEn: 'Safety first: Seating too shallow risks slipping during pouring or flipping—always seat past mark 4.'
+          tipEn: 'Safety first: Seating too shallow risks slipping during pouring or flipping—always seat past mark 4.',
+          phases: [
+            { labelZh: '活塞底座平穩立在桌上', labelEn: 'Stand plunger flat on table', weightStart: null, weightEnd: null, secStart: null, secEnd: null, statusZh: '步驟 ① 活塞倒立站穩', statusEn: 'Step ① Stand plunger' },
+            { labelZh: '雙手將外筒倒扣下壓套入', labelEn: 'Slide chamber down over seal', weightStart: null, weightEnd: null, secStart: null, secEnd: null, statusZh: '步驟 ② 外筒倒扣套上', statusEn: 'Step ② Slide chamber' },
+            { labelZh: '確認黑膠圈插過刻度「4」', labelEn: 'Verify seal sits past mark 4', weightStart: null, weightEnd: null, secStart: null, secEnd: null, statusZh: '步驟 ③ 卡過刻度 4 才穩', statusEn: 'Step ③ Past mark 4!' }
+          ]
         },
         {
           id: 'ap-2',
           num: '02',
+          img: './assets/brew-school/ap-2.webp?v=1',
           timeZh: '0:00–0:30 · +200g',
           timeEn: '0:00–0:30 · +200g',
           titleZh: '倒粉注滿 200g 熱水（88°C）並輕柔攪拌 5 下',
@@ -162,11 +199,17 @@
           descZh: '倒入 16g 中細研磨咖啡粉，按下計時注入 200g、88°C 熱水（留約 1 公分頂部空間），拿攪拌棒前後輕劃 5 下把結塊打散。',
           descEn: 'Add 16g medium-fine grounds, start timer, pour 200g of 88°C water (leaving ~1 cm headroom), and gently stir back-and-forth 5 times.',
           tipZh: '反壓優點：底部完全由活塞密封、一滴都不會提早漏出，每顆粉都能完整浸泡！',
-          tipEn: 'Why inverted: Zero premature dripping—the plunger seals the bottom so every grain steeps evenly.'
+          tipEn: 'Why inverted: Zero premature dripping—the plunger seals the bottom so every grain steeps evenly.',
+          phases: [
+            { labelZh: '倒入 16g 粉並歸零按計時', labelEn: 'Add 16g coffee & tare scale', weightStart: 0, weightEnd: 0, secStart: 0, secEnd: 0, statusZh: '步驟 ① 加 16g 粉歸零', statusEn: 'Step ① Add 16g & tare' },
+            { labelZh: '注滿 200g 熱水（底部零漏水）', labelEn: 'Pour 200g hot water (zero drip)', weightStart: 0, weightEnd: 200, secStart: 0, secEnd: 20, statusZh: '步驟 ② 注水至 200g', statusEn: 'Step ② Pour to 200g' },
+            { labelZh: '攪拌棒前後輕劃 5 下打散粉塊', labelEn: 'Stir gently back & forth 5×', weightStart: 200, weightEnd: 200, secStart: 20, secEnd: 30, statusZh: '步驟 ③ 前後輕拌 5 下', statusEn: 'Step ③ Stir 5 times' }
+          ]
         },
         {
           id: 'ap-3',
           num: '03',
+          img: './assets/brew-school/ap-3.webp?v=1',
           timeZh: '0:30–1:15 · 浸泡',
           timeEn: '0:30–1:15 · Steep',
           titleZh: '靜置浸泡 45 秒，同時潤濕濾蓋裡的圓濾紙',
@@ -174,11 +217,17 @@
           descZh: '讓咖啡在筒內安靜浸泡至 1:15；趁這段時間把一張圓濾紙放進黑色濾蓋，用少量熱水淋濕讓濾紙服貼黏住。',
           descEn: 'Let the coffee steep calmly until 1:15. Meanwhile, place a round paper filter in the cap and wet it so it clings tightly.',
           tipZh: '小技巧：先潤濕濾紙不但能去紙味，等一下反扣鎖蓋時濾紙才不會脫落滑開！',
-          tipEn: 'Pro tip: Wetting the paper removes papery taste and keeps it stuck inside the cap when you invert it.'
+          tipEn: 'Pro tip: Wetting the paper removes papery taste and keeps it stuck inside the cap when you invert it.',
+          phases: [
+            { labelZh: '左側外筒靜置浸泡 45 秒', labelEn: 'Let coffee steep calmly 45s', weightStart: 200, weightEnd: 200, secStart: 30, secEnd: 50, statusZh: '步驟 ① 靜置浸泡計時', statusEn: 'Step ① Steeping 45s' },
+            { labelZh: '圓濾紙放入黑濾蓋並淋熱水', labelEn: 'Wet paper filter inside cap', weightStart: 200, weightEnd: 200, secStart: 50, secEnd: 65, statusZh: '步驟 ② 淋濕濾紙去紙味', statusEn: 'Step ② Wet filter in cap' },
+            { labelZh: '濾紙緊黏不脫落，等至 1:15', labelEn: 'Paper clings flat, wait to 1:15', weightStart: 200, weightEnd: 200, secStart: 65, secEnd: 75, statusZh: '步驟 ③ 準備鎖蓋翻轉', statusEn: 'Step ③ Ready to lock cap' }
+          ]
         },
         {
           id: 'ap-4',
           num: '04',
+          img: './assets/brew-school/ap-4.webp?v=1',
           timeZh: '1:15 · 翻轉',
           timeEn: '1:15 · Flip',
           titleZh: '鎖緊濾蓋、微壓排氣，倒扣杯子一起 180° 翻正',
@@ -186,19 +235,30 @@
           descZh: '先將濕濾蓋旋緊卡死；可輕推筒身排掉頂部多餘空氣，接著把馬克杯倒扣在濾蓋上，雙手穩穩夾住杯與活塞一起 180° 翻正落地！',
           descEn: 'Twist the wet filter cap firmly until locked, gently press out excess air, place your mug upside-down on top, grip both tightly, and flip 180° onto the counter.',
           tipZh: '避雷：翻轉時「一手扶穩馬克杯＋外筒、一手托住活塞」，不要只抓外筒以免兩節分離！',
-          tipEn: 'Avoid: Grip both mug+chamber and plunger together as one unit when flipping so the seal never pulls apart.'
+          tipEn: 'Avoid: Grip both mug+chamber and plunger together as one unit when flipping so the seal never pulls apart.',
+          phases: [
+            { labelZh: '將濕濾蓋旋緊卡死（可微推排氣）', labelEn: 'Twist wet cap tight & expel air', weightStart: 200, weightEnd: 200, secStart: 75, secEnd: 75, statusZh: '步驟 ① 濾蓋鎖死排氣', statusEn: 'Step ① Lock cap tight' },
+            { labelZh: '馬克杯倒扣蓋上，雙手上下夾穩', labelEn: 'Invert mug on cap, grip both ends', weightStart: 200, weightEnd: 200, secStart: 75, secEnd: 75, statusZh: '步驟 ② 倒扣杯＋雙手夾穩', statusEn: 'Step ② Grip mug + base' },
+            { labelZh: '雙手合抱一口氣 180° 翻正落地', labelEn: 'Flip 180° upright in one motion', weightStart: 200, weightEnd: 200, secStart: 75, secEnd: 75, statusZh: '步驟 ③ 180° 翻正落地', statusEn: 'Step ③ Flip 180° upright' }
+          ]
         },
         {
           id: 'ap-5',
           num: '05',
+          img: './assets/brew-school/ap-5.webp?v=1',
           timeZh: '1:15–1:45 · 下壓',
           timeEn: '1:15–1:45 · Press',
           titleZh: '雙手穩定下壓 30 秒，聽到「嘶嘶聲」立刻停手！',
           titleEn: 'Press steadily for 30s — stop at the hiss!',
-          descZh: '翻正後稍等 3 秒讓咖啡粉沉降，再將前臂靠上活塞花 25–30 秒勻速壓下；聽到空氣「嘶—」聲時立刻停手。',
-          descEn: 'Pause 3s after flipping so grounds settle, then press smoothly over 25–30s. Stop the moment you hear air hissing through the puck.',
+          descZh: '翻正後稍等 3 秒讓咖啡粉沉降，再將雙掌疊放活塞頂部花 25–30 秒勻速壓下；聽到空氣「嘶—」聲時立刻停手。',
+          descEn: 'Pause 3s after flipping so grounds settle, then stack palms on the plunger and press smoothly over 25–30s. Stop at the first air hiss.',
           tipZh: '避雷：別硬把最後一段泡沫壓乾，那段最容易擠出苦澀雜味；若覺得濃可補 20–30ml 熱水。',
-          tipEn: 'Avoid: Stop right at the hiss to skip harsh bitterness. Add 20–30ml hot water if you prefer a lighter cup.'
+          tipEn: 'Avoid: Stop right at the hiss to skip harsh bitterness. Add 20–30ml hot water if you prefer a lighter cup.',
+          phases: [
+            { labelZh: '雙掌交疊活塞頂部，勻速下壓', labelEn: 'Stack palms, press gently down', weightStart: 200, weightEnd: 200, secStart: 75, secEnd: 87, statusZh: '步驟 ① 勻速穩定下壓', statusEn: 'Step ① Steady downward press' },
+            { labelZh: '觀察咖啡清澈流入杯中（約 30 秒）', labelEn: 'Steady amber flow (~30s total)', weightStart: 200, weightEnd: 200, secStart: 87, secEnd: 100, statusZh: '步驟 ② 30 秒順暢萃取', statusEn: 'Step ② Smooth extraction' },
+            { labelZh: '聽到空氣「嘶嘶聲」立刻停手！', labelEn: 'Hear the hiss? Stop right away!', weightStart: 200, weightEnd: 200, secStart: 100, secEnd: 105, statusZh: '步驟 ③ 嘶嘶聲立刻停手', statusEn: 'Step ③ Stop at the hiss!' }
+          ]
         }
       ],
       faqs: [
@@ -224,343 +284,311 @@
     }
   };
 
+  function badgePin(x, y, text, opts = {}) {
+    const {
+      anchor = 'middle',
+      danger = false,
+      dotX = null,
+      dotY = null,
+      width = null
+    } = opts;
+    const isAsciiOnly = !/[^\x00-\x7f]/.test(text);
+    const estW = width || Math.max(96, Math.min(280, Math.round(text.length * (isAsciiOnly ? 9.5 : 16.5) + 34)));
+    const h = 34;
+    const rx = anchor === 'start' ? x : (anchor === 'end' ? x - estW : x - estW / 2);
+    const ry = y - h / 2;
+    const bg = danger ? 'rgba(180, 40, 32, 0.94)' : 'rgba(26, 22, 18, 0.90)';
+    const stroke = danger ? '#FFB4AB' : '#E39A64';
+    const dotColor = danger ? '#FFDAD6' : '#F2A365';
+    const stem = (dotX !== null && dotY !== null)
+      ? `<line x1="${x}" y1="${y}" x2="${dotX}" y2="${dotY}" stroke="${stroke}" stroke-width="2.4" stroke-dasharray="4 3"/>
+         <circle cx="${dotX}" cy="${dotY}" r="9" fill="${dotColor}" opacity="0.28" class="bs-anim bs-anim-ring-pulse"/>
+         <circle cx="${dotX}" cy="${dotY}" r="4.5" fill="${dotColor}" stroke="#1A1612" stroke-width="1.6"/>`
+      : '';
+    return `${stem}
+      <g class="bs-pin">
+        <rect x="${rx}" y="${ry}" width="${estW}" height="${h}" rx="17" fill="${bg}" stroke="${stroke}" stroke-width="1.6"/>
+        <circle cx="${rx + 15}" cy="${y}" r="4" fill="${dotColor}"/>
+        <text x="${rx + 26}" y="${y + 5}" fill="#FAF6EE" font-size="14.5" font-weight="700" font-family="var(--font-sans, 'Noto Sans TC', sans-serif)">${text}</text>
+      </g>`;
+  }
+
   function getStepSvg(stepId, en = false) {
-    // Pure vector craft illustrations using theme CSS vars (--ink, --ink-2, --accent, --surface, --rule-strong)
+    // 960x540 transparent SVG annotation & directional-motion overlay precisely aligned over each 16:9 editorial illustration.
+    // Divided into 3 sequential phase layers (data-phase-idx="0|1|2") so only ONE clear action animates at a time!
     switch (stepId) {
       case 'po-1':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Pour-over prep animation' : '手沖準備動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Carafe -->
-              <path d="M135 152 L145 198 L215 198 L225 152 Z" fill="var(--surface)" opacity="0.7"/>
-              <path d="M222 162 C240 162 242 186 220 188"/>
-              <!-- V60 Cone -->
-              <path d="M122 86 L166 150 L194 150 L238 86 Z" fill="var(--surface-2)"/>
-              <line x1="114" y1="150" x2="246" y2="150"/>
-              <!-- Filter paper lowering in -->
-              <g class="bs-anim bs-anim-drop-filter">
-                <path d="M130 70 L170 144 L190 144 L230 70 Z" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="4 3"/>
-                <line x1="180" y1="70" x2="180" y2="144" stroke="var(--accent)" stroke-width="1.2" opacity="0.6"/>
-              </g>
-              <!-- Coffee grounds falling into cone -->
-              <g fill="var(--accent)" stroke="none">
-                <circle cx="174" cy="54" r="2.6" class="bs-anim bs-anim-grain bs-d1"/>
-                <circle cx="182" cy="48" r="2.8" class="bs-anim bs-anim-grain bs-d2"/>
-                <circle cx="187" cy="56" r="2.4" class="bs-anim bs-anim-grain bs-d3"/>
-                <circle cx="178" cy="62" r="2.5" class="bs-anim bs-anim-grain bs-d4"/>
-              </g>
-              <!-- Grounds bed -->
-              <path d="M161 134 Q180 128 199 134 L192 146 L168 146 Z" fill="var(--accent)" opacity="0.82" stroke="none" class="bs-anim bs-anim-level-rise"/>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Pour-over prep visual guide' : '手沖準備分鏡標示'}">
+            <defs>
+              <marker id="bsArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+              <marker id="bsArrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D63E32"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Fold filter seam -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M352 240 L414 148" stroke="#D96B27" stroke-width="4" stroke-dasharray="8 6" class="bs-anim bs-anim-flow"/>
+              <path d="M335 162 Q382 146 408 188" fill="none" stroke="#D96B27" stroke-width="3.5" marker-end="url(#bsArr)" class="bs-anim bs-anim-nudge"/>
+              ${badgePin(168, 92, en ? '① Fold seam flat' : '① 沿壓線反折濾紙', { dotX: 378, dotY: 196 })}
             </g>
-            <!-- Grind scale badge -->
-            <g transform="translate(20, 26)">
-              <rect x="0" y="0" width="90" height="58" rx="8" fill="var(--surface)" stroke="var(--rule-strong)"/>
-              <text x="10" y="20" fill="var(--accent)" font-size="11" font-weight="700" font-family="var(--font-mono)">1 : 15</text>
-              <text x="10" y="38" fill="var(--ink)" font-size="10.5">15g / 225g</text>
-              <text x="10" y="51" fill="var(--ink-2)" font-size="9.5">92°C · 2:30</text>
+            <!-- Phase 1: Seat filter in V60 on scale -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M405 155 Q468 122 505 186" fill="none" stroke="#D96B27" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#bsArr)" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="508" cy="212" rx="76" ry="32" fill="none" stroke="#D96B27" stroke-width="3" stroke-dasharray="8 6" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(535, 86, en ? '② Place in V60 cone' : '② 放入濾杯貼緊杯壁', { dotX: 508, dotY: 196 })}
             </g>
-            <g transform="translate(256, 26)">
-              <rect x="0" y="0" width="84" height="58" rx="8" fill="var(--surface)" stroke="var(--rule-strong)"/>
-              <text x="10" y="19" fill="var(--ink-2)" font-size="9.5">${en ? 'Fine sugar' : '細二砂粗細'}</text>
-              <circle cx="20" cy="36" r="1.4" fill="var(--ink-2)"/><circle cx="28" cy="38" r="1.5" fill="var(--ink-2)"/>
-              <circle cx="42" cy="36" r="2.4" fill="var(--accent)"/><circle cx="50" cy="39" r="2.2" fill="var(--accent)"/>
-              <circle cx="64" cy="36" r="3.4" fill="var(--ink-2)" opacity="0.5"/>
-              <text x="46" y="52" text-anchor="middle" fill="var(--accent)" font-size="9" font-weight="700">${en ? '▲ Ideal' : '▲ 推薦'}</text>
+            <!-- Phase 2: Weigh 15g medium-fine grounds -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <ellipse cx="722" cy="402" rx="78" ry="44" fill="none" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(748, 294, en ? '③ 15g · Fine sugar grind' : '③ 秤 15g · 細二砂粗細', { dotX: 722, dotY: 382 })}
             </g>
           </svg>`;
 
       case 'po-2':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Filter rinse and preheat animation' : '潤濕濾紙與溫壺動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Kettle tilting -->
-              <g class="bs-anim bs-anim-kettle-tilt" style="transform-origin:272px 58px;">
-                <path d="M250 38 L296 38 L302 82 L244 82 Z" fill="var(--surface-2)"/>
-                <path d="M244 74 C228 74 222 50 206 50"/>
-                <path d="M298 46 C316 46 316 74 300 74"/>
-              </g>
-              <!-- Rinse water stream -->
-              <path d="M204 54 C194 74 188 92 186 108" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 5" class="bs-anim bs-anim-flow"/>
-              <!-- V60 + wet filter -->
-              <path d="M122 92 L166 152 L194 152 L238 92 Z" fill="var(--surface-2)"/>
-              <path d="M132 92 L169 148 L191 148 L228 92 Z" fill="var(--accent)" opacity="0.22" stroke="var(--accent)" class="bs-anim bs-anim-pulse"/>
-              <line x1="114" y1="152" x2="246" y2="152"/>
-              <!-- Carafe with warm rinse water -->
-              <path d="M136 154 L146 198 L214 198 L224 154 Z" fill="var(--surface)"/>
-              <path d="M143 176 L146 197 L214 197 L217 176 Z" fill="var(--accent)" opacity="0.42" stroke="none" class="bs-anim bs-anim-level-rise"/>
-              <!-- Steam wisps -->
-              <path d="M156 80 Q150 68 158 56" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim bs-anim-steam"/>
-              <path d="M178 76 Q172 62 180 50" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim bs-anim-steam bs-d2"/>
-              <!-- Discard arrow cue -->
-              <g transform="translate(24, 154)" class="bs-anim bs-anim-pulse">
-                <rect x="0" y="0" width="96" height="42" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.4"/>
-                <text x="48" y="18" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700" stroke="none">${en ? 'Remember to' : '潤完記得'}</text>
-                <text x="48" y="33" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700" stroke="none">${en ? 'dump rinse!' : '倒掉廢水！'}</text>
-              </g>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Filter rinse visual guide' : '溫杯潤紙分鏡標示'}">
+            <defs>
+              <marker id="bsArr2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+              <marker id="bsArrRed2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D63E32"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Pour hot water in circle -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M432 158 Q405 182 396 220" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="372" cy="212" rx="76" ry="20" fill="none" stroke="#2D8CC9" stroke-width="3" stroke-dasharray="7 5" class="bs-anim bs-anim-flow"/>
+              ${badgePin(205, 118, en ? '① Wet entire filter' : '① 熱水繞圈淋濕濾紙', { dotX: 372, dotY: 205 })}
+            </g>
+            <!-- Phase 1: Paper clings & warms carafe -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M372 325 L372 415" stroke="#2D8CC9" stroke-width="3.6" stroke-dasharray="7 6" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="372" cy="272" rx="64" ry="52" fill="none" stroke="#D96B27" stroke-width="3" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(178, 272, en ? '② Preheat & remove paper taste' : '② 去紙味兼溫熱下壺', { dotX: 325, dotY: 272 })}
+            </g>
+            <!-- Phase 2: Discard rinse water! -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <ellipse cx="372" cy="445" rx="88" ry="30" fill="rgba(214,62,50,0.14)" stroke="#D63E32" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              <path d="M466 445 Q525 445 552 406" fill="none" stroke="#D63E32" stroke-width="4" marker-end="url(#bsArrRed2)" class="bs-anim bs-anim-nudge"/>
+              ${badgePin(718, 396, en ? '③ Discard rinse water!' : '③ 記得倒掉這壺廢水！', { danger: true, dotX: 454, dotY: 445 })}
             </g>
           </svg>`;
 
       case 'po-3':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Bloom swelling animation' : '悶蒸膨脹動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Kettle -->
-              <g class="bs-anim bs-anim-kettle-gentle" style="transform-origin:272px 52px;">
-                <path d="M250 32 L296 32 L302 74 L244 74 Z" fill="var(--surface-2)"/>
-                <path d="M244 66 C226 66 220 46 202 46"/>
-                <path d="M298 40 C316 40 316 66 300 66"/>
-              </g>
-              <!-- Gentle center pour -->
-              <path d="M200 50 C188 72 182 96 180 116" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
-              <!-- V60 Cone -->
-              <path d="M120 92 L166 154 L194 154 L240 92 Z" fill="var(--surface-2)"/>
-              <line x1="112" y1="154" x2="248" y2="154"/>
-              <!-- Blooming coffee dome swelling upward -->
-              <g class="bs-anim bs-anim-bloom-swell">
-                <path d="M148 130 Q180 100 212 130 L194 152 L166 152 Z" fill="var(--accent)" opacity="0.86" stroke="var(--ink)" stroke-width="1.4"/>
-              </g>
-              <!-- CO2 bubbles rising -->
-              <circle cx="168" cy="116" r="3.2" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d1"/>
-              <circle cx="182" cy="110" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d2"/>
-              <circle cx="195" cy="118" r="2.8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d3"/>
-              <!-- Carafe with first few drops -->
-              <path d="M136 156 L146 200 L214 200 L224 156 Z" fill="var(--surface)"/>
-              <circle cx="180" cy="166" r="2.8" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
-              <path d="M145 190 L146 199 L214 199 L215 190 Z" fill="var(--accent)" opacity="0.55" stroke="none"/>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Bloom visual guide' : '悶蒸膨脹分鏡標示'}">
+            <!-- Phase 0: Gentle 40g pour -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M498 118 Q480 144 474 180" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              ${badgePin(220, 118, en ? '① Pour 40g gently (0:00–0:10)' : '① 中心輕注 40g（0:00–0:10）', { dotX: 476, dotY: 168 })}
             </g>
-            <!-- Timer pill -->
-            <g transform="translate(22, 34)">
-              <rect x="0" y="0" width="90" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="45" y="21" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="700" font-family="var(--font-mono)">+40 g</text>
-              <text x="45" y="40" text-anchor="middle" fill="var(--ink)" font-size="10.5">${en ? 'Bloom 30–40s' : '悶蒸 30–40 秒'}</text>
+            <!-- Phase 1: Coffee dome puffs & degasses -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <ellipse cx="462" cy="186" rx="76" ry="28" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3.2" class="bs-anim bs-anim-ring-pulse"/>
+              <circle cx="436" cy="168" r="7" fill="none" stroke="#F2A365" stroke-width="2.5" class="bs-anim bs-anim-bubble bs-d1"/>
+              <circle cx="468" cy="160" r="9" fill="none" stroke="#F2A365" stroke-width="2.5" class="bs-anim bs-anim-bubble bs-d2"/>
+              <circle cx="496" cy="172" r="6" fill="none" stroke="#F2A365" stroke-width="2.5" class="bs-anim bs-anim-bubble bs-d3"/>
+              ${badgePin(205, 198, en ? '② Stop water · CO₂ dome swells' : '② 停水靜置 · 粉層鼓起冒泡', { dotX: 400, dotY: 186 })}
+            </g>
+            <!-- Phase 2: Wait to 0:40, first drops fall -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <circle cx="465" cy="342" r="5" fill="#D96B27" class="bs-anim bs-anim-drip"/>
+              <rect x="444" y="454" width="96" height="34" rx="6" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(742, 434, en ? '③ Hold to 0:40 · 40g on scale' : '③ 等到 0:40 · 秤面停在 40g', { dotX: 540, dotY: 468 })}
             </g>
           </svg>`;
 
       case 'po-4':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Concentric spiral pour animation' : '中心畫圓注水動畫'}">
-            <!-- Left: Top-down spiral guide -->
-            <g transform="translate(88, 110)">
-              <circle cx="0" cy="0" r="64" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
-              <circle cx="0" cy="0" r="54" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
-              <text x="0" y="-71" text-anchor="middle" fill="var(--danger)" font-size="9" font-weight="700">${en ? 'Avoid wall' : '勿沖邊緣'}</text>
-              <!-- Spiral pour path -->
-              <path d="M 0 0 C 8 -8, 18 0, 12 12 C 4 24, -18 20, -22 4 C -26 -14, -4 -30, 16 -24 C 36 -18, 38 14, 22 30 C 4 44, -28 38, -36 16"
-                    fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"
-                    stroke-dasharray="260" class="bs-anim bs-anim-spiral"/>
-              <!-- Moving pour dot -->
-              <circle cx="0" cy="0" r="5.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5" class="bs-anim bs-anim-orbit"/>
-              <text x="0" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="10">${en ? 'Top: center spiral' : '俯視：中心畫「の」字'}</text>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Concentric spiral pour visual guide' : '分段畫圓注水分鏡標示'}">
+            <!-- Phase 0: Center spiral to 135g -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M510 154 Q498 182 496 226" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <g transform="translate(496, 224)">
+                <path d="M 0 0 C 10 -6, 24 -2, 18 8 C 10 18, -22 14, -26 2 C -30 -10, -4 -20, 22 -14 C 44 -8, 44 14, 18 22"
+                      fill="none" stroke="#F2A365" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="220" class="bs-anim bs-anim-spiral"/>
+                <circle cx="0" cy="0" r="6" fill="#FF8C3B" stroke="#1A1612" stroke-width="1.8" class="bs-anim bs-anim-orbit"/>
+              </g>
+              ${badgePin(222, 146, en ? '① Top: center spiral → 135g' : '① 中心畫「の」字注至 135g', { dotX: 464, dotY: 218 })}
             </g>
-            <!-- Right: Side view water level + steady drip -->
-            <g transform="translate(178, 0)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M98 30 L138 30 L142 66 L94 66 Z" fill="var(--surface-2)"/>
-              <path d="M94 58 C78 58 76 42 64 42"/>
-              <line x1="62" y1="45" x2="62" y2="108" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
-              <!-- V60 -->
-              <path d="M16 84 L52 146 L72 146 L108 84 Z" fill="var(--surface-2)"/>
-              <!-- Rising slurry -->
-              <path d="M30 104 L53 145 L71 145 L94 104 Z" fill="var(--accent)" opacity="0.62" stroke="none" class="bs-anim bs-anim-level-rise"/>
-              <line x1="8" y1="146" x2="116" y2="146"/>
-              <!-- Carafe filling -->
-              <path d="M24 148 L32 196 L92 196 L100 148 Z" fill="var(--surface)"/>
-              <line x1="62" y1="148" x2="62" y2="178" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="5 4" class="bs-anim bs-anim-flow"/>
-              <path d="M29 166 L32 195 L92 195 L95 166 Z" fill="var(--accent)" opacity="0.78" stroke="none" class="bs-anim bs-anim-level-rise"/>
-              <text x="62" y="212" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" stroke="none" font-family="var(--font-mono)">135g → 225g</text>
+            <!-- Phase 1: Avoid white paper edge! -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <ellipse cx="496" cy="224" rx="84" ry="34" fill="none" stroke="#D63E32" stroke-width="3.6" stroke-dasharray="10 6" class="bs-anim bs-anim-pulse"/>
+              <ellipse cx="496" cy="224" rx="44" ry="18" fill="rgba(217,107,39,0.18)" stroke="#38A169" stroke-width="2.6"/>
+              ${badgePin(216, 232, en ? '② Never pour on paper wall!' : '② 紅圈警戒：勿沖白紙邊！', { danger: true, dotX: 416, dotY: 224 })}
+            </g>
+            <!-- Phase 2: Top up to 225g -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <path d="M494 342 L494 402" stroke="#D96B27" stroke-width="4" stroke-dasharray="7 5" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="495" cy="404" rx="64" ry="22" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(758, 398, en ? '③ Smooth pour to 225g (1:45)' : '③ 繞圓補水至 225g（1:45）', { dotX: 562, dotY: 404 })}
             </g>
           </svg>`;
 
       case 'po-5':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Flat coffee bed and carafe swirl animation' : '粉床平整與搖勻下壺動畫'}">
-            <!-- Left: Flat bed check -->
-            <g transform="translate(26, 20)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round">
-              <path d="M16 42 L54 108 L78 108 L116 42 Z" fill="var(--surface-2)"/>
-              <path d="M44 90 L88 90 L78 107 L54 107 Z" fill="var(--accent)" opacity="0.88" stroke="none"/>
-              <circle cx="66" cy="112" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
-              <line x1="36" y1="90" x2="96" y2="90" stroke="var(--success,#67A87D)" stroke-width="2" stroke-dasharray="3 3" class="bs-anim bs-anim-pulse"/>
-              <text x="66" y="142" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" stroke="none">${en ? '✓ Flat bed' : '✓ 粉床平整'}</text>
-              <text x="66" y="158" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Even extraction' : '萃取均勻不偏酸澀'}</text>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Flat coffee bed and swirl visual guide' : '平整粉床與搖勻下壺分鏡標示'}">
+            <defs>
+              <marker id="bsArr5" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Lift dripper around 2:30 -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M272 126 L272 82" stroke="#D96B27" stroke-width="4" marker-end="url(#bsArr5)" class="bs-anim bs-anim-nudge-up"/>
+              ${badgePin(272, 54, en ? '① Lift dripper at ~2:30' : '① 表面滴完（約 2:30）移開濾杯')}
             </g>
-            <!-- Right: Swirling carafe -->
-            <g transform="translate(185, 22)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <g class="bs-anim bs-anim-swirl" style="transform-origin:75px 128px;">
-                <path d="M36 92 L24 158 L126 158 L114 92 Z" fill="var(--surface)"/>
-                <path d="M29 124 Q75 112 121 124 L125 157 L25 157 Z" fill="var(--accent)" opacity="0.8" stroke="none"/>
-                <path d="M116 104 C138 104 140 138 122 142"/>
-              </g>
-              <!-- Rising aroma -->
-              <path d="M56 76 Q48 60 58 44" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam"/>
-              <path d="M76 72 Q68 54 78 38" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam bs-d2"/>
-              <path d="M96 76 Q88 60 98 44" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam bs-d3"/>
-              <text x="75" y="182" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" stroke="none">${en ? 'Swirl & serve' : '輕輕搖勻即可享用'}</text>
+            <!-- Phase 1: Check flat coffee bed -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <ellipse cx="272" cy="222" rx="84" ry="28" fill="rgba(56,161,105,0.18)" stroke="#2F855A" stroke-width="3.5" class="bs-anim bs-anim-pulse"/>
+              <line x1="200" y1="222" x2="344" y2="222" stroke="#2F855A" stroke-width="3" stroke-dasharray="6 4"/>
+              ${badgePin(268, 466, en ? '② Flat bed = even extraction' : '② 粉床平整不掛壁＝萃取均勻', { dotX: 272, dotY: 248 })}
+            </g>
+            <!-- Phase 2: Swirl carafe gently & serve -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <path d="M582 292 A 76 30 0 1 1 686 312" fill="none" stroke="#D96B27" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#bsArr5)" class="bs-anim bs-anim-flow"/>
+              ${badgePin(678, 88, en ? '③ Swirl carafe to blend & pour' : '③ 輕輕畫圓搖勻再倒杯享用', { dotX: 642, dotY: 280 })}
             </g>
           </svg>`;
 
       case 'ap-1':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted AeroPress setup animation' : '愛樂壓反壓倒立組裝動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Counter line -->
-              <line x1="90" y1="196" x2="270" y2="196" stroke="var(--rule-strong)" stroke-width="2"/>
-              <!-- Inverted plunger standing on counter -->
-              <line x1="142" y1="194" x2="218" y2="194" stroke-width="4"/>
-              <rect x="154" y="128" width="52" height="66" rx="2" fill="var(--surface)"/>
-              <rect x="150" y="118" width="60" height="12" rx="2" fill="var(--ink)"/>
-              <!-- Inverted chamber sliding down past mark 4 -->
-              <g class="bs-anim bs-anim-invert-seat">
-                <rect x="148" y="42" width="64" height="92" rx="4" fill="var(--surface-2)" opacity="0.92"/>
-                <line x1="138" y1="42" x2="222" y2="42" stroke-width="3"/>
-                <!-- Inverted numbers (1 at top, 4 at bottom) -->
-                <text x="155" y="60" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">1</text>
-                <text x="155" y="80" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">2</text>
-                <text x="155" y="100" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">3</text>
-                <text x="155" y="120" fill="var(--accent)" font-size="9.5" font-weight="700" stroke="none" font-family="var(--font-mono)">4</text>
-              </g>
-              <!-- Safety depth marker -->
-              <line x1="138" y1="122" x2="224" y2="122" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" class="bs-anim bs-anim-pulse"/>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Inverted AeroPress setup visual guide' : '愛樂壓反壓倒立組裝分鏡標示'}">
+            <defs>
+              <marker id="bsArrAp1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Stand plunger firmly on counter -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <ellipse cx="496" cy="456" rx="92" ry="24" fill="rgba(217,107,39,0.15)" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(216, 444, en ? '① Stand plunger flat on counter' : '① 活塞底座平穩倒立桌上', { dotX: 416, dotY: 454 })}
             </g>
-            <g transform="translate(230, 88)">
-              <rect x="0" y="0" width="114" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="57" y="21" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">${en ? 'Inverted Setup' : '反壓倒立站穩'}</text>
-              <text x="57" y="38" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'Seat past mark 4' : '膠圈插過刻度 4'}</text>
-              <text x="57" y="51" text-anchor="middle" fill="var(--ink-2)" font-size="9.5">${en ? '1.5–2 cm deep' : '深約 1.5–2 公分'}</text>
+            <!-- Phase 1: Slide chamber upside-down onto seal -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M398 118 L398 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
+              <path d="M594 118 L594 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
+              ${badgePin(225, 118, en ? '② Slide chamber down (open top)' : '② 外筒倒扣下壓（開口朝上）', { dotX: 432, dotY: 162 })}
+            </g>
+            <!-- Phase 2: Rubber seal seated past mark 4! -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <line x1="418" y1="274" x2="574" y2="274" stroke="#D63E32" stroke-width="3.6" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              <rect x="438" y="250" width="116" height="58" rx="8" fill="rgba(214,62,50,0.14)" stroke="#D63E32" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(762, 166, en ? '③ Must seat past mark 4 (~2 cm)' : '③ 膠圈務必插過刻度 4 才穩！', { danger: true, dotX: 556, dotY: 274 })}
             </g>
           </svg>`;
 
       case 'ap-2':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted AeroPress pour and stir animation' : '愛樂壓反壓注水與攪拌動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="90" y1="198" x2="270" y2="198" stroke="var(--rule-strong)"/>
-              <!-- Kettle tilting -->
-              <g class="bs-anim bs-anim-kettle-tilt" style="transform-origin:274px 44px;">
-                <path d="M252 22 L298 22 L304 66 L246 66 Z" fill="var(--surface-2)"/>
-                <path d="M246 58 C228 58 220 38 204 38"/>
-                <path d="M300 30 C318 30 318 58 302 58"/>
-              </g>
-              <!-- Water stream into open top -->
-              <line x1="194" y1="42" x2="180" y2="96" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
-              <!-- Inverted plunger base -->
-              <line x1="142" y1="196" x2="218" y2="196" stroke-width="4"/>
-              <rect x="154" y="138" width="52" height="58" rx="2" fill="var(--surface)"/>
-              <!-- Inverted chamber filling cleanly (zero drips!) -->
-              <rect x="148" y="52" width="64" height="90" rx="4" fill="var(--surface-2)"/>
-              <rect x="150" y="64" width="60" height="64" fill="var(--accent)" opacity="0.68" stroke="none" class="bs-anim bs-anim-level-rise"/>
-              <rect x="150" y="116" width="60" height="12" fill="var(--ink)" opacity="0.35" stroke="none"/>
-              <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
-              <!-- Gentle stir bar -->
-              <g class="bs-anim bs-anim-stir" opacity="0.92">
-                <line x1="180" y1="22" x2="180" y2="104" stroke="var(--ink)" stroke-width="2.8"/>
-                <rect x="171" y="92" width="18" height="14" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
-              </g>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Inverted AeroPress pour and stir visual guide' : '愛樂壓反壓注水與攪拌分鏡標示'}">
+            <defs>
+              <marker id="bsArrAp2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Add 16g grounds & tare on scale -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <ellipse cx="496" cy="170" rx="52" ry="18" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              <rect x="378" y="426" width="110" height="40" rx="6" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(204, 152, en ? '① Add 16g grounds & tare' : '① 倒入 16g 粉、電子秤歸零', { dotX: 446, dotY: 170 })}
             </g>
-            <g transform="translate(18, 48)">
-              <rect x="0" y="0" width="106" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="53" y="21" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="var(--font-mono)">200g · 88°C</text>
-              <text x="53" y="38" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'Zero dripping' : '底部密封不漏水'}</text>
-              <text x="53" y="51" text-anchor="middle" fill="var(--ink-2)" font-size="9.5">${en ? 'Stir 5× gently' : '輕劃 5 下攪拌'}</text>
+            <!-- Phase 1: Pour 200g hot water (zero drip) -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M558 106 Q518 124 508 176" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <rect x="444" y="268" width="104" height="32" rx="6" fill="rgba(56,161,105,0.18)" stroke="#2F855A" stroke-width="2.8" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(768, 300, en ? '② Pour 200g · Zero dripping' : '② 注滿 200g · 底部密封不漏水', { dotX: 548, dotY: 284 })}
+            </g>
+            <!-- Phase 2: Stir 5 times gently -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <path d="M356 296 Q388 184 468 156" fill="none" stroke="#D96B27" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-flow"/>
+              <path d="M466 138 L526 138" stroke="#D96B27" stroke-width="4" marker-start="url(#bsArrAp2)" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-stir"/>
+              ${badgePin(210, 212, en ? '③ Stir back & forth 5 times' : '③ 攪拌棒前後輕劃 5 下', { dotX: 342, dotY: 318 })}
             </g>
           </svg>`;
 
       case 'ap-3':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted steep and wet filter cap animation' : '愛樂壓反壓浸泡與潤濕濾蓋動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="36" y1="196" x2="324" y2="196" stroke="var(--rule-strong)"/>
-              <!-- Left: Inverted chamber steeping calmly -->
-              <g transform="translate(-44, 0)">
-                <line x1="142" y1="194" x2="218" y2="194" stroke-width="4"/>
-                <rect x="154" y="136" width="52" height="58" rx="2" fill="var(--surface)"/>
-                <rect x="148" y="56" width="64" height="84" rx="4" fill="var(--surface-2)"/>
-                <rect x="150" y="70" width="60" height="58" fill="var(--accent)" opacity="0.68" stroke="none"/>
-                <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
-                <!-- Rising steam -->
-                <path d="M166 48 Q160 36 168 24" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-steam"/>
-                <path d="M190 46 Q184 32 192 20" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-steam bs-d2"/>
-                <text x="180" y="212" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600" stroke="none">${en ? 'Steep 45s' : '靜置浸泡 45 秒'}</text>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Inverted steep and wet filter visual guide' : '反壓浸泡與濾蓋潤紙分鏡標示'}">
+            <!-- Phase 0: Steep 45s calmly on left -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <g transform="translate(152, 165)">
+                <circle cx="0" cy="0" r="46" fill="rgba(26,22,18,0.88)" stroke="#E39A64" stroke-width="2.4"/>
+                <circle cx="0" cy="0" r="37" fill="none" stroke="#F2A365" stroke-width="4.5" stroke-dasharray="232" stroke-linecap="round" transform="rotate(-90)" class="bs-anim bs-anim-ring-lg"/>
+                <text x="0" y="6" text-anchor="middle" fill="#FAF6EE" font-size="18" font-weight="700" font-family="var(--font-mono)">45s</text>
               </g>
-              <!-- Center 45s animated timer ring -->
-              <g transform="translate(194, 48)">
-                <circle cx="0" cy="0" r="22" fill="var(--surface)" stroke="var(--rule-strong)" stroke-width="2"/>
-                <circle cx="0" cy="0" r="18" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="114" stroke-linecap="round" transform="rotate(-90)" class="bs-anim bs-anim-ring"/>
-                <text x="0" y="4" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" stroke="none" font-family="var(--font-mono)">45s</text>
-              </g>
-              <!-- Right: Wetting round paper filter inside cap -->
-              <g transform="translate(216, 74)">
-                <ellipse cx="44" cy="64" rx="34" ry="12" fill="var(--ink)"/>
-                <ellipse cx="44" cy="58" rx="28" ry="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-pulse"/>
-                <!-- Water drops wetting paper -->
-                <circle cx="38" cy="24" r="3" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
-                <circle cx="50" cy="18" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip bs-d2"/>
-                <text x="44" y="96" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" stroke="none">${en ? 'Wet filter in cap' : '濾蓋淋濕黏牢濾紙'}</text>
-                <text x="44" y="112" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Stays put when flipping' : '倒扣鎖蓋才不掉紙'}</text>
-              </g>
+              ${badgePin(268, 56, en ? '① Steep calmly for 45s' : '① 外筒靜置浸泡 45 秒', { dotX: 295, dotY: 120 })}
+            </g>
+            <!-- Phase 1: Wet round paper filter in cap -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M676 236 Q652 276 644 316" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="634" cy="318" rx="64" ry="30" fill="none" stroke="#2D8CC9" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(750, 444, en ? '② Wet paper inside black cap' : '② 圓濾紙放進濾蓋淋濕', { dotX: 656, dotY: 344 })}
+            </g>
+            <!-- Phase 2: Wet paper clings flat so it won't slip on flip -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <ellipse cx="634" cy="318" rx="54" ry="24" fill="rgba(56,161,105,0.22)" stroke="#2F855A" stroke-width="3.5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(472, 466, en ? '③ Wet paper sticks flat for flipping' : '③ 沾濕服貼，等一下倒扣不掉紙！', { dotX: 612, dotY: 338 })}
             </g>
           </svg>`;
 
       case 'ap-4':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Lock cap, invert mug and flip 180 degrees animation' : '鎖緊濾蓋倒扣杯子 180 度翻正動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Flipping assembly (inverted chamber + locked cap + upside-down mug rotating 180 deg) -->
-              <g class="bs-anim bs-anim-flip180" style="transform-origin:165px 110px;">
-                <!-- Mug placed upside-down on top of cap -->
-                <path d="M132 18 L136 64 L194 64 L198 18 Z" fill="var(--surface)"/>
-                <path d="M196 26 C212 26 212 52 195 52"/>
-                <!-- Locked cap -->
-                <rect x="133" y="64" width="64" height="10" rx="2" fill="var(--ink)"/>
-                <!-- Chamber with brewed coffee -->
-                <rect x="137" y="74" width="56" height="68" rx="4" fill="var(--surface-2)"/>
-                <rect x="139" y="82" width="52" height="48" fill="var(--accent)" opacity="0.72" stroke="none"/>
-                <!-- Plunger seated firmly -->
-                <rect x="139" y="130" width="52" height="10" rx="2" fill="var(--ink)"/>
-                <rect x="143" y="140" width="44" height="46" rx="2" fill="var(--surface)"/>
-                <line x1="132" y1="186" x2="198" y2="186" stroke-width="3.5"/>
-              </g>
-              <!-- Curved 180-degree flip arrow -->
-              <path d="M74 74 A 62 62 0 0 0 74 148" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
-              <path d="M68 142 L74 150 L82 144" stroke="var(--accent)" stroke-width="2.2"/>
-              <text x="58" y="114" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700" stroke="none" font-family="var(--font-mono)">180°</text>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Lock cap, invert mug and flip 180 degrees visual guide' : '鎖蓋倒扣馬克杯 180 度翻轉分鏡標示'}">
+            <defs>
+              <marker id="bsArrAp4" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Lock filter cap tight & expel excess air -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <ellipse cx="445" cy="212" rx="44" ry="82" transform="rotate(34 445 212)" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3.5" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(676, 98, en ? '① Twist wet cap tight & expel air' : '① 濕濾蓋旋緊卡死・微推排氣', { dotX: 472, dotY: 176 })}
             </g>
-            <g transform="translate(230, 56)">
-              <rect x="0" y="0" width="116" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="58" y="21" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">${en ? 'Lock & Flip' : '鎖蓋倒扣翻正'}</text>
-              <text x="58" y="39" text-anchor="middle" fill="var(--ink)" font-size="9.8">${en ? '1. Expel excess air' : '1. 微推排掉空氣'}</text>
-              <text x="58" y="54" text-anchor="middle" fill="var(--ink)" font-size="9.8">${en ? '2. Grip mug + base' : '2. 雙手夾穩上下'}</text>
-              <text x="58" y="66" text-anchor="middle" fill="var(--ink-2)" font-size="9">${en ? 'Flip in one motion' : '一口氣 180° 翻正'}</text>
+            <!-- Phase 1: Invert mug on top & sandwich with both hands -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <circle cx="348" cy="176" r="78" fill="none" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              <circle cx="622" cy="346" r="76" fill="none" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(202, 74, en ? '② Left: grip inverted mug' : '② 左手壓穩倒扣馬克杯', { dotX: 306, dotY: 132 })}
+              ${badgePin(768, 464, en ? 'Right: hold chamber + plunger' : '右手一起托穩外筒＋活塞', { dotX: 668, dotY: 382 })}
+            </g>
+            <!-- Phase 2: Flip 180° upright onto counter in one smooth motion -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <path d="M 272 268 A 195 195 0 0 0 492 462" fill="none" stroke="#D96B27" stroke-width="5.5" stroke-dasharray="14 8" marker-end="url(#bsArrAp4)" class="bs-anim bs-anim-flow"/>
+              <path d="M 744 276 A 190 190 0 0 0 568 102" fill="none" stroke="#D96B27" stroke-width="5.5" stroke-dasharray="14 8" marker-end="url(#bsArrAp4)" class="bs-anim bs-anim-flow"/>
+              ${badgePin(164, 434, en ? '③ Flip 180° onto counter!' : '③ 雙手夾穩一口氣 180° 翻正！', { dotX: 342, dotY: 404 })}
             </g>
           </svg>`;
 
       case 'ap-5':
       default:
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'AeroPress steady press animation' : '愛樂壓穩定下壓動畫'}">
-            <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Mug filling -->
-              <path d="M138 148 L142 200 L218 200 L222 148 Z" fill="var(--surface)"/>
-              <path d="M141 164 L142 199 L218 199 L219 164 Z" fill="var(--accent)" opacity="0.84" stroke="none" class="bs-anim bs-anim-level-rise"/>
-              <path d="M221 158 C242 158 242 186 219 186"/>
-              <!-- Coffee stream into mug -->
-              <line x1="180" y1="148" x2="180" y2="176" stroke="var(--accent)" stroke-width="3.2" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
-              <!-- Chamber -->
-              <rect x="148" y="64" width="64" height="76" rx="4" fill="var(--surface-2)"/>
-              <rect x="144" y="138" width="72" height="10" rx="2" fill="var(--ink)"/>
-              <!-- Plunger pressing smoothly down -->
-              <g class="bs-anim bs-anim-press-down">
-                <rect x="154" y="18" width="52" height="58" rx="2" fill="var(--surface)"/>
-                <line x1="140" y1="18" x2="220" y2="18" stroke-width="4"/>
-                <rect x="150" y="72" width="60" height="11" rx="2" fill="var(--ink)"/>
-                <!-- Downward press arrows -->
-                <path d="M124 24 L124 44 M118 38 L124 44 L130 38" stroke="var(--accent)" stroke-width="2.2"/>
-                <path d="M236 24 L236 44 M230 38 L236 44 L242 38" stroke="var(--accent)" stroke-width="2.2"/>
-              </g>
+          <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Steady press and stop at hiss visual guide' : '穩定下壓與嘶嘶聲停手分鏡標示'}">
+            <defs>
+              <marker id="bsArrAp5" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 Z" fill="#D96B27"/>
+              </marker>
+            </defs>
+            <!-- Phase 0: Stack palms & press smoothly down -->
+            <g class="bs-phase-layer" data-phase-idx="0">
+              <path d="M396 132 L396 226" stroke="#D96B27" stroke-width="5" marker-end="url(#bsArrAp5)" class="bs-anim bs-anim-nudge-down"/>
+              <path d="M604 132 L604 226" stroke="#D96B27" stroke-width="5" marker-end="url(#bsArrAp5)" class="bs-anim bs-anim-nudge-down"/>
+              ${badgePin(216, 152, en ? '① Press gently straight down' : '① 雙掌交疊勻速垂直下壓', { dotX: 422, dotY: 146 })}
             </g>
-            <!-- Hiss stop cue -->
-            <g transform="translate(232, 114)" class="bs-anim bs-anim-pulse">
-              <rect x="0" y="0" width="108" height="48" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.4"/>
-              <text x="54" y="20" text-anchor="middle" fill="var(--danger)" font-size="11" font-weight="700">${en ? 'Hear the hiss?' : '聽到「嘶嘶聲」'}</text>
-              <text x="54" y="37" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700">${en ? 'Stop pressing!' : '立刻停手！'}</text>
+            <!-- Phase 1: 30s smooth extraction into mug -->
+            <g class="bs-phase-layer" data-phase-idx="1">
+              <path d="M482 372 L482 436" stroke="#D96B27" stroke-width="4.5" stroke-dasharray="7 5" class="bs-anim bs-anim-flow"/>
+              <path d="M518 372 L518 436" stroke="#D96B27" stroke-width="4.5" stroke-dasharray="7 5" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="500" cy="434" rx="58" ry="18" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(760, 424, en ? '② Steady amber stream (~30s)' : '② 花 25–30 秒穩穩壓完', { dotX: 558, dotY: 430 })}
+            </g>
+            <!-- Phase 2: Stop immediately at the hiss! -->
+            <g class="bs-phase-layer" data-phase-idx="2">
+              <rect x="444" y="254" width="112" height="44" rx="8" fill="rgba(214,62,50,0.2)" stroke="#D63E32" stroke-width="3.4" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(752, 276, en ? '③ Hear the hiss? Stop now!' : '③ 聽到「嘶嘶聲」立刻停手！', { danger: true, dotX: 558, dotY: 276 })}
             </g>
           </svg>`;
     }
@@ -575,18 +603,22 @@
   const isEn = () => document.documentElement.lang === 'en';
   const L = (zh, en) => (isEn() ? en : zh);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const fmtClock = sec => {
+    const s = Math.max(0, Math.round(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
 
   if (!document.getElementById('coffeeBrewSchoolStyle')) {
     const st = document.createElement('style');
     st.id = 'coffeeBrewSchoolStyle';
     st.textContent = `
       dialog#coffeeBrewSchoolDialog {
-        width: min(720px, calc(100vw - 20px)) !important;
+        width: min(780px, calc(100vw - 20px)) !important;
         max-width: calc(100vw - 20px) !important;
-        max-height: min(90vh, 820px);
+        max-height: min(92vh, 880px);
         overflow: auto;
         padding: 0 20px 20px !important;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
         background: var(--bg, #141210) !important;
         color: var(--ink, #f4f1ea) !important;
         border: 1px solid var(--rule-strong, #444) !important;
@@ -597,16 +629,16 @@
       .bs-head {
         position: sticky;
         top: 0;
-        z-index: 3;
+        z-index: 5;
         background: var(--bg, #141210);
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        padding: 16px 0 12px;
+        padding: 15px 0 11px;
         border-bottom: 1px solid var(--rule, rgba(255,255,255,.12));
       }
-      .bs-head h2 { margin: 0; font-size: 1.18rem; font-weight: 600; color: var(--ink); }
+      .bs-head h2 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
       .bs-course-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -641,23 +673,31 @@
       .bs-stage-wrap {
         position: relative;
         margin: 10px 0;
-        padding: 12px;
+        padding: 10px;
         border-radius: 10px;
         border: 1px solid var(--rule-strong);
         background: var(--surface);
+      }
+      /* Top live scale & timer HUD */
+      .bs-hud-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
       }
       .bs-stage-status {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 2px 8px;
+        padding: 3px 10px;
         border-radius: 999px;
-        border: 1px solid var(--rule);
-        background: var(--bg);
-        font-size: 11px;
-        font-family: var(--font-mono);
-        color: var(--ink-2);
-        margin-bottom: 4px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
       }
       .bs-live-dot {
         width: 7px;
@@ -670,25 +710,108 @@
         background: var(--ink-2);
         opacity: 0.45;
       }
-      .bs-cycle-track {
-        height: 3px;
-        border-radius: 999px;
-        background: var(--rule);
+      .bs-scale-readout {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 10px;
+        border-radius: 7px;
+        background: #1C1915;
+        color: #FAF6EE;
+        border: 1px solid rgba(255,255,255,0.14);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .bs-scale-readout span.bs-val-accent { color: #F2A365; }
+
+      /* Tactile Japanese coffee magazine framed illustration plate */
+      .bs-plate {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 8px;
         overflow: hidden;
-        margin-top: 6px;
+        background: #FAF6EE;
+        border: 1px solid rgba(28, 25, 21, 0.16);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45);
       }
-      .bs-cycle-bar {
+      .bs-plate-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
         height: 100%;
-        width: 100%;
-        background: var(--accent);
-        transform-origin: left center;
-      }
-      .bs-svg {
-        width: 100%;
-        max-height: 240px;
+        object-fit: cover;
         display: block;
+        user-select: none;
+        -webkit-user-drag: none;
       }
-      .bs-stage-wrap.is-paused .bs-anim { animation-play-state: paused !important; }
+      .bs-overlay-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+      .bs-phase-layer {
+        opacity: 0;
+        transition: opacity 260ms ease;
+      }
+      .bs-phase-layer.is-active {
+        opacity: 1;
+      }
+      .bs-stage-wrap.is-paused .bs-anim {
+        animation-play-state: paused !important;
+      }
+
+      /* 3-phase clickable sequence strip (① → ② → ③) */
+      .bs-phases-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .bs-phase-btn {
+        position: relative;
+        overflow: hidden;
+        margin: 0 !important;
+        min-height: 44px !important;
+        padding: 6px 8px 9px !important;
+        border-radius: 7px !important;
+        border: 1px solid var(--rule) !important;
+        background: var(--bg) !important;
+        color: var(--ink-2) !important;
+        text-align: left;
+        font-size: 12px !important;
+        line-height: 1.35;
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .bs-phase-btn[aria-current="true"] {
+        border-color: var(--accent-border) !important;
+        background: var(--accent-soft) !important;
+        color: var(--ink) !important;
+        font-weight: 600 !important;
+      }
+      .bs-phase-num {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .bs-phase-fill {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        width: 0%;
+        background: var(--accent);
+        pointer-events: none;
+      }
+
       .bs-stage-controls {
         display: flex;
         justify-content: space-between;
@@ -768,21 +891,9 @@
         padding: 0 12px 12px;
         border-top: 1px solid var(--rule);
       }
-      .bs-faq-item {
-        padding-top: 8px;
-      }
-      .bs-faq-q {
-        font-size: 12.5px;
-        font-weight: 700;
-        color: var(--accent);
-        line-height: 1.45;
-      }
-      .bs-faq-a {
-        margin-top: 2px;
-        font-size: 12.5px;
-        color: var(--ink-2);
-        line-height: 1.55;
-      }
+      .bs-faq-item { padding-top: 8px; }
+      .bs-faq-q { font-size: 12.5px; font-weight: 700; color: var(--accent); line-height: 1.45; }
+      .bs-faq-a { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
       .bs-foot {
         display: flex;
         justify-content: space-between;
@@ -802,87 +913,62 @@
         margin: 0 !important;
       }
 
-      /* Keyframe craft animations (explicit durations + transform-box for universal browser support) */
-      @keyframes bsDropFilter { 0%,100% { transform: translateY(-20px); opacity: .7; } 45%,85% { transform: translateY(0); opacity: 1; } }
-      @keyframes bsGrainFall { 0% { transform: translateY(-10px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(76px); opacity: 0; } }
-      @keyframes bsKettleTilt { 0%,100% { transform: rotate(0deg); } 22%,78% { transform: rotate(-19deg); } }
-      @keyframes bsKettleGentle { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(-16deg); } }
-      @keyframes bsFlow { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
-      @keyframes bsPulse { 0%,100% { opacity: .42; } 50% { opacity: 1; } }
-      @keyframes bsLevelRise { 0% { transform: scaleY(0.28); } 72%,100% { transform: scaleY(1); } }
-      @keyframes bsSteam { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-18px); opacity: 0; } }
-      @keyframes bsBloomSwell { 0%,100% { transform: scaleY(0.76); } 55% { transform: scaleY(1.22); } }
-      @keyframes bsBubble { 0% { transform: translateY(8px) scale(.55); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(-22px) scale(1.2); opacity: 0; } }
-      @keyframes bsDrip { 0% { transform: translateY(0); opacity: 0; } 22% { opacity: 1; } 100% { transform: translateY(32px); opacity: 0; } }
-      @keyframes bsSpiral { 0% { stroke-dashoffset: 260; } 82%,100% { stroke-dashoffset: 0; } }
+      /* Targeted motion cues (explicit durations + transform-box, zero calc() in shorthand) */
+      @keyframes bsFlow { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+      @keyframes bsPulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+      @keyframes bsRingPulse { 0% { transform: scale(0.7); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+      @keyframes bsNudge { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(6px, 4px); } }
+      @keyframes bsNudgeUp { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-8px); } }
+      @keyframes bsNudgeDown { 0%,100% { transform: translateY(-6px); } 50% { transform: translateY(8px); } }
+      @keyframes bsBubble { 0% { transform: translateY(8px) scale(.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(-28px) scale(1.25); opacity: 0; } }
+      @keyframes bsDrip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(44px); opacity: 0; } }
+      @keyframes bsSpiral { 0% { stroke-dashoffset: 220; } 80%,100% { stroke-dashoffset: 0; } }
       @keyframes bsOrbit {
         0% { transform: translate(0, 0); }
-        16% { transform: translate(13px, -6px); }
-        32% { transform: translate(12px, 14px); }
-        48% { transform: translate(-18px, 12px); }
-        64% { transform: translate(-18px, -18px); }
-        80% { transform: translate(24px, -12px); }
-        92% { transform: translate(18px, 26px); }
+        16% { transform: translate(16px, -4px); }
+        34% { transform: translate(14px, 12px); }
+        52% { transform: translate(-22px, 8px); }
+        70% { transform: translate(-18px, -14px); }
+        86% { transform: translate(28px, -8px); }
         100% { transform: translate(0, 0); }
       }
-      @keyframes bsSwirl { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-      @keyframes bsInvertSeat { 0%,14% { transform: translateY(-24px); } 52%,100% { transform: translateY(0); } }
-      @keyframes bsFlip180 { 0%,16% { transform: rotate(0deg); } 52%,86% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
-      @keyframes bsStir { 0%,100% { transform: translateX(-16px); } 50% { transform: translateX(16px); } }
-      @keyframes bsPressDown { 0%,10% { transform: translateY(0); } 82%,100% { transform: translateY(46px); } }
-      @keyframes bsRing { 0% { stroke-dashoffset: 114; } 90%,100% { stroke-dashoffset: 0; } }
-      @keyframes bsLiveDot { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
-      @keyframes bsCycleBar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+      @keyframes bsStir { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+      @keyframes bsRingLg { 0% { stroke-dashoffset: 232; } 100% { stroke-dashoffset: 0; } }
+      @keyframes bsLiveDot { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.18); } }
 
-      .bs-anim-drop-filter { transform-box: fill-box; transform-origin: center; animation: bsDropFilter 2.6s ease-in-out infinite; }
-      .bs-anim-grain { transform-box: fill-box; transform-origin: center; animation: bsGrainFall 1.5s linear infinite; }
-      .bs-anim-kettle-tilt { transform-box: view-box; animation: bsKettleTilt 3.0s ease-in-out infinite; }
-      .bs-anim-kettle-gentle { transform-box: view-box; animation: bsKettleGentle 2.4s ease-in-out infinite; }
-      .bs-anim-flow { animation: bsFlow 0.85s linear infinite; }
-      .bs-anim-pulse { animation: bsPulse 1.6s ease-in-out infinite; }
-      .bs-anim-level-rise { transform-box: fill-box; transform-origin: bottom center; animation: bsLevelRise 3.2s ease-out infinite; }
-      .bs-anim-steam { transform-box: fill-box; transform-origin: center; animation: bsSteam 2.2s ease-out infinite; }
-      .bs-anim-bloom-swell { transform-box: fill-box; transform-origin: bottom center; animation: bsBloomSwell 2.6s ease-in-out infinite; }
-      .bs-anim-bubble { transform-box: fill-box; transform-origin: center; animation: bsBubble 1.8s ease-out infinite; }
-      .bs-anim-drip { transform-box: fill-box; transform-origin: center; animation: bsDrip 1.25s ease-in infinite; }
-      .bs-anim-spiral { animation: bsSpiral 3.0s ease-in-out infinite; }
-      .bs-anim-orbit { transform-box: fill-box; transform-origin: center; animation: bsOrbit 3.0s linear infinite; }
-      .bs-anim-swirl { transform-box: view-box; animation: bsSwirl 2.0s ease-in-out infinite; }
-      .bs-anim-invert-seat { transform-box: fill-box; transform-origin: center; animation: bsInvertSeat 2.6s ease-in-out infinite; }
-      .bs-anim-flip180 { transform-box: view-box; animation: bsFlip180 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
-      .bs-anim-stir { transform-box: fill-box; transform-origin: center; animation: bsStir 1.4s ease-in-out infinite; }
-      .bs-anim-press-down { transform-box: fill-box; transform-origin: center; animation: bsPressDown 3.4s ease-in-out infinite; }
-      .bs-anim-ring { animation: bsRing 3.6s linear infinite; }
-      .bs-anim-live-dot { animation: bsLiveDot 1.4s ease-in-out infinite; }
-      .bs-anim-cycle-bar { animation: bsCycleBar 3.2s linear infinite; }
+      .bs-anim-flow { animation: bsFlow 1.1s linear infinite; }
+      .bs-anim-pulse { animation: bsPulse 1.5s ease-in-out infinite; }
+      .bs-anim-ring-pulse { transform-box: fill-box; transform-origin: center; animation: bsRingPulse 1.6s ease-out infinite; }
+      .bs-anim-nudge { transform-box: fill-box; transform-origin: center; animation: bsNudge 1.4s ease-in-out infinite; }
+      .bs-anim-nudge-up { transform-box: fill-box; transform-origin: center; animation: bsNudgeUp 1.3s ease-in-out infinite; }
+      .bs-anim-nudge-down { transform-box: fill-box; transform-origin: center; animation: bsNudgeDown 1.3s ease-in-out infinite; }
+      .bs-anim-bubble { transform-box: fill-box; transform-origin: center; animation: bsBubble 1.7s ease-out infinite; }
+      .bs-anim-drip { transform-box: fill-box; transform-origin: center; animation: bsDrip 1.1s ease-in infinite; }
+      .bs-anim-spiral { animation: bsSpiral 2.2s ease-in-out infinite; }
+      .bs-anim-orbit { transform-box: fill-box; transform-origin: center; animation: bsOrbit 2.2s linear infinite; }
+      .bs-anim-stir { transform-box: fill-box; transform-origin: center; animation: bsStir 1.1s ease-in-out infinite; }
+      .bs-anim-ring-lg { animation: bsRingLg 2.4s linear infinite; }
+      .bs-anim-live-dot { animation: bsLiveDot 1.3s ease-in-out infinite; }
       .bs-d1 { animation-delay: 0.1s; }
       .bs-d2 { animation-delay: 0.45s; }
       .bs-d3 { animation-delay: 0.8s; }
-      .bs-d4 { animation-delay: 1.15s; }
 
-      .bs-stage-wrap.is-slow .bs-anim-drop-filter { animation-duration: 5.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-grain { animation-duration: 3.0s; }
-      .bs-stage-wrap.is-slow .bs-anim-kettle-tilt { animation-duration: 6.0s; }
-      .bs-stage-wrap.is-slow .bs-anim-kettle-gentle { animation-duration: 4.8s; }
-      .bs-stage-wrap.is-slow .bs-anim-flow { animation-duration: 1.7s; }
-      .bs-stage-wrap.is-slow .bs-anim-pulse { animation-duration: 3.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-level-rise { animation-duration: 6.4s; }
-      .bs-stage-wrap.is-slow .bs-anim-steam { animation-duration: 4.4s; }
-      .bs-stage-wrap.is-slow .bs-anim-bloom-swell { animation-duration: 5.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-bubble { animation-duration: 3.6s; }
-      .bs-stage-wrap.is-slow .bs-anim-drip { animation-duration: 2.5s; }
-      .bs-stage-wrap.is-slow .bs-anim-spiral { animation-duration: 6.0s; }
-      .bs-stage-wrap.is-slow .bs-anim-orbit { animation-duration: 6.0s; }
-      .bs-stage-wrap.is-slow .bs-anim-swirl { animation-duration: 4.0s; }
-      .bs-stage-wrap.is-slow .bs-anim-invert-seat { animation-duration: 5.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-flip180 { animation-duration: 7.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-stir { animation-duration: 2.8s; }
-      .bs-stage-wrap.is-slow .bs-anim-press-down { animation-duration: 6.8s; }
-      .bs-stage-wrap.is-slow .bs-anim-ring { animation-duration: 7.2s; }
-      .bs-stage-wrap.is-slow .bs-anim-cycle-bar { animation-duration: 6.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-flow { animation-duration: 2.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-pulse { animation-duration: 3.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-ring-pulse { animation-duration: 3.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-nudge { animation-duration: 2.8s; }
+      .bs-stage-wrap.is-slow .bs-anim-nudge-up { animation-duration: 2.6s; }
+      .bs-stage-wrap.is-slow .bs-anim-nudge-down { animation-duration: 2.6s; }
+      .bs-stage-wrap.is-slow .bs-anim-bubble { animation-duration: 3.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-drip { animation-duration: 2.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-spiral { animation-duration: 4.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-orbit { animation-duration: 4.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-stir { animation-duration: 2.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-ring-lg { animation-duration: 4.8s; }
 
-      @media (max-width: 560px) {
+      @media (max-width: 600px) {
         .bs-course-tabs { grid-template-columns: 1fr; }
+        .bs-phases-strip { grid-template-columns: 1fr; }
       }
     `;
     document.head.append(st);
@@ -894,6 +980,120 @@
   let paused = false;
   let slowMode = false;
   let faqOpen = false;
+
+  // Sequenced storyboard timeline state
+  const CYCLE_MS = 7800; // 2.6s per phase (5.2s per phase in 0.5x slow mode)
+  let rafId = 0;
+  let lastFrameTs = 0;
+  let cyclePosMs = 0;
+  let activePhaseIdx = -1;
+  let domRefs = null;
+  const preloaded = new Set();
+
+  function preloadCourseImages(course) {
+    if (!course || !Array.isArray(course.steps) || typeof Image === 'undefined') return;
+    for (const s of course.steps) {
+      if (s.img && !preloaded.has(s.img)) {
+        preloaded.add(s.img);
+        const im = new Image();
+        im.src = s.img;
+      }
+    }
+  }
+
+  function stopTicker() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastFrameTs = 0;
+  }
+
+  function applyTimelineVisuals() {
+    if (!domRefs || !domRefs.step) return;
+    const en = isEn();
+    const phases = domRefs.step.phases || [];
+    const n = phases.length || 1;
+    const progress = (cyclePosMs % CYCLE_MS) / CYCLE_MS;
+    const exact = progress * n;
+    const pIdx = Math.min(n - 1, Math.floor(exact));
+    const localP = Math.max(0, Math.min(1, exact - pIdx));
+    const curPhase = phases[pIdx];
+
+    if (pIdx !== activePhaseIdx) {
+      activePhaseIdx = pIdx;
+      domRefs.layers.forEach(layer => {
+        const idx = Number(layer.getAttribute('data-phase-idx'));
+        layer.classList.toggle('is-active', idx === pIdx);
+      });
+      domRefs.phaseBtns.forEach((btn, i) => {
+        btn.setAttribute('aria-current', i === pIdx ? 'true' : 'false');
+      });
+    }
+
+    // Update phase progress fills cleanly (completed=100%, active=0..100%, future=0%)
+    domRefs.phaseFills.forEach((fill, i) => {
+      if (i < pIdx) fill.style.width = '100%';
+      else if (i === pIdx) fill.style.width = `${(localP * 100).toFixed(1)}%`;
+      else fill.style.width = '0%';
+    });
+
+    // Update status badge text
+    if (domRefs.statusText && curPhase) {
+      const baseStatus = en ? curPhase.statusEn : curPhase.statusZh;
+      domRefs.statusText.textContent = paused
+        ? `${L('已暫停', 'Paused')} · ${baseStatus}`
+        : (slowMode ? `0.5× · ${baseStatus}` : baseStatus);
+    }
+
+    // Update live synchronized digital scale & timer HUD
+    if (domRefs.scaleReadout && curPhase) {
+      const parts = [];
+      if (typeof curPhase.secStart === 'number' && typeof curPhase.secEnd === 'number') {
+        const curSec = curPhase.secStart + (curPhase.secEnd - curPhase.secStart) * localP;
+        parts.push(`⏱ <span class="bs-val-accent">${fmtClock(curSec)}</span>`);
+      }
+      if (typeof curPhase.weightStart === 'number' && typeof curPhase.weightEnd === 'number') {
+        const curW = Math.round(curPhase.weightStart + (curPhase.weightEnd - curPhase.weightStart) * localP);
+        parts.push(`⚖ <span class="bs-val-accent">${curW}g</span>`);
+      }
+      if (!parts.length) {
+        parts.push(`<span>${esc(en ? domRefs.step.timeEn : domRefs.step.timeZh)}</span>`);
+      }
+      domRefs.scaleReadout.innerHTML = parts.join(' <span style="opacity:.45">|</span> ');
+    }
+  }
+
+  function startTicker() {
+    stopTicker();
+    if (!dlg || !dlg.open) return;
+    applyTimelineVisuals();
+    const tick = ts => {
+      if (!dlg || !dlg.open) {
+        stopTicker();
+        return;
+      }
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(120, Math.max(0, ts - lastFrameTs));
+      lastFrameTs = ts;
+      if (!paused) {
+        cyclePosMs = (cyclePosMs + dt * (slowMode ? 0.5 : 1)) % CYCLE_MS;
+        applyTimelineVisuals();
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function syncPlayButtons() {
+    if (!domRefs) return;
+    domRefs.stageWrap.classList.toggle('is-paused', paused);
+    domRefs.stageWrap.classList.toggle('is-slow', slowMode);
+    domRefs.playBtn.textContent = paused ? L('▶ 繼續播放', '▶ Play') : L('⏸ 暫停', '⏸ Pause');
+    domRefs.slowBtn.setAttribute('aria-pressed', String(slowMode));
+    domRefs.slowBtn.textContent = slowMode ? L('🐢 慢動作：開', '🐢 Slow: ON') : L('🐢 0.5× 慢動作', '🐢 0.5× Slow');
+    applyTimelineVisuals();
+  }
 
   function loadCourseRecipeIntoStudio(course) {
     if (!course || !course.recipePreset || typeof db === 'undefined' || !Array.isArray(db.recipes)) return;
@@ -927,18 +1127,22 @@
 
   function render() {
     if (!dlg) return;
+    stopTicker();
     const en = isEn();
     const course = COURSES[courseId] || COURSES.pourover;
+    preloadCourseImages(course);
     const steps = course.steps;
     if (stepIdx < 0) stepIdx = 0;
     if (stepIdx >= steps.length) stepIdx = steps.length - 1;
     const cur = steps[stepIdx];
+    cyclePosMs = 0;
+    activePhaseIdx = -1;
 
     dlg.replaceChildren();
 
     const head = document.createElement('div');
     head.className = 'bs-head';
-    head.innerHTML = `<h2>${L('☕ 新手沖煮教室（互動動畫）', '☕ Beginner Brew School (Animated)')}</h2>`;
+    head.innerHTML = `<h2>${L('☕ 新手沖煮教室（圖解分鏡）', '☕ Beginner Brew School (Guided)')}</h2>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.style.cssText = 'margin:0;min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap;flex-shrink:0;';
@@ -967,35 +1171,75 @@
     }
     dlg.append(tabs);
 
-    // Animation stage
+    // Visual stage
     const stageWrap = document.createElement('div');
     stageWrap.className = 'bs-stage-wrap' + (paused ? ' is-paused' : '') + (slowMode ? ' is-slow' : '');
 
+    // Live HUD bar (current phase + synchronized scale/timer)
+    const hudBar = document.createElement('div');
+    hudBar.className = 'bs-hud-bar';
+
     const statusBadge = document.createElement('div');
     statusBadge.className = 'bs-stage-status';
-    const syncStageControls = () => {
-      stageWrap.classList.toggle('is-paused', paused);
-      stageWrap.classList.toggle('is-slow', slowMode);
-      const label = paused
-        ? L('已暫停', 'Paused')
-        : (slowMode ? L('0.5× 慢動作播放中', 'Playing 0.5× slow') : L('動畫播放中', 'Playing animation'));
-      statusBadge.innerHTML = `<span class="bs-live-dot bs-anim bs-anim-live-dot" aria-hidden="true"></span><span>${esc(label)}</span>`;
-      if (playBtn) playBtn.textContent = paused ? L('▶ 繼續動畫', '▶ Play') : L('⏸ 暫停動畫', '⏸ Pause');
-      if (slowBtn) {
-        slowBtn.setAttribute('aria-pressed', String(slowMode));
-        slowBtn.textContent = slowMode ? L('🐢 慢動作：開', '🐢 Slow: ON') : L('🐢 慢動作 0.5×', '🐢 Slow 0.5×');
-      }
-    };
+    const liveDot = document.createElement('span');
+    liveDot.className = 'bs-live-dot bs-anim bs-anim-live-dot';
+    liveDot.setAttribute('aria-hidden', 'true');
+    const statusText = document.createElement('span');
+    statusBadge.append(liveDot, statusText);
 
-    const svgBox = document.createElement('div');
-    svgBox.innerHTML = getStepSvg(cur.id, en);
+    const scaleReadout = document.createElement('div');
+    scaleReadout.className = 'bs-scale-readout';
+    scaleReadout.setAttribute('aria-live', 'off');
 
-    const cycleTrack = document.createElement('div');
-    cycleTrack.className = 'bs-cycle-track';
-    cycleTrack.innerHTML = '<div class="bs-cycle-bar bs-anim bs-anim-cycle-bar"></div>';
+    hudBar.append(statusBadge, scaleReadout);
 
-    stageWrap.append(statusBadge, svgBox, cycleTrack);
+    // Framed Japanese editorial illustration + precision SVG phase overlay
+    const plate = document.createElement('div');
+    plate.className = 'bs-plate';
+    const img = document.createElement('img');
+    img.className = 'bs-plate-img';
+    img.src = cur.img;
+    img.alt = en ? cur.titleEn : cur.titleZh;
+    img.loading = 'eager';
+    img.decoding = 'async';
+    plate.append(img);
 
+    const svgHolder = document.createElement('div');
+    svgHolder.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+    svgHolder.innerHTML = getStepSvg(cur.id, en);
+    plate.append(svgHolder);
+
+    // Clickable ① → ② → ③ sequential phase strip
+    const phasesStrip = document.createElement('div');
+    phasesStrip.className = 'bs-phases-strip';
+    const circled = ['①', '②', '③'];
+    const phaseBtns = [];
+    const phaseFills = [];
+    const phases = cur.phases || [];
+    phases.forEach((ph, idx) => {
+      const pb = document.createElement('button');
+      pb.type = 'button';
+      pb.className = 'bs-phase-btn';
+      pb.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
+      const numEl = document.createElement('span');
+      numEl.className = 'bs-phase-num';
+      numEl.textContent = circled[idx] || String(idx + 1);
+      const txtEl = document.createElement('span');
+      txtEl.textContent = en ? ph.labelEn : ph.labelZh;
+      const fillEl = document.createElement('span');
+      fillEl.className = 'bs-phase-fill';
+      pb.append(numEl, txtEl, fillEl);
+      pb.onclick = () => {
+        cyclePosMs = (idx / phases.length) * CYCLE_MS + 10;
+        activePhaseIdx = -1;
+        applyTimelineVisuals();
+      };
+      phasesStrip.append(pb);
+      phaseBtns.push(pb);
+      phaseFills.push(fillEl);
+    });
+
+    // Controls row
     const ctrlRow = document.createElement('div');
     ctrlRow.className = 'bs-stage-controls';
 
@@ -1016,24 +1260,43 @@
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
     playBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
-    playBtn.onclick = () => { paused = !paused; syncStageControls(); };
+    playBtn.onclick = () => { paused = !paused; syncPlayButtons(); };
 
     const slowBtn = document.createElement('button');
     slowBtn.type = 'button';
     slowBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
-    slowBtn.onclick = () => { slowMode = !slowMode; syncStageControls(); };
+    slowBtn.onclick = () => { slowMode = !slowMode; syncPlayButtons(); };
 
     const replayBtn = document.createElement('button');
     replayBtn.type = 'button';
     replayBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
     replayBtn.textContent = L('↺ 重播', '↺ Replay');
-    replayBtn.onclick = () => { paused = false; render(); };
+    replayBtn.onclick = () => {
+      paused = false;
+      cyclePosMs = 0;
+      activePhaseIdx = -1;
+      syncPlayButtons();
+    };
 
-    syncStageControls();
     playGroup.append(playBtn, slowBtn, replayBtn);
     ctrlRow.append(dots, playGroup);
-    stageWrap.append(ctrlRow);
+
+    stageWrap.append(hudBar, plate, phasesStrip, ctrlRow);
     dlg.append(stageWrap);
+
+    domRefs = {
+      step: cur,
+      stageWrap,
+      statusText,
+      scaleReadout,
+      layers: Array.from(svgHolder.querySelectorAll('.bs-phase-layer')),
+      phaseBtns,
+      phaseFills,
+      playBtn,
+      slowBtn
+    };
+    syncPlayButtons();
+    startTicker();
 
     // Step copy card
     const copyCard = document.createElement('div');
@@ -1119,6 +1382,7 @@
       dlg.id = 'coffeeBrewSchoolDialog';
       dlg.setAttribute('data-coffee-user-text', 'true');
       dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+      dlg.addEventListener('close', stopTicker);
       document.body.append(dlg);
     }
     if (COURSES[initialCourse]) courseId = initialCourse;
@@ -1127,6 +1391,7 @@
     faqOpen = false;
     render();
     if (!dlg.open) dlg.showModal();
+    startTicker();
     dlg.scrollTop = 0;
   }
 
@@ -1152,7 +1417,7 @@
       if (target && target.closest && target.closest('button, summary, a, input, select, textarea')) return;
       e.preventDefault();
       paused = !paused;
-      render();
+      syncPlayButtons();
     }
   });
 
