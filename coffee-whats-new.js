@@ -3,40 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v3.2';
+  const RELEASE_ID = '2026-12-25-v3.2-clean';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '3.2 更新說明｜版面與操作動線優化',
-    versionEn: 'What’s New in v3.2 · Layout & Flow Polish',
-    subtitleZh: '把藏起來的新功能與封存豆通通搬到第一層，減少點按層級、畫面更清爽',
-    subtitleEn: 'Surfaced hidden tools & archived beans to top-level views with cleaner visual hierarchy',
+    versionZh: '最新功能一覽（v3.2）',
+    versionEn: 'What’s New (v3.2)',
+    subtitleZh: '近期新增的核心沖煮、品飲與咖啡手札功能',
+    subtitleEn: 'New brewing, tasting, and coffee journal features',
     items: [
       {
-        titleZh: '「我的咖啡」新增 4 格探索卡：月報／味覺洞察／產區護照／年度回顧一鍵直達',
-        titleEn: '4-Card Discovery Strip in My Coffee (Report, Insights, Passport & Wrapped)',
-        descZh: '不再把「年度回顧」藏在月報二層選單裡，也不把 6 顆按鈕擠成一排；直接以 4 格即時摘要卡並列呈現（手機 2×2），頂部只留店家紀錄、比較、補記。',
-        descEn: 'Replaced crowded top pills with a calm 4-card strip showing live progress for Monthly Report, Taste Insights, Origin Passport, and Annual Wrapped.'
+        titleZh: '即時注水配速導引 ＋ 自動亮屏 ＋ 3 秒預告',
+        titleEn: 'Live Pour Pace Guide, Auto Wake Lock & 3s Pre-Step Cue',
+        descZh: '沖煮時免藍牙秤即可看即時應達克數與圓環配速點，開始計時自動保持亮屏、段尾剩 3 秒預告下一步，誤按可隨時退回上一步。',
+        descEn: 'Follow real-time target weight and the moving gauge dot without smart scales, with auto wake lock, 3-second cues, and step-back.'
       },
       {
-        titleZh: '沖煮台「換豆」支援搜尋＋「喝中／沖完的咖啡」切換＋新豆首沖建議直接顯示',
-        titleEn: 'Upgraded Bean Picker (Search + Finished Beans Tab) & Live First-Brew Hint',
-        descZh: '沖煮台點「換豆」可直接搜尋並切換到「沖完的咖啡」封存豆，同時看到剩餘克數與每杯預估成本；選到 0 杯新豆時直接於豆名下方顯示首沖參考水溫與比例。',
-        descEn: 'Search across active and finished beans with live remaining stock and per-cup cost, plus inline first-brew hints right on Brew Studio.'
+        titleZh: '30 款磨豆機換算、刻度 ±1 快調與真冷泡計時',
+        titleEn: '30 Grinder Curves, Inline ±1 Dial Steppers & 8–16h Cold Brew',
+        descZh: '沖煮台「建議研磨」直接切換 30 款磨豆機並套用歸零偏移；個人讀數支援 1圈2／4.3 與 −／＋ 一鍵調格；新增 8–16 小時冷泡浸泡追蹤。',
+        descEn: 'Switch among 30 calibrated grinders with zero-offset math, step personal dials (1r 2 / 4.3) with ±1 buttons, and track 8–16h cold brews.'
       },
       {
-        titleZh: '沖煮台主／副工具列分層 ＋ 個人刻度「−／＋ 1 格」快調 ＋ 配速導引置頂',
-        titleEn: 'Tiered Studio Toolbar, Inline ±1 Grind Steppers & Above-the-Fold Pace Guide',
-        descZh: '把冷泡（含倒數狀態）、版本歷史與萃取診斷獨立成清爽輔助列；個人研磨讀數旁直接附上 − / ＋ 一鍵調格鈕；引導沖煮「配速導引」上移至圓環上方，第一屏即可同時看目標水量與配速。',
-        descEn: 'Organized Cold Brew (with live countdown), Versions, and Diagnostics into a clean sub-bar, added ±1 grind steppers on Brew Studio, and moved live pace above the gauge.'
+        titleZh: 'SCA 互動風味輪、熱／溫／涼筆記與診斷一鍵調格',
+        titleEn: 'SCA Flavor Wheel, Hot/Warm/Cool Notes & 1-Click Grind Diagnostics',
+        descZh: '品飲單新增純 SVG 風味輪、[熱]/[溫]/[涼] 快插標籤、3/8 分降溫提醒與豆袋風味命中率；萃取診斷可直接一鍵調細或調粗 1 格。',
+        descEn: 'Tap petals on the 2-tier SVG flavor wheel, tag Hot/Warm/Cool stages with 3m/8m alerts, track bag flavor hit rate, and step grind from diagnostics.'
       },
       {
-        titleZh: '品飲單「SCA 互動風味輪」與「3/8 分溫涼提醒」獨立工具列',
-        titleEn: 'Dedicated Feature Bar for SCA Flavor Wheel & Cool-Down Alerts',
-        descZh: '將互動風味輪開關與溫涼品飲提醒集中於風味詞上方的專屬工具列，不再混在一般風味標籤中找不到。',
-        descEn: 'Grouped the interactive SCA Flavor Wheel toggle and 3m/8m cool-down alerts into a clear toolbar above flavor chips.'
+        titleZh: '咖啡月報、味覺洞察、產區護照與年度回顧',
+        titleEn: 'Monthly Report, Taste Insights, Origin Passport & Annual Wrapped',
+        descZh: '「我的咖啡」4 格探索卡一鍵開啟：自沖＋外喝合併帳本、個人味覺指紋與甜蜜點圖表、世界產區和紙集章護照，以及 9:16 年度咖啡回顧限動圖卡。',
+        descEn: '1-tap access in My Coffee to combined home/café reports, taste fingerprint & sweet-spot charts, origin stamp passport, and 9:16 Annual Wrapped.'
+      },
+      {
+        titleZh: '正反面拍豆袋、拍咖啡小卡與封存豆換豆',
+        titleEn: 'Dual-Side Bag Scan, Café Card Scan & Archived Bean Picker',
+        descZh: '拍豆袋支援一次選正反 2 張並補抓袋重與價格；店家紀錄支援拍小卡填表、依店家歸檔與一鍵轉入豆庫；沖煮台換豆可直接搜尋並選用封存豆。',
+        descEn: 'Scan front & back bag photos with weight/price, scan café cards, group visits by shop, send café beans to your library, and search archived beans.'
       }
     ]
   };

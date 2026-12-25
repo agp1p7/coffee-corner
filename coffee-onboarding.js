@@ -14,23 +14,23 @@
   const STEPS = [
     {
       num: '01',
-      tagZh: '沖煮台一條龍',
-      tagEn: 'One-Stop Brew Deck',
-      titleZh: '從「沖煮台」直接選配方、調粉量水溫、換磨豆機',
-      titleEn: 'Pick recipes, tweak dose/temp & switch grinders in one place',
-      descZh: '所有沖煮準備都在「沖煮台」完成：點粉量或水溫數字、換豆／換器材就能直接微調這杯，不必切來切去。',
-      descEn: 'Everything before pouring lives on the Brew tab—tap DOSE or TEMP tiles, swap beans/gear, or browse 100 curated recipes.',
+      tagZh: '沖煮台準備',
+      tagEn: 'Brew Deck',
+      titleZh: '選配方、換豆換磨豆機、微調刻度一頁完成',
+      titleEn: 'Pick recipes, swap beans & grinders, and tune dials in one place',
+      descZh: '沖煮前的參數都在「沖煮台」直接調整，不覆蓋原配方；想改分段步驟再點右上角「編輯」。',
+      descEn: 'Adjust everything before pouring right on the Brew tab without overwriting your saved recipe—open Edit only when changing pour steps.',
       bulletsZh: [
-        '點「專家配方」瀏覽 100 支手沖、混合式、冰沖與愛樂壓配方，或直接點粉量與水溫格調整這杯。',
-        '點右側「換豆／換器材／拍豆袋」設定豆單與器材，建議研磨卡片內可直接切換 30 款磨豆機換算刻度。',
-        '只有在需要修改分段注水秒數與水流步驟時，才需要點右上角「編輯配方」。'
+        '點「專家配方」瀏覽 136 款手沖、Switch、愛樂壓、冰沖與特調配方，或用上方輔助列開啟「🧊 冷泡計時」、「版本歷史」與「萃取診斷」。',
+        '點粉量／水溫格或粉水比（1:14–1:18）與成品量（ml）即可等比換算熱水與冰塊；選 0 杯新豆會自動提示參考首沖參數。',
+        '在「建議研磨」卡片直接切換 30 款磨豆機換算刻度，個人讀數支援「1圈2」「4.3」並可直接按 −／＋ 微調 1 格。'
       ],
       bulletsEn: [
-        'Tap "Champions" to browse 100 pour-over, hybrid, iced, and AeroPress recipes, or adjust dose and temperature inline.',
-        'Use "Beans / Gear / Scan" on the deck and switch among 30 mainstream grinders right inside the Grind card for instant dial + micron settings.',
-        'Tap "Edit" only when you want to customize pour steps or create a saved recipe.'
+        'Tap "Champions" for 136 pour-over, Switch, AeroPress, iced & drink recipes, or use the sub-bar for Cold Brew (8–16h), Version History & Diagnostics.',
+        'Tap DOSE, TEMP, ratio (1:14–1:18), or target cup yield (ml) to scale water and ice proportionally; new beans show a local first-brew starter hint.',
+        'Switch among 30 calibrated grinders inside the Grind card and step personal dials (e.g. 1r 2, 4.3) inline with − / + buttons.'
       ],
-      actionZh: '開啟名家／冠軍配方庫 →',
+      actionZh: '開啟專家配方庫 →',
       actionEn: 'Open Champion Recipes →',
       runAction: () => {
         const btn = document.getElementById('openChampionLibraryStudio') || document.getElementById('cvStudioChampBtn');
@@ -39,21 +39,21 @@
     },
     {
       num: '02',
-      tagZh: '豆庫與常見器材',
-      tagEn: 'Beans & Common Gear',
-      titleZh: '建好咖啡豆庫，66 款常見器材一鍵加入',
-      titleEn: 'Catalog your beans & quick-add 66 common drippers/grinders',
-      descZh: '在「我的咖啡」建檔常喝豆子與器材，設好常用星號（★）後，之後沖煮與研磨換算都會自動帶入。',
-      descEn: 'Save your beans and equipment once under My Coffee—star (★) your primary gear for automatic recipe and grind matching.',
+      tagZh: '豆庫與器材',
+      tagEn: 'Beans & Gear',
+      titleZh: '拍豆袋自動建檔、自動扣克數算單杯成本',
+      titleEn: 'Scan bean bags, auto-track remaining grams & per-cup cost',
+      descZh: '建好豆庫與常用器材（★ 主力）後，每沖一杯都會自動扣減剩餘粉量、追蹤養豆天數與單杯成本。',
+      descEn: 'Log your beans and star (★) your primary gear once—every completed brew automatically tracks stock, bean age, and cost per cup.',
       bulletsZh: [
-        '在「我的咖啡 → 咖啡豆」可手動新增，或登入 Google 後用「拍豆袋辨識」自動填入豆名、焙度與風味。',
-        '在「我的器材」內建 66 款常見濾杯與主流磨豆機，可搜尋並一鍵加入，設為常用（★）即同步研磨換算。',
-        '在配方庫勾選「只看我的器具」，可立刻篩出符合手邊濾杯的配方。'
+        '拍豆袋支援一次選取正反 2 張照片，自動辨識豆名、烘豆商、焙度、風味、袋重與價格（需登入 Google）。',
+        '喝完的豆子按「喝完了」移入封存區（還能一鍵整理「復盤手記」），沖煮台點「換豆」可搜尋並隨時選回封存豆。',
+        '「我的器材」內建 66 款濾杯與磨豆機一鍵加入，磨豆機可填「歸零偏移」自動套用到全站建議刻度。'
       ],
       bulletsEn: [
-        'In "My coffee → Coffee beans", add manually or use "Snap bag" label scanning (Google sign-in required).',
-        'Under "Equipment", search and 1-tap add from 66 common drippers and grinders, and star (★) your primary gear.',
-        'Use "My gear only" in the recipe library to filter recipes matching the brewers you own.'
+        'Snap or choose up to 2 bag photos (front & back) to auto-fill bean info, tasting notes, weight, and price (Google sign-in required).',
+        'Mark finished bags as "Finished" to archive them with a 1-click Bag Reflection note—still searchable anytime in the Brew Deck bean picker.',
+        'Quick-add from 66 common drippers and grinders under Equipment, and set a grinder zero-offset that auto-calibrates all recipes.'
       ],
       actionZh: '前往我的咖啡（豆庫／器材）→',
       actionEn: 'Go to My Coffee (Beans & Gear) →',
@@ -64,21 +64,21 @@
     },
     {
       num: '03',
-      tagZh: '開始沖煮與紀錄',
-      tagEn: 'Brew & Journal',
-      titleZh: '按下「開始沖煮」專注計時，寫下「下次只改一件事」',
-      titleEn: 'Tap Start Brewing for focused timer & tasting notes',
-      descZh: '準備好粉水後點「開始沖煮」進入引導計時；沖煮完可以先存下紀錄，等咖啡稍涼再回日記補填風味。',
-      descEn: 'Tap Start Brewing for step-by-step countdowns and audio cues; save the brew right away and add tasting notes once it cools.',
+      tagZh: '引導沖煮與品飲',
+      tagEn: 'Guided Brew & Taste',
+      titleZh: '即時配速導引專注沖煮，用風味輪記下這杯',
+      titleEn: 'Pour with live pace guidance & log flavors with the SCA wheel',
+      descZh: '開始計時自動保持螢幕常亮並防重整遺失進度；沖完可先存紀錄，等降溫後再慢慢補評。',
+      descEn: 'Brewing automatically keeps the screen awake and recovers if reloaded; save immediately and record tasting notes as the cup cools.',
       bulletsZh: [
-        '計時畫面有大字倒數、到點提醒音與手動確認（Bypass／加冰），平板橫向會自動並排顯示完整步驟時間軸。',
-        '沖煮完成可選「先存紀錄，待會再評」或立即以星等、濃淡、四維風味與快選詞完成品飲紀錄。',
-        '在「我的咖啡 → 沖煮紀錄」可隨時補評、編輯，或勾選兩杯點「比較兩杯」對照雷達圖與參數。'
+        '引導頁第一屏同時顯示「注水至 X g」大字、免硬體「即時配速導引」與圓環配速點；段尾剩 3 秒預告下一步，誤按可退回上一步。',
+        '品飲單內建「SCA 互動風味輪」、[熱]/[溫]/[涼] 三溫層快插、3/8 分溫涼提醒與即時「豆袋風味命中率」。',
+        '覺得太酸太苦時點「萃取診斷」，會依本杯實測時間、水溫與豆齡給具體建議，並能一鍵調細／調粗研磨 1 格。'
       ],
       bulletsEn: [
-        'Large countdowns, completion chimes, and manual confirmation for bypass/ice; landscape tablets show the full timeline side-by-side.',
-        'After brewing, save now and taste later or log stars, strength, 4-axis profile, and flavor chips right away.',
-        'Edit or add tasting notes anytime in Brew Journal, or compare any 2 brews side-by-side.'
+        'First screen shows target water, live pour pace weight, and a moving gauge dot—plus 3-second pre-step cues and a step-back button.',
+        'Log tasting notes with the interactive SCA Flavor Wheel, [Hot]/[Warm]/[Cool] stage tags, 3m/8m cool-down alerts, and bag flavor match rate.',
+        'Use Extraction Diagnostics for concrete advice grounded in your actual brew time, temp, and bean age, with 1-click grind adjustments.'
       ],
       actionZh: '回到沖煮台開始 →',
       actionEn: 'Go to Brew Deck →',
@@ -89,23 +89,23 @@
     },
     {
       num: '04',
-      tagZh: '分享與雲端同步',
-      tagEn: 'Share & Cloud Sync',
-      titleZh: '一鍵分享配方與圖卡，跨裝置雲端同步',
-      titleEn: 'Share recipes, brew cards, and sync across devices',
-      descZh: '想把順口的配方傳給朋友、發限動打卡，或是在手機／平板／電腦間無縫接軌使用，都在這裡搞定。',
-      descEn: 'Send recipes by link or JSON, export square/story tasting cards, and keep all devices synced via Google.',
+      tagZh: '月報、護照與同步',
+      tagEn: 'Insights, Passport & Sync',
+      titleZh: '自沖＋跑店全紀錄，跨裝置同步與離線可用',
+      titleEn: 'Home + café ledger, origin passport, wrapped & cloud sync',
+      descZh: '在「我的咖啡」上方 4 格探索卡就能一鍵回看數據、集章與年度故事，資料也能安全跨裝置同步。',
+      descEn: 'Open your reports, palate lab, origin stamps, and annual recap straight from the 4-card strip in My Coffee.',
       bulletsZh: [
-        '分享配方：在工作室展開「編輯配方」（或編輯器下方）點「分享配方」，可複製精簡連結或匯出單一配方 JSON 檔（含或不含豆單與備註自選）。',
-        '產生分享圖卡：在沖煮紀錄點「產生分享卡」，可輸出方形貼文或直式限時動態 PNG 圖片。',
-        '跨裝置同步：點「設定」登入 Google 即自動雙向同步；支援離線打開 App 查看配方與計時，也能隨時手動匯出 JSON 備份。'
+        '4 格探索卡直達：「咖啡月報」（自沖＋外喝帳本與預算）、「味覺洞察」（個人偏好與甜蜜點圖）、「產區護照」集章冊與「年度回顧」9:16 限動卡。',
+        '「店家紀錄」支援拍咖啡小卡自動填表、依店家歸檔、一鍵轉入自宅豆庫並比對「店裡喝 vs 自己沖」。',
+        '「設定」登入 Google 即自動雙向同步（含 7 天衝突備份還原）；支援離線開啟與 JSON 完整備份匯入預覽。'
       ],
       bulletsEn: [
-        'Share a recipe: open Recipe Editor and tap "Share recipe" for a compact URL or single-recipe JSON file.',
-        'Brew Cards: tap "Share card" on any journal entry to export a square post or portrait story PNG.',
-        'Cross-device sync: sign in with Google in Settings for two-way sync; offline viewing and timing also work automatically.'
+        '4-card strip opens Monthly Report (home + café budget), Taste Insights (sweet-spot plots), World Origin Passport, and 9:16 Annual Wrapped.',
+        'Café Log supports scanning tasting cards, grouping by shop, 1-tap adding café beans to your home catalog, and comparing café vs home brews.',
+        'Sign in with Google in Settings for automatic two-way sync (with 7-day conflict backups), offline support, and JSON backup/import preview.'
       ],
-      actionZh: '前往設定（雲端同步／備份）→',
+      actionZh: '前往設定（同步／主題／備份）→',
       actionEn: 'Go to Settings (Sync & Backup) →',
       runAction: () => {
         const tab = document.querySelector('nav button[data-tab="settings"]');
