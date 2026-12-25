@@ -116,12 +116,12 @@
     },
     aeropress: {
       id: 'aeropress',
-      titleZh: '愛樂壓入門（正壓法）',
-      titleEn: 'AeroPress Basics (Standard)',
-      badgeZh: '16g 粉 · 220g 水 · 88°C · 約 1:45',
-      badgeEn: '16g dose · 220g water · 88°C · ~1:45',
+      titleZh: '愛樂壓入門（反壓法）',
+      titleEn: 'AeroPress Basics (Inverted)',
+      badgeZh: '16g 粉 · 200g 水 · 88°C · 約 1:45',
+      badgeEn: '16g dose · 200g water · 88°C · ~1:45',
       recipePreset: {
-        name: '新手愛樂壓入門｜16g 標準正壓法',
+        name: '新手愛樂壓入門｜16g 反壓法',
         method: '愛樂壓',
         dripper: 'AeroPress',
         shape: '其他／不適用',
@@ -131,94 +131,94 @@
         temp: 88,
         cold: 0,
         ice: 0,
-        notes: '【新手愛樂壓標準正壓】安全不怕翻車！中細至中研磨（C5 Pro 11–14），88°C 水溫甜感高，套活塞微拉止漏，聽到嘶嘶聲立即停壓。',
+        notes: '【新手愛樂壓反壓法】完全不漏水、浸泡甜感飽滿！活塞務必插過刻度 4 站穩，中細至中研磨（C5 Pro 11–14），88°C 浸泡後倒扣馬克杯 180° 翻正下壓，聽到嘶嘶聲立即停手。',
         steps: [
-          { type: '注水', sec: 20, water: 220, note: '一次注入 220g 熱水（約至刻度 3.5），讓粉全部浸濕' },
-          { type: '攪拌', sec: 10, water: 0, note: '用攪拌棒前後輕劃 5 下打散粉塊，別刮到底部濾紙' },
-          { type: '等待／斷水', sec: 45, water: 0, note: '套上活塞並微拉 1–2mm 形成真空止漏，靜置浸泡 45 秒' },
-          { type: '下壓', sec: 30, water: 0, note: '雙手穩定勻速下壓 30 秒，聽到空氣「嘶嘶聲」就停手！' }
+          { type: '注水', sec: 20, water: 200, note: '倒立組裝（活塞插過刻度 4），倒入 16g 粉並注入 200g 熱水' },
+          { type: '攪拌', sec: 10, water: 0, note: '前後輕劃 5 下打散粉塊，讓咖啡粉均勻吃水' },
+          { type: '等待／斷水', sec: 45, water: 0, note: '靜置浸泡 45 秒；同時將圓濾紙放入濾蓋淋水沾黏固定' },
+          { type: '下壓', sec: 30, water: 0, note: '鎖緊濾蓋、壓出多餘空氣、倒扣馬克杯 180° 翻正，穩壓 30 秒至嘶嘶聲停手' }
         ]
       },
       steps: [
         {
           id: 'ap-1',
           num: '01',
-          timeZh: '組裝潤紙',
-          timeEn: 'Assemble',
-          titleZh: '放圓濾紙、鎖緊濾蓋，架在穩固馬克杯上',
-          titleEn: 'Insert paper filter, lock cap & place on a sturdy mug',
-          descZh: '將一張圓濾紙放入黑色濾蓋，確實旋轉鎖緊在外筒底部；淋一點熱水潤濕濾紙並溫杯，再倒掉溫杯水。',
-          descEn: 'Place one paper filter in the cap, twist firmly onto the chamber, rinse briefly over a sturdy mug, then discard the rinse water.',
-          tipZh: '避雷：新手先練「正壓法」最安全不翻車；杯口記得選厚實穩固、不會滑動的馬克杯。',
-          tipEn: 'Avoid: Skip inverted mode at first—standard mode is spill-proof. Always use a thick, stable mug.'
+          timeZh: '倒立組裝',
+          timeEn: 'Invert',
+          titleZh: '活塞朝下倒立站穩，膠圈務必插過刻度「4」',
+          titleEn: 'Stand plunger upside-down & seat past mark 4',
+          descZh: '將活塞底座穩穩立在桌面，再把外筒倒扣套上去，確認黑色橡膠圈至少插入超過刻度「4」（約 1.5–2 公分），開口朝上準備加粉。',
+          descEn: 'Stand the plunger base firmly on the counter and slide the chamber upside-down over it—seat the rubber seal past mark 4 (~1.5–2 cm) so it stays rock-solid.',
+          tipZh: '安全第一：插太淺很容易在注水或翻轉時滑開噴濺！一定要確實插超過刻度 4 才穩。',
+          tipEn: 'Safety first: Seating too shallow risks slipping during pouring or flipping—always seat past mark 4.'
         },
         {
           id: 'ap-2',
           num: '02',
-          timeZh: '0:00–0:20 · +220g',
-          timeEn: '0:00–0:20 · +220g',
-          titleZh: '倒入 16g 粉，一次注滿 220g 熱水（88°C）',
-          titleEn: 'Add 16g coffee & pour 220g water (88°C)',
-          descZh: '倒入中細研磨咖啡粉輕拍平整，按下計時並一次倒入 220g、88°C 熱水（約至筒身刻度 3.5）。',
-          descEn: 'Add 16g medium-fine grounds, start timer, and pour all 220g of 88°C water cleanly up to about mark 3.5.',
-          tipZh: '安心提示：剛注完水底部滴幾滴咖啡進杯子是完全正常的，別緊張！',
-          tipEn: 'Good to know: A few drips into the mug right after pouring is completely normal.'
+          timeZh: '0:00–0:30 · +200g',
+          timeEn: '0:00–0:30 · +200g',
+          titleZh: '倒粉注滿 200g 熱水（88°C）並輕柔攪拌 5 下',
+          titleEn: 'Add 16g coffee, pour 200g (88°C) & stir 5 times',
+          descZh: '倒入 16g 中細研磨咖啡粉，按下計時注入 200g、88°C 熱水（留約 1 公分頂部空間），拿攪拌棒前後輕劃 5 下把結塊打散。',
+          descEn: 'Add 16g medium-fine grounds, start timer, pour 200g of 88°C water (leaving ~1 cm headroom), and gently stir back-and-forth 5 times.',
+          tipZh: '反壓優點：底部完全由活塞密封、一滴都不會提早漏出，每顆粉都能完整浸泡！',
+          tipEn: 'Why inverted: Zero premature dripping—the plunger seals the bottom so every grain steeps evenly.'
         },
         {
           id: 'ap-3',
           num: '03',
-          timeZh: '0:20–0:30 · 攪拌',
-          timeEn: '0:20–0:30 · Stir',
-          titleZh: '前後輕劃 5 下攪拌棒，把粉塊均勻打散',
-          titleEn: 'Stir gently back-and-forth 5 times',
-          descZh: '拿愛樂壓專用攪拌棒，在筒內前後輕柔來回劃 5 下，讓每一顆咖啡粉都能充分接觸熱水。',
-          descEn: 'Use the AeroPress paddle to stir gently back-and-forth ~5 times so all grounds saturate evenly.',
-          tipZh: '避雷：輕劃液面中上段即可，不需要死命轉圈或刮到底部濾紙。',
-          tipEn: 'Avoid: No aggressive swirling—just gentle strokes without scraping the filter at the bottom.'
+          timeZh: '0:30–1:15 · 浸泡',
+          timeEn: '0:30–1:15 · Steep',
+          titleZh: '靜置浸泡 45 秒，同時潤濕濾蓋裡的圓濾紙',
+          titleEn: 'Steep 45s while wetting the filter in the cap',
+          descZh: '讓咖啡在筒內安靜浸泡至 1:15；趁這段時間把一張圓濾紙放進黑色濾蓋，用少量熱水淋濕讓濾紙服貼黏住。',
+          descEn: 'Let the coffee steep calmly until 1:15. Meanwhile, place a round paper filter in the cap and wet it so it clings tightly.',
+          tipZh: '小技巧：先潤濕濾紙不但能去紙味，等一下反扣鎖蓋時濾紙才不會脫落滑開！',
+          tipEn: 'Pro tip: Wetting the paper removes papery taste and keeps it stuck inside the cap when you invert it.'
         },
         {
           id: 'ap-4',
           num: '04',
-          timeZh: '0:30–1:15 · 浸泡',
-          timeEn: '0:30–1:15 · Steep',
-          titleZh: '套上活塞微拉 2mm 形成真空止漏，靜置 45 秒',
-          titleEn: 'Insert plunger & pull up 2mm to vacuum-seal for 45s',
-          descZh: '將活塞斜斜插入頂部約 1 公分，接著微微往上拉 1–2mm 建立負壓真空，底部滴漏會立刻停止，安心浸泡到 1:15。',
-          descEn: 'Insert the plunger ~1 cm at an angle, straighten, and pull up 2mm to create a vacuum seal—dripping stops immediately while steeping.',
-          tipZh: '關鍵小技巧：靠這招真空密封就能享有倒壓的浸泡甜感，又完全零翻倒風險！',
-          tipEn: 'Pro trick: The vacuum seal gives full immersion sweetness with zero risk of inverted spills.'
+          timeZh: '1:15 · 翻轉',
+          timeEn: '1:15 · Flip',
+          titleZh: '鎖緊濾蓋、微壓排氣，倒扣杯子一起 180° 翻正',
+          titleEn: 'Lock cap, expel air & flip 180° onto your mug',
+          descZh: '先將濕濾蓋旋緊卡死；可輕推筒身排掉頂部多餘空氣，接著把馬克杯倒扣在濾蓋上，雙手穩穩夾住杯與活塞一起 180° 翻正落地！',
+          descEn: 'Twist the wet filter cap firmly until locked, gently press out excess air, place your mug upside-down on top, grip both tightly, and flip 180° onto the counter.',
+          tipZh: '避雷：翻轉時「一手扶穩馬克杯＋外筒、一手托住活塞」，不要只抓外筒以免兩節分離！',
+          tipEn: 'Avoid: Grip both mug+chamber and plunger together as one unit when flipping so the seal never pulls apart.'
         },
         {
           id: 'ap-5',
           num: '05',
           timeZh: '1:15–1:45 · 下壓',
           timeEn: '1:15–1:45 · Press',
-          titleZh: '雙手穩定下壓 30 秒，聽到「嘶嘶聲」就停手！',
+          titleZh: '雙手穩定下壓 30 秒，聽到「嘶嘶聲」立刻停手！',
           titleEn: 'Press steadily for 30s — stop at the hiss!',
-          descZh: '將前臂自然靠上活塞，以穩定溫和的力量花 25–30 秒慢慢壓下；當液體壓完、發出「嘶—」空氣聲時立即停手。',
-          descEn: 'Rest your forearms evenly on the plunger and press smoothly over 25–30s. Stop the moment you hear air hissing through the puck.',
-          tipZh: '避雷：千萬別硬把最後一段泡沫壓乾，那段最容易擠出雜味與苦澀！',
-          tipEn: 'Avoid: Do not force through the hiss—squeezing the dry puck extracts harsh bitterness.'
+          descZh: '翻正後稍等 3 秒讓咖啡粉沉降，再將前臂靠上活塞花 25–30 秒勻速壓下；聽到空氣「嘶—」聲時立刻停手。',
+          descEn: 'Pause 3s after flipping so grounds settle, then press smoothly over 25–30s. Stop the moment you hear air hissing through the puck.',
+          tipZh: '避雷：別硬把最後一段泡沫壓乾，那段最容易擠出苦澀雜味；若覺得濃可補 20–30ml 熱水。',
+          tipEn: 'Avoid: Stop right at the hiss to skip harsh bitterness. Add 20–30ml hot water if you prefer a lighter cup.'
         }
       ],
       faqs: [
         {
-          qZh: '沒細口壺或溫控壺怎麼辦？',
-          qEn: 'No gooseneck or temp-control kettle?',
-          aZh: '愛樂壓是浸泡式，完全不需細口壺！一般電熱水壺直接倒水即可；水滾開蓋放 2 分鐘約 88–90°C 最甜順。',
-          aEn: 'AeroPress is immersion—no gooseneck needed! Any kettle works. Let boiled water sit uncovered ~2 min for ~88–90°C sweetness.'
+          qZh: '反壓翻轉怕打翻燙手怎麼辦？',
+          qEn: 'Worried about spilling during the flip?',
+          aZh: '記住兩個關鍵：① 活塞一定要插過刻度 4；② 鎖緊濾蓋後把馬克杯「直接倒扣在濾蓋上」，雙手上下合抱著一起翻正，超穩不會灑！',
+          aEn: 'Two keys: (1) seat plunger past mark 4, and (2) put your mug upside-down right onto the locked cap and flip them together with both hands.'
         },
         {
-          qZh: '沒有電子秤怎麼抓 16g 與 220g？',
-          qEn: 'No scale for 16g & 220g?',
-          aZh: '原廠量匙約 1 滿平匙就是 15–16g 豆；熱水直接倒到外筒身刻度「3」與「4」中間的 3.5 約為 220g。',
-          aEn: 'One full level AeroPress scoop is ~15–16g beans; pour water to halfway between marks 3 and 4 (~3.5) for ~220g.'
+          qZh: '沒電子秤怎麼抓反壓 16g 與 200g？',
+          qEn: 'No scale for inverted 16g & 200g?',
+          aZh: '原廠量匙 1 滿平匙約 15–16g 豆；倒立時熱水倒至離頂部開口約 1–1.5 公分處（滿而不溢）大約就是 200g。',
+          aEn: 'One full level scoop is ~15–16g beans; fill water to ~1–1.5 cm below the top rim for ~200g.'
         },
         {
           qZh: '壓不動，或喝起來太酸／太苦怎麼辦？',
           qEn: 'Hard to press, or too sour / bitter?',
-          aZh: '壓不動＝磨太細，下次調粗 1–2 格（勿硬壓）；太酸可延長浸泡至 60 秒或磨細點，太苦則降溫並在嘶嘶聲時立即停手。',
-          aEn: 'Hard to press = too fine (grind coarser next time). Sour = steep 60s or grind finer; bitter = lower temp & stop right at the hiss.'
+          aZh: '壓不動＝磨太細，下次調粗 1–2 格（勿硬壓）；太酸可延長浸泡至 60–75 秒，太苦則降溫至 85°C 並在嘶嘶聲時立即停手。',
+          aEn: 'Hard to press = too fine (grind coarser next time). Sour = steep 60–75s; bitter = drop to 85°C & stop right at the hiss.'
         }
       ]
     }
@@ -398,117 +398,130 @@
 
       case 'ap-1':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'AeroPress assembly animation' : '愛樂壓正壓組裝動畫'}">
+          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted AeroPress setup animation' : '愛樂壓反壓倒立組裝動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Mug -->
-              <path d="M138 144 L142 198 L218 198 L222 144 Z" fill="var(--surface)"/>
-              <path d="M221 154 C242 154 242 184 219 184"/>
-              <!-- AeroPress chamber -->
-              <rect x="148" y="42" width="64" height="90" rx="4" fill="var(--surface-2)"/>
-              <line x1="138" y1="132" x2="222" y2="132" stroke-width="3"/>
-              <!-- Scale numbers 1-4 -->
-              <text x="155" y="62" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">4</text>
-              <text x="155" y="82" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">3</text>
-              <text x="155" y="102" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">2</text>
-              <text x="155" y="122" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">1</text>
-              <!-- Cap locking on with filter -->
-              <g class="bs-anim-cap-lock">
-                <rect x="144" y="132" width="72" height="11" rx="3" fill="var(--ink)" stroke="var(--ink)"/>
-                <ellipse cx="180" cy="130" rx="28" ry="3.5" fill="var(--accent)" stroke="none"/>
+              <!-- Counter line -->
+              <line x1="90" y1="196" x2="270" y2="196" stroke="var(--rule-strong)" stroke-width="2"/>
+              <!-- Inverted plunger standing on counter -->
+              <line x1="142" y1="194" x2="218" y2="194" stroke-width="4"/>
+              <rect x="154" y="128" width="52" height="66" rx="2" fill="var(--surface)"/>
+              <rect x="150" y="118" width="60" height="12" rx="2" fill="var(--ink)"/>
+              <!-- Inverted chamber sliding down past mark 4 -->
+              <g class="bs-anim-invert-seat">
+                <rect x="148" y="42" width="64" height="92" rx="4" fill="var(--surface-2)" opacity="0.92"/>
+                <line x1="138" y1="42" x2="222" y2="42" stroke-width="3"/>
+                <!-- Inverted numbers (1 at top, 4 at bottom) -->
+                <text x="155" y="60" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">1</text>
+                <text x="155" y="80" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">2</text>
+                <text x="155" y="100" fill="var(--ink-2)" font-size="9" stroke="none" font-family="var(--font-mono)">3</text>
+                <text x="155" y="120" fill="var(--accent)" font-size="9.5" font-weight="700" stroke="none" font-family="var(--font-mono)">4</text>
               </g>
-              <!-- Rinse drip -->
-              <circle cx="180" cy="158" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim-drip"/>
+              <!-- Safety depth marker -->
+              <line x1="138" y1="122" x2="224" y2="122" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" class="bs-anim-pulse"/>
             </g>
-            <g transform="translate(22, 36)">
-              <rect x="0" y="0" width="96" height="56" rx="8" fill="var(--surface)" stroke="var(--rule-strong)"/>
-              <text x="10" y="21" fill="var(--accent)" font-size="11" font-weight="700">${en ? 'Standard' : '正壓法'}</text>
-              <text x="10" y="38" fill="var(--ink)" font-size="10">${en ? 'Lock cap tight' : '濾蓋鎖緊在下'}</text>
-              <text x="10" y="51" fill="var(--ink-2)" font-size="9.5">${en ? 'Spill-proof' : '最穩不翻車'}</text>
+            <g transform="translate(230, 88)">
+              <rect x="0" y="0" width="114" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
+              <text x="57" y="21" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">${en ? 'Inverted Setup' : '反壓倒立站穩'}</text>
+              <text x="57" y="38" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'Seat past mark 4' : '膠圈插過刻度 4'}</text>
+              <text x="57" y="51" text-anchor="middle" fill="var(--ink-2)" font-size="9.5">${en ? '1.5–2 cm deep' : '深約 1.5–2 公分'}</text>
             </g>
           </svg>`;
 
       case 'ap-2':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'AeroPress dosing and pouring' : '愛樂壓加粉注水動畫'}">
+          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted AeroPress pour and stir animation' : '愛樂壓反壓注水與攪拌動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Kettle -->
-              <g class="bs-anim-kettle-tilt" style="transform-origin:272px 46px;">
-                <path d="M250 24 L296 24 L302 68 L244 68 Z" fill="var(--surface-2)"/>
-                <path d="M244 60 C226 60 218 40 202 40"/>
-                <path d="M298 32 C316 32 316 60 300 60"/>
+              <line x1="90" y1="198" x2="270" y2="198" stroke="var(--rule-strong)"/>
+              <!-- Kettle tilting -->
+              <g class="bs-anim-kettle-tilt" style="transform-origin:274px 44px;">
+                <path d="M252 22 L298 22 L304 66 L246 66 Z" fill="var(--surface-2)"/>
+                <path d="M246 58 C228 58 220 38 204 38"/>
+                <path d="M300 30 C318 30 318 58 302 58"/>
               </g>
-              <!-- Water stream -->
-              <line x1="192" y1="44" x2="180" y2="118" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4" class="bs-anim-flow"/>
-              <!-- Mug -->
-              <path d="M138 148 L142 200 L218 200 L222 148 Z" fill="var(--surface)"/>
-              <path d="M221 158 C242 158 242 186 219 186"/>
-              <!-- Chamber -->
-              <rect x="148" y="48" width="64" height="90" rx="4" fill="var(--surface-2)"/>
-              <!-- Rising brew liquid -->
-              <rect x="150" y="64" width="60" height="72" fill="var(--accent)" opacity="0.62" stroke="none" class="bs-anim-level-rise"/>
-              <!-- Grounds at bottom -->
-              <rect x="150" y="122" width="60" height="14" fill="var(--ink)" opacity="0.35" stroke="none"/>
-              <rect x="144" y="138" width="72" height="10" rx="2" fill="var(--ink)"/>
-              <!-- Normal tiny drip -->
-              <circle cx="180" cy="164" r="2.2" fill="var(--accent)" stroke="none" class="bs-anim-drip"/>
+              <!-- Water stream into open top -->
+              <line x1="194" y1="42" x2="180" y2="96" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4" class="bs-anim-flow"/>
+              <!-- Inverted plunger base -->
+              <line x1="142" y1="196" x2="218" y2="196" stroke-width="4"/>
+              <rect x="154" y="138" width="52" height="58" rx="2" fill="var(--surface)"/>
+              <!-- Inverted chamber filling cleanly (zero drips!) -->
+              <rect x="148" y="52" width="64" height="90" rx="4" fill="var(--surface-2)"/>
+              <rect x="150" y="66" width="60" height="62" fill="var(--accent)" opacity="0.65" stroke="none" class="bs-anim-level-rise"/>
+              <rect x="150" y="116" width="60" height="12" fill="var(--ink)" opacity="0.35" stroke="none"/>
+              <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
+              <!-- Gentle stir bar -->
+              <g class="bs-anim-stir" opacity="0.88">
+                <line x1="176" y1="22" x2="176" y2="104" stroke="var(--ink)" stroke-width="2.8"/>
+                <rect x="167" y="92" width="18" height="14" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+              </g>
             </g>
-            <g transform="translate(20, 46)">
-              <rect x="0" y="0" width="100" height="54" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="50" y="21" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700" font-family="var(--font-mono)">220g · 88°C</text>
-              <text x="50" y="40" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'To mark ~3.5' : '約至刻度 3.5'}</text>
+            <g transform="translate(18, 48)">
+              <rect x="0" y="0" width="106" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
+              <text x="53" y="21" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700" font-family="var(--font-mono)">200g · 88°C</text>
+              <text x="53" y="38" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'Zero dripping' : '底部密封不漏水'}</text>
+              <text x="53" y="51" text-anchor="middle" fill="var(--ink-2)" font-size="9.5">${en ? 'Stir 5× gently' : '輕劃 5 下攪拌'}</text>
             </g>
           </svg>`;
 
       case 'ap-3':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'AeroPress gentle stirring animation' : '愛樂壓輕柔攪拌動畫'}">
+          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Inverted steep and wet filter cap animation' : '愛樂壓反壓浸泡與潤濕濾蓋動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Mug -->
-              <path d="M138 148 L142 200 L218 200 L222 148 Z" fill="var(--surface)"/>
-              <path d="M221 158 C242 158 242 186 219 186"/>
-              <!-- Chamber -->
-              <rect x="148" y="54" width="64" height="86" rx="4" fill="var(--surface-2)"/>
-              <rect x="150" y="68" width="60" height="70" fill="var(--accent)" opacity="0.58" stroke="none"/>
-              <rect x="144" y="138" width="72" height="10" rx="2" fill="var(--ink)"/>
-              <!-- Stirrer gliding back and forth -->
-              <g class="bs-anim-stir">
-                <line x1="180" y1="18" x2="180" y2="112" stroke="var(--ink)" stroke-width="3.5"/>
-                <rect x="168" y="96" width="24" height="20" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
-                <line x1="174" y1="100" x2="174" y2="112" stroke="var(--ink)" stroke-width="1.4"/>
-                <line x1="186" y1="100" x2="186" y2="112" stroke="var(--ink)" stroke-width="1.4"/>
+              <line x1="36" y1="196" x2="324" y2="196" stroke="var(--rule-strong)"/>
+              <!-- Left: Inverted chamber steeping calmly -->
+              <g transform="translate(-44, 0)">
+                <line x1="142" y1="194" x2="218" y2="194" stroke-width="4"/>
+                <rect x="154" y="136" width="52" height="58" rx="2" fill="var(--surface)"/>
+                <rect x="148" y="56" width="64" height="84" rx="4" fill="var(--surface-2)"/>
+                <rect x="150" y="70" width="60" height="58" fill="var(--accent)" opacity="0.68" stroke="none"/>
+                <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
+                <!-- Rising steam -->
+                <path d="M166 48 Q160 36 168 24" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim-steam"/>
+                <path d="M190 46 Q184 32 192 20" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim-steam bs-d2"/>
+                <text x="180" y="212" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600" stroke="none">${en ? 'Steep 45s' : '靜置浸泡 45 秒'}</text>
               </g>
-              <!-- Swirl arrows -->
-              <path d="M120 34 L142 34 M126 28 L120 34 L126 40" stroke="var(--accent)" stroke-width="1.8"/>
-              <path d="M240 34 L218 34 M234 28 L240 34 L234 40" stroke="var(--accent)" stroke-width="1.8"/>
+              <!-- Right: Wetting round paper filter inside cap -->
+              <g transform="translate(216, 74)">
+                <ellipse cx="44" cy="64" rx="34" ry="12" fill="var(--ink)"/>
+                <ellipse cx="44" cy="58" rx="28" ry="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6" class="bs-anim-pulse"/>
+                <!-- Water drops wetting paper -->
+                <circle cx="38" cy="24" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim-drip"/>
+                <circle cx="50" cy="18" r="2.2" fill="var(--accent)" stroke="none" class="bs-anim-drip bs-d2"/>
+                <text x="44" y="96" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" stroke="none">${en ? 'Wet filter in cap' : '濾蓋淋濕黏牢濾紙'}</text>
+                <text x="44" y="112" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Stays put when flipping' : '倒扣鎖蓋才不掉紙'}</text>
+              </g>
             </g>
-            <text x="180" y="214" text-anchor="middle" fill="var(--ink-2)" font-size="10.5">${en ? '5 gentle back-and-forth strokes' : '前後輕柔劃 5 下打散粉塊（不刮底）'}</text>
           </svg>`;
 
       case 'ap-4':
         return `
-          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'AeroPress vacuum seal steeping animation' : '愛樂壓真空止漏浸泡動畫'}">
+          <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Lock cap, invert mug and flip 180 degrees animation' : '鎖緊濾蓋倒扣杯子 180 度翻正動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Mug -->
-              <path d="M138 152 L142 200 L218 200 L222 152 Z" fill="var(--surface)"/>
-              <path d="M221 162 C242 162 242 188 219 188"/>
-              <!-- Chamber -->
-              <rect x="148" y="64" width="64" height="80" rx="4" fill="var(--surface-2)"/>
-              <rect x="150" y="80" width="60" height="62" fill="var(--accent)" opacity="0.65" stroke="none"/>
-              <rect x="144" y="142" width="72" height="10" rx="2" fill="var(--ink)"/>
-              <!-- Plunger inserting then pulling up 2mm to seal -->
-              <g class="bs-anim-vacuum-pull">
-                <rect x="154" y="22" width="52" height="44" rx="2" fill="var(--surface)"/>
-                <line x1="142" y1="22" x2="218" y2="22" stroke-width="3.5"/>
-                <rect x="150" y="64" width="60" height="11" rx="2" fill="var(--ink)"/>
+              <!-- Flipping assembly (inverted chamber + locked cap + upside-down mug rotating 180 deg) -->
+              <g class="bs-anim-flip180" style="transform-origin:165px 110px;">
+                <!-- Mug placed upside-down on top of cap -->
+                <path d="M132 18 L136 64 L194 64 L198 18 Z" fill="var(--surface)"/>
+                <path d="M196 26 C212 26 212 52 195 52"/>
+                <!-- Locked cap -->
+                <rect x="133" y="64" width="64" height="10" rx="2" fill="var(--ink)"/>
+                <!-- Chamber with brewed coffee -->
+                <rect x="137" y="74" width="56" height="68" rx="4" fill="var(--surface-2)"/>
+                <rect x="139" y="82" width="52" height="48" fill="var(--accent)" opacity="0.72" stroke="none"/>
+                <!-- Plunger seated firmly -->
+                <rect x="139" y="130" width="52" height="10" rx="2" fill="var(--ink)"/>
+                <rect x="143" y="140" width="44" height="46" rx="2" fill="var(--surface)"/>
+                <line x1="132" y1="186" x2="198" y2="186" stroke-width="3.5"/>
               </g>
-              <!-- Vacuum glow indicator -->
-              <line x1="146" y1="70" x2="214" y2="70" stroke="var(--accent)" stroke-width="2.5" class="bs-anim-pulse"/>
+              <!-- Curved 180-degree flip arrow -->
+              <path d="M74 74 A 62 62 0 0 0 74 148" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="5 4"/>
+              <path d="M68 142 L74 150 L82 144" stroke="var(--accent)" stroke-width="2.2"/>
+              <text x="58" y="114" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" stroke="none" font-family="var(--font-mono)">180°</text>
             </g>
-            <g transform="translate(228, 36)">
-              <rect x="0" y="0" width="112" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
-              <text x="56" y="21" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">${en ? '↑ Pull 2mm' : '↑ 微拉 2mm'}</text>
-              <text x="56" y="38" text-anchor="middle" fill="var(--ink)" font-size="10">${en ? 'Vacuum seal' : '真空負壓止漏'}</text>
-              <text x="56" y="51" text-anchor="middle" fill="var(--ink-2)" font-size="9.5">${en ? 'Steep 45s' : '靜置浸泡 45 秒'}</text>
+            <g transform="translate(230, 56)">
+              <rect x="0" y="0" width="116" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
+              <text x="58" y="21" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">${en ? 'Lock & Flip' : '鎖蓋倒扣翻正'}</text>
+              <text x="58" y="39" text-anchor="middle" fill="var(--ink)" font-size="9.8">${en ? '1. Expel excess air' : '1. 微推排掉空氣'}</text>
+              <text x="58" y="54" text-anchor="middle" fill="var(--ink)" font-size="9.8">${en ? '2. Grip mug + base' : '2. 雙手夾穩上下'}</text>
+              <text x="58" y="66" text-anchor="middle" fill="var(--ink-2)" font-size="9">${en ? 'Flip in one motion' : '一口氣 180° 翻正'}</text>
             </g>
           </svg>`;
 
@@ -765,9 +778,9 @@
         100% { transform: translate(0, 0); }
       }
       @keyframes bsSwirl { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-      @keyframes bsCapLock { 0%,20% { transform: translateY(10px); } 50%,100% { transform: translateY(0); } }
+      @keyframes bsInvertSeat { 0%,15% { transform: translateY(-14px); } 55%,100% { transform: translateY(0); } }
+      @keyframes bsFlip180 { 0%,18% { transform: rotate(0deg); } 58%,88% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
       @keyframes bsStir { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
-      @keyframes bsVacuumPull { 0% { transform: translateY(-16px); } 45% { transform: translateY(4px); } 75%,100% { transform: translateY(-2px); } }
       @keyframes bsPressDown { 0%,10% { transform: translateY(0); } 85%,100% { transform: translateY(44px); } }
 
       .bs-anim-drop-filter { animation: bsDropFilter calc(2.8s * var(--bs-speed)) ease-in-out infinite; }
@@ -784,9 +797,9 @@
       .bs-anim-spiral { animation: bsSpiral calc(3.2s * var(--bs-speed)) ease-in-out infinite; }
       .bs-anim-orbit { animation: bsOrbit calc(3.2s * var(--bs-speed)) ease-in-out infinite; }
       .bs-anim-swirl { animation: bsSwirl calc(2.2s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-cap-lock { animation: bsCapLock calc(2.6s * var(--bs-speed)) ease-in-out infinite; }
+      .bs-anim-invert-seat { animation: bsInvertSeat calc(2.8s * var(--bs-speed)) ease-in-out infinite; }
+      .bs-anim-flip180 { animation: bsFlip180 calc(3.8s * var(--bs-speed)) cubic-bezier(0.45, 0, 0.25, 1) infinite; }
       .bs-anim-stir { animation: bsStir calc(1.5s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-vacuum-pull { animation: bsVacuumPull calc(3.0s * var(--bs-speed)) ease-in-out infinite; }
       .bs-anim-press-down { animation: bsPressDown calc(3.6s * var(--bs-speed)) ease-in-out infinite; }
       .bs-d1 { animation-delay: 0.1s; }
       .bs-d2 { animation-delay: 0.45s; }
