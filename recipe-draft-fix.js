@@ -415,7 +415,7 @@ dialog{max-width:min(540px,calc(100vw - 32px));box-sizing:border-box}
  #coffeeTimerPanel{position:sticky;top:90px;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain}
 }
 @media (pointer:coarse){button,input,select,.coffee-jumps a{min-height:52px}button{padding-left:16px;padding-right:16px}#deleteRecipe{min-width:80px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.bs-anim){animation:none!important;transition:none!important}}`;
 document.head.append(style);
 const recipe=grid.children[0],timer=grid.children[1];
 recipe.id='coffeeRecipePanel';timer.id='coffeeTimerPanel';

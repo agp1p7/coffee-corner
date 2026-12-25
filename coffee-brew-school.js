@@ -238,19 +238,19 @@
               <path d="M122 86 L166 150 L194 150 L238 86 Z" fill="var(--surface-2)"/>
               <line x1="114" y1="150" x2="246" y2="150"/>
               <!-- Filter paper lowering in -->
-              <g class="bs-anim-drop-filter">
+              <g class="bs-anim bs-anim-drop-filter">
                 <path d="M130 70 L170 144 L190 144 L230 70 Z" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="4 3"/>
                 <line x1="180" y1="70" x2="180" y2="144" stroke="var(--accent)" stroke-width="1.2" opacity="0.6"/>
               </g>
               <!-- Coffee grounds falling into cone -->
               <g fill="var(--accent)" stroke="none">
-                <circle cx="174" cy="54" r="2.2" class="bs-anim-grain bs-d1"/>
-                <circle cx="182" cy="48" r="2.5" class="bs-anim-grain bs-d2"/>
-                <circle cx="187" cy="56" r="2" class="bs-anim-grain bs-d3"/>
-                <circle cx="178" cy="62" r="2.2" class="bs-anim-grain bs-d4"/>
+                <circle cx="174" cy="54" r="2.6" class="bs-anim bs-anim-grain bs-d1"/>
+                <circle cx="182" cy="48" r="2.8" class="bs-anim bs-anim-grain bs-d2"/>
+                <circle cx="187" cy="56" r="2.4" class="bs-anim bs-anim-grain bs-d3"/>
+                <circle cx="178" cy="62" r="2.5" class="bs-anim bs-anim-grain bs-d4"/>
               </g>
               <!-- Grounds bed -->
-              <path d="M161 134 Q180 128 199 134 L192 146 L168 146 Z" fill="var(--accent)" opacity="0.78" stroke="none"/>
+              <path d="M161 134 Q180 128 199 134 L192 146 L168 146 Z" fill="var(--accent)" opacity="0.82" stroke="none" class="bs-anim bs-anim-level-rise"/>
             </g>
             <!-- Grind scale badge -->
             <g transform="translate(20, 26)">
@@ -274,25 +274,25 @@
           <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Filter rinse and preheat animation' : '潤濕濾紙與溫壺動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <!-- Kettle tilting -->
-              <g class="bs-anim-kettle-tilt" style="transform-origin:272px 58px;">
+              <g class="bs-anim bs-anim-kettle-tilt" style="transform-origin:272px 58px;">
                 <path d="M250 38 L296 38 L302 82 L244 82 Z" fill="var(--surface-2)"/>
                 <path d="M244 74 C228 74 222 50 206 50"/>
                 <path d="M298 46 C316 46 316 74 300 74"/>
               </g>
               <!-- Rinse water stream -->
-              <path d="M204 54 C194 74 188 92 186 108" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 5" class="bs-anim-flow"/>
+              <path d="M204 54 C194 74 188 92 186 108" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 5" class="bs-anim bs-anim-flow"/>
               <!-- V60 + wet filter -->
               <path d="M122 92 L166 152 L194 152 L238 92 Z" fill="var(--surface-2)"/>
-              <path d="M132 92 L169 148 L191 148 L228 92 Z" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" class="bs-anim-pulse"/>
+              <path d="M132 92 L169 148 L191 148 L228 92 Z" fill="var(--accent)" opacity="0.22" stroke="var(--accent)" class="bs-anim bs-anim-pulse"/>
               <line x1="114" y1="152" x2="246" y2="152"/>
               <!-- Carafe with warm rinse water -->
               <path d="M136 154 L146 198 L214 198 L224 154 Z" fill="var(--surface)"/>
-              <path d="M143 182 L146 197 L214 197 L217 182 Z" fill="var(--accent)" opacity="0.32" stroke="none" class="bs-anim-level-rise"/>
+              <path d="M143 176 L146 197 L214 197 L217 176 Z" fill="var(--accent)" opacity="0.42" stroke="none" class="bs-anim bs-anim-level-rise"/>
               <!-- Steam wisps -->
-              <path d="M156 80 Q150 68 158 56" stroke="var(--ink-2)" stroke-width="1.5" class="bs-anim-steam"/>
-              <path d="M178 76 Q172 62 180 50" stroke="var(--ink-2)" stroke-width="1.5" class="bs-anim-steam bs-d2"/>
+              <path d="M156 80 Q150 68 158 56" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim bs-anim-steam"/>
+              <path d="M178 76 Q172 62 180 50" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim bs-anim-steam bs-d2"/>
               <!-- Discard arrow cue -->
-              <g transform="translate(24, 154)">
+              <g transform="translate(24, 154)" class="bs-anim bs-anim-pulse">
                 <rect x="0" y="0" width="96" height="42" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.4"/>
                 <text x="48" y="18" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700" stroke="none">${en ? 'Remember to' : '潤完記得'}</text>
                 <text x="48" y="33" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700" stroke="none">${en ? 'dump rinse!' : '倒掉廢水！'}</text>
@@ -305,28 +305,28 @@
           <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Bloom swelling animation' : '悶蒸膨脹動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <!-- Kettle -->
-              <g class="bs-anim-kettle-gentle" style="transform-origin:272px 52px;">
+              <g class="bs-anim bs-anim-kettle-gentle" style="transform-origin:272px 52px;">
                 <path d="M250 32 L296 32 L302 74 L244 74 Z" fill="var(--surface-2)"/>
                 <path d="M244 66 C226 66 220 46 202 46"/>
                 <path d="M298 40 C316 40 316 66 300 66"/>
               </g>
               <!-- Gentle center pour -->
-              <path d="M200 50 C188 72 182 96 180 116" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="6 4" class="bs-anim-flow"/>
+              <path d="M200 50 C188 72 182 96 180 116" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
               <!-- V60 Cone -->
               <path d="M120 92 L166 154 L194 154 L240 92 Z" fill="var(--surface-2)"/>
               <line x1="112" y1="154" x2="248" y2="154"/>
               <!-- Blooming coffee dome swelling upward -->
-              <g class="bs-anim-bloom-swell" style="transform-origin:180px 148px;">
-                <path d="M148 130 Q180 104 212 130 L194 152 L166 152 Z" fill="var(--accent)" opacity="0.82" stroke="var(--ink)" stroke-width="1.4"/>
+              <g class="bs-anim bs-anim-bloom-swell">
+                <path d="M148 130 Q180 100 212 130 L194 152 L166 152 Z" fill="var(--accent)" opacity="0.86" stroke="var(--ink)" stroke-width="1.4"/>
               </g>
               <!-- CO2 bubbles rising -->
-              <circle cx="168" cy="116" r="3" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4" class="bs-anim-bubble bs-d1"/>
-              <circle cx="182" cy="110" r="3.8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4" class="bs-anim-bubble bs-d2"/>
-              <circle cx="195" cy="118" r="2.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4" class="bs-anim-bubble bs-d3"/>
+              <circle cx="168" cy="116" r="3.2" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d1"/>
+              <circle cx="182" cy="110" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d2"/>
+              <circle cx="195" cy="118" r="2.8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" class="bs-anim bs-anim-bubble bs-d3"/>
               <!-- Carafe with first few drops -->
               <path d="M136 156 L146 200 L214 200 L224 156 Z" fill="var(--surface)"/>
-              <circle cx="180" cy="166" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim-drip"/>
-              <path d="M145 190 L146 199 L214 199 L215 190 Z" fill="var(--accent)" opacity="0.5" stroke="none"/>
+              <circle cx="180" cy="166" r="2.8" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
+              <path d="M145 190 L146 199 L214 199 L215 190 Z" fill="var(--accent)" opacity="0.55" stroke="none"/>
             </g>
             <!-- Timer pill -->
             <g transform="translate(22, 34)">
@@ -346,26 +346,26 @@
               <text x="0" y="-71" text-anchor="middle" fill="var(--danger)" font-size="9" font-weight="700">${en ? 'Avoid wall' : '勿沖邊緣'}</text>
               <!-- Spiral pour path -->
               <path d="M 0 0 C 8 -8, 18 0, 12 12 C 4 24, -18 20, -22 4 C -26 -14, -4 -30, 16 -24 C 36 -18, 38 14, 22 30 C 4 44, -28 38, -36 16"
-                    fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"
-                    stroke-dasharray="260" class="bs-anim-spiral"/>
+                    fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"
+                    stroke-dasharray="260" class="bs-anim bs-anim-spiral"/>
               <!-- Moving pour dot -->
-              <circle cx="0" cy="0" r="5" fill="var(--accent)" class="bs-anim-orbit"/>
+              <circle cx="0" cy="0" r="5.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5" class="bs-anim bs-anim-orbit"/>
               <text x="0" y="82" text-anchor="middle" fill="var(--ink-2)" font-size="10">${en ? 'Top: center spiral' : '俯視：中心畫「の」字'}</text>
             </g>
             <!-- Right: Side view water level + steady drip -->
             <g transform="translate(178, 0)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M98 30 L138 30 L142 66 L94 66 Z" fill="var(--surface-2)"/>
               <path d="M94 58 C78 58 76 42 64 42"/>
-              <line x1="62" y1="45" x2="62" y2="108" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 4" class="bs-anim-flow"/>
+              <line x1="62" y1="45" x2="62" y2="108" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
               <!-- V60 -->
               <path d="M16 84 L52 146 L72 146 L108 84 Z" fill="var(--surface-2)"/>
               <!-- Rising slurry -->
-              <path d="M30 106 L53 145 L71 145 L94 106 Z" fill="var(--accent)" opacity="0.58" stroke="none" class="bs-anim-level-rise"/>
+              <path d="M30 104 L53 145 L71 145 L94 104 Z" fill="var(--accent)" opacity="0.62" stroke="none" class="bs-anim bs-anim-level-rise"/>
               <line x1="8" y1="146" x2="116" y2="146"/>
               <!-- Carafe filling -->
               <path d="M24 148 L32 196 L92 196 L100 148 Z" fill="var(--surface)"/>
-              <line x1="62" y1="148" x2="62" y2="178" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="5 4" class="bs-anim-flow"/>
-              <path d="M29 170 L32 195 L92 195 L95 170 Z" fill="var(--accent)" opacity="0.72" stroke="none" class="bs-anim-level-rise"/>
+              <line x1="62" y1="148" x2="62" y2="178" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="5 4" class="bs-anim bs-anim-flow"/>
+              <path d="M29 166 L32 195 L92 195 L95 166 Z" fill="var(--accent)" opacity="0.78" stroke="none" class="bs-anim bs-anim-level-rise"/>
               <text x="62" y="212" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" stroke="none" font-family="var(--font-mono)">135g → 225g</text>
             </g>
           </svg>`;
@@ -377,21 +377,22 @@
             <g transform="translate(26, 20)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round">
               <path d="M16 42 L54 108 L78 108 L116 42 Z" fill="var(--surface-2)"/>
               <path d="M44 90 L88 90 L78 107 L54 107 Z" fill="var(--accent)" opacity="0.88" stroke="none"/>
-              <line x1="36" y1="90" x2="96" y2="90" stroke="var(--success,#67A87D)" stroke-width="2" stroke-dasharray="3 3"/>
-              <text x="66" y="132" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" stroke="none">${en ? '✓ Flat bed' : '✓ 粉床平整'}</text>
-              <text x="66" y="148" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Even extraction' : '萃取均勻不偏酸澀'}</text>
+              <circle cx="66" cy="112" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
+              <line x1="36" y1="90" x2="96" y2="90" stroke="var(--success,#67A87D)" stroke-width="2" stroke-dasharray="3 3" class="bs-anim bs-anim-pulse"/>
+              <text x="66" y="142" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" stroke="none">${en ? '✓ Flat bed' : '✓ 粉床平整'}</text>
+              <text x="66" y="158" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Even extraction' : '萃取均勻不偏酸澀'}</text>
             </g>
             <!-- Right: Swirling carafe -->
             <g transform="translate(185, 22)" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <g class="bs-anim-swirl" style="transform-origin:75px 128px;">
+              <g class="bs-anim bs-anim-swirl" style="transform-origin:75px 128px;">
                 <path d="M36 92 L24 158 L126 158 L114 92 Z" fill="var(--surface)"/>
-                <path d="M29 124 Q75 114 121 124 L125 157 L25 157 Z" fill="var(--accent)" opacity="0.78" stroke="none"/>
+                <path d="M29 124 Q75 112 121 124 L125 157 L25 157 Z" fill="var(--accent)" opacity="0.8" stroke="none"/>
                 <path d="M116 104 C138 104 140 138 122 142"/>
               </g>
               <!-- Rising aroma -->
-              <path d="M56 76 Q48 60 58 44" stroke="var(--accent)" stroke-width="1.8" class="bs-anim-steam"/>
-              <path d="M76 72 Q68 54 78 38" stroke="var(--accent)" stroke-width="1.8" class="bs-anim-steam bs-d2"/>
-              <path d="M96 76 Q88 60 98 44" stroke="var(--accent)" stroke-width="1.8" class="bs-anim-steam bs-d3"/>
+              <path d="M56 76 Q48 60 58 44" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam"/>
+              <path d="M76 72 Q68 54 78 38" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam bs-d2"/>
+              <path d="M96 76 Q88 60 98 44" stroke="var(--accent)" stroke-width="1.9" class="bs-anim bs-anim-steam bs-d3"/>
               <text x="75" y="182" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" stroke="none">${en ? 'Swirl & serve' : '輕輕搖勻即可享用'}</text>
             </g>
           </svg>`;
@@ -407,7 +408,7 @@
               <rect x="154" y="128" width="52" height="66" rx="2" fill="var(--surface)"/>
               <rect x="150" y="118" width="60" height="12" rx="2" fill="var(--ink)"/>
               <!-- Inverted chamber sliding down past mark 4 -->
-              <g class="bs-anim-invert-seat">
+              <g class="bs-anim bs-anim-invert-seat">
                 <rect x="148" y="42" width="64" height="92" rx="4" fill="var(--surface-2)" opacity="0.92"/>
                 <line x1="138" y1="42" x2="222" y2="42" stroke-width="3"/>
                 <!-- Inverted numbers (1 at top, 4 at bottom) -->
@@ -417,7 +418,7 @@
                 <text x="155" y="120" fill="var(--accent)" font-size="9.5" font-weight="700" stroke="none" font-family="var(--font-mono)">4</text>
               </g>
               <!-- Safety depth marker -->
-              <line x1="138" y1="122" x2="224" y2="122" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3" class="bs-anim-pulse"/>
+              <line x1="138" y1="122" x2="224" y2="122" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" class="bs-anim bs-anim-pulse"/>
             </g>
             <g transform="translate(230, 88)">
               <rect x="0" y="0" width="114" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
@@ -433,25 +434,25 @@
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="90" y1="198" x2="270" y2="198" stroke="var(--rule-strong)"/>
               <!-- Kettle tilting -->
-              <g class="bs-anim-kettle-tilt" style="transform-origin:274px 44px;">
+              <g class="bs-anim bs-anim-kettle-tilt" style="transform-origin:274px 44px;">
                 <path d="M252 22 L298 22 L304 66 L246 66 Z" fill="var(--surface-2)"/>
                 <path d="M246 58 C228 58 220 38 204 38"/>
                 <path d="M300 30 C318 30 318 58 302 58"/>
               </g>
               <!-- Water stream into open top -->
-              <line x1="194" y1="42" x2="180" y2="96" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="6 4" class="bs-anim-flow"/>
+              <line x1="194" y1="42" x2="180" y2="96" stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
               <!-- Inverted plunger base -->
               <line x1="142" y1="196" x2="218" y2="196" stroke-width="4"/>
               <rect x="154" y="138" width="52" height="58" rx="2" fill="var(--surface)"/>
               <!-- Inverted chamber filling cleanly (zero drips!) -->
               <rect x="148" y="52" width="64" height="90" rx="4" fill="var(--surface-2)"/>
-              <rect x="150" y="66" width="60" height="62" fill="var(--accent)" opacity="0.65" stroke="none" class="bs-anim-level-rise"/>
+              <rect x="150" y="64" width="60" height="64" fill="var(--accent)" opacity="0.68" stroke="none" class="bs-anim bs-anim-level-rise"/>
               <rect x="150" y="116" width="60" height="12" fill="var(--ink)" opacity="0.35" stroke="none"/>
               <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
               <!-- Gentle stir bar -->
-              <g class="bs-anim-stir" opacity="0.88">
-                <line x1="176" y1="22" x2="176" y2="104" stroke="var(--ink)" stroke-width="2.8"/>
-                <rect x="167" y="92" width="18" height="14" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+              <g class="bs-anim bs-anim-stir" opacity="0.92">
+                <line x1="180" y1="22" x2="180" y2="104" stroke="var(--ink)" stroke-width="2.8"/>
+                <rect x="171" y="92" width="18" height="14" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
               </g>
             </g>
             <g transform="translate(18, 48)">
@@ -475,17 +476,23 @@
                 <rect x="150" y="70" width="60" height="58" fill="var(--accent)" opacity="0.68" stroke="none"/>
                 <rect x="150" y="128" width="60" height="11" rx="2" fill="var(--ink)"/>
                 <!-- Rising steam -->
-                <path d="M166 48 Q160 36 168 24" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim-steam"/>
-                <path d="M190 46 Q184 32 192 20" stroke="var(--ink-2)" stroke-width="1.6" class="bs-anim-steam bs-d2"/>
+                <path d="M166 48 Q160 36 168 24" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-steam"/>
+                <path d="M190 46 Q184 32 192 20" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-steam bs-d2"/>
                 <text x="180" y="212" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600" stroke="none">${en ? 'Steep 45s' : '靜置浸泡 45 秒'}</text>
+              </g>
+              <!-- Center 45s animated timer ring -->
+              <g transform="translate(194, 48)">
+                <circle cx="0" cy="0" r="22" fill="var(--surface)" stroke="var(--rule-strong)" stroke-width="2"/>
+                <circle cx="0" cy="0" r="18" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="114" stroke-linecap="round" transform="rotate(-90)" class="bs-anim bs-anim-ring"/>
+                <text x="0" y="4" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" stroke="none" font-family="var(--font-mono)">45s</text>
               </g>
               <!-- Right: Wetting round paper filter inside cap -->
               <g transform="translate(216, 74)">
                 <ellipse cx="44" cy="64" rx="34" ry="12" fill="var(--ink)"/>
-                <ellipse cx="44" cy="58" rx="28" ry="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6" class="bs-anim-pulse"/>
+                <ellipse cx="44" cy="58" rx="28" ry="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" class="bs-anim bs-anim-pulse"/>
                 <!-- Water drops wetting paper -->
-                <circle cx="38" cy="24" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim-drip"/>
-                <circle cx="50" cy="18" r="2.2" fill="var(--accent)" stroke="none" class="bs-anim-drip bs-d2"/>
+                <circle cx="38" cy="24" r="3" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip"/>
+                <circle cx="50" cy="18" r="2.6" fill="var(--accent)" stroke="none" class="bs-anim bs-anim-drip bs-d2"/>
                 <text x="44" y="96" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" stroke="none">${en ? 'Wet filter in cap' : '濾蓋淋濕黏牢濾紙'}</text>
                 <text x="44" y="112" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" stroke="none">${en ? 'Stays put when flipping' : '倒扣鎖蓋才不掉紙'}</text>
               </g>
@@ -497,7 +504,7 @@
           <svg viewBox="0 0 360 220" class="bs-svg" role="img" aria-label="${en ? 'Lock cap, invert mug and flip 180 degrees animation' : '鎖緊濾蓋倒扣杯子 180 度翻正動畫'}">
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <!-- Flipping assembly (inverted chamber + locked cap + upside-down mug rotating 180 deg) -->
-              <g class="bs-anim-flip180" style="transform-origin:165px 110px;">
+              <g class="bs-anim bs-anim-flip180" style="transform-origin:165px 110px;">
                 <!-- Mug placed upside-down on top of cap -->
                 <path d="M132 18 L136 64 L194 64 L198 18 Z" fill="var(--surface)"/>
                 <path d="M196 26 C212 26 212 52 195 52"/>
@@ -512,9 +519,9 @@
                 <line x1="132" y1="186" x2="198" y2="186" stroke-width="3.5"/>
               </g>
               <!-- Curved 180-degree flip arrow -->
-              <path d="M74 74 A 62 62 0 0 0 74 148" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="5 4"/>
+              <path d="M74 74 A 62 62 0 0 0 74 148" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
               <path d="M68 142 L74 150 L82 144" stroke="var(--accent)" stroke-width="2.2"/>
-              <text x="58" y="114" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" stroke="none" font-family="var(--font-mono)">180°</text>
+              <text x="58" y="114" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700" stroke="none" font-family="var(--font-mono)">180°</text>
             </g>
             <g transform="translate(230, 56)">
               <rect x="0" y="0" width="116" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
@@ -532,25 +539,25 @@
             <g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <!-- Mug filling -->
               <path d="M138 148 L142 200 L218 200 L222 148 Z" fill="var(--surface)"/>
-              <path d="M141 168 L142 199 L218 199 L219 168 Z" fill="var(--accent)" opacity="0.82" stroke="none" class="bs-anim-level-rise"/>
+              <path d="M141 164 L142 199 L218 199 L219 164 Z" fill="var(--accent)" opacity="0.84" stroke="none" class="bs-anim bs-anim-level-rise"/>
               <path d="M221 158 C242 158 242 186 219 186"/>
               <!-- Coffee stream into mug -->
-              <line x1="180" y1="148" x2="180" y2="176" stroke="var(--accent)" stroke-width="3.2" stroke-dasharray="6 4" class="bs-anim-flow"/>
+              <line x1="180" y1="148" x2="180" y2="176" stroke="var(--accent)" stroke-width="3.2" stroke-dasharray="6 4" class="bs-anim bs-anim-flow"/>
               <!-- Chamber -->
               <rect x="148" y="64" width="64" height="76" rx="4" fill="var(--surface-2)"/>
               <rect x="144" y="138" width="72" height="10" rx="2" fill="var(--ink)"/>
               <!-- Plunger pressing smoothly down -->
-              <g class="bs-anim-press-down">
+              <g class="bs-anim bs-anim-press-down">
                 <rect x="154" y="18" width="52" height="58" rx="2" fill="var(--surface)"/>
                 <line x1="140" y1="18" x2="220" y2="18" stroke-width="4"/>
                 <rect x="150" y="72" width="60" height="11" rx="2" fill="var(--ink)"/>
                 <!-- Downward press arrows -->
-                <path d="M124 24 L124 44 M118 38 L124 44 L130 38" stroke="var(--accent)" stroke-width="2"/>
-                <path d="M236 24 L236 44 M230 38 L236 44 L242 38" stroke="var(--accent)" stroke-width="2"/>
+                <path d="M124 24 L124 44 M118 38 L124 44 L130 38" stroke="var(--accent)" stroke-width="2.2"/>
+                <path d="M236 24 L236 44 M230 38 L236 44 L242 38" stroke="var(--accent)" stroke-width="2.2"/>
               </g>
             </g>
             <!-- Hiss stop cue -->
-            <g transform="translate(232, 114)" class="bs-anim-pulse">
+            <g transform="translate(232, 114)" class="bs-anim bs-anim-pulse">
               <rect x="0" y="0" width="108" height="48" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" stroke-width="1.4"/>
               <text x="54" y="20" text-anchor="middle" fill="var(--danger)" font-size="11" font-weight="700">${en ? 'Hear the hiss?' : '聽到「嘶嘶聲」'}</text>
               <text x="54" y="37" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700">${en ? 'Stop pressing!' : '立刻停手！'}</text>
@@ -639,14 +646,49 @@
         border: 1px solid var(--rule-strong);
         background: var(--surface);
       }
+      .bs-stage-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--rule);
+        background: var(--bg);
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: var(--ink-2);
+        margin-bottom: 4px;
+      }
+      .bs-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+      .bs-stage-wrap.is-paused .bs-live-dot {
+        background: var(--ink-2);
+        opacity: 0.45;
+      }
+      .bs-cycle-track {
+        height: 3px;
+        border-radius: 999px;
+        background: var(--rule);
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .bs-cycle-bar {
+        height: 100%;
+        width: 100%;
+        background: var(--accent);
+        transform-origin: left center;
+      }
       .bs-svg {
         width: 100%;
         max-height: 240px;
         display: block;
       }
-      .bs-stage-wrap.is-paused * { animation-play-state: paused !important; }
-      .bs-stage-wrap.is-slow { --bs-speed: 2; }
-      .bs-stage-wrap { --bs-speed: 1; }
+      .bs-stage-wrap.is-paused .bs-anim { animation-play-state: paused !important; }
       .bs-stage-controls {
         display: flex;
         justify-content: space-between;
@@ -671,7 +713,10 @@
         font-family: var(--font-mono);
         border-radius: 6px !important;
       }
-      .bs-dot[aria-current="step"] {
+      .bs-dot[aria-current="step"],
+      .bs-dot[aria-current="step"]:hover,
+      .bs-dot[aria-current="step"]:focus,
+      .bs-dot[aria-current="step"]:focus-visible {
         background: var(--accent) !important;
         color: var(--accent-ink) !important;
         border-color: var(--accent) !important;
@@ -757,58 +802,85 @@
         margin: 0 !important;
       }
 
-      /* Keyframe craft animations */
-      @keyframes bsDropFilter { 0%,100% { transform: translateY(-10px); opacity: .75; } 50%,85% { transform: translateY(0); opacity: 1; } }
-      @keyframes bsGrainFall { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(72px); opacity: 0; } }
-      @keyframes bsKettleTilt { 0%,100% { transform: rotate(0deg); } 25%,80% { transform: rotate(-16deg); } }
-      @keyframes bsKettleGentle { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(-14deg); } }
-      @keyframes bsFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
-      @keyframes bsPulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
-      @keyframes bsLevelRise { 0% { transform: scaleY(0.35); transform-origin: bottom; } 75%,100% { transform: scaleY(1); transform-origin: bottom; } }
-      @keyframes bsSteam { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: .85; } 100% { transform: translateY(-16px); opacity: 0; } }
-      @keyframes bsBloomSwell { 0%,100% { transform: scaleY(0.84); } 55% { transform: scaleY(1.16); } }
-      @keyframes bsBubble { 0% { transform: translateY(6px) scale(.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(-18px) scale(1.15); opacity: 0; } }
-      @keyframes bsDrip { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(28px); opacity: 0; } }
-      @keyframes bsSpiral { 0% { stroke-dashoffset: 260; } 85%,100% { stroke-dashoffset: 0; } }
+      /* Keyframe craft animations (explicit durations + transform-box for universal browser support) */
+      @keyframes bsDropFilter { 0%,100% { transform: translateY(-20px); opacity: .7; } 45%,85% { transform: translateY(0); opacity: 1; } }
+      @keyframes bsGrainFall { 0% { transform: translateY(-10px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(76px); opacity: 0; } }
+      @keyframes bsKettleTilt { 0%,100% { transform: rotate(0deg); } 22%,78% { transform: rotate(-19deg); } }
+      @keyframes bsKettleGentle { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(-16deg); } }
+      @keyframes bsFlow { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
+      @keyframes bsPulse { 0%,100% { opacity: .42; } 50% { opacity: 1; } }
+      @keyframes bsLevelRise { 0% { transform: scaleY(0.28); } 72%,100% { transform: scaleY(1); } }
+      @keyframes bsSteam { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-18px); opacity: 0; } }
+      @keyframes bsBloomSwell { 0%,100% { transform: scaleY(0.76); } 55% { transform: scaleY(1.22); } }
+      @keyframes bsBubble { 0% { transform: translateY(8px) scale(.55); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(-22px) scale(1.2); opacity: 0; } }
+      @keyframes bsDrip { 0% { transform: translateY(0); opacity: 0; } 22% { opacity: 1; } 100% { transform: translateY(32px); opacity: 0; } }
+      @keyframes bsSpiral { 0% { stroke-dashoffset: 260; } 82%,100% { stroke-dashoffset: 0; } }
       @keyframes bsOrbit {
         0% { transform: translate(0, 0); }
-        25% { transform: translate(16px, -6px); }
-        50% { transform: translate(-18px, 12px); }
-        75% { transform: translate(22px, 16px); }
+        16% { transform: translate(13px, -6px); }
+        32% { transform: translate(12px, 14px); }
+        48% { transform: translate(-18px, 12px); }
+        64% { transform: translate(-18px, -18px); }
+        80% { transform: translate(24px, -12px); }
+        92% { transform: translate(18px, 26px); }
         100% { transform: translate(0, 0); }
       }
-      @keyframes bsSwirl { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-      @keyframes bsInvertSeat { 0%,15% { transform: translateY(-14px); } 55%,100% { transform: translateY(0); } }
-      @keyframes bsFlip180 { 0%,18% { transform: rotate(0deg); } 58%,88% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
-      @keyframes bsStir { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
-      @keyframes bsPressDown { 0%,10% { transform: translateY(0); } 85%,100% { transform: translateY(44px); } }
+      @keyframes bsSwirl { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+      @keyframes bsInvertSeat { 0%,14% { transform: translateY(-24px); } 52%,100% { transform: translateY(0); } }
+      @keyframes bsFlip180 { 0%,16% { transform: rotate(0deg); } 52%,86% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
+      @keyframes bsStir { 0%,100% { transform: translateX(-16px); } 50% { transform: translateX(16px); } }
+      @keyframes bsPressDown { 0%,10% { transform: translateY(0); } 82%,100% { transform: translateY(46px); } }
+      @keyframes bsRing { 0% { stroke-dashoffset: 114; } 90%,100% { stroke-dashoffset: 0; } }
+      @keyframes bsLiveDot { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+      @keyframes bsCycleBar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 
-      .bs-anim-drop-filter { animation: bsDropFilter calc(2.8s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-grain { animation: bsGrainFall calc(1.6s * var(--bs-speed)) linear infinite; }
-      .bs-anim-kettle-tilt { animation: bsKettleTilt calc(3.2s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-kettle-gentle { animation: bsKettleGentle calc(2.6s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-flow { animation: bsFlow calc(0.9s * var(--bs-speed)) linear infinite; }
-      .bs-anim-pulse { animation: bsPulse calc(1.8s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-level-rise { animation: bsLevelRise calc(3.4s * var(--bs-speed)) ease-out infinite; }
-      .bs-anim-steam { animation: bsSteam calc(2.4s * var(--bs-speed)) ease-out infinite; }
-      .bs-anim-bloom-swell { animation: bsBloomSwell calc(2.8s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-bubble { animation: bsBubble calc(1.9s * var(--bs-speed)) ease-out infinite; }
-      .bs-anim-drip { animation: bsDrip calc(1.3s * var(--bs-speed)) ease-in infinite; }
-      .bs-anim-spiral { animation: bsSpiral calc(3.2s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-orbit { animation: bsOrbit calc(3.2s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-swirl { animation: bsSwirl calc(2.2s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-invert-seat { animation: bsInvertSeat calc(2.8s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-flip180 { animation: bsFlip180 calc(3.8s * var(--bs-speed)) cubic-bezier(0.45, 0, 0.25, 1) infinite; }
-      .bs-anim-stir { animation: bsStir calc(1.5s * var(--bs-speed)) ease-in-out infinite; }
-      .bs-anim-press-down { animation: bsPressDown calc(3.6s * var(--bs-speed)) ease-in-out infinite; }
+      .bs-anim-drop-filter { transform-box: fill-box; transform-origin: center; animation: bsDropFilter 2.6s ease-in-out infinite; }
+      .bs-anim-grain { transform-box: fill-box; transform-origin: center; animation: bsGrainFall 1.5s linear infinite; }
+      .bs-anim-kettle-tilt { transform-box: view-box; animation: bsKettleTilt 3.0s ease-in-out infinite; }
+      .bs-anim-kettle-gentle { transform-box: view-box; animation: bsKettleGentle 2.4s ease-in-out infinite; }
+      .bs-anim-flow { animation: bsFlow 0.85s linear infinite; }
+      .bs-anim-pulse { animation: bsPulse 1.6s ease-in-out infinite; }
+      .bs-anim-level-rise { transform-box: fill-box; transform-origin: bottom center; animation: bsLevelRise 3.2s ease-out infinite; }
+      .bs-anim-steam { transform-box: fill-box; transform-origin: center; animation: bsSteam 2.2s ease-out infinite; }
+      .bs-anim-bloom-swell { transform-box: fill-box; transform-origin: bottom center; animation: bsBloomSwell 2.6s ease-in-out infinite; }
+      .bs-anim-bubble { transform-box: fill-box; transform-origin: center; animation: bsBubble 1.8s ease-out infinite; }
+      .bs-anim-drip { transform-box: fill-box; transform-origin: center; animation: bsDrip 1.25s ease-in infinite; }
+      .bs-anim-spiral { animation: bsSpiral 3.0s ease-in-out infinite; }
+      .bs-anim-orbit { transform-box: fill-box; transform-origin: center; animation: bsOrbit 3.0s linear infinite; }
+      .bs-anim-swirl { transform-box: view-box; animation: bsSwirl 2.0s ease-in-out infinite; }
+      .bs-anim-invert-seat { transform-box: fill-box; transform-origin: center; animation: bsInvertSeat 2.6s ease-in-out infinite; }
+      .bs-anim-flip180 { transform-box: view-box; animation: bsFlip180 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+      .bs-anim-stir { transform-box: fill-box; transform-origin: center; animation: bsStir 1.4s ease-in-out infinite; }
+      .bs-anim-press-down { transform-box: fill-box; transform-origin: center; animation: bsPressDown 3.4s ease-in-out infinite; }
+      .bs-anim-ring { animation: bsRing 3.6s linear infinite; }
+      .bs-anim-live-dot { animation: bsLiveDot 1.4s ease-in-out infinite; }
+      .bs-anim-cycle-bar { animation: bsCycleBar 3.2s linear infinite; }
       .bs-d1 { animation-delay: 0.1s; }
       .bs-d2 { animation-delay: 0.45s; }
       .bs-d3 { animation-delay: 0.8s; }
-      .bs-d4 { animation-delay: 1.1s; }
+      .bs-d4 { animation-delay: 1.15s; }
 
-      @media (prefers-reduced-motion: reduce) {
-        .bs-stage-wrap *, .bs-svg * { animation: none !important; transition: none !important; }
-      }
+      .bs-stage-wrap.is-slow .bs-anim-drop-filter { animation-duration: 5.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-grain { animation-duration: 3.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-kettle-tilt { animation-duration: 6.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-kettle-gentle { animation-duration: 4.8s; }
+      .bs-stage-wrap.is-slow .bs-anim-flow { animation-duration: 1.7s; }
+      .bs-stage-wrap.is-slow .bs-anim-pulse { animation-duration: 3.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-level-rise { animation-duration: 6.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-steam { animation-duration: 4.4s; }
+      .bs-stage-wrap.is-slow .bs-anim-bloom-swell { animation-duration: 5.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-bubble { animation-duration: 3.6s; }
+      .bs-stage-wrap.is-slow .bs-anim-drip { animation-duration: 2.5s; }
+      .bs-stage-wrap.is-slow .bs-anim-spiral { animation-duration: 6.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-orbit { animation-duration: 6.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-swirl { animation-duration: 4.0s; }
+      .bs-stage-wrap.is-slow .bs-anim-invert-seat { animation-duration: 5.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-flip180 { animation-duration: 7.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-stir { animation-duration: 2.8s; }
+      .bs-stage-wrap.is-slow .bs-anim-press-down { animation-duration: 6.8s; }
+      .bs-stage-wrap.is-slow .bs-anim-ring { animation-duration: 7.2s; }
+      .bs-stage-wrap.is-slow .bs-anim-cycle-bar { animation-duration: 6.4s; }
+
       @media (max-width: 560px) {
         .bs-course-tabs { grid-template-columns: 1fr; }
       }
@@ -898,9 +970,31 @@
     // Animation stage
     const stageWrap = document.createElement('div');
     stageWrap.className = 'bs-stage-wrap' + (paused ? ' is-paused' : '') + (slowMode ? ' is-slow' : '');
+
+    const statusBadge = document.createElement('div');
+    statusBadge.className = 'bs-stage-status';
+    const syncStageControls = () => {
+      stageWrap.classList.toggle('is-paused', paused);
+      stageWrap.classList.toggle('is-slow', slowMode);
+      const label = paused
+        ? L('已暫停', 'Paused')
+        : (slowMode ? L('0.5× 慢動作播放中', 'Playing 0.5× slow') : L('動畫播放中', 'Playing animation'));
+      statusBadge.innerHTML = `<span class="bs-live-dot bs-anim bs-anim-live-dot" aria-hidden="true"></span><span>${esc(label)}</span>`;
+      if (playBtn) playBtn.textContent = paused ? L('▶ 繼續動畫', '▶ Play') : L('⏸ 暫停動畫', '⏸ Pause');
+      if (slowBtn) {
+        slowBtn.setAttribute('aria-pressed', String(slowMode));
+        slowBtn.textContent = slowMode ? L('🐢 慢動作：開', '🐢 Slow: ON') : L('🐢 慢動作 0.5×', '🐢 Slow 0.5×');
+      }
+    };
+
     const svgBox = document.createElement('div');
     svgBox.innerHTML = getStepSvg(cur.id, en);
-    stageWrap.append(svgBox);
+
+    const cycleTrack = document.createElement('div');
+    cycleTrack.className = 'bs-cycle-track';
+    cycleTrack.innerHTML = '<div class="bs-cycle-bar bs-anim bs-anim-cycle-bar"></div>';
+
+    stageWrap.append(statusBadge, svgBox, cycleTrack);
 
     const ctrlRow = document.createElement('div');
     ctrlRow.className = 'bs-stage-controls';
@@ -922,15 +1016,12 @@
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
     playBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
-    playBtn.textContent = paused ? L('▶ 繼續動畫', '▶ Play') : L('⏸ 暫停動畫', '⏸ Pause');
-    playBtn.onclick = () => { paused = !paused; render(); };
+    playBtn.onclick = () => { paused = !paused; syncStageControls(); };
 
     const slowBtn = document.createElement('button');
     slowBtn.type = 'button';
     slowBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
-    slowBtn.setAttribute('aria-pressed', String(slowMode));
-    slowBtn.textContent = slowMode ? L('🐢 慢動作：開', '🐢 Slow: ON') : L('🐢 慢動作 0.5×', '🐢 Slow 0.5×');
-    slowBtn.onclick = () => { slowMode = !slowMode; render(); };
+    slowBtn.onclick = () => { slowMode = !slowMode; syncStageControls(); };
 
     const replayBtn = document.createElement('button');
     replayBtn.type = 'button';
@@ -938,6 +1029,7 @@
     replayBtn.textContent = L('↺ 重播', '↺ Replay');
     replayBtn.onclick = () => { paused = false; render(); };
 
+    syncStageControls();
     playGroup.append(playBtn, slowBtn, replayBtn);
     ctrlRow.append(dots, playGroup);
     stageWrap.append(ctrlRow);

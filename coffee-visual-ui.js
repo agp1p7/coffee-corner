@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=4';
+    cssLink.href = './coffee-visual-ui.css?v=5';
     document.head.append(cssLink);
   }
 
