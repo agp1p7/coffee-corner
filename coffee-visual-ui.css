@@ -3859,153 +3859,161 @@
       }
     }
 
-    /* ================= 小米平板 6／平板與筆電：第一頁（沖煮台）一屏免滑動比例 ================= */
-    /* 1. 平板橫向 & 筆電（>= 900px 且螢幕高度 <= 920px，含小米平板 6 橫向 1280×800／1152×720） */
-    @media (min-width: 900px) and (max-height: 920px) {
+    /* ================= 小米平板 6／平板與筆電：第一頁（沖煮台）一屏免滑動且上下滿版均勻比例 ================= */
+    /* 1. 平板橫向 & 筆電（>= 900px 且螢幕高度 <= 960px，含小米平板 6 橫向 1280×800／1152×720） */
+    @media (min-width: 900px) and (max-height: 960px) {
       body:has(#brew.cv-editor-collapsed:not([hidden])) {
-        padding: max(8px, env(safe-area-inset-top, 0px)) clamp(14px, 2vw, 24px) max(8px, env(safe-area-inset-bottom, 0px)) !important;
+        padding: max(12px, env(safe-area-inset-top, 0px)) clamp(16px, 2.2vw, 28px) max(14px, env(safe-area-inset-bottom, 0px)) !important;
+        min-height: 100dvh;
+        box-sizing: border-box;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) .cv-header-bar {
-        padding-bottom: 6px !important;
-        margin-bottom: 6px !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 8px !important;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) .cv-brand-logo {
-        width: 30px !important;
-        height: 30px !important;
+        width: 32px !important;
+        height: 32px !important;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) nav {
-        margin: 0 0 10px !important;
+        margin: 0 0 12px !important;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) nav button {
-        min-height: 38px !important;
-        padding: 6px 12px !important;
-      }
-      body:has(#brew.cv-editor-collapsed:not([hidden])) footer#storageStatus {
-        margin-top: 6px !important;
-        padding: 4px 0 !important;
-        font-size: 11px !important;
+        min-height: 40px !important;
+        padding: 7px 14px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-grid {
-        grid-template-columns: minmax(0, 1.44fr) minmax(275px, 0.82fr) !important;
+        grid-template-columns: minmax(0, 1.42fr) minmax(290px, 0.84fr) !important;
+        min-height: calc(100dvh - 148px);
       }
       #brew.cv-editor-collapsed .cv-studio-left {
-        padding: clamp(10px, 1.4dvh, 16px) 18px !important;
-        gap: clamp(6px, 1.05dvh, 11px) !important;
+        padding: clamp(14px, 2.1dvh, 22px) 22px !important;
+        gap: clamp(8px, 1.4dvh, 15px) !important;
+        justify-content: space-between;
       }
       #brew.cv-editor-collapsed .cv-studio-right {
-        padding: clamp(10px, 1.4dvh, 16px) 16px !important;
-        gap: clamp(6px, 1dvh, 10px) !important;
+        padding: clamp(14px, 2.1dvh, 22px) 20px !important;
+        gap: clamp(8px, 1.4dvh, 14px) !important;
         justify-content: space-between;
       }
       #brew.cv-editor-collapsed .cv-studio-head {
-        padding-bottom: 7px !important;
+        padding-bottom: clamp(8px, 1.2dvh, 12px) !important;
         gap: 6px 10px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-title {
-        font-size: clamp(1.1rem, 2.1dvh, 1.35rem) !important;
-        margin-top: 1px !important;
+        font-size: clamp(1.18rem, 2.3dvh, 1.42rem) !important;
+        margin-top: 2px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-subtools {
         margin-top: 0 !important;
-        gap: 5px !important;
+        gap: 6px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-subtools .cv-hair-btn {
-        min-height: 28px !important;
-        padding: 3px 8px !important;
+        min-height: 30px !important;
+        padding: 4px 9px !important;
         font-size: 11.5px !important;
       }
       #brew.cv-editor-collapsed .cv-acaia-cell {
-        padding: clamp(5px, 0.9dvh, 9px) 10px !important;
-        gap: 2px !important;
+        padding: clamp(8px, 1.3dvh, 12px) 12px !important;
+        gap: 3px !important;
       }
       #brew.cv-editor-collapsed .cv-acaia-val {
-        font-size: clamp(1.15rem, 2.3dvh, 1.58rem) !important;
+        font-size: clamp(1.3rem, 2.6dvh, 1.72rem) !important;
       }
       #brew.cv-editor-collapsed .cv-bean-strip {
-        padding: clamp(6px, 0.9dvh, 9px) 12px !important;
-        gap: 6px 10px !important;
+        padding: clamp(8px, 1.3dvh, 12px) 14px !important;
+        gap: 8px 12px !important;
       }
       #brew.cv-editor-collapsed .cv-curve-visual svg {
-        max-height: clamp(64px, 12dvh, 102px) !important;
+        max-height: clamp(78px, 14.5dvh, 124px) !important;
         width: 100%;
       }
       #brew.cv-editor-collapsed .cv-steps-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       }
       #brew.cv-editor-collapsed .cv-step-cell {
-        padding: clamp(6px, 0.95dvh, 9px) 10px !important;
-        gap: 2px !important;
+        padding: clamp(8px, 1.3dvh, 12px) 12px !important;
+        gap: 3px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-right > div:nth-child(2) {
-        padding: 2px 0 !important;
-        gap: 4px !important;
+        padding: 4px 0 !important;
+        gap: 8px !important;
+        flex: 1 1 auto;
+        justify-content: center;
       }
       #brew.cv-editor-collapsed .cv-studio-right .cv-gauge-wrap {
-        width: clamp(128px, 20.5dvh, 174px) !important;
-        height: clamp(128px, 20.5dvh, 174px) !important;
+        width: clamp(148px, 24dvh, 200px) !important;
+        height: clamp(148px, 24dvh, 200px) !important;
         margin: 0 auto !important;
       }
       #brew.cv-editor-collapsed .cv-grind-note {
-        padding: 8px 10px !important;
-        gap: 2px !important;
+        padding: 10px 12px !important;
+        gap: 3px !important;
       }
       #brew.cv-editor-collapsed .cv-personal-grind-row {
-        margin-top: 4px !important;
-        padding-top: 4px !important;
+        margin-top: 5px !important;
+        padding-top: 5px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-cta-wrap {
         margin-top: 0 !important;
-        padding-top: 0 !important;
-        gap: 5px !important;
+        padding-top: 2px !important;
+        gap: 6px !important;
       }
       #brew.cv-editor-collapsed button.cv-primary-cta {
-        min-height: 44px !important;
-        padding: 9px 14px !important;
+        min-height: 46px !important;
+        padding: 10px 16px !important;
       }
     }
 
     /* 2. 平板直向（700px–899px，含小米平板 6 直向 800×1280 與 8 Pro 直向 712×1067）：
-          上方完整配方＋下方儀表與研磨／開始按鈕左右並排，全頁一屏免滑動 */
+          整張卡片自然撐滿視窗高度，上下邊距均衡不偏上 */
     @media (min-width: 700px) and (max-width: 899px) {
       body:has(#brew.cv-editor-collapsed:not([hidden])) {
-        padding: max(10px, env(safe-area-inset-top, 0px)) 16px max(10px, env(safe-area-inset-bottom, 0px)) !important;
+        padding: max(14px, env(safe-area-inset-top, 0px)) 18px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+        min-height: 100dvh;
+        box-sizing: border-box;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) .cv-header-bar {
-        padding-bottom: 8px !important;
-        margin-bottom: 8px !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 10px !important;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) nav {
-        margin: 0 0 12px !important;
+        margin: 0 0 14px !important;
+      }
+      #brew.cv-editor-collapsed .cv-studio-grid {
+        min-height: calc(100dvh - 164px);
+        grid-template-rows: 1fr auto;
       }
       #brew.cv-editor-collapsed .cv-studio-left {
-        padding: 14px 16px !important;
-        gap: 10px !important;
+        padding: 18px 20px !important;
+        gap: 14px !important;
+        justify-content: space-between;
       }
       #brew.cv-editor-collapsed .cv-studio-head {
-        padding-bottom: 8px !important;
-        gap: 8px !important;
+        padding-bottom: 10px !important;
+        gap: 10px !important;
       }
       #brew.cv-editor-collapsed .cv-acaia-cell {
-        padding: 8px 10px !important;
+        padding: 11px 12px !important;
       }
       #brew.cv-editor-collapsed .cv-acaia-val {
-        font-size: 1.45rem !important;
+        font-size: 1.6rem !important;
       }
       #brew.cv-editor-collapsed .cv-bean-strip {
-        padding: 8px 12px !important;
+        padding: 11px 14px !important;
       }
       #brew.cv-editor-collapsed .cv-steps-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       }
       #brew.cv-editor-collapsed .cv-step-cell {
-        padding: 8px 10px !important;
-        gap: 2px !important;
+        padding: 10px 12px !important;
+        gap: 3px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-right {
         display: grid !important;
-        grid-template-columns: minmax(170px, 0.72fr) minmax(0, 1.28fr) !important;
-        gap: 8px 16px !important;
-        padding: 12px 16px !important;
+        grid-template-columns: minmax(190px, 0.78fr) minmax(0, 1.22fr) !important;
+        gap: 10px 18px !important;
+        padding: 16px 20px !important;
         align-items: center;
       }
       #brew.cv-editor-collapsed .cv-studio-right > div:first-child {
@@ -4014,32 +4022,27 @@
       #brew.cv-editor-collapsed .cv-studio-right > div:nth-child(2) {
         grid-column: 1;
         grid-row: 2 / 4;
-        padding: 2px 0 !important;
-        gap: 4px !important;
+        padding: 4px 0 !important;
+        gap: 6px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-right .cv-gauge-wrap {
-        width: 158px !important;
-        height: 158px !important;
+        width: 176px !important;
+        height: 176px !important;
         margin: 0 auto !important;
       }
       #brew.cv-editor-collapsed .cv-studio-right > .cv-grind-note {
         grid-column: 2;
         grid-row: 2;
-        padding: 8px 10px !important;
+        padding: 10px 12px !important;
       }
       #brew.cv-editor-collapsed .cv-studio-right > .cv-studio-cta-wrap {
         grid-column: 2;
         grid-row: 3;
         margin-top: 0 !important;
-        padding-top: 0 !important;
-        gap: 6px !important;
+        padding-top: 2px !important;
+        gap: 8px !important;
       }
       #brew.cv-editor-collapsed .cv-curve-visual svg {
-        max-height: 96px !important;
-      }
-      body:has(#brew.cv-editor-collapsed:not([hidden])) footer#storageStatus {
-        margin-top: 8px !important;
-        padding: 4px 0 !important;
-        font-size: 11px !important;
+        max-height: 120px !important;
       }
     }
