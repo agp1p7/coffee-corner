@@ -3126,11 +3126,15 @@
     }
 
     footer#storageStatus {
-      margin-top: 28px;
-      padding-top: 14px;
-      border-top: 1px solid var(--rule);
-      color: var(--ink-3);
-      font-size: 12.5px;
+      display: none !important;
+    }
+    footer#storageStatus.is-storage-error {
+      display: block !important;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 12px;
       text-align: center;
     }
 
