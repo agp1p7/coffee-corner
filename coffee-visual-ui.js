@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=7';
+    cssLink.href = './coffee-visual-ui.css?v=8';
     document.head.append(cssLink);
   }
 
@@ -1213,7 +1213,7 @@
 
   let studioGrinderOverrideId = null;
   let studioGrinderOverrideRecipeId = null;
-  let studioCurveExpanded = false;
+  let studioCurveExpanded = typeof window !== 'undefined' ? window.innerWidth >= 900 : false;
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('coffee-coldbrew-change', () => renderStudioView(true));
   }
@@ -1579,10 +1579,10 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="cv-kicker">${L('注水步驟', 'POUR STEPS')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
-              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" style="padding:3px 8px !important;font-size:11px !important;">${studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart')}</button>
+              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" aria-expanded="${studioCurveExpanded}" style="padding:3px 8px !important;font-size:11px !important;">${studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart')}</button>
             </div>
           </div>
-          <div class="cv-curve-visual ${studioCurveExpanded ? '' : 'is-mobile-collapsed'}" id="cvCurveVisualWrap">
+          <div class="cv-curve-visual ${studioCurveExpanded ? '' : 'is-collapsed'}" id="cvCurveVisualWrap">
             ${buildBlueprintCurveSvg(r, summary)}
             <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);gap:6px;">
               ${axisMarks.map(mTxt => `<span>${esc(mTxt)}</span>`).join('')}
@@ -1692,7 +1692,9 @@
     if (curveToggleBtn && curveVisualWrap) {
       curveToggleBtn.onclick = () => {
         studioCurveExpanded = !studioCurveExpanded;
-        curveVisualWrap.classList.toggle('is-mobile-collapsed', !studioCurveExpanded);
+        curveVisualWrap.classList.toggle('is-collapsed', !studioCurveExpanded);
+        curveVisualWrap.classList.remove('is-mobile-collapsed');
+        curveToggleBtn.setAttribute('aria-expanded', String(studioCurveExpanded));
         curveToggleBtn.textContent = studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart');
       };
     }

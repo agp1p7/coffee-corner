@@ -1176,7 +1176,11 @@
       padding: 3px 8px !important;
       font-size: 12px !important;
     }
-    html body .cv-curve-toggle-btn {
+    .cv-curve-visual {
+      animation: cvDetailsIn 200ms var(--ease-out) both;
+    }
+    .cv-curve-visual.is-collapsed,
+    .cv-curve-visual.is-mobile-collapsed {
       display: none !important;
     }
     .ws-saved-banner {
@@ -1218,12 +1222,6 @@
       background: var(--danger-soft) !important;
     }
     @media (max-width: 899px) {
-      html body .cv-curve-toggle-btn {
-        display: inline-flex !important;
-      }
-      .cv-curve-visual.is-mobile-collapsed {
-        display: none !important;
-      }
       .cv-card-actions button,
       #coffeeOnboardingTrigger {
         min-height: 44px !important;
