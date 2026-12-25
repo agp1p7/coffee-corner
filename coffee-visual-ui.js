@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=12';
+    cssLink.href = './coffee-visual-ui.css?v=13';
     document.head.append(cssLink);
   }
 
@@ -1213,7 +1213,7 @@
 
   let studioGrinderOverrideId = null;
   let studioGrinderOverrideRecipeId = null;
-  let studioCurveExpanded = typeof window !== 'undefined' ? window.innerWidth >= 900 : false;
+  let studioCurveExpanded = typeof window !== 'undefined' ? (window.innerWidth >= 900 && window.innerHeight >= 860) : false;
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('coffee-coldbrew-change', () => renderStudioView(true));
   }
