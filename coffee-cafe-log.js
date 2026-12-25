@@ -108,7 +108,38 @@ function openDialog(editing=null){
  const price=mkField(grid,'價格（元）','Price',editing&&editing.price!=null?String(editing.price):'','number');price.min='0';price.max='100000';price.step='1';price.placeholder=L('例如 180','e.g. 180');
  const roaster=mkField(grid,'烘豆／產地（選填）','Roaster / Origin (optional)',editing?editing.roaster:'');
  const visitDate=mkField(grid,'時間','Date & time',toLocalDT(editing?editing.date:null),'datetime-local');
- form.append(grid);
+
+ // Optional café tasting card photo scan
+ const cardScanRow=E('div');cardScanRow.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;';
+ const cardFile=E('input');cardFile.type='file';cardFile.accept='image/*';cardFile.hidden=true;
+ const cardScanBtn=E('button',L('📷 拍咖啡小卡／菜單填表','📷 Scan café card'));cardScanBtn.type='button';cardScanBtn.className='cv-chip';
+ const cardScanStatus=E('span');cardScanStatus.className='hint';cardScanStatus.style.fontSize='12px';
+ cardScanBtn.onclick=()=>{
+  const sc=window.CoffeeBeanScanner;
+  if(!sc||typeof sc.scanCafeCard!=='function'){cardScanStatus.textContent=L('辨識模組載入中…','Scanner loading…');return;}
+  if(typeof sc.isSignedIn==='function'&&!sc.isSignedIn()){cardScanStatus.textContent=L('請先登入 Google 帳號以使用拍照辨識','Sign in with Google to scan');return;}
+  cardFile.click();
+ };
+ cardFile.onchange=async()=>{
+  const f=cardFile.files&&cardFile.files[0];if(!f)return;
+  cardScanBtn.disabled=true;cardScanStatus.textContent=L('辨識小卡中…','Reading card…');
+  try{
+   const res=await window.CoffeeBeanScanner.scanCafeCard(f,{lang:document.documentElement.lang});
+   const d=res&&res.cafeData?res.cafeData:{};
+   if(d.shop&&!shop.value.trim())shop.value=d.shop;
+   if(d.drink)drink.value=d.drink;
+   if(d.roaster)roaster.value=d.roaster;
+   if(d.price)price.value=String(Math.round(d.price));
+   if(d.notes)notes.value=d.notes;
+   cardScanStatus.textContent=L('✓ 已填入小卡資訊，請核對後儲存','✓ Filled from card; review & save');
+  }catch(err){
+   cardScanStatus.textContent=L('無法辨識小卡，請手動輸入','Could not read card; please enter manually');
+  }finally{
+   cardScanBtn.disabled=false;cardFile.value='';
+  }
+ };
+ cardScanRow.append(cardScanBtn,cardFile,cardScanStatus);
+ form.append(cardScanRow,grid);
 
  // Rating stars
  let ratingVal=editing?Number(editing.rating)||4:4;

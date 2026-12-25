@@ -87,7 +87,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  const scanBox=E('div');scanBox.className='bean-scan-box';
  const scanActions=E('div');scanActions.className='bean-scan-actions';
  const camInput=E('input');camInput.type='file';camInput.accept='image/*';camInput.setAttribute('capture','environment');camInput.hidden=true;
- const fileInput=E('input');fileInput.type='file';fileInput.accept='image/*';fileInput.hidden=true;
+ const fileInput=E('input');fileInput.type='file';fileInput.accept='image/*';fileInput.multiple=true;fileInput.hidden=true;
  const scanStatus=E('p');scanStatus.className='bean-scan-status hint';scanStatus.setAttribute('role','status');
  const scanPreview=E('img');scanPreview.className='bean-scan-preview';scanPreview.alt=L('豆袋預覽','Coffee bag preview');scanPreview.hidden=true;
  const scanHint=text(E('p'),'拍豆袋標籤自動填表（需登入 Google，請避開宅配單個資；照片不存雲端）。','Snap the coffee bag label to auto-fill (Google sign-in required; avoid personal shipping labels; photo is not stored).');
@@ -121,25 +121,36 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   return true;
  }
  const camBtn=button(scanActions,'拍豆袋辨識','Snap bag',()=>{if(!scanning&&ensureScannerReady())camInput.click();});
- const pickBtn=button(scanActions,'選豆袋照片','Choose photo',()=>{if(!scanning&&ensureScannerReady())fileInput.click();});
+ const pickBtn=button(scanActions,'選豆袋照片（可選正反 2 張）','Choose photo(s) (up to 2)',()=>{if(!scanning&&ensureScannerReady())fileInput.click();});
  camBtn.className='bean-scan-btn';pickBtn.className='bean-scan-btn';
- async function handleScanFile(file){
-  if(!file||scanning)return;
+ async function handleScanFile(fileOrFiles){
+  const list=Array.isArray(fileOrFiles)?fileOrFiles.filter(Boolean).slice(0,2):[fileOrFiles].filter(Boolean);
+  if(!list.length||scanning)return;
   try{
    if(!ensureScannerReady())return;
    const scanner=window.CoffeeBeanScanner;
    scanning=true;camBtn.disabled=pickBtn.disabled=true;
    scanStatus.classList.remove('is-ok','is-error');
-   scanStatus.textContent=L('正在辨識豆袋標籤，請稍候…','Reading coffee bag label…');
-   const res=await scanner.scanFile(file,{lang:document.documentElement.lang});
+   scanStatus.textContent=list.length>1
+    ?L('正在合讀正反面豆袋標籤，請稍候…','Reading front & back coffee bag labels…')
+    :L('正在辨識豆袋標籤，請稍候…','Reading coffee bag label…');
+   const res=await scanner.scanFile(list.length>1?list:list[0],{lang:document.documentElement.lang});
    if(res.previewDataUrl){scanPreview.src=res.previewDataUrl;scanPreview.hidden=false;}
    const d=res.beanData||{};
    let filled=0;
    for(const k of ['bean','roaster','origin','process','roastDate']){
     if(d[k]){controls[k].value=d[k];filled++;}
    }
+   if(d.varietal||d.altitude){
+    const extra=[d.varietal,d.altitude].filter(Boolean).join(' · ');
+    if(extra&&!controls.origin.value.includes(extra)){
+     controls.origin.value=controls.origin.value?`${controls.origin.value}（${extra}）`:extra;
+    }
+   }
    if(d.roast&&d.roast!=='未填'){controls.roast.value=d.roast;filled++;}
    if(d.beanFlavor){controls[FLAVOR].value=d.beanFlavor;filled++;}
+   if(Number.isFinite(Number(d.bagWeight))&&Number(d.bagWeight)>0){bagWeightInput.value=String(d.bagWeight);filled++;}
+   if(Number.isFinite(Number(d.bagPrice))&&Number(d.bagPrice)>0){bagPriceInput.value=String(d.bagPrice);filled++;}
    if(filled>0){
     scanStatus.classList.add('is-ok');
     scanStatus.textContent=L(`✓ 已自動填入 ${filled} 項豆袋資訊，請核對後按「儲存咖啡豆」。`,`✓ Auto-filled ${filled} fields. Review and click Save coffee.`);
@@ -159,7 +170,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   }
  }
  camInput.onchange=()=>{if(camInput.files&&camInput.files[0])handleScanFile(camInput.files[0]);};
- fileInput.onchange=()=>{if(fileInput.files&&fileInput.files[0])handleScanFile(fileInput.files[0]);};
+ fileInput.onchange=()=>{if(fileInput.files&&fileInput.files.length)handleScanFile(Array.from(fileInput.files).slice(0,2));};
  scanBox.append(scanActions,camInput,fileInput,scanHint,scanPreview,scanStatus);
  beanDialog.append(scanBox);
  for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],c[1],item?item[k]:c[3],c[2]);}
@@ -347,6 +358,21 @@ function refresh(){
     msg(L(`已將「${b.bean}」放回喝中清單`,`Moved "${b.bean}" back to Active`));
    }
   });
+  if(!b.active&&st.count>0&&window.CoffeeInsights&&typeof window.CoffeeInsights.buildBeanReflection==='function'){
+   button(box,'整理復盤手記','Bag reflection',()=>{
+    const noteText=window.CoffeeInsights.buildBeanReflection(b,db.cups,document.documentElement.lang);
+    const refDlg=modal();
+    refDlg.append(text(E('h3'),'本包復盤手記','Finished Bag Reflection'));
+    const ta=E('textarea');ta.value=noteText;ta.rows=4;ta.readOnly=true;ta.style.margin='10px 0';
+    const actRow=E('div');actRow.style.cssText='display:flex;gap:8px;justify-content:flex-end;';
+    button(actRow,'複製手記','Copy note',()=>{
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(noteText).then(()=>msg(L('已複製復盤手記','Reflection copied'))).catch(()=>{});
+    });
+    button(actRow,'關閉','Close',()=>{refDlg.close();refDlg.remove();});
+    refDlg.append(ta,actRow);
+    refDlg.showModal();
+   });
+  }
   const delBeanBtn=button(box,'刪除','Delete',()=>{
    ask(L(`確定刪除「${b.bean}」？不影響既有沖煮紀錄（紀錄會保留豆名快照）。`,`Delete "${b.bean}"? Existing brew logs will keep their coffee name snapshot.`),()=>{
     const list=beans();
@@ -858,7 +884,7 @@ function buildPrepSteps(steps){
  wrap.append(ol);
  return wrap;
 }
-const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();if(!run){prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;}refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';prepInfo.replaceChildren(h4,grid,gearP);if(pm.postIce>0){prepIceCallout.hidden=false;const iceVal=Math.round(pm.postIce*10)/10;prepIceCallout.replaceChildren(E('strong',L(`下壺先放 ${iceVal} g 冰塊`,`Put ${iceVal} g ice in carafe first`)),E('span',L('沖煮前先備好冰塊，直接對冰萃取','Chill your carafe with ice before pouring')));}else{prepIceCallout.hidden=true;}syncRatioBtns();prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
+const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();if(!run){prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;}refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';const starterHint=(()=>{if(!prepared.bean||!window.CoffeeInsights||typeof window.CoffeeInsights.recommendForNewBean!=='function')return null;const curBean=beans().find(b=>(prepared.beanId&&b.id===prepared.beanId)||same(b,prepared));if(!curBean)return null;const rec=window.CoffeeInsights.recommendForNewBean(curBean,db.cups,document.documentElement.lang);if(!rec||!rec.text)return null;const sp=E('p',rec.text);sp.className='hint';sp.style.cssText='margin:4px 0 0;font-size:12.5px;color:var(--accent,#d98a4e);';return sp;})();prepInfo.replaceChildren(h4,grid,gearP,...(starterHint?[starterHint]:[]));if(pm.postIce>0){prepIceCallout.hidden=false;const iceVal=Math.round(pm.postIce*10)/10;prepIceCallout.replaceChildren(E('strong',L(`下壺先放 ${iceVal} g 冰塊`,`Put ${iceVal} g ice in carafe first`)),E('span',L('沖煮前先備好冰塊，直接對冰萃取','Chill your carafe with ice before pouring')));}else{prepIceCallout.hidden=true;}syncRatioBtns();prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
 let language=document.documentElement.lang;new MutationObserver(()=>{if(language===document.documentElement.lang)return;language=document.documentElement.lang;for(let i=labels.length-1;i>=0;i--){const [x,a,b]=labels[i];if(x.isConnected)x.textContent=L(a,b);else labels.splice(i,1);}updateSortLabel();refresh();if(shareDialog.open)drawCard();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepSummaryKey='';render();});
 // P1-1: 匯入 JSON 預覽與覆寫確認對話框
@@ -877,7 +903,7 @@ if(uploadEl){
    const cCnt=Array.isArray(d.cups)?d.cups.length:0;
    const bCnt=d.beanCatalog&&Array.isArray(d.beanCatalog.items)?d.beanCatalog.items.length:0;
    const eCnt=d.equipment&&Array.isArray(d.equipment.items)?d.equipment.items.length:0;
-   const cfCnt=d.cafeLogs&&Array.isArray(d.cafeLogs.items)?d.cafeLogs.items.length:0;
+   const cfCnt=Array.isArray(d.cafeLogs)?d.cafeLogs.length:(d.cafeLogs&&Array.isArray(d.cafeLogs.items)?d.cafeLogs.items.length:0);
    const latestMs=(Array.isArray(d.cups)?d.cups:[]).reduce((mx,c)=>{const t=Date.parse(c&&c.date);return Number.isFinite(t)&&t>mx?t:mx;},0);
    const dateStr=latestMs?localIsoDate(latestMs):(f.lastModified?localIsoDate(f.lastModified):L('未知','Unknown'));
 

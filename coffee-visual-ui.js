@@ -5473,6 +5473,8 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('店家紀錄', 'Café Log')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('月報', 'Report')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvJournalInsightsBtn"><span>${L('洞察', 'Insights')}</span></button>
+            <button type="button" class="cv-hair-btn" id="cvJournalPassportBtn"><span>${L('護照', 'Passport')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('比較', 'Compare')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記', 'Log')}</span></button>
           </div>
@@ -5489,6 +5491,8 @@
       `;
       const cafeBtn = document.getElementById('cvJournalCafeBtn');
       const repBtn = document.getElementById('cvJournalReportBtn');
+      const insBtn = document.getElementById('cvJournalInsightsBtn');
+      const passBtn = document.getElementById('cvJournalPassportBtn');
       const cmpBtn = document.getElementById('cvJournalCompareBtn');
       const addCupBtn = document.getElementById('cvJournalAddCupBtn');
       if (cafeBtn) cafeBtn.onclick = () => {
@@ -5499,6 +5503,16 @@
       if (repBtn) repBtn.onclick = () => {
         if (window.CoffeeMonthlyReport && typeof window.CoffeeMonthlyReport.openReport === 'function') {
           window.CoffeeMonthlyReport.openReport();
+        }
+      };
+      if (insBtn) insBtn.onclick = () => {
+        if (window.CoffeeInsights && typeof window.CoffeeInsights.openDialog === 'function') {
+          window.CoffeeInsights.openDialog();
+        }
+      };
+      if (passBtn) passBtn.onclick = () => {
+        if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') {
+          window.CoffeePassport.openDialog();
         }
       };
       if (cmpBtn) cmpBtn.onclick = () => {

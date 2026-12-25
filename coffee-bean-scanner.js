@@ -91,6 +91,14 @@
     return '';
   }
 
+  function normalizePositiveNum(raw, maxVal) {
+    if (raw === null || raw === undefined || raw === '') return null;
+    const cleaned = String(raw).replace(/[^\d.]/g, '');
+    const n = Number(cleaned);
+    if (!Number.isFinite(n) || n <= 0 || n > maxVal) return null;
+    return Math.round(n * 10) / 10;
+  }
+
   function normalizeScannedBean(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const flavorRaw = src.beanFlavor !== undefined ? src.beanFlavor
@@ -98,7 +106,7 @@
       : src.tastingNotes !== undefined ? src.tastingNotes
       : src.notes !== undefined ? src.notes : '';
 
-    return {
+    const out = {
       bean: cleanStr(src.bean ?? src.name ?? src.coffeeName, FIELD_LIMITS.bean),
       roaster: cleanStr(src.roaster ?? src.brand, FIELD_LIMITS.roaster),
       origin: cleanStr(src.origin ?? src.region ?? src.farm, FIELD_LIMITS.origin),
@@ -106,6 +114,36 @@
       roast: mapRoastLevel(src.roast ?? src.roastLevel),
       roastDate: normalizeIsoDate(src.roastDate ?? src.roastedOn ?? src.date),
       beanFlavor: cleanStr(flavorRaw, FIELD_LIMITS.beanFlavor)
+    };
+    const bw = normalizePositiveNum(src.bagWeight ?? src.weightGrams ?? src.weight, 5000);
+    const bp = normalizePositiveNum(src.bagPrice ?? src.price, 100000);
+    const varietal = cleanStr(src.varietal ?? src.variety, 80);
+    const altitude = cleanStr(src.altitude ?? src.elevation, 60);
+    if (bw !== null) out.bagWeight = bw;
+    if (bp !== null) out.bagPrice = Math.round(bp);
+    if (varietal) out.varietal = varietal;
+    if (altitude) out.altitude = altitude;
+    return out;
+  }
+
+  function parseCafeCardJson(text) {
+    const raw = String(text || '').trim();
+    if (!raw) throw new Error('EMPTY_AI_RESPONSE');
+    const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    let parsed;
+    try { parsed = JSON.parse(stripped); }
+    catch (e) {
+      const m = stripped.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('INVALID_AI_JSON');
+      parsed = JSON.parse(m[0]);
+    }
+    const src = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    return {
+      shop: cleanStr(src.shop ?? src.cafe ?? src.roaster, 100),
+      drink: cleanStr(src.drink ?? src.bean ?? src.name, 120),
+      roaster: cleanStr(src.roaster ?? src.origin, 120),
+      price: normalizePositiveNum(src.price, 100000),
+      notes: cleanStr(src.notes ?? src.flavor ?? src.tastingNotes, 300)
     };
   }
 
@@ -143,7 +181,20 @@
       '- roast: MUST be exactly one of: "未填", "淺焙", "中淺焙", "中焙", "中深焙", "深焙". If unclear, return "未填".',
       '- roastDate: Roasted date in strict YYYY-MM-DD format if clearly printed or stamped (ignore best-before/expiry dates unless clearly labeled as roast date). If not visible, return "".',
       '- beanFlavor: Tasting notes / flavor descriptors separated by "、" (or ", " in English), e.g., "白花、水蜜桃、柑橘、紅茶尾韻". For a blend where component origins/ratios are printed on the bag, append them concisely at the end after ' + (preferEn ? '" | Blend: "' : '"｜配方："') + '.',
+      '- bagWeight: Net weight in grams as a plain number string (e.g. "227", "200", "100"; convert 0.5lb -> "227", 1lb -> "454"). Return "" if not printed.',
+      '- bagPrice: Price as a plain number string (e.g. "480"). Return "" if not visible.',
+      '- varietal: Coffee varietal / cultivar (e.g. "藝伎 Gesha", "SL28", "波旁 Bourbon") if printed, else "".',
+      '- altitude: Elevation (e.g. "1900-2100m") if printed, else "".',
       '- NEVER fabricate information that is not visible on the bag. Return "" (or "未填" for roast) for any unreadable or absent field.'
+    ].join('\n');
+  }
+
+  function buildCafeScanPrompt(lang) {
+    const preferEn = lang === 'en';
+    return [
+      'You are reading a specialty café coffee tasting card, menu item, or receipt.',
+      preferEn ? 'Return concise English JSON.' : '請以繁體中文整理咖啡小卡或菜單資訊為 JSON。',
+      'Fields: shop (café name), drink (coffee/bean/drink name), roaster (origin/roaster if shown), price (number string or ""), notes (tasting notes separated by "、" or ", "). Never fabricate missing fields.'
     ].join('\n');
   }
 
@@ -230,7 +281,9 @@
     normalizeIsoDate,
     normalizeScannedBean,
     parseScannerJson,
+    parseCafeCardJson,
     buildScanPrompt,
+    buildCafeScanPrompt,
     classifyScanError
   };
 

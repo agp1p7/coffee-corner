@@ -984,7 +984,7 @@ window.CoffeeBeanScanner = {
     const res = await signInWithPopup(auth, provider);
     return res.user;
   },
-  async scanFile(file, opts = {}) {
+  async scanFile(fileOrFiles, opts = {}) {
     if (!auth.currentUser) {
       const err = new Error('NOT_SIGNED_IN');
       err.code = 'NOT_SIGNED_IN';
@@ -999,7 +999,14 @@ window.CoffeeBeanScanner = {
     const utils = window.CoffeeBeanScannerUtils;
     if (!utils) throw new Error('Scanner utils not loaded');
 
-    const { base64, mimeType, previewDataUrl } = await compressImageFile(file);
+    const fileList = (Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles]).filter(Boolean).slice(0, 2);
+    if (!fileList.length) {
+      const err = new Error('IMAGE_INVALID');
+      err.code = 'IMAGE_INVALID';
+      throw err;
+    }
+    const compressed = await Promise.all(fileList.map(f => compressImageFile(f)));
+    const previewDataUrl = compressed[0].previewDataUrl;
 
     const { mod, ai } = await loadFirebaseAI();
     const { getGenerativeModel, Schema } = mod;
@@ -1015,14 +1022,18 @@ window.CoffeeBeanScanner = {
           description: 'Roast level'
         }),
         roastDate: Schema.string({ description: 'Roast date YYYY-MM-DD or empty string' }),
-        beanFlavor: Schema.string({ description: 'Tasting notes / flavor descriptors' })
+        beanFlavor: Schema.string({ description: 'Tasting notes / flavor descriptors' }),
+        bagWeight: Schema.string({ description: 'Net weight in grams as number string or empty' }),
+        bagPrice: Schema.string({ description: 'Price as number string or empty' }),
+        varietal: Schema.string({ description: 'Coffee varietal if visible or empty' }),
+        altitude: Schema.string({ description: 'Altitude if visible or empty' })
       }
     });
 
     const prompt = utils.buildScanPrompt(opts.lang || document.documentElement.lang);
     const parts = [
       prompt,
-      { inlineData: { mimeType, data: base64 } }
+      ...compressed.map(c => ({ inlineData: { mimeType: c.mimeType, data: c.base64 } }))
     ];
 
     let lastErr = null;
@@ -1049,7 +1060,6 @@ window.CoffeeBeanScanner = {
         if (msgStr.includes('429') || msgStr.includes('resource_exhausted') || msgStr.includes('quota')) {
           lastScanAt = Date.now();
         }
-        // If API is disabled or auth/app-check failed, no need to retry secondary model
         if (
           msgStr.includes('not enabled') ||
           msgStr.includes('permission_denied') ||
@@ -1063,6 +1073,54 @@ window.CoffeeBeanScanner = {
       }
     }
     if (lastErr) console.error('[BeanScanner]', lastErr);
+    throw lastErr || new Error('SCAN_FAILED');
+  },
+  async scanCafeCard(file, opts = {}) {
+    if (!auth.currentUser) {
+      const err = new Error('NOT_SIGNED_IN');
+      err.code = 'NOT_SIGNED_IN';
+      throw err;
+    }
+    const now = Date.now();
+    if (now - lastScanAt < SCAN_COOLDOWN_MS) {
+      const err = new Error('COOLDOWN');
+      err.code = 'COOLDOWN';
+      throw err;
+    }
+    const utils = window.CoffeeBeanScannerUtils;
+    if (!utils || typeof utils.parseCafeCardJson !== 'function') throw new Error('Scanner utils not loaded');
+    const { base64, mimeType, previewDataUrl } = await compressImageFile(file);
+    const { mod, ai } = await loadFirebaseAI();
+    const { getGenerativeModel, Schema } = mod;
+    const responseSchema = Schema.object({
+      properties: {
+        shop: Schema.string({ description: 'Cafe name' }),
+        drink: Schema.string({ description: 'Coffee or drink name' }),
+        roaster: Schema.string({ description: 'Origin or roaster' }),
+        price: Schema.string({ description: 'Price number or empty' }),
+        notes: Schema.string({ description: 'Tasting notes' })
+      }
+    });
+    const parts = [
+      utils.buildCafeScanPrompt(opts.lang || document.documentElement.lang),
+      { inlineData: { mimeType, data: base64 } }
+    ];
+    let lastErr = null;
+    for (const modelName of SCAN_MODELS) {
+      try {
+        const model = getGenerativeModel(ai, {
+          model: modelName,
+          generationConfig: { responseMimeType: 'application/json', responseSchema, temperature: 0.1 }
+        });
+        const result = await model.generateContent(parts);
+        const text = result && result.response && typeof result.response.text === 'function' ? result.response.text() : '';
+        const cafeData = utils.parseCafeCardJson(text);
+        lastScanAt = Date.now();
+        return { cafeData, modelUsed: modelName, previewDataUrl };
+      } catch (err) {
+        lastErr = err;
+      }
+    }
     throw lastErr || new Error('SCAN_FAILED');
   }
 };

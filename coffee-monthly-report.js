@@ -475,7 +475,23 @@ function openReport(initialMonth){
  };
 
  sel.onchange=render;
- dlg.append(head,sel,body,canvas,acts);
+ const extraBar=E('div');extraBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;';
+ if(window.CoffeeWrapped&&typeof window.CoffeeWrapped.openDialog==='function'){
+  const wb=E('button',L('✨ 年度咖啡回顧','✨ Annual Wrapped'));wb.type='button';wb.className='cv-chip';
+  wb.onclick=()=>{dlg.close();window.CoffeeWrapped.openDialog();};
+  extraBar.append(wb);
+ }
+ if(window.CoffeeInsights&&typeof window.CoffeeInsights.openDialog==='function'){
+  const ib=E('button',L('🎯 味覺指紋與甜蜜點','🎯 Taste & Sweet-Spot'));ib.type='button';ib.className='cv-chip';
+  ib.onclick=()=>{dlg.close();window.CoffeeInsights.openDialog();};
+  extraBar.append(ib);
+ }
+ if(window.CoffeePassport&&typeof window.CoffeePassport.openDialog==='function'){
+  const pb=E('button',L('🗺️ 世界產區護照','🗺️ Origin Passport'));pb.type='button';pb.className='cv-chip';
+  pb.onclick=()=>{dlg.close();window.CoffeePassport.openDialog();};
+  extraBar.append(pb);
+ }
+ dlg.append(head,sel,...(extraBar.children.length?[extraBar]:[]),body,canvas,acts);
  render();
  dlg.showModal();
 }

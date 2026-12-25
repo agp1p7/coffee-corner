@@ -3,40 +3,40 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v2.9';
+  const RELEASE_ID = '2026-12-25-v3.0';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.9 更新說明（Wave 2）',
-    versionEn: 'What’s New in v2.9',
-    subtitleZh: '30 款磨豆機完整曲線與歸零偏移實算、自沖＋外喝合併帳本、三溫層筆記與 PWA 捷徑',
-    subtitleEn: '30 grinder calibration curves + zero-offset math, combined brew/café ledger, 3-temp notes & PWA shortcuts',
+    versionZh: '3.0 更新說明（Wave 3）',
+    versionEn: 'What’s New in v3.0',
+    subtitleZh: 'SCA 雙層互動風味輪、個人味覺指紋與甜蜜點實驗室、世界產區護照與年度咖啡回顧',
+    subtitleEn: 'Interactive SCA flavor wheel, taste fingerprint & sweet-spot lab, origin passport & annual wrapped',
     items: [
       {
-        titleZh: '30 款磨豆機完整曲線＋歸零偏移實算＋診斷一鍵調格',
-        titleEn: '30 Grinder Calibration Curves, Zero-Offset Math & 1-Click Grind Step',
-        descZh: '補齊小富士 R-220 鬼齒、Timemore S3／Sculptor、DF64、C40 Red Clix 等共 30 款磨豆機曲線並修正 610N 鬼齒；器材填寫的歸零偏移（zeroOffset）自動套用全站 136 支配方；萃取診斷可直接「一鍵調細／調粗 1 格」。',
-        descEn: 'Expanded grinder guide to all 30 grinders including ghost burrs, wired user zero-offset calibration into all recipes, and added 1-click grind stepping in extraction diagnostics.'
+        titleZh: 'SCA / CVA 雙層互動風味輪 ＋ 強弱／喜好分離模式',
+        titleEn: 'Interactive 2-Tier SCA Flavor Wheel & CVA Split Mode',
+        descZh: '品飲單新增純 SVG 兩層互動風味輪（內圈切大類、外圈點選直接寫入風味筆記，向下相容），並可切換 CVA 客觀強弱／主觀喜好標記。',
+        descEn: 'Added a pure SVG 2-tier flavor wheel that syncs directly with tasting notes, plus an optional CVA intensity/enjoyment split toggle.'
       },
       {
-        titleZh: '自沖＋外喝合併咖啡帳本、預算條與 Top 5 風味詞月報',
-        titleEn: 'Combined Home + Café Ledger, Monthly Budget Bar & Top 5 Flavors',
-        descZh: '咖啡月報整合自宅用豆花費與咖啡廳外喝消費，自動估算對比全外喝省下金額與自訂月預算進度條，並將本月 Top 5 風味詞直接渲染於月報與分享卡。',
-        descEn: 'Monthly report now unifies home bean cost and café spending, estimates savings vs café-only, adds an editable monthly budget bar, and renders Top 5 flavor notes.'
+        titleZh: '個人味覺指紋、買豆避雷指南與萃取甜蜜點實驗室',
+        titleEn: 'Personal Taste Fingerprint, Buy/Avoid Guide & Sweet-Spot Lab',
+        descZh: '純本機統計高分／低分偏好產出你的咖啡靈魂輪廓與買豆檢核，並以散點區間圖自動標示水溫、粉水比、時間偏差與豆齡的高分甜蜜區間。',
+        descEn: 'Analyzes rated brews locally to summarize your palate persona, buy/avoid patterns, and highlight sweet-spot parameter bands.'
       },
       {
-        titleZh: '「熱 → 溫 → 涼」三溫層筆記、3/8 分提醒與豆袋風味命中率',
-        titleEn: 'Hot/Warm/Cool 3-Temp Notes, 3m/8m Alerts & Bag Flavor Hit Rate',
-        descZh: '品飲單新增 [熱]/[溫]/[涼] 快插標籤與 3 分鐘／8 分鐘降溫提醒，並即時比對豆袋原標風味顯示還原命中率。',
-        descEn: 'Quick-insert [Hot]/[Warm]/[Cool] stage tags with optional 3m/8m cool-down alerts plus live bag flavor note match rate.'
+        titleZh: '去 AI 味隱形智慧：雙面豆袋掃描、咖啡小卡辨識、新豆首沖提示與復盤手記',
+        titleEn: 'Quiet Smart Helpers: Dual-Side Bag Scan, Café Card Scan, First-Brew Hint & Bag Reflection',
+        descZh: '豆袋掃描可一次選取正反 2 張並補抓袋重／價格／品種／海拔；店家紀錄支援拍咖啡小卡填表；選 0 杯新豆時依歷史高分相似豆給一行淡字起手建議；喝完豆卡可一鍵整理 2–3 句復盤手記。',
+        descEn: 'Front+back bag scanning with weight/price/varietal/altitude, café card scanning, calm local first-brew starter hint for new beans, and 2–3 sentence bag reflections.'
       },
       {
-        titleZh: '外喝店家檔案、「轉入豆庫＋店飲 vs 自沖對照」與 PWA 系統捷徑',
-        titleEn: 'Café Profiles, 1-Click Add to Bean Library & PWA Native Shortcuts',
-        descZh: '店家紀錄支援「依店家檔案」檢視來訪與累積消費、一鍵轉入自宅豆庫並自動比對店飲與自沖風味；長按 PWA 圖示可直達上次沖煮／拍豆袋／記外喝／冷泡。',
-        descEn: 'Group café visits by shop, send cafe beans straight into your home bean library with side-by-side tasting comparison, and jump straight in via PWA app shortcuts.'
+        titleZh: '世界產區咖啡護照集章冊 ＋ 年度咖啡回顧（Annual Wrapped）',
+        titleEn: 'World Coffee Origin Passport & Annual Coffee Wrapped',
+        descZh: '自動依豆庫／日記／跑店解鎖 20 產區（含台灣）、處理法與器具印章並匯出和紙集章卡；隨時可開啟 6 頁 9:16 互動年度回顧並下載 IG 限動圖卡。',
+        descEn: 'Auto-unlocks 20 origin stamps (incl. Taiwan), processes, brewers, and café check-ins with PNG export, plus a 6-slide 9:16 Annual Wrapped story viewer.'
       }
     ]
   };

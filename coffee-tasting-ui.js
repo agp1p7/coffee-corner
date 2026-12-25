@@ -155,8 +155,13 @@ const axisBlock=E('div');axisBlock.className='cv-tasting-block';
 const axisHead=E('div');axisHead.className='cv-tasting-label-row';
 const axisTitle=E('span');axisTitle.className='cv-tasting-label';
 const axisSub=E('span');axisSub.className='cv-tasting-sub-hint';
-axisHead.append(axisTitle,axisSub);
+const cvaToggle=E('button',L('CVA 強弱／喜好分離','CVA Split Mode'));
+cvaToggle.type='button';cvaToggle.className='cv-chip';
+cvaToggle.style.cssText='font-size:11.5px;min-height:28px;padding:2px 8px;';
+let cvaMode=false;
+axisHead.append(axisTitle,axisSub,cvaToggle);
 const axisGrid=E('div');axisGrid.className='cv-axis-grid';
+const CVA_PREFS=[{zh:'喜愛',en:'Like'},{zh:'普通',en:'Neutral'},{zh:'略過',en:'Too much'}];
 const axisControls=AXIS_OPTS.map(ax=>{
   const row=E('div');row.className='cv-axis-row';
   const nameEl=E('span');nameEl.className='cv-axis-name';
@@ -178,10 +183,29 @@ const axisControls=AXIS_OPTS.map(ax=>{
     btns.push(b);
     pips.append(b);
   }
-  row.append(nameEl,pips);
+  const prefWrap=E('div');prefWrap.style.cssText='display:flex;gap:4px;margin-left:6px;';prefWrap.hidden=true;
+  const prefBtns=CVA_PREFS.map(pf=>{
+    const pb=E('button',L(pf.zh,pf.en));pb.type='button';pb.className='cv-chip';
+    pb.style.cssText='font-size:11px;min-height:26px;padding:1px 6px;margin:0;';
+    pb.onclick=()=>{
+      const tok=`${L(ax.zh,ax.en)}:${L(pf.zh,pf.en)}`;
+      toggleTokenInField($('taste'),tok);
+      renderFlavorChips();
+      syncFromNative();
+    };
+    prefWrap.append(pb);
+    return {pf,pb};
+  });
+  row.append(nameEl,pips,prefWrap);
   axisGrid.append(row);
-  return {ax,nameEl,btns};
+  return {ax,nameEl,btns,prefWrap,prefBtns};
 });
+cvaToggle.onclick=()=>{
+  cvaMode=!cvaMode;
+  cvaToggle.classList.toggle('is-active',cvaMode);
+  cvaToggle.setAttribute('aria-pressed',String(cvaMode));
+  axisControls.forEach(c=>{c.prefWrap.hidden=!cvaMode;});
+};
 axisBlock.append(axisHead,axisGrid);
 
 // 4. Flavor Quick Chips (placed right above #taste)
@@ -189,7 +213,19 @@ const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
 const flavorHeaderRow=E('div');flavorHeaderRow.className='cv-tasting-label-row';
 const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
 const flavorHitBadge=E('span');flavorHitBadge.className='cv-tasting-value-hint';flavorHitBadge.hidden=true;
-flavorHeaderRow.append(flavorChipsLabel,flavorHitBadge);
+const flavorWheelToggle=E('button',L('🎯 風味輪','🎯 Wheel'));flavorWheelToggle.type='button';flavorWheelToggle.className='cv-chip';flavorWheelToggle.style.marginLeft='6px';
+const flavorWheelHost=E('div');flavorWheelHost.hidden=true;
+let inlineWheelCtrl=null;
+flavorWheelToggle.onclick=()=>{
+  const nextOpen=flavorWheelHost.hidden;
+  flavorWheelHost.hidden=!nextOpen;
+  flavorWheelToggle.classList.toggle('is-active',nextOpen);
+  if(nextOpen&&window.CoffeeFlavorWheel&&typeof window.CoffeeFlavorWheel.mountWheel==='function'){
+    if(!inlineWheelCtrl)inlineWheelCtrl=window.CoffeeFlavorWheel.mountWheel(flavorWheelHost,{textarea:$('taste'),onChange:renderFlavorChips});
+    else inlineWheelCtrl.refresh();
+  }
+};
+flavorHeaderRow.append(flavorChipsLabel,flavorHitBadge,flavorWheelToggle);
 const tempStageRow=E('div');tempStageRow.className='cv-chips-list';tempStageRow.style.margin='6px 0 8px';
 const TEMP_STAGES=[
   {tagZh:'[熱] ',tagEn:'[Hot] ',zh:'＋ 熱（剛沖好）',en:'+ Hot'},
@@ -257,7 +293,7 @@ function renderTempStageBar(rowEl,targetTextarea,withReminder){
 }
 const flavorCatRow=E('div');flavorCatRow.className='cv-flavor-cats';
 const flavorChipsList=E('div');flavorChipsList.className='cv-chips-list';
-flavorChipsWrap.append(flavorHeaderRow,tempStageRow,flavorCatRow,flavorChipsList);
+flavorChipsWrap.append(flavorHeaderRow,flavorWheelHost,tempStageRow,flavorCatRow,flavorChipsList);
 let activeFlavorGroup='core';
 
 // 5. Next-change Quick Chips (placed right below #next)
@@ -401,6 +437,7 @@ function renderFlavorChips(){
   }else{
     flavorHitBadge.hidden=true;
   }
+  if(inlineWheelCtrl&&!flavorWheelHost.hidden)inlineWheelCtrl.refresh();
   const seen=new Set();
 
   if(activeFlavorGroup==='core'){
@@ -669,11 +706,23 @@ function mountTastingControls(opts){
   const fHeadRow=E('div');fHeadRow.className='cv-tasting-label-row';
   const fLbl=E('span',L('點選風味詞（可多選）','Quick flavor notes'));fLbl.className='cv-chips-label';
   const fHitBadge=E('span');fHitBadge.className='cv-tasting-value-hint';fHitBadge.hidden=true;
-  fHeadRow.append(fLbl,fHitBadge);
+  const fWheelBtn=E('button',L('🎯 風味輪','🎯 Wheel'));fWheelBtn.type='button';fWheelBtn.className='cv-chip';
+  const fWheelHost=E('div');fWheelHost.hidden=true;
+  let modalWheelCtrl=null;
+  fWheelBtn.onclick=()=>{
+    const open=fWheelHost.hidden;
+    fWheelHost.hidden=!open;
+    fWheelBtn.classList.toggle('is-active',open);
+    if(open&&window.CoffeeFlavorWheel&&typeof window.CoffeeFlavorWheel.mountWheel==='function'){
+      if(!modalWheelCtrl)modalWheelCtrl=window.CoffeeFlavorWheel.mountWheel(fWheelHost,{textarea:tasteEl,onChange:drawFlavor});
+      else modalWheelCtrl.refresh();
+    }
+  };
+  fHeadRow.append(fLbl,fHitBadge,fWheelBtn);
   const fTempRow=E('div');fTempRow.className='cv-chips-list';fTempRow.style.margin='6px 0 8px';
   const fCatRow=E('div');fCatRow.className='cv-flavor-cats';
   const fList=E('div');fList.className='cv-chips-list';
-  fWrap.append(fHeadRow,fTempRow,fCatRow,fList);
+  fWrap.append(fHeadRow,fWheelHost,fTempRow,fCatRow,fList);
   let modalFlavorGroup='core';
   const tasteLbl=tasteEl?tasteEl.closest('label'):null;
   if(tasteLbl&&tasteLbl.parentElement)tasteLbl.parentElement.insertBefore(fWrap,tasteLbl);
@@ -712,7 +761,8 @@ function mountTastingControls(opts){
     }else{
       fHitBadge.hidden=true;
     }
-    const seen=new Set();
+    if(inlineWheelCtrl&&!flavorWheelHost.hidden)inlineWheelCtrl.refresh();
+  const seen=new Set();
     if(modalFlavorGroup==='core'){
       beanNotes.forEach(note=>{
         seen.add(note);
