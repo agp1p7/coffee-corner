@@ -10,16 +10,23 @@ function test(name, fn) {
   console.log('PASS ' + name);
 }
 
-test('includes 13 mainstream grinders with monotonic anchor curves', () => {
-  assert.equal(GrinderGuide.GRINDERS.length, 13);
-  assert.equal(new Set(GrinderGuide.GRINDERS.map(g => g.id)).size, 13);
+test('includes 30 mainstream grinders with monotonic anchor curves and distinct 610N ghost burr', () => {
+  assert.equal(GrinderGuide.GRINDERS.length, 30);
+  assert.equal(new Set(GrinderGuide.GRINDERS.map(g => g.id)).size, 30);
   assert.ok(GrinderGuide.GRINDERS.some(g => g.id === '1zpresso-x-ultra'));
+  assert.equal(GrinderGuide.matchGrinderByName('小飛馬 610N 鬼齒'), 'feima-610n');
+  assert.equal(GrinderGuide.matchGrinderByName('小富士 R-220 鬼齒'), 'fuji-r220');
+  assert.equal(GrinderGuide.matchGrinderByName('Timemore S3'), 'timemore-s3');
+  assert.equal(GrinderGuide.matchGrinderByName('DF64 Gen 2'), 'df64-gen2');
+  assert.equal(GrinderGuide.matchGrinderByName('Comandante C40 Red Clix'), 'comandante-c40-red');
   for (const g of GrinderGuide.GRINDERS) {
     assert.equal(g.anchors.length, GrinderGuide.MICRON_ANCHORS.length, g.id);
     for (let i = 1; i < g.anchors.length; i++) {
       assert.ok(g.anchors[i] > g.anchors[i - 1], `monotonic anchors for ${g.id}`);
     }
   }
+  const shifted = GrinderGuide.convertMicronsToDial('1zpresso-zp6', 550, 750, 'zh-Hant', '紅點在 0.2');
+  assert.equal(shifted.rangeText, '4.0–5.0');
 });
 
 test('converts micron ranges cleanly across all 13 grinders', () => {

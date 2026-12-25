@@ -954,4 +954,25 @@ else if(restoredCountdownState&&restoredCountdownState.prepared){
   }
  },140);
 }
+// PWA Shortcuts & Deep Links (#action=quick-brew | scan-bean | cafe-log | cold-brew | share-receive)
+function handleDeepLinkAction(){
+ const h=String(location.hash||'');
+ if(!h.startsWith('#action='))return;
+ const act=h.slice(8).split('&')[0];
+ setTimeout(()=>{
+  if(act==='quick-brew'&&!run){go('guide');}
+  else if(act==='scan-bean'){go('history');showSub('beans');editBean(null,null,{focusScan:true});}
+  else if(act==='cafe-log'&&window.CoffeeCafeLog&&window.CoffeeCafeLog.openDialog){go('history');window.CoffeeCafeLog.openDialog();}
+  else if(act==='cold-brew'&&window.CoffeeColdBrew&&window.CoffeeColdBrew.openDialog){window.CoffeeColdBrew.openDialog();}
+  else if(act==='share-receive'){
+   const sp=new URLSearchParams(location.search);
+   const sharedUrl=sp.get('url')||sp.get('text')||'';
+   if(sharedUrl&&window.CoffeeRecipeShare&&typeof window.CoffeeRecipeShare.openImportLinkDialog==='function'){
+    window.CoffeeRecipeShare.openImportLinkDialog();
+   }
+  }
+ },220);
+}
+handleDeepLinkAction();
+window.addEventListener('hashchange',handleDeepLinkAction);
 })();

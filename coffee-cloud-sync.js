@@ -213,7 +213,7 @@ function getCollectionArray(sourceDb, colName) {
   if (colName === 'cups') return Array.isArray(sourceDb.cups) ? sourceDb.cups : [];
   if (colName === 'beans') return (sourceDb.beanCatalog && Array.isArray(sourceDb.beanCatalog.items)) ? sourceDb.beanCatalog.items : [];
   if (colName === 'equipment') return (sourceDb.equipment && Array.isArray(sourceDb.equipment.items)) ? sourceDb.equipment.items : [];
-  if (colName === 'cafeLogs') return (sourceDb.cafeLogs && Array.isArray(sourceDb.cafeLogs.items)) ? sourceDb.cafeLogs.items : [];
+  if (colName === 'cafeLogs') return Array.isArray(sourceDb.cafeLogs) ? sourceDb.cafeLogs : (sourceDb.cafeLogs && Array.isArray(sourceDb.cafeLogs.items) ? sourceDb.cafeLogs.items : []);
   return [];
 }
 
@@ -306,9 +306,8 @@ function applyDbToMemoryAndUI(updatedDb, writeToStorage = true) {
         prevBeanObj.items.splice(0, prevBeanObj.items.length, ...finalDb.beanCatalog.items);
         db.beanCatalog = prevBeanObj;
       }
-      if (prevCafeObj && Array.isArray(prevCafeObj.items) && finalDb.cafeLogs && Array.isArray(finalDb.cafeLogs.items)) {
-        prevCafeObj.version = finalDb.cafeLogs.version ?? 1;
-        prevCafeObj.items.splice(0, prevCafeObj.items.length, ...finalDb.cafeLogs.items);
+      if (prevCafeObj && Array.isArray(prevCafeObj) && Array.isArray(finalDb.cafeLogs)) {
+        prevCafeObj.splice(0, prevCafeObj.length, ...finalDb.cafeLogs);
         db.cafeLogs = prevCafeObj;
       }
       if (typeof selected !== 'undefined' && Array.isArray(db.recipes) && db.recipes.length > 0) {
@@ -634,10 +633,7 @@ async function syncWithCloud(user) {
           legacyImported: local.equipment?.legacyImported ?? true,
           items: mergedResult.equipment
         },
-        cafeLogs: {
-          version: 1,
-          items: mergedResult.cafeLogs || []
-        }
+        cafeLogs: Array.isArray(mergedResult.cafeLogs) ? mergedResult.cafeLogs : []
       };
       applyDbToMemoryAndUI(updatedDB, true);
     }

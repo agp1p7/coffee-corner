@@ -186,10 +186,78 @@ axisBlock.append(axisHead,axisGrid);
 
 // 4. Flavor Quick Chips (placed right above #taste)
 const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
+const flavorHeaderRow=E('div');flavorHeaderRow.className='cv-tasting-label-row';
 const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
+const flavorHitBadge=E('span');flavorHitBadge.className='cv-tasting-value-hint';flavorHitBadge.hidden=true;
+flavorHeaderRow.append(flavorChipsLabel,flavorHitBadge);
+const tempStageRow=E('div');tempStageRow.className='cv-chips-list';tempStageRow.style.margin='6px 0 8px';
+const TEMP_STAGES=[
+  {tagZh:'[熱] ',tagEn:'[Hot] ',zh:'＋ 熱（剛沖好）',en:'+ Hot'},
+  {tagZh:'[溫] ',tagEn:'[Warm] ',zh:'＋ 溫（3–5分）',en:'+ Warm'},
+  {tagZh:'[涼] ',tagEn:'[Cool] ',zh:'＋ 涼（8分後）',en:'+ Cool'}
+];
+let coolDownTimers=[];
+function clearCoolDownTimers(){coolDownTimers.forEach(id=>clearTimeout(id));coolDownTimers=[];}
+const coolRemindBtn=E('button');coolRemindBtn.type='button';coolRemindBtn.className='cv-chip';
+coolRemindBtn.style.marginLeft='auto';
+function insertTempStage(el,tag){
+  if(!el)return;
+  const val=el.value||'';
+  if(val.includes(tag.trim())){el.focus();return;}
+  const prefix=val.trim()?(val.endsWith('\n')?'':'\n'):'';
+  el.value=val+prefix+tag;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.focus();
+}
+function computeBeanFlavorHitRate(tasteText,beanNotes){
+  const notes=Array.isArray(beanNotes)?beanNotes.filter(Boolean):[];
+  if(!notes.length)return null;
+  const hay=String(tasteText||'').toLowerCase();
+  const matched=notes.filter(n=>hay.includes(String(n).toLowerCase()));
+  return {matched,total:notes.length,pct:Math.round((matched.length/notes.length)*100)};
+}
+function renderTempStageBar(rowEl,targetTextarea,withReminder){
+  rowEl.replaceChildren();
+  TEMP_STAGES.forEach(st=>{
+    const b=E('button',L(st.zh,st.en));
+    b.type='button';b.className='cv-chip';
+    const tag=L(st.tagZh,st.tagEn);
+    const active=(targetTextarea?.value||'').includes(tag.trim());
+    b.classList.toggle('is-active',active);
+    b.onclick=()=>{insertTempStage(targetTextarea,tag);renderTempStageBar(rowEl,targetTextarea,withReminder);};
+    rowEl.append(b);
+  });
+  if(withReminder){
+    const active=coolDownTimers.length>0;
+    coolRemindBtn.textContent=active?L('🔔 溫涼提醒中（點取消）','🔔 Cool-down alerts ON'):L('🔔 設 3/8 分溫涼提醒','🔔 3m / 8m cool-down alerts');
+    coolRemindBtn.classList.toggle('is-active',active);
+    coolRemindBtn.onclick=()=>{
+      if(coolDownTimers.length>0){
+        clearCoolDownTimers();
+        renderTempStageBar(rowEl,targetTextarea,true);
+        return;
+      }
+      if(typeof Notification!=='undefined'&&Notification.permission==='default'){
+        Notification.requestPermission().catch(()=>{});
+      }
+      const fire=(zh,en)=>{
+        const msg=L(zh,en);
+        if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+          try{new Notification(L('一隅・咖啡角','Corner Brew'),{body:msg});}catch(e){}
+        }
+        if(typeof window.toast==='function')window.toast(msg);
+      };
+      coolDownTimers.push(setTimeout(()=>fire('☕ 咖啡降到溫飲（3 分鐘），適合記下中段甜感與果酸','☕ 3 min — Warm stage: note mid-palate sweetness & acidity'),180000));
+      coolDownTimers.push(setTimeout(()=>{fire('☕ 咖啡進入涼飲（8 分鐘），適合記下乾淨度與餘韻','☕ 8 min — Cool stage: note clarity & finish');clearCoolDownTimers();renderTempStageBar(rowEl,targetTextarea,true);},480000));
+      renderTempStageBar(rowEl,targetTextarea,true);
+      if(typeof window.toast==='function')window.toast(L('已設定 3 分鐘（溫）與 8 分鐘（涼）品飲提醒','Set 3m (warm) & 8m (cool) tasting reminders'));
+    };
+    rowEl.append(coolRemindBtn);
+  }
+}
 const flavorCatRow=E('div');flavorCatRow.className='cv-flavor-cats';
 const flavorChipsList=E('div');flavorChipsList.className='cv-chips-list';
-flavorChipsWrap.append(flavorChipsLabel,flavorCatRow,flavorChipsList);
+flavorChipsWrap.append(flavorHeaderRow,tempStageRow,flavorCatRow,flavorChipsList);
 let activeFlavorGroup='core';
 
 // 5. Next-change Quick Chips (placed right below #next)
@@ -325,6 +393,14 @@ function renderFlavorChips(){
   const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
   const beanNotes=parseBeanFlavors(r);
   const current=($('taste')?.value||'');
+  renderTempStageBar(tempStageRow,$('taste'),true);
+  const hit=computeBeanFlavorHitRate(current,beanNotes);
+  if(hit){
+    flavorHitBadge.hidden=false;
+    flavorHitBadge.textContent=L(`豆袋風味命中 ${hit.matched.length}/${hit.total}（${hit.pct}%）`,`Bag notes match ${hit.matched.length}/${hit.total} (${hit.pct}%)`);
+  }else{
+    flavorHitBadge.hidden=true;
+  }
   const seen=new Set();
 
   if(activeFlavorGroup==='core'){
@@ -590,10 +666,14 @@ function mountTastingControls(opts){
 
   // 4. Flavor chips right above tasteEl
   const fWrap=own(E('div'));fWrap.className='cv-chips-block';
+  const fHeadRow=E('div');fHeadRow.className='cv-tasting-label-row';
   const fLbl=E('span',L('點選風味詞（可多選）','Quick flavor notes'));fLbl.className='cv-chips-label';
+  const fHitBadge=E('span');fHitBadge.className='cv-tasting-value-hint';fHitBadge.hidden=true;
+  fHeadRow.append(fLbl,fHitBadge);
+  const fTempRow=E('div');fTempRow.className='cv-chips-list';fTempRow.style.margin='6px 0 8px';
   const fCatRow=E('div');fCatRow.className='cv-flavor-cats';
   const fList=E('div');fList.className='cv-chips-list';
-  fWrap.append(fLbl,fCatRow,fList);
+  fWrap.append(fHeadRow,fTempRow,fCatRow,fList);
   let modalFlavorGroup='core';
   const tasteLbl=tasteEl?tasteEl.closest('label'):null;
   if(tasteLbl&&tasteLbl.parentElement)tasteLbl.parentElement.insertBefore(fWrap,tasteLbl);
@@ -624,6 +704,14 @@ function mountTastingControls(opts){
     const rec=typeof getRecipe==='function'?getRecipe():null;
     const beanNotes=parseBeanFlavors(rec);
     const current=tasteEl?tasteEl.value:'';
+    renderTempStageBar(fTempRow,tasteEl,false);
+    const hit=computeBeanFlavorHitRate(current,beanNotes);
+    if(hit){
+      fHitBadge.hidden=false;
+      fHitBadge.textContent=L(`豆袋風味命中 ${hit.matched.length}/${hit.total}（${hit.pct}%）`,`Bag notes match ${hit.matched.length}/${hit.total} (${hit.pct}%)`);
+    }else{
+      fHitBadge.hidden=true;
+    }
     const seen=new Set();
     if(modalFlavorGroup==='core'){
       beanNotes.forEach(note=>{
@@ -707,8 +795,10 @@ actualSecInp.addEventListener('input',()=>{actualSecInp.dataset.touched='1';if(w
 window.CoffeeTastingUI={
   refresh:refreshView,
   openSheet:()=>setSheetOpen(true),
-  resetSheet:()=>{activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
-  mountTastingControls
+  resetSheet:()=>{clearCoolDownTimers();activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
+  mountTastingControls,
+  computeBeanFlavorHitRate,
+  FLAVOR_GROUPS
 };
 refreshView();
 })();

@@ -50,13 +50,33 @@ function topFlavors(cups,limit=5){
  return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([name,count])=>({name,count}));
 }
 
-function computeReport(cups,monthKey='all'){
+function getCafeLogsList(){
+ if(typeof db==='undefined'||!db)return [];
+ if(Array.isArray(db.cafeLogs))return db.cafeLogs;
+ if(db.cafeLogs&&Array.isArray(db.cafeLogs.items))return db.cafeLogs.items;
+ return [];
+}
+
+function computeReport(cups,monthKey='all',cafeLogsInput=null){
  const list=(Array.isArray(cups)?cups:[]).filter(c=>{
   if(!c||!c.recipe||c.incomplete)return false;
   if(!monthKey||monthKey==='all')return true;
   return extractMonthKey(c.date)===monthKey;
  });
- if(!list.length)return{monthKey,count:0,totalDose:0,totalWater:0,avgRating:0,topBean:null,topRoaster:null,topDripper:null,bestCup:null,flavors:[]};
+ const rawCafe=Array.isArray(cafeLogsInput)?cafeLogsInput:getCafeLogsList();
+ const cafeList=rawCafe.filter(x=>{
+  if(!x||typeof x!=='object')return false;
+  if(!monthKey||monthKey==='all')return true;
+  return extractMonthKey(x.date)===monthKey;
+ });
+ let cafeSpend=0;
+ for(const x of cafeList){
+  const p=Number(x.price);
+  if(Number.isFinite(p)&&p>0)cafeSpend+=p;
+ }
+ cafeSpend=Math.round(cafeSpend);
+ const avgCafeUnit=cafeList.length&&cafeSpend>0?Math.round(cafeSpend/cafeList.length):150;
+ if(!list.length&&!cafeList.length)return{monthKey,count:0,totalDose:0,totalWater:0,avgRating:0,totalCost:0,avgCost:0,cafeCount:0,cafeSpend:0,totalSpend:0,savedVsCafe:0,topBean:null,topRoaster:null,topDripper:null,bestCup:null,flavors:[]};
 
  let totalDose=0,totalWater=0,ratingSum=0,ratingCount=0,totalCost=0,costCups=0;
  const beans=[],roasters=[],drippers=[];
@@ -83,14 +103,22 @@ function computeReport(cups,monthKey='all'){
   if(r.roaster)roasters.push(r.roaster);
   if(r.dripper||r.method)drippers.push(r.dripper||r.method);
  }
+ const homeCost=Math.round(totalCost);
+ const totalSpend=homeCost+cafeSpend;
+ const savedVsCafe=list.length>0?Math.max(0,Math.round(list.length*avgCafeUnit-homeCost)):0;
  return{
   monthKey,
   count:list.length,
   totalDose:Math.round(totalDose*10)/10,
   totalWater:Math.round(totalWater),
   avgRating:ratingCount?Math.round((ratingSum/ratingCount)*10)/10:0,
-  totalCost:Math.round(totalCost),
+  totalCost:homeCost,
   avgCost:costCups?Math.round(totalCost/costCups):0,
+  cafeCount:cafeList.length,
+  cafeSpend,
+  totalSpend,
+  savedVsCafe,
+  avgCafeUnit,
   topBean:countTop(beans),
   topRoaster:countTop(roasters),
   topDripper:countTop(drippers),
@@ -206,11 +234,14 @@ function drawReportCard(canvas,report){
   }
  });
 
- // Bottom 2 wrapped text blocks: 最常喝豆子 / 最常烘豆商 (no truncation, auto-fit before footer)
+ // Bottom wrapped text blocks: 最常喝豆子 / 最常烘豆商 / Top 風味
  const blocks=[
   [en?'TOP BEAN':'最常喝豆子',report.topBean?report.topBean.name:'—',report.topBean?`${report.topBean.count} ${en?'brews':'杯'}`:''],
   [en?'TOP ROASTER':'最常烘豆商',report.topRoaster?report.topRoaster.name:'—',report.topRoaster?`${report.topRoaster.count} ${en?'brews':'杯'}`:'']
  ];
+ if(Array.isArray(report.flavors)&&report.flavors.length){
+  blocks.push([en?'TOP FLAVORS':'常見風味 Top 5',report.flavors.map(f=>`${f.name} (${f.count})`).join(' · '),report.totalSpend>0?(en?`Total spend ~$${report.totalSpend}`:`本月咖啡總支出約 $${report.totalSpend}`):'']);
+ }
  const maxW=W-240-64;
  const footerTop=H-172;
  let textFont=38,lineH=54,curY=612;
@@ -319,10 +350,14 @@ function openReport(initialMonth){
   }
  };
 
+ const BUDGET_KEY='yiyu-coffee-monthly-budget';
+ const readBudget=()=>{try{const n=Number(localStorage.getItem(BUDGET_KEY));return Number.isFinite(n)&&n>0?Math.round(n):0;}catch(e){return 0;}};
+ const saveBudget=v=>{try{if(v>0)localStorage.setItem(BUDGET_KEY,String(Math.round(v)));else localStorage.removeItem(BUDGET_KEY);}catch(e){}};
+
  const render=()=>{
   const rep=computeReport(cups,sel.value);
   body.replaceChildren();
-  if(!rep.count){
+  if(!rep.count&&!rep.cafeCount){
    const empty=E('p',L('這個月還沒有紀錄。','No brews logged this month.'));
    empty.className='hint';
    body.append(empty);
@@ -333,7 +368,7 @@ function openReport(initialMonth){
   const grid=E('div');grid.className='cv-report-grid';
   const bags=rep.totalDose>0?`≈ ${(rep.totalDose/227).toFixed(1)} ${L('包','bags')}`:'';
   for(const [k,v,sub] of [
-   [L('沖煮杯數','Brews'),rep.count+L(' 杯',''),''],
+   [L('沖煮杯數','Brews'),rep.count+L(' 杯',''),rep.cafeCount?L(`＋外喝 ${rep.cafeCount} 杯`,`+${rep.cafeCount} café`):''],
    [L('總用豆量','Coffee'),rep.totalDose+' g',bags],
    [L('平均評分','Avg rating'),rep.avgRating?rep.avgRating+' / 5':L('尚無評分','Unrated'),'']
   ]){
@@ -353,6 +388,53 @@ function openReport(initialMonth){
   if(rep.topDripper)addLine(L('最常用濾杯','Top brewer'),`${rep.topDripper.name}（${rep.topDripper.count}${L(' 杯','x')}）`);
   if(rep.bestCup)addLine(L('本月最高分','Highest rated'),`${rep.bestCup.recipe?.name||'—'}（${rep.bestCup.rating} ★）`);
   if(rep.totalCost>0)addLine(L('豆子花費','Bean spend'),L(`約 $${rep.totalCost}（均 $${rep.avgCost}/杯）`,`~$${rep.totalCost} (~$${rep.avgCost}/cup)`));
+  if(rep.cafeCount>0)addLine(L('咖啡廳外喝','Café spend'),L(`${rep.cafeCount} 杯 · $${rep.cafeSpend}`,`${rep.cafeCount} cups · $${rep.cafeSpend}`));
+  if(rep.totalSpend>0){
+   addLine(L('本月咖啡總支出','Total coffee spend'),L(`約 NT$ ${rep.totalSpend}（自沖＋外喝）`,`~$${rep.totalSpend} (home + café)`));
+  }
+  if(rep.savedVsCafe>0){
+   addLine(L('自沖估計省下','Est. saved vs café'),L(`約 NT$ ${rep.savedVsCafe}（以每杯外喝 $${rep.avgCafeUnit} 估算）`,`~$${rep.savedVsCafe} (vs $${rep.avgCafeUnit}/café cup)`));
+  }
+
+  // Monthly budget progress bar
+  const budgetBox=E('div');
+  budgetBox.style.cssText='margin-top:10px;padding:10px 12px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:12.5px;';
+  const curBudget=readBudget();
+  const bHead=E('div');bHead.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;';
+  const bTitle=E('strong',curBudget>0
+   ?L(`月預算進度：$${rep.totalSpend} / $${curBudget}（${Math.round((rep.totalSpend/curBudget)*100)}%）`,`Budget: $${rep.totalSpend} / $${curBudget} (${Math.round((rep.totalSpend/curBudget)*100)}%)`)
+   :L('月度咖啡預算（未設定）','Monthly coffee budget (not set)'));
+  const bEdit=E('button',curBudget>0?L('改預算','Edit budget'):L('設定預算','Set budget'));
+  bEdit.type='button';bEdit.style.cssText='margin:0;min-height:28px;padding:2px 10px;font-size:12px;';
+  bEdit.onclick=()=>{
+   const v=prompt(L('輸入每月咖啡預算（元，填 0 清除）：','Enter monthly coffee budget (0 to clear):'),curBudget?String(curBudget):'2000');
+   if(v===null)return;
+   const num=Number(v);
+   if(Number.isFinite(num)&&num>=0){saveBudget(num);render();}
+  };
+  bHead.append(bTitle,bEdit);
+  budgetBox.append(bHead);
+  if(curBudget>0){
+   const pct=Math.min(100,Math.round((rep.totalSpend/curBudget)*100));
+   const bar=E('div');bar.style.cssText='height:8px;border-radius:999px;background:var(--rule,rgba(255,255,255,.12));margin-top:8px;overflow:hidden;';
+   const fill=E('div');fill.style.cssText=`height:100%;width:${pct}%;background:${rep.totalSpend>curBudget?'var(--danger,#f87171)':'var(--accent,#c88a4b)'};transition:width .25s;`;
+   bar.append(fill);
+   budgetBox.append(bar);
+  }
+
+  // Top 5 flavors block
+  const flavorBox=E('div');
+  if(Array.isArray(rep.flavors)&&rep.flavors.length){
+   flavorBox.style.cssText='margin-top:10px;padding:10px 12px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:12.5px;';
+   const fTitle=E('div',L('最常出現風味 Top 5','Top 5 Flavor Notes'));fTitle.style.cssText='font-weight:600;margin-bottom:6px;color:var(--ink,#fff);';
+   const fRow=E('div');fRow.style.cssText='display:flex;flex-wrap:wrap;gap:6px;';
+   rep.flavors.forEach(f=>{
+    const chip=E('span',`${f.name} · ${f.count}`);
+    chip.style.cssText='padding:3px 9px;border-radius:999px;border:1px solid var(--accent-border,rgba(226,168,99,.45));background:var(--accent-soft,rgba(226,168,99,.12));font-size:12px;';
+    fRow.append(chip);
+   });
+   flavorBox.append(fTitle,fRow);
+  }
 
   // Trend section (explicit minimum requirement when < 3 cups, sparkline when >= 3)
   const trendBox=E('div');
@@ -378,7 +460,9 @@ function openReport(initialMonth){
    }).join('');
    trendBox.innerHTML=`<div style="font-weight:600;margin-bottom:6px;color:var(--ink,#fff);">${L('近期評分與單杯成本趨勢','Recent Rating & Cost Trend')}${!hasAnyRating&&!hasAnyCost?' · '+L('尚未評分或填豆價','No ratings/prices yet'):''}</div><div style="display:flex;align-items:flex-end;gap:4px;height:56px;">${barsHtml}</div>`;
   }
-  body.append(grid,hi,trendBox);
+  body.append(grid,hi,budgetBox);
+  if(flavorBox.children.length)body.append(flavorBox);
+  body.append(trendBox);
 
   drawReportCard(canvas,rep);
   reportBlob=null;dlBtn.disabled=shareBtn.disabled=true;

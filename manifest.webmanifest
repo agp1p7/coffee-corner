@@ -12,6 +12,49 @@
   "categories": ["food", "lifestyle", "utilities"],
   "description": "簡潔的咖啡配方、引導沖煮與風味紀錄。",
   "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "立即沖煮",
+      "short_name": "沖煮",
+      "description": "開啟沖煮台並準備上次配方",
+      "url": "./#action=quick-brew"
+    },
+    {
+      "name": "拍豆袋新增",
+      "short_name": "拍豆袋",
+      "description": "拍照辨識新咖啡豆標籤",
+      "url": "./#action=scan-bean"
+    },
+    {
+      "name": "記一杯外喝",
+      "short_name": "外喝",
+      "description": "快速記錄咖啡廳外喝",
+      "url": "./#action=cafe-log"
+    },
+    {
+      "name": "冷泡浸泡追蹤",
+      "short_name": "冷泡",
+      "description": "啟動或檢視 8–16 小時冷泡",
+      "url": "./#action=cold-brew"
+    }
+  ],
+  "share_target": {
+    "action": "./#action=share-receive",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./#action=import-file",
+      "accept": {
+        "application/json": [".json", ".coffee-recipe.json"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "./coffee-icon-192.png?v=corner-1",

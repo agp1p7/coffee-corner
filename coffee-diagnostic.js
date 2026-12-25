@@ -78,14 +78,16 @@ function diagnose(selected,ctx={}){
   push(105,'finer',
    T(`這杯 ${fmtSec(actualSec)} 就滴完（目標 ${fmtSec(targetSec)}），優先調細研磨 1–2 格${grindTag}`,`Finished in ${fmtSec(actualSec)} vs ${fmtSec(targetSec)} target — grind 1–2 clicks finer${grindTag}`),
    T(`${briefRef}：實際比目標快 ${targetSec-actualSec} 秒，水流偏快造成萃取不足，先磨細 1–2 格拉長接觸時間最直接。`,`${briefRef}: drawdown was ${targetSec-actualSec}s faster than planned, causing under-extraction. Grinding 1–2 clicks finer fixes contact time directly.`),
-   T(`磨細 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 太快，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks finer${grindTag} (${fmtSec(actualSec)} fast vs ${fmtSec(targetSec)})`)
+   T(`磨細 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 太快，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks finer${grindTag} (${fmtSec(actualSec)} fast vs ${fmtSec(targetSec)})`),
+   {kind:'grind',delta:-1}
   );
  }
  if(isSlowActual&&(has('bitter')||has('astringent')||has('heavy'))){
   push(105,'coarser',
    T(`這杯拖到 ${fmtSec(actualSec)}（比目標 ${fmtSec(targetSec)} 慢 ${actualSec-targetSec} 秒），優先調粗研磨 1–2 格${grindTag}`,`Took ${fmtSec(actualSec)} (+${actualSec-targetSec}s vs ${fmtSec(targetSec)} target) — grind 1–2 clicks coarser${grindTag}`),
    T(`${briefRef}：實際滴濾明顯拉長，通常是細粉阻塞導致尾段過萃苦澀，先調粗 1–2 格改善流速。`,`${briefRef}: significantly longer drawdown indicates fines choking and tail over-extraction; grind 1–2 clicks coarser.`),
-   T(`磨粗 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 偏慢，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks coarser${grindTag} (${fmtSec(actualSec)} slow vs ${fmtSec(targetSec)})`)
+   T(`磨粗 1–2 格${grindTag}（本杯 ${fmtSec(actualSec)} 偏慢，目標 ${fmtSec(targetSec)}）`,`Grind 1–2 clicks coarser${grindTag} (${fmtSec(actualSec)} slow vs ${fmtSec(targetSec)})`),
+   {kind:'grind',delta:+1}
   );
  }
  if(roastDays!==null&&roastDays>=45&&(has('sour')||has('flat')||has('weak'))){
@@ -170,7 +172,8 @@ function diagnose(selected,ctx={}){
   push(85,'coarser',
    T(`研磨調粗 1–2 格${grindTag}`,`Grind 1–2 clicks coarser${grindTag}`),
    T(`${briefRef}：${temp!==null&&temp<91?`水溫 ${temp}°C 並不算高，苦味多半來自粉徑過細或細粉過萃，`:''}先調粗 1–2 格縮短萃取阻力、讓尾韻變乾淨。`,`${briefRef}: ${temp!==null&&temp<91?`temp ${temp}°C is already moderate, so bitterness likely comes from fine grind/fines; `:''}grinding 1–2 clicks coarser cleans up the finish.`),
-   T(`磨粗 1–2 格${grindTag}${temp!==null?`（維持 ${temp}°C）`:''}`,`Grind 1–2 clicks coarser${grindTag}${temp!==null?` (keep ${temp}°C)`:''}`)
+   T(`磨粗 1–2 格${grindTag}${temp!==null?`（維持 ${temp}°C）`:''}`,`Grind 1–2 clicks coarser${grindTag}${temp!==null?` (keep ${temp}°C)`:''}`),
+   {kind:'grind',delta:+1}
   );
   if(temp!==null&&temp<91&&temp>80){
    const nextTemp=clamp(Math.round((temp-2)*2)/2,78,98);
@@ -361,6 +364,18 @@ function applyActionToCurrentRecipe(action){
   if(typeof msg==='function')msg(L(`已將目前配方調整為 1:${action.target}（記得儲存配方）`,`Updated recipe ratio to 1:${action.target} (save to keep)`));
   return true;
  }
+ if(action.kind==='grind'){
+  if(!cur.grind||typeof window.CoffeeStepGrindText!=='function'){
+   if(typeof msg==='function')msg(L('此配方尚未填寫具體研磨刻度，請先填入刻度後即可一鍵調格','Enter a grind dial setting on the recipe first to use 1-click grind step'));
+   return false;
+  }
+  const next=JSON.parse(JSON.stringify(cur));
+  next.grind=window.CoffeeStepGrindText(cur.grind,action.delta||0);
+  if(typeof noUndo==='function')noUndo();
+  fill(next);
+  if(typeof msg==='function')msg(L(`已將目前配方研磨調整為 ${next.grind}（記得儲存配方）`,`Updated recipe grind to ${next.grind} (save to keep)`));
+  return true;
+ }
  return false;
 }
 
@@ -406,7 +421,9 @@ function buildDiagnosticBody({onFillNext,getRecipe,compact=false}={}){
   if(res.primary.action){
    const label=res.primary.action.kind==='temp'
     ?L(`直接改配方水溫 → ${res.primary.action.target}°C`,`Set recipe temp → ${res.primary.action.target}°C`)
-    :L(`直接改配方比例 → 1:${res.primary.action.target}`,`Set recipe ratio → 1:${res.primary.action.target}`);
+    :res.primary.action.kind==='grind'
+     ?L(res.primary.action.delta<0?'直接調細研磨 1 格':'直接調粗研磨 1 格',res.primary.action.delta<0?'Step grind −1 click finer':'Step grind +1 click coarser')
+     :L(`直接改配方比例 → 1:${res.primary.action.target}`,`Set recipe ratio → 1:${res.primary.action.target}`);
    const appBtn=E('button',label);
    appBtn.type='button';appBtn.className='cv-diag-btn-sec';
    appBtn.onclick=()=>applyActionToCurrentRecipe(res.primary.action);

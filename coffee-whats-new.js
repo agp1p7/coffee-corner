@@ -3,40 +3,40 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v2.8';
+  const RELEASE_ID = '2026-12-25-v2.9';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.8 更新說明（Wave 1）',
-    versionEn: 'What’s New in v2.8',
-    subtitleZh: '選豆與多段刻度徹底升級、沖煮配速導引、自動亮屏與低耗電效能優化',
-    subtitleEn: 'Unified bean & structured grind inputs, live pace guide, auto wake lock, and idle perf boost',
+    versionZh: '2.9 更新說明（Wave 2）',
+    versionEn: 'What’s New in v2.9',
+    subtitleZh: '30 款磨豆機完整曲線與歸零偏移實算、自沖＋外喝合併帳本、三溫層筆記與 PWA 捷徑',
+    subtitleEn: '30 grinder calibration curves + zero-offset math, combined brew/café ledger, 3-temp notes & PWA shortcuts',
     items: [
       {
-        titleZh: '「改參數／補記」統一選豆器（含封存豆）＋ #grind 支援 1圈2 多段刻度',
-        titleEn: 'Unified Bean Picker (With Archived Beans) & Structured Grind Dial Input',
-        descZh: '改參數視窗預設收合 7 個原始豆文字框避免斷鏈，上方直接從豆庫選豆（支援選取「沖完的咖啡」封存豆與就地新增）；研磨刻度支援 1圈2、1.5.2、4.3 與 ±1 格微調。',
-        descEn: 'Collapsed raw bean fields in Edit Params, added active & archived bean selection plus in-place add, and unlocked text/structured grind notation (1r 2, 1.5.2, 4.3) with ±1 click buttons.'
+        titleZh: '30 款磨豆機完整曲線＋歸零偏移實算＋診斷一鍵調格',
+        titleEn: '30 Grinder Calibration Curves, Zero-Offset Math & 1-Click Grind Step',
+        descZh: '補齊小富士 R-220 鬼齒、Timemore S3／Sculptor、DF64、C40 Red Clix 等共 30 款磨豆機曲線並修正 610N 鬼齒；器材填寫的歸零偏移（zeroOffset）自動套用全站 136 支配方；萃取診斷可直接「一鍵調細／調粗 1 格」。',
+        descEn: 'Expanded grinder guide to all 30 grinders including ghost burrs, wired user zero-offset calibration into all recipes, and added 1-click grind stepping in extraction diagnostics.'
       },
       {
-        titleZh: '沖煮自動亮屏＋段尾 3 秒預告＋退回上一步',
-        titleEn: 'Auto Wake Lock, 3-Second Pre-Step Cue & Step Back',
-        descZh: '開始計時自動保持螢幕常亮並於切回前景時自動重連；段尾剩 3 秒自動語音／音效預告下一步；誤按「下一步」可隨時退回上一步。',
-        descEn: 'Auto-acquires screen wake lock during brewing, gives a 3-second pre-step audio/voice cue, and lets you step back if tapped early.'
+        titleZh: '自沖＋外喝合併咖啡帳本、預算條與 Top 5 風味詞月報',
+        titleEn: 'Combined Home + Café Ledger, Monthly Budget Bar & Top 5 Flavors',
+        descZh: '咖啡月報整合自宅用豆花費與咖啡廳外喝消費，自動估算對比全外喝省下金額與自訂月預算進度條，並將本月 Top 5 風味詞直接渲染於月報與分享卡。',
+        descEn: 'Monthly report now unifies home bean cost and café spending, estimates savings vs café-only, adds an editable monthly budget bar, and renders Top 5 flavor notes.'
       },
       {
-        titleZh: '免硬體即時「注水配速導引」＋ 沖前 1 鍵檢核',
-        titleEn: 'Live Pour Pace Guide & Pre-Brew Quick Checklist',
-        descZh: '注水段即時跳動此刻應達克數並於圓環顯示移動配速點，拿一般電子秤也能穩控流速；10 秒倒數附上潤紙／歸零／關閥／放冰快點檢核。',
-        descEn: 'Real-time expected weight readout and moving pace dot on the brew gauge without needing a Bluetooth scale, plus quick pre-brew checks.'
+        titleZh: '「熱 → 溫 → 涼」三溫層筆記、3/8 分提醒與豆袋風味命中率',
+        titleEn: 'Hot/Warm/Cool 3-Temp Notes, 3m/8m Alerts & Bag Flavor Hit Rate',
+        descZh: '品飲單新增 [熱]/[溫]/[涼] 快插標籤與 3 分鐘／8 分鐘降溫提醒，並即時比對豆袋原標風味顯示還原命中率。',
+        descEn: 'Quick-insert [Hot]/[Warm]/[Cool] stage tags with optional 3m/8m cool-down alerts plus live bag flavor note match rate.'
       },
       {
-        titleZh: '大幅降耗電、長清單流暢度、平板雙欄吧台模式與外喝雲端同步',
-        titleEn: 'Idle Power Savings, Fast Long Lists, Tablet Bar Layout & Café Log Sync',
-        descZh: '關閉閒置雙重 250ms 輪詢、補齊店家紀錄雲端同步與離線快取清單；日記搜尋防抖＋分批載入、豆卡 O(N) 聚合；iPad／平板（768–1180px）升級雙欄吧台體驗。',
-        descEn: 'Stopped idle 250ms polling loops, synced café logs to Firestore, debounced/batched journal lists, and polished 768–1180px tablet dual-pane layout.'
+        titleZh: '外喝店家檔案、「轉入豆庫＋店飲 vs 自沖對照」與 PWA 系統捷徑',
+        titleEn: 'Café Profiles, 1-Click Add to Bean Library & PWA Native Shortcuts',
+        descZh: '店家紀錄支援「依店家檔案」檢視來訪與累積消費、一鍵轉入自宅豆庫並自動比對店飲與自沖風味；長按 PWA 圖示可直達上次沖煮／拍豆袋／記外喝／冷泡。',
+        descEn: 'Group café visits by shop, send cafe beans straight into your home bean library with side-by-side tasting comparison, and jump straight in via PWA app shortcuts.'
       }
     ]
   };

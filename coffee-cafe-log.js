@@ -127,6 +127,18 @@ function openDialog(editing=null){
  form.append(starWrap);
 
  const notes=mkField(form,'風味筆記（選填）','Tasting notes (optional)',editing?editing.notes:'','textarea');
+ const quickFlavors=['花香','柑橘','莓果','白桃','焦糖','可可','堅果','茶感','乾淨','甜感高','厚實'];
+ const chipRow=E('div');chipRow.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 8px;';
+ quickFlavors.forEach(tok=>{
+  const cb=E('button','+ '+tok);cb.type='button';cb.className='cv-chip';
+  cb.style.cssText='margin:0;min-height:28px;padding:2px 8px;font-size:12px;';
+  cb.onclick=()=>{
+   const cur=notes.value.trim();
+   if(!cur.includes(tok))notes.value=cur?`${cur}、${tok}`:tok;
+  };
+  chipRow.append(cb);
+ });
+ notes.closest('label').after(chipRow);
 
  const btnRow=E('div');btnRow.className='cv-cafe-form-btns';
  const saveBtn=E('button',editing?L('儲存修改','Save changes'):L('新增紀錄','Add entry'));
@@ -172,10 +184,51 @@ function openDialog(editing=null){
  };
  formWrap.append(formSum,form);
 
- // Existing list
+ // Existing list with All / By Shop view switcher
  const listWrap=E('div');listWrap.className='cv-cafe-list';
+ let viewMode='list';
+ const modeBar=E('div');modeBar.style.cssText='display:flex;gap:6px;margin:8px 0;';
+ const mkModeBtn=(m,zh,enLbl)=>{
+  const bt=E('button',L(zh,enLbl));bt.type='button';
+  bt.style.cssText='flex:1;margin:0;min-height:36px;font-size:13px;';
+  bt.setAttribute('aria-pressed',String(viewMode===m));
+  bt.onclick=()=>{viewMode=m;Array.from(modeBar.children).forEach((b,idx)=>b.setAttribute('aria-pressed',String((idx===0?'list':'shops')===viewMode)));renderCards();};
+  return bt;
+ };
+ modeBar.append(mkModeBtn('list','全部紀錄','All entries'),mkModeBtn('shops','依店家檔案','By shop'));
  const search=E('input');search.type='search';search.className='cv-cafe-search';search.placeholder=L('搜尋店名、品項或風味…','Search shop, drink, or notes…');
  const cards=E('div');cards.className='cv-cafe-cards';
+
+ const addToBeanCatalog=item=>{
+  if(typeof db==='undefined'||!db)return;
+  if(!db.beanCatalog||!Array.isArray(db.beanCatalog.items))db.beanCatalog={version:1,items:[]};
+  const name=String(item.drink||'').trim();
+  if(!name)return;
+  if(db.beanCatalog.items.some(b=>b&&b.bean===name&&b.active)){
+   if(typeof msg==='function')msg(L(`「${name}」已在喝中豆庫裡囉！`,`"${name}" is already in your active beans.`));
+   return;
+  }
+  const nb={
+   id:'bean_cafe_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+   active:true,
+   bean:name,
+   roaster:String(item.roaster||item.shop||'').trim(),
+   origin:'',process:'',roast:'未填',roastDate:'',openDate:'',
+   beanFlavor:String(item.notes||'').trim()
+  };
+  db.beanCatalog.items.push(nb);
+  if(typeof save==='function')save();
+  if(typeof msg==='function')msg(L(`已將「${name}」轉入自宅豆庫！`,`Added "${name}" to your home bean catalog!`));
+  renderCards();
+ };
+
+ const findHomeComparison=item=>{
+  if(typeof db==='undefined'||!db||!Array.isArray(db.cups))return null;
+  const key=String(item.drink||'').trim().toLowerCase();
+  if(key.length<2)return null;
+  const match=db.cups.find(c=>c&&!c.incomplete&&c.recipe&&c.recipe.bean&&(c.recipe.bean.toLowerCase().includes(key)||key.includes(c.recipe.bean.toLowerCase())));
+  return match||null;
+ };
 
  const renderCards=()=>{
   const q=search.value.trim().toLowerCase();
@@ -187,6 +240,28 @@ function openDialog(editing=null){
   if(!items.length){
    const empty=E('p',q?L('找不到符合的外喝紀錄。','No matching café entries.'):L('還沒有外喝紀錄，快記下第一杯吧！','No café entries yet.'));
    empty.className='hint';cards.append(empty);return;
+  }
+  if(viewMode==='shops'){
+   const byShop=new Map();
+   for(const it of items){
+    const sk=String(it.shop||'').trim();
+    if(!byShop.has(sk))byShop.set(sk,[]);
+    byShop.get(sk).push(it);
+   }
+   const shopArr=[...byShop.entries()].sort((a,b)=>b[1].length-a[1].length);
+   for(const [shopName,list] of shopArr){
+    const sSum=summarizeCafeLogs(list);
+    const box=E('article');box.className='cv-cafe-card';
+    const top=E('div');top.className='cv-cafe-card-top';
+    top.append(E('strong',shopName),Object.assign(E('span',`★ ${sSum.avgRating}`),{className:'cv-cafe-stars'}));
+    const meta=E('div',L(`造訪 ${sSum.count} 次 · 累計消費 NT$ ${sSum.totalSpend}`,`${sSum.count} visits · Total $${sSum.totalSpend}`));
+    meta.className='cv-cafe-card-meta';
+    const picks=E('p',L('點過品項：','Drinks: ')+list.slice(0,5).map(x=>`${x.drink} (${x.rating}★)`).join(' · '));
+    picks.className='cv-cafe-card-notes';
+    box.append(top,meta,picks);
+    cards.append(box);
+   }
+   return;
   }
   for(const item of items){
    const card=E('article');card.className='cv-cafe-card';
@@ -202,7 +277,14 @@ function openDialog(editing=null){
    if(item.notes){
     const np=E('p',item.notes);np.className='cv-cafe-card-notes';card.append(np);
    }
+   const homeCup=findHomeComparison(item);
+   if(homeCup){
+    const cmp=E('div',L(`店裡喝 (${item.rating}★) vs 自己沖 (${homeCup.rating||'—'}★ · ${homeCup.recipe.temp}°C)：${homeCup.taste||'尚無自宅筆記'}`,`Café (${item.rating}★) vs Home (${homeCup.rating||'—'}★ · ${homeCup.recipe.temp}°C): ${homeCup.taste||'No home notes'}`));
+    cmp.style.cssText='font-size:12px;padding:6px 8px;border-radius:6px;margin:4px 0 6px;border:1px solid var(--accent-border,rgba(226,168,99,.4));background:var(--accent-soft,rgba(226,168,99,.1));';
+    card.append(cmp);
+   }
    const acts=E('div');acts.className='cv-cafe-card-acts';
+   const toBeanB=E('button',L('＋ 轉入豆庫','＋ Add to beans'));toBeanB.type='button';toBeanB.onclick=()=>addToBeanCatalog(item);
    const editB=E('button',L('編輯','Edit'));editB.type='button';editB.onclick=()=>openDialog(item);
    const delB=E('button',L('刪除','Delete'));delB.type='button';delB.className='cv-icon-danger';
    delB.onclick=()=>{
@@ -213,7 +295,7 @@ function openDialog(editing=null){
     if(typeof save==='function')save();
     openDialog(null);
    };
-   acts.append(editB,delB);
+   acts.append(toBeanB,editB,delB);
    card.append(acts);
    cards.append(card);
   }
@@ -221,7 +303,7 @@ function openDialog(editing=null){
  search.oninput=renderCards;
  renderCards();
 
- if(ensureList().length)listWrap.append(search);
+ if(ensureList().length)listWrap.append(modeBar,search);
  listWrap.append(cards);
 
  d.append(head,sumBar,formWrap,listWrap);
