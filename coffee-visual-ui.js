@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=5';
+    cssLink.href = './coffee-visual-ui.css?v=6';
     document.head.append(cssLink);
   }
 
@@ -2291,7 +2291,16 @@
 
     const segKey = JSON.stringify([activeRecipe.steps, stepIdx, document.documentElement.lang, isManStep]);
     if (segKey !== lastGaugeKey || !gaugeRefs) {
+      const prevStepChanged = lastGaugeKey && lastGaugeKey !== segKey;
       lastGaugeKey = segKey;
+      if (prevStepChanged) {
+        for (const el of [focus.querySelector('#flowTarget'), focus.querySelector('h3')]) {
+          if (!el) continue;
+          el.classList.remove('cv-step-change-pulse');
+          void el.offsetWidth;
+          el.classList.add('cv-step-change-pulse');
+        }
+      }
       const segsHtml = activeRecipe.steps.map((s, idx) => {
         const man = isPostFn(s);
         const wPct = man ? 8 : Math.max(6, Math.round(((Number(s.sec) || 15) / totalSec) * 100));

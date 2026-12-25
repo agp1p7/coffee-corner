@@ -3516,3 +3516,243 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+
+    /* ================= 全裝置一屏完整沖煮模式 ＋ 流暢微過渡動畫 ================= */
+    :root {
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    @keyframes cvSectionIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.994); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cvStageIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.986); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cvStepReveal {
+      from { opacity: 0.35; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cvDetailsIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    main > section:not([hidden]) {
+      animation: cvSectionIn 240ms var(--ease-out) both;
+    }
+    #flowPrepare:not([hidden]),
+    #flowBrewing:not([hidden]),
+    #coffeeReviewPanel:not([hidden]) {
+      animation: cvStageIn 260ms var(--ease-out) both;
+    }
+    .cv-step-change-pulse {
+      animation: cvStepReveal 230ms var(--ease-out) both;
+    }
+    details[open] > *:not(summary) {
+      animation: cvDetailsIn 200ms var(--ease-out) both;
+    }
+
+    nav button,
+    .workspace-tabs button,
+    .cv-hair-btn,
+    .cv-chip,
+    .cv-explore-card,
+    .flow-progress span,
+    .flow-step {
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 160ms var(--ease-out);
+    }
+    button:active:not(:disabled),
+    .cv-explore-card:active,
+    .cv-hair-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cv-explore-card:hover {
+        transform: translateY(-1px);
+      }
+    }
+    #cvOuterArc,
+    #cvInnerArc {
+      transition: stroke-dashoffset 220ms linear;
+    }
+    .flow-step.current {
+      transform: translateX(2px);
+    }
+
+    /* 專注沖煮一屏自適應（涵蓋手機直向、平板直／橫向、筆電 1280×720 與桌機） */
+    body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) {
+      padding: max(8px, env(safe-area-inset-top, 0px)) clamp(10px, 2vw, 24px) max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      min-height: 100dvh;
+    }
+    body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) .cv-header-bar,
+    body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) nav,
+    body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) footer#storageStatus {
+      display: none !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    #guide:has(#flowBrewing:not([hidden])) > button:first-child {
+      margin: 0 0 6px !important;
+      padding: 4px 12px !important;
+      min-height: 34px !important;
+      font-size: 12.5px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) .flow-progress {
+      margin: 0 0 8px !important;
+      gap: 6px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) .flow-progress span {
+      padding: 5px 8px !important;
+      font-size: 11.5px !important;
+    }
+    #guide:has(#flowBrewing:not([hidden])) #coffeeTimerPanel {
+      padding: clamp(10px, 1.5dvh, 16px) clamp(12px, 2vw, 18px) !important;
+    }
+    #flowBrewing .flow-brew-meta {
+      margin: 0 0 2px !important;
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+    }
+    #flowBrewing .flow-focus > p {
+      margin: 2px 0 !important;
+      line-height: 1.35 !important;
+    }
+    #flowBrewing .flow-focus > h3 {
+      margin: 0 0 2px !important;
+      font-size: clamp(1.05rem, 2.3dvh, 1.32rem) !important;
+      line-height: 1.25 !important;
+    }
+    #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowTarget {
+      font-size: clamp(2rem, min(8.2vw, 5.2dvh), 3.3rem) !important;
+      line-height: 1.04 !important;
+      margin: 0 0 2px !important;
+    }
+    #flowBrewing .flow-pace-guide {
+      margin: 2px auto 6px !important;
+      padding: 4px 10px !important;
+      font-size: 12px !important;
+    }
+    #flowBrewing #cvBrewVisualBox {
+      margin: 4px 0 8px !important;
+      padding: clamp(8px, 1.3dvh, 14px) 12px !important;
+    }
+    #flowBrewing #cvBrewVisualBox .cv-prop-bar {
+      margin-bottom: clamp(6px, 1dvh, 12px) !important;
+    }
+    #flowBrewing #cvBrewVisualBox .cv-gauge-wrap {
+      width: clamp(122px, min(38vw, 20.5dvh), 184px) !important;
+      height: clamp(122px, min(38vw, 20.5dvh), 184px) !important;
+      margin: 0 auto 4px !important;
+    }
+    #flowBrewing #cvBrewVisualBox .cv-telemetry-cell {
+      padding: clamp(5px, 0.9dvh, 9px) 6px !important;
+    }
+    #flowBrewing #cvBrewVisualBox .cv-telemetry-val {
+      font-size: clamp(1rem, min(3.4vw, 2.2dvh), 1.32rem) !important;
+    }
+    #flowBrewing #flowNext {
+      min-height: clamp(44px, 6dvh, 52px) !important;
+      margin: 8px 0 6px !important;
+      font-size: clamp(16px, 2.2dvh, 19px) !important;
+      padding: 8px 14px !important;
+    }
+    #flowBrewing .flow-prev-btn {
+      margin: 2px auto 4px !important;
+      min-height: 34px !important;
+      padding: 4px 12px !important;
+      font-size: 12.5px !important;
+    }
+    #flowBrewing .cv-brew-sec-actions {
+      margin: 6px 0 4px !important;
+      gap: 8px !important;
+    }
+    #flowBrewing .cv-brew-sec-actions > button {
+      min-height: clamp(40px, 5.2dvh, 46px) !important;
+      font-size: 13.5px !important;
+      padding: 6px 10px !important;
+    }
+    #flowBrewing .flow-total {
+      margin: 6px 0 2px !important;
+      gap: 8px !important;
+    }
+    #guide #flowBrewing .flow-total #timer {
+      font-size: clamp(1.35rem, 2.8dvh, 1.85rem) !important;
+    }
+    #flowBrewing details {
+      margin: 6px 0 0 !important;
+      padding: 2px 10px !important;
+    }
+    #flowBrewing details summary {
+      font-size: 13px !important;
+      margin: 4px 0 !important;
+    }
+    @media (min-width: 820px) {
+      #coffeeBrewFlow .flow-brewing {
+        grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr) !important;
+        gap: clamp(14px, 2vw, 22px) !important;
+        align-items: start !important;
+      }
+      #coffeeBrewFlow .flow-timeline {
+        max-height: calc(100dvh - 104px) !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        position: sticky !important;
+        top: 12px !important;
+      }
+      #coffeeBrewFlow .flow-timeline-toggle {
+        display: none !important;
+      }
+      #coffeeBrewFlow .flow-timeline > h3,
+      #coffeeBrewFlow .flow-timeline > p,
+      #coffeeBrewFlow .flow-timeline > [role="list"] {
+        display: block !important;
+      }
+    }
+    /* 短高度橫向螢幕（筆電 1280×720、平板橫向 1280×800／1180×820）：儀表與數據並排確保零捲動一屏完整顯示 */
+    @media (min-width: 720px) and (max-height: 830px) {
+      #flowBrewing #cvBrewVisualBox {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 6px 14px !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-prop-bar {
+        grid-column: 1 / -1 !important;
+        margin-bottom: 2px !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-gauge-wrap {
+        width: clamp(118px, 21dvh, 152px) !important;
+        height: clamp(118px, 21dvh, 152px) !important;
+        margin: 0 !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-telemetry-grid {
+        grid-template-columns: 1fr !important;
+        border-top: 0 !important;
+        border-bottom: 0 !important;
+        border-left: 1px solid var(--rule) !important;
+        margin: 0 !important;
+        padding-left: 10px !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-telemetry-cell {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--rule) !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: baseline !important;
+        text-align: left !important;
+        padding: 6px 4px !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-telemetry-cell:last-child {
+        border-bottom: 0 !important;
+      }
+    }
+    @media (max-width: 719px) {
+      body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) #toast {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+    }

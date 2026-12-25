@@ -732,12 +732,36 @@
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
+        max-height: min(44dvh, 410px);
+        max-width: 100%;
+        margin: 0 auto;
         border-radius: 8px;
         overflow: hidden;
         background: #FAF6EE;
         border: 1px solid rgba(28, 25, 21, 0.16);
         box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45);
       }
+      @media (min-width: 700px) and (max-height: 780px) {
+        .bs-plate {
+          width: auto;
+          height: min(40dvh, 330px);
+        }
+      }
+      @keyframes bsSlideNext {
+        from { opacity: 0; transform: translateX(14px) scale(0.992); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes bsSlidePrev {
+        from { opacity: 0; transform: translateX(-14px) scale(0.992); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      @keyframes bsFadeIn {
+        from { opacity: 0; transform: translateY(6px) scale(0.992); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .bs-enter-next { animation: bsSlideNext 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .bs-enter-prev { animation: bsSlidePrev 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .bs-enter-fade { animation: bsFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
       .bs-plate-img {
         position: absolute;
         inset: 0;
@@ -758,10 +782,12 @@
       }
       .bs-phase-layer {
         opacity: 0;
-        transition: opacity 260ms ease;
+        transform: translateY(5px);
+        transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .bs-phase-layer.is-active {
         opacity: 1;
+        transform: translateY(0);
       }
       .bs-stage-wrap.is-paused .bs-anim {
         animation-play-state: paused !important;
@@ -981,6 +1007,7 @@
   let paused = false;
   let slowMode = false;
   let faqOpen = false;
+  let navDir = 0;
 
   // Sequenced storyboard timeline state
   const CYCLE_MS = 7800; // 2.6s per phase (5.2s per phase in 0.5x slow mode)
@@ -1164,6 +1191,7 @@
       b.onclick = () => {
         courseId = c.id;
         stepIdx = 0;
+        navDir = 0;
         paused = false;
         faqOpen = false;
         render();
@@ -1195,8 +1223,10 @@
     hudBar.append(statusBadge, scaleReadout);
 
     // Framed Japanese editorial illustration + precision SVG phase overlay
+    const enterCls = navDir > 0 ? 'bs-enter-next' : (navDir < 0 ? 'bs-enter-prev' : 'bs-enter-fade');
+    navDir = 0;
     const plate = document.createElement('div');
-    plate.className = 'bs-plate';
+    plate.className = 'bs-plate ' + enterCls;
     const img = document.createElement('img');
     img.className = 'bs-plate-img';
     img.src = cur.img;
@@ -1252,7 +1282,7 @@
       dbBtn.className = 'bs-dot';
       dbBtn.textContent = st.num;
       if (i === stepIdx) dbBtn.setAttribute('aria-current', 'step');
-      dbBtn.onclick = () => { stepIdx = i; render(); };
+      dbBtn.onclick = () => { navDir = i > stepIdx ? 1 : (i < stepIdx ? -1 : 0); stepIdx = i; render(); };
       dots.append(dbBtn);
     });
 
@@ -1301,7 +1331,7 @@
 
     // Step copy card
     const copyCard = document.createElement('div');
-    copyCard.className = 'bs-copy-card';
+    copyCard.className = 'bs-copy-card ' + enterCls;
     copyCard.innerHTML = `
       <div class="bs-kicker">STEP ${cur.num} / 0${steps.length} · ${esc(en ? cur.timeEn : cur.timeZh)}</div>
       <h3 class="bs-step-title">${esc(en ? cur.titleEn : cur.titleZh)}</h3>
@@ -1354,15 +1384,15 @@
     prevBtn.style.cssText = 'margin:0;min-height:40px;padding:6px 12px;font-size:13px;';
     prevBtn.textContent = L('← 上一步', '← Prev');
     prevBtn.disabled = stepIdx === 0;
-    prevBtn.onclick = () => { stepIdx--; render(); };
+    prevBtn.onclick = () => { navDir = -1; stepIdx--; render(); };
 
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.style.cssText = 'margin:0;min-height:40px;padding:6px 12px;font-size:13px;';
     nextBtn.textContent = stepIdx === steps.length - 1 ? L('切換另一種沖法 ↻', 'Try other method ↻') : L('下一步 →', 'Next →');
     nextBtn.onclick = () => {
-      if (stepIdx < steps.length - 1) stepIdx++;
-      else { courseId = courseId === 'pourover' ? 'aeropress' : 'pourover'; stepIdx = 0; }
+      if (stepIdx < steps.length - 1) { navDir = 1; stepIdx++; }
+      else { navDir = 0; courseId = courseId === 'pourover' ? 'aeropress' : 'pourover'; stepIdx = 0; }
       render();
     };
     navGrp.append(prevBtn, nextBtn);
@@ -1404,6 +1434,7 @@
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       if (stepIdx > 0) {
+        navDir = -1;
         stepIdx--;
         render();
       }
@@ -1411,6 +1442,7 @@
       e.preventDefault();
       const steps = (COURSES[courseId] || COURSES.pourover).steps;
       if (stepIdx < steps.length - 1) {
+        navDir = 1;
         stepIdx++;
         render();
       }
