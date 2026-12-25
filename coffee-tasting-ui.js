@@ -213,19 +213,22 @@ const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
 const flavorHeaderRow=E('div');flavorHeaderRow.className='cv-tasting-label-row';
 const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
 const flavorHitBadge=E('span');flavorHitBadge.className='cv-tasting-value-hint';flavorHitBadge.hidden=true;
-const flavorWheelToggle=E('button',L('🎯 風味輪','🎯 Wheel'));flavorWheelToggle.type='button';flavorWheelToggle.className='cv-chip';flavorWheelToggle.style.marginLeft='6px';
+const flavorWheelToggle=E('button',L('🎯 開啟 SCA 互動風味輪','🎯 Open SCA Flavor Wheel'));flavorWheelToggle.type='button';flavorWheelToggle.className='cv-chip';
 const flavorWheelHost=E('div');flavorWheelHost.hidden=true;
 let inlineWheelCtrl=null;
 flavorWheelToggle.onclick=()=>{
   const nextOpen=flavorWheelHost.hidden;
   flavorWheelHost.hidden=!nextOpen;
   flavorWheelToggle.classList.toggle('is-active',nextOpen);
+  flavorWheelToggle.textContent=nextOpen?L('🎯 收合互動風味輪','🎯 Hide Flavor Wheel'):L('🎯 開啟 SCA 互動風味輪','🎯 Open SCA Flavor Wheel');
   if(nextOpen&&window.CoffeeFlavorWheel&&typeof window.CoffeeFlavorWheel.mountWheel==='function'){
     if(!inlineWheelCtrl)inlineWheelCtrl=window.CoffeeFlavorWheel.mountWheel(flavorWheelHost,{textarea:$('taste'),onChange:renderFlavorChips});
     else inlineWheelCtrl.refresh();
   }
 };
-flavorHeaderRow.append(flavorChipsLabel,flavorHitBadge,flavorWheelToggle);
+flavorHeaderRow.append(flavorChipsLabel,flavorHitBadge);
+const flavorFeatureBar=E('div');flavorFeatureBar.className='cv-tasting-feature-bar';
+flavorFeatureBar.append(flavorWheelToggle);
 const tempStageRow=E('div');tempStageRow.className='cv-chips-list';tempStageRow.style.margin='6px 0 8px';
 const TEMP_STAGES=[
   {tagZh:'[熱] ',tagEn:'[Hot] ',zh:'＋ 熱（剛沖好）',en:'+ Hot'},
@@ -288,12 +291,15 @@ function renderTempStageBar(rowEl,targetTextarea,withReminder){
       renderTempStageBar(rowEl,targetTextarea,true);
       if(typeof window.toast==='function')window.toast(L('已設定 3 分鐘（溫）與 8 分鐘（涼）品飲提醒','Set 3m (warm) & 8m (cool) tasting reminders'));
     };
-    rowEl.append(coolRemindBtn);
+    if(!coolRemindBtn.parentElement||coolRemindBtn.parentElement!==flavorFeatureBar){
+      coolRemindBtn.style.marginLeft='0';
+      flavorFeatureBar.append(coolRemindBtn);
+    }
   }
 }
 const flavorCatRow=E('div');flavorCatRow.className='cv-flavor-cats';
 const flavorChipsList=E('div');flavorChipsList.className='cv-chips-list';
-flavorChipsWrap.append(flavorHeaderRow,flavorWheelHost,tempStageRow,flavorCatRow,flavorChipsList);
+flavorChipsWrap.append(flavorHeaderRow,flavorFeatureBar,flavorWheelHost,tempStageRow,flavorCatRow,flavorChipsList);
 let activeFlavorGroup='core';
 
 // 5. Next-change Quick Chips (placed right below #next)

@@ -3,40 +3,40 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v3.1';
+  const RELEASE_ID = '2026-12-25-v3.2';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '3.1 更新說明（Wave 4 完整升級）',
-    versionEn: 'What’s New in v3.1',
-    subtitleZh: '啟動速度大幅瘦身、Firestore 增量同步＋iOS PWA 登入修復、IndexedDB 擴充儲存與自動化品質把關',
-    subtitleEn: 'Faster startup via split JSON/CSS, incremental cloud sync + iOS PWA redirect auth, IndexedDB storage & CI/E2E',
+    versionZh: '3.2 更新說明｜版面與操作動線優化',
+    versionEn: 'What’s New in v3.2 · Layout & Flow Polish',
+    subtitleZh: '把藏起來的新功能與封存豆通通搬到第一層，減少點按層級、畫面更清爽',
+    subtitleEn: 'Surfaced hidden tools & archived beans to top-level views with cleaner visual hierarchy',
     items: [
       {
-        titleZh: '啟動瘦身：407KB 冠軍配方按需載入 ＋ 3,300 行 CSS 外置平行解析',
-        titleEn: 'Lean Startup: Lazy-Loaded 136-Recipe JSON & External CSS',
-        descZh: '將 136 款名家配方抽離為獨立 champions-data.json（開啟專家配方時才載入並離線快取），並將核心樣式外置為 coffee-visual-ui.css，首屏 JS 載入量大幅減半。',
-        descEn: 'Split 136 recipes into lazy-loaded champions-data.json and moved 3,300 lines of styles to coffee-visual-ui.css for dramatically faster cold starts.'
+        titleZh: '「我的咖啡」新增 4 格探索卡：月報／味覺洞察／產區護照／年度回顧一鍵直達',
+        titleEn: '4-Card Discovery Strip in My Coffee (Report, Insights, Passport & Wrapped)',
+        descZh: '不再把「年度回顧」藏在月報二層選單裡，也不把 6 顆按鈕擠成一排；直接以 4 格即時摘要卡並列呈現（手機 2×2），頂部只留店家紀錄、比較、補記。',
+        descEn: 'Replaced crowded top pills with a calm 4-card strip showing live progress for Monthly Report, Taste Insights, Origin Passport, and Annual Wrapped.'
       },
       {
-        titleZh: 'Firestore 增量同步 ＋ iOS PWA 自動轉址登入 ＋ 7 天衝突備份還原',
-        titleEn: 'Incremental Firestore Sync, iOS PWA Redirect Sign-In & 7-Day Conflict Backups',
-        descZh: '改以平行增量查詢同步減少雲端讀取次數；iOS 主畫面 PWA 自動改走 Redirect 登入避免彈窗攔截；雙端編輯發生覆寫時自動保留 7 天本機快照，可於設定頁一鍵還原。',
-        descEn: 'Uses parallel incremental queries, switches to redirect auth on iOS standalone PWAs, and saves 7-day local conflict snapshots with 1-click restore.'
+        titleZh: '沖煮台「換豆」支援搜尋＋「喝中／沖完的咖啡」切換＋新豆首沖建議直接顯示',
+        titleEn: 'Upgraded Bean Picker (Search + Finished Beans Tab) & Live First-Brew Hint',
+        descZh: '沖煮台點「換豆」可直接搜尋並切換到「沖完的咖啡」封存豆，同時看到剩餘克數與每杯預估成本；選到 0 杯新豆時直接於豆名下方顯示首沖參考水溫與比例。',
+        descEn: 'Search across active and finished beans with live remaining stock and per-cup cost, plus inline first-brew hints right on Brew Studio.'
       },
       {
-        titleZh: 'IndexedDB 漸進儲存引擎（突破 5MB 上限）與設定頁容量監測',
-        titleEn: 'IndexedDB Mirror/Overflow Storage & Quota Meter',
-        descZh: '所有資料即時鏡像寫入 IndexedDB 並附遷移回滾備份，就算未來累積數千筆紀錄超過 localStorage 5MB 上限也不遺失；設定頁新增即時儲存空間用量與預警。',
-        descEn: 'Mirrors all data to IndexedDB with automatic QuotaExceeded fallback and displays live storage usage in Settings.'
+        titleZh: '沖煮台主／副工具列分層 ＋ 個人刻度「−／＋ 1 格」快調 ＋ 配速導引置頂',
+        titleEn: 'Tiered Studio Toolbar, Inline ±1 Grind Steppers & Above-the-Fold Pace Guide',
+        descZh: '把冷泡（含倒數狀態）、版本歷史與萃取診斷獨立成清爽輔助列；個人研磨讀數旁直接附上 − / ＋ 一鍵調格鈕；引導沖煮「配速導引」上移至圓環上方，第一屏即可同時看目標水量與配速。',
+        descEn: 'Organized Cold Brew (with live countdown), Versions, and Diagnostics into a clean sub-bar, added ±1 grind steppers on Brew Studio, and moved live pace above the gauge.'
       },
       {
-        titleZh: '全套自動化防護網（資產版本稽核 ＋ GitHub Actions CI ＋ Playwright E2E）',
-        titleEn: 'Automated Asset Audit, GitHub Actions CI & Playwright Smoke E2E',
-        descZh: '建立 ?v= 離線快取一致性自動稽核腳本與三裝置（桌機／手機／平板）自動化測試，長保離線可用與零回歸。',
-        descEn: 'Added automated ?v= precache verification, CI workflow, and multi-viewport Playwright smoke tests.'
+        titleZh: '品飲單「SCA 互動風味輪」與「3/8 分溫涼提醒」獨立工具列',
+        titleEn: 'Dedicated Feature Bar for SCA Flavor Wheel & Cool-Down Alerts',
+        descZh: '將互動風味輪開關與溫涼品飲提醒集中於風味詞上方的專屬工具列，不再混在一般風味標籤中找不到。',
+        descEn: 'Grouped the interactive SCA Flavor Wheel toggle and 3m/8m cool-down alerts into a clear toolbar above flavor chips.'
       }
     ]
   };

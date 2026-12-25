@@ -3335,3 +3335,140 @@
       gap: 4px;
     }
     .cv-metric-label svg { width: 12px; height: 12px; color: var(--accent); }
+
+    /* v3.2 Layout & Discoverability Enhancements */
+    .cv-studio-subtools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: -2px;
+    }
+    .cv-studio-subtools .cv-hair-btn {
+      font-size: 12px !important;
+      padding: 4px 10px !important;
+      min-height: 32px !important;
+    }
+    .cv-grind-stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+    .cv-grind-stepper-row input {
+      flex: 1;
+      min-width: 68px;
+    }
+    .cv-grind-step-btn {
+      min-width: 34px !important;
+      min-height: 34px !important;
+      padding: 0 8px !important;
+      margin: 0 !important;
+      font-family: var(--font-mono) !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      border: 1px solid var(--rule-strong) !important;
+      background: var(--surface-2) !important;
+      color: var(--ink) !important;
+      border-radius: 6px !important;
+      line-height: 1 !important;
+    }
+    .cv-grind-step-btn:hover {
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+    }
+    .cv-starter-hint {
+      margin: 4px 0 0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border-left: 2.5px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .cv-explore-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .cv-explore-card {
+      display: flex !important;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 3px;
+      padding: 10px 12px !important;
+      margin: 0 !important;
+      min-height: 62px !important;
+      text-align: left;
+      border: 1px solid var(--rule-strong) !important;
+      border-radius: 8px !important;
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .cv-explore-card:hover {
+      border-color: var(--accent-border) !important;
+      background: var(--surface-2) !important;
+    }
+    .cv-explore-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .cv-explore-card-sub {
+      font-size: 11px;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .cv-bean-modal-search {
+      margin: 0 0 8px !important;
+      min-height: 38px !important;
+      padding: 6px 10px !important;
+      font-size: 13.5px !important;
+    }
+    .cv-bean-modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .cv-bean-modal-tabs button {
+      flex: 1;
+      margin: 0 !important;
+      min-height: 36px !important;
+      font-size: 12.5px !important;
+    }
+    .cv-bean-modal-tabs button[aria-pressed="true"] {
+      border-color: var(--accent-border) !important;
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      font-weight: 600;
+    }
+    .cv-tasting-feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--surface-2);
+    }
+    .cv-tasting-feature-bar .cv-chip {
+      border-color: var(--accent-border) !important;
+      font-weight: 500;
+    }
+    @media (max-width: 640px) {
+      .cv-explore-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }

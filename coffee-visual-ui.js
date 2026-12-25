@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=1';
+    cssLink.href = './coffee-visual-ui.css?v=2';
     document.head.append(cssLink);
   }
 
@@ -756,6 +756,11 @@
     const catalog = (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items))
       ? db.beanCatalog.items
       : [];
+    const cups = (typeof db !== 'undefined' && Array.isArray(db.cups)) ? db.cups : [];
+    const savedRec = (typeof db !== 'undefined' && Array.isArray(db.recipes))
+      ? (db.recipes.find(x => x && x.id === (typeof selected !== 'undefined' ? selected : '')) || db.recipes[0])
+      : null;
+    const curDose = (savedRec && Number(savedRec.dose) > 0) ? Number(savedRec.dose) : 15;
     dlg.replaceChildren();
 
     const head = document.createElement('div');
@@ -767,41 +772,130 @@
     closeBtn.onclick = () => dlg.close();
     head.append(closeBtn);
 
+    const searchInp = document.createElement('input');
+    searchInp.type = 'search';
+    searchInp.className = 'cv-bean-modal-search';
+    searchInp.placeholder = en ? 'Search bean, roaster, origin, flavor…' : '搜尋豆名、烘豆商、產地或風味…';
+
+    const activeBeans = catalog.filter(b => b && b.active);
+    const finishedBeans = catalog.filter(b => b && !b.active).sort((a, b) => String(b.finishedDate || '').localeCompare(String(a.finishedDate || '')));
+    const currentVal = beanSel ? beanSel.value : '';
+    let tab = (finishedBeans.some(b => b.id === currentVal) && !activeBeans.some(b => b.id === currentVal)) ? 'finished' : 'active';
+
+    const tabBar = document.createElement('div');
+    tabBar.className = 'cv-bean-modal-tabs';
+    const mkTab = (id, labelText) => {
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      bt.textContent = labelText;
+      bt.setAttribute('aria-pressed', String(tab === id));
+      bt.onclick = () => {
+        tab = id;
+        Array.from(tabBar.children).forEach((el, idx) => el.setAttribute('aria-pressed', String((idx === 0 ? 'active' : 'finished') === tab)));
+        renderList();
+      };
+      return bt;
+    };
+    tabBar.append(
+      mkTab('active', en ? `Active (${activeBeans.length})` : `喝中 (${activeBeans.length})`),
+      mkTab('finished', en ? `Finished (${finishedBeans.length})` : `沖完的咖啡 (${finishedBeans.length})`)
+    );
+
     const list = document.createElement('div');
     list.className = 'cv-quick-list';
-    if (beanSel) {
-      const currentVal = beanSel.value;
-      for (const opt of Array.from(beanSel.options)) {
-        const b = catalog.find(x => x.id === opt.value);
+
+    function selectBeanValue(val) {
+      if (!beanSel) return;
+      if (!Array.from(beanSel.options).some(o => o.value === val)) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        beanSel.append(opt);
+      }
+      beanSel.value = val;
+      beanSel.dispatchEvent(new Event('change'));
+      renderStudioView(true);
+      dlg.close();
+    }
+
+    function renderList() {
+      list.replaceChildren();
+      const q = searchInp.value.trim().toLowerCase();
+      if (!q && tab === 'active') {
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'cv-quick-item' + (!currentVal ? ' active' : '');
+        clearBtn.innerHTML = `<strong>${en ? 'Not specified' : '暫不指定咖啡豆'}</strong>`;
+        clearBtn.onclick = () => selectBeanValue('');
+        list.append(clearBtn);
+      }
+
+      const pool = q ? catalog : (tab === 'finished' ? finishedBeans : activeBeans);
+      const filtered = pool.filter(b => {
+        if (!q) return true;
+        return `${b.bean || ''} ${b.roaster || ''} ${b.origin || ''} ${b.process || ''} ${b.roast || ''} ${b.beanFlavor || ''}`.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.style.margin = '8px 0';
+        empty.textContent = q
+          ? (en ? 'No matching beans found.' : '找不到符合關鍵字的咖啡豆。')
+          : tab === 'finished'
+            ? (en ? 'No finished beans yet.' : '目前沒有沖完的封存豆。')
+            : (en ? 'No active beans yet. Add or scan a coffee bag below.' : '目前沒有喝中咖啡豆，點下方立即新增或拍豆袋。');
+        list.append(empty);
+        return;
+      }
+
+      for (const b of filtered) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cv-quick-item' + (opt.value === currentVal ? ' active' : '');
-        const sub = b
-          ? [b.roaster, b.roast && b.roast !== '未填' ? b.roast : '', b.process, b.beanFlavor].filter(Boolean).join(' · ')
+        btn.className = 'cv-quick-item' + (b.id === currentVal ? ' active' : '');
+
+        const usedGrams = cups
+          .filter(c => c && !c.incomplete && c.recipe && ((c.recipe.beanId && c.recipe.beanId === b.id) || (c.recipe.bean && c.recipe.bean === b.bean)))
+          .reduce((s, c) => s + (Number(c.recipe.dose) || 0), 0);
+        const bw = Number(b.bagWeight), bp = Number(b.bagPrice);
+        const stockTag = (Number.isFinite(bw) && bw > 0)
+          ? (en ? `${Math.max(0, Math.round((bw - usedGrams) * 10) / 10)}g/${bw}g left` : `剩 ${Math.max(0, Math.round((bw - usedGrams) * 10) / 10)}g / ${bw}g`)
           : '';
+        const costTag = (Number.isFinite(bw) && bw > 0 && Number.isFinite(bp) && bp > 0)
+          ? (en ? `~$${Math.round((bp / bw) * curDose)}/cup` : `約 $${Math.round((bp / bw) * curDose)}/杯`)
+          : '';
+        const sub = [
+          !b.active ? (en ? 'Archived' : '已封存') : '',
+          stockTag,
+          costTag,
+          b.roaster,
+          b.roast && b.roast !== '未填' ? b.roast : '',
+          b.process,
+          b.beanFlavor
+        ].filter(Boolean).join(' · ');
+
         let agedBadge = '';
         let isAged = false;
-        if (b && b.roastDate) {
+        if (b.active && b.roastDate) {
           const rt = Date.parse(b.roastDate + 'T00:00:00');
           if (Number.isFinite(rt)) {
             const d = Math.floor((Date.now() - rt) / 86400000);
             if (d > 45) {
               isAged = true;
-              agedBadge = `<span style="display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--danger-soft);border:1.5px solid var(--danger-border);color:var(--danger);font-weight:800;font-size:14px;line-height:1.4;">${L(`⚠ 老豆提醒：已烘 ${d} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${d}d off roast (flavor may be stale)`)}</span>`;
+              agedBadge = `<span style="display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--danger-soft);border:1.5px solid var(--danger-border);color:var(--danger);font-weight:800;font-size:13.5px;line-height:1.4;">${L(`⚠ 老豆提醒：已烘 ${d} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${d}d off roast (flavor may be stale)`)}</span>`;
             }
           }
         }
         if (isAged) btn.style.borderColor = 'var(--danger-border)';
-        btn.innerHTML = `<strong${isAged ? ' style="font-size:15px;font-weight:800;"' : ''}>${esc(opt.textContent)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
-        btn.onclick = () => {
-          beanSel.value = opt.value;
-          beanSel.dispatchEvent(new Event('change'));
-          renderStudioView(true);
-          dlg.close();
-        };
+        const dateSuffix = b.roastDate ? ` · ${b.roastDate}` : '';
+        btn.innerHTML = `<strong${isAged ? ' style="font-size:15px;font-weight:800;"' : ''}>${esc(b.bean + dateSuffix)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
+        btn.onclick = () => selectBeanValue(b.id);
         list.append(btn);
       }
     }
+
+    searchInp.oninput = renderList;
+    renderList();
 
     const actions = document.createElement('div');
     actions.className = 'cv-quick-actions';
@@ -822,7 +916,7 @@
       actions.append(bScan);
     }
 
-    dlg.append(head, list);
+    dlg.append(head, searchInp, tabBar, list);
     if (actions.children.length) dlg.append(actions);
     dlg.showModal();
   }
@@ -1070,11 +1164,15 @@
     const grinderApi = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
     const activeGrinderPref = grinderApi ? grinderApi.getPreferredGrinderId() : '';
     const isBrewActive = typeof run !== 'undefined' && Boolean(run);
+    const activeCbNow = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.loadActive === 'function')
+      ? window.CoffeeColdBrew.loadActive(localStorage)
+      : null;
+    const coldBrewKey = activeCbNow ? `${activeCbNow.startedAt}:${Math.ceil(window.CoffeeColdBrew.remainingMs(activeCbNow) / 60000)}` : '';
 
     const key = JSON.stringify([
       r.id, r.name, r.method, r.dripper, r.shape, r.filter, r.grinder, r.grind,
       r.dose, r.temp, r.cold, r.ice, r.bean, r.roaster, r.roast, r.process, r.beanFlavor,
-      r.steps, recipeIds, beanKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, document.documentElement.lang
+      r.steps, recipeIds, beanKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, document.documentElement.lang
     ]);
     if (!force && key === lastStudioKey) return;
     lastStudioKey = key;
@@ -1285,6 +1383,25 @@
         <span>${L('冰量會隨粉量與粉水比同步等比縮放，直接對冰萃取', 'Ice scales proportionally with dose & ratio')}</span>
       </div>` : '';
 
+    const activeColdBrew = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.loadActive === 'function')
+      ? window.CoffeeColdBrew.loadActive(localStorage)
+      : null;
+    const coldBrewBadgeText = activeColdBrew
+      ? L(
+          `冷泡中・${window.CoffeeColdBrew.formatRemaining(window.CoffeeColdBrew.remainingMs(activeColdBrew), false).replace('浸泡完成，可以過濾了！', '可過濾！')}`,
+          `Cold Brew · ${window.CoffeeColdBrew.formatRemaining(window.CoffeeColdBrew.remainingMs(activeColdBrew), true)}`
+        )
+      : L('冷泡計時', 'Cold Brew');
+
+    const newBeanStarterHtml = (() => {
+      if (!r.bean || !window.CoffeeInsights || typeof window.CoffeeInsights.recommendForNewBean !== 'function') return '';
+      const beansAll = (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items)) ? db.beanCatalog.items : [];
+      const curBean = beansAll.find(b => b && ((r.beanId && b.id === r.beanId) || b.bean === r.bean));
+      if (!curBean) return '';
+      const rec = window.CoffeeInsights.recommendForNewBean(curBean, (typeof db !== 'undefined' && Array.isArray(db.cups)) ? db.cups : [], document.documentElement.lang);
+      return rec && rec.text ? `<div class="cv-starter-hint">${esc(rec.text)}</div>` : '';
+    })();
+
     studio.innerHTML = `
       <div class="cv-studio-left">
         <div class="cv-studio-head">
@@ -1296,10 +1413,13 @@
             <select id="cvStudioRecipeSelect" aria-label="${L('切換配方', 'Switch recipe')}">${recipeOptionsHtml}</select>
             <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvStudioColdBrewBtn"><span>${L('冷泡', 'Cold Brew')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn"><span>${L('版本', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯', 'Edit')}</span></button>
           </div>
+        </div>
+        <div class="cv-studio-subtools">
+          <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
+          <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
+          <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn"><span>${L('萃取診斷', 'Diagnose')}</span></button>
         </div>
 
         <div class="cv-acaia-strip">
@@ -1330,6 +1450,7 @@
           <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;">
             <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${esc(r.bean || L('尚未指定咖啡豆', 'No coffee bean selected'))}</span>
             <span style="font-size:11.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;">${esc(beanMetaLine)}</span>
+            ${newBeanStarterHtml}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvStudioBeanBtn" style="padding:4px 9px !important;">${UI_ICONS.bean}<span>${L('換豆', 'Beans')}</span></button>
@@ -1396,7 +1517,11 @@
           ${zeroOffsetNote ? `<span style="font-size:11px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
           <div class="cv-personal-grind-row">
             <span style="font-size:11px;color:var(--ink-2);white-space:nowrap;">${L('個人讀數', 'My dial')}</span>
-            <input type="text" id="cvStudioPersonalGrind" value="${esc(r.grind || '')}" placeholder="${L('例：4.3', 'e.g. 4.3')}" aria-label="${L('個人研磨刻度讀數', 'Personal grind dial setting')}">
+            <div class="cv-grind-stepper-row">
+              <button type="button" class="cv-grind-step-btn" id="cvStudioGrindFiner" title="${L('調細 1 格', '1 click finer')}" aria-label="${L('調細 1 格', '1 click finer')}">−</button>
+              <input type="text" id="cvStudioPersonalGrind" value="${esc(r.grind || '')}" placeholder="${L('例：1圈2 / 4.3', 'e.g. 1r 2 / 4.3')}" aria-label="${L('個人研磨刻度讀數', 'Personal grind dial setting')}">
+              <button type="button" class="cv-grind-step-btn" id="cvStudioGrindCoarser" title="${L('調粗 1 格', '1 click coarser')}" aria-label="${L('調粗 1 格', '1 click coarser')}">＋</button>
+            </div>
           </div>
         </div>
 
@@ -1460,6 +1585,28 @@
       };
     }
     const personalGrindInp = document.getElementById('cvStudioPersonalGrind');
+    const stepPersonalGrind = delta => {
+      const realGrind = document.getElementById('grind');
+      if (!personalGrindInp || !realGrind) return;
+      const cur = personalGrindInp.value.trim();
+      const next = typeof window.CoffeeStepGrindText === 'function' ? window.CoffeeStepGrindText(cur, delta) : cur;
+      personalGrindInp.value = next;
+      realGrind.value = next;
+      realGrind.dispatchEvent(new Event('input', { bubbles: true }));
+      realGrind.dispatchEvent(new Event('change', { bubbles: true }));
+      studioGrinderOverrideId = null;
+      renderStudioView(true);
+    };
+    const grindFinerBtn = document.getElementById('cvStudioGrindFiner');
+    const grindCoarserBtn = document.getElementById('cvStudioGrindCoarser');
+    if (grindFinerBtn) {
+      grindFinerBtn.onmousedown = e => e.preventDefault();
+      grindFinerBtn.onclick = () => stepPersonalGrind(-1);
+    }
+    if (grindCoarserBtn) {
+      grindCoarserBtn.onmousedown = e => e.preventDefault();
+      grindCoarserBtn.onclick = () => stepPersonalGrind(1);
+    }
     if (personalGrindInp) {
       personalGrindInp.onchange = () => {
         const realGrind = document.getElementById('grind');
@@ -1479,14 +1626,15 @@
         if (realChamp) realChamp.click();
       };
     }
+    const openDiagHandler = () => {
+      if (window.CoffeeDiagnostic && typeof window.CoffeeDiagnostic.openDialog === 'function') {
+        window.CoffeeDiagnostic.openDialog({ getRecipe: () => (typeof read === 'function' ? read() : null) });
+      }
+    };
     const diagBtn = document.getElementById('cvStudioDiagBtn');
-    if (diagBtn) {
-      diagBtn.onclick = () => {
-        if (window.CoffeeDiagnostic && typeof window.CoffeeDiagnostic.openDialog === 'function') {
-          window.CoffeeDiagnostic.openDialog({ getRecipe: () => (typeof read === 'function' ? read() : null) });
-        }
-      };
-    }
+    const diagTopBtn = document.getElementById('cvStudioDiagTopBtn');
+    if (diagBtn) diagBtn.onclick = openDiagHandler;
+    if (diagTopBtn) diagTopBtn.onclick = openDiagHandler;
     const editBtn = document.getElementById('cvStudioEditBtn');
     if (editBtn) {
       editBtn.onclick = () => {
@@ -1959,9 +2107,11 @@
       brewVisualBox.id = 'cvBrewVisualBox';
       brewVisualBox.className = 'cv-brew-visual';
       brewVisualBox.setAttribute('data-coffee-user-text', 'true');
+      const paceEl = focus.querySelector('#flowPaceGuide');
       const targetEl = focus.querySelector('#flowTarget');
       const addedEl = targetEl && targetEl.nextElementSibling && targetEl.nextElementSibling.tagName === 'P' ? targetEl.nextElementSibling : targetEl;
-      if (addedEl) addedEl.after(brewVisualBox);
+      if (paceEl) paceEl.after(brewVisualBox);
+      else if (addedEl) addedEl.after(brewVisualBox);
       else {
         const actionHeading = focus.querySelector('h3');
         if (actionHeading) actionHeading.after(brewVisualBox);
@@ -2128,7 +2278,18 @@
     const topDripper = Object.entries(dripCounts).sort((a, b) => b[1] - a[1])[0]?.[0]
       || ((typeof read === 'function' && read().dripper) || 'OREA V4');
 
-    const key = JSON.stringify([cups.length, avgRating, beansList.length, topDripper, document.documentElement.lang]);
+    const cafeCount = (typeof db !== 'undefined' && Array.isArray(db.cafeLogs)) ? db.cafeLogs.length : 0;
+    const passportSummary = (window.CoffeePassport && typeof window.CoffeePassport.computePassport === 'function' && typeof db !== 'undefined')
+      ? window.CoffeePassport.computePassport(db).summary
+      : null;
+    const passportSub = passportSummary
+      ? L(`產區 ${passportSummary.unlockedOrigins}/${passportSummary.totalOrigins} · 印章 ${passportSummary.totalUnlocked}`, `${passportSummary.unlockedOrigins}/${passportSummary.totalOrigins} origins`)
+      : L('世界產區集章冊', 'Origin stamps');
+    const reportSub = L(`${completedCups.length} 沖＋${cafeCount} 外喝`, `${completedCups.length} home + ${cafeCount} café`);
+    const insightsSub = completedCups.length >= 2 ? L('味覺指紋・甜蜜點', 'Palate & sweet spot') : L('累積 2 杯解鎖', '2+ brews to plot');
+    const wrappedSub = L('6 頁 9:16 故事卡', '6-slide 9:16 story');
+
+    const key = JSON.stringify([cups.length, cafeCount, avgRating, beansList.length, topDripper, passportSub, document.documentElement.lang]);
     if (key !== lastSpecKey) {
       lastSpecKey = key;
       headerBox.innerHTML = `
@@ -2138,9 +2299,6 @@
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvJournalCafeBtn">${UI_ICONS.bean}<span>${L('店家紀錄', 'Café Log')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvJournalReportBtn">${UI_ICONS.clock}<span>${L('月報', 'Report')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvJournalInsightsBtn"><span>${L('洞察', 'Insights')}</span></button>
-            <button type="button" class="cv-hair-btn" id="cvJournalPassportBtn"><span>${L('護照', 'Passport')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvJournalCompareBtn">${UI_ICONS.compare}<span>${L('比較', 'Compare')}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvJournalAddCupBtn">${UI_ICONS.plus}<span>${L('補記', 'Log')}</span></button>
           </div>
@@ -2154,11 +2312,30 @@
           <span class="cv-spec-sep">/</span>
           <span class="cv-spec-stat"><strong>${esc(topDripper)}</strong>${L('常用濾杯', 'TOP BREWER')}</span>
         </div>
+        <div class="cv-explore-strip" role="region" aria-label="${L('分析與回顧工具', 'Insights and recap tools')}">
+          <button type="button" class="cv-explore-card" id="cvJournalReportBtn">
+            <span class="cv-explore-card-title">${L('咖啡月報', 'Monthly Report')}</span>
+            <span class="cv-explore-card-sub">${esc(reportSub)}</span>
+          </button>
+          <button type="button" class="cv-explore-card" id="cvJournalInsightsBtn">
+            <span class="cv-explore-card-title">${L('味覺洞察', 'Taste Insights')}</span>
+            <span class="cv-explore-card-sub">${esc(insightsSub)}</span>
+          </button>
+          <button type="button" class="cv-explore-card" id="cvJournalPassportBtn">
+            <span class="cv-explore-card-title">${L('產區護照', 'Origin Passport')}</span>
+            <span class="cv-explore-card-sub">${esc(passportSub)}</span>
+          </button>
+          <button type="button" class="cv-explore-card" id="cvJournalWrappedBtn">
+            <span class="cv-explore-card-title">${L('年度回顧', 'Annual Wrapped')}</span>
+            <span class="cv-explore-card-sub">${esc(wrappedSub)}</span>
+          </button>
+        </div>
       `;
       const cafeBtn = document.getElementById('cvJournalCafeBtn');
       const repBtn = document.getElementById('cvJournalReportBtn');
       const insBtn = document.getElementById('cvJournalInsightsBtn');
       const passBtn = document.getElementById('cvJournalPassportBtn');
+      const wrapBtn = document.getElementById('cvJournalWrappedBtn');
       const cmpBtn = document.getElementById('cvJournalCompareBtn');
       const addCupBtn = document.getElementById('cvJournalAddCupBtn');
       if (cafeBtn) cafeBtn.onclick = () => {
@@ -2179,6 +2356,11 @@
       if (passBtn) passBtn.onclick = () => {
         if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') {
           window.CoffeePassport.openDialog();
+        }
+      };
+      if (wrapBtn) wrapBtn.onclick = () => {
+        if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') {
+          window.CoffeeWrapped.openDialog();
         }
       };
       if (cmpBtn) cmpBtn.onclick = () => {
