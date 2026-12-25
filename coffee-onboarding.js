@@ -32,6 +32,7 @@
       ],
       actionZh: '開啟專家配方庫 →',
       actionEn: 'Open Champion Recipes →',
+      showBrewSchool: true,
       runAction: () => {
         const btn = document.getElementById('openChampionLibraryStudio') || document.getElementById('cvStudioChampBtn');
         if (btn) btn.click();
@@ -82,6 +83,7 @@
       ],
       actionZh: '回到沖煮台開始 →',
       actionEn: 'Go to Brew Deck →',
+      showBrewSchool: true,
       runAction: () => {
         const tab = document.querySelector('nav button[data-tab="brew"]');
         if (tab) tab.click();
@@ -217,7 +219,10 @@
       }
       .onb-quick-wrap {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         justify-content: flex-start;
+        gap: 8px;
       }
       .onb-quick-btn {
         margin: 0 !important;
@@ -233,6 +238,21 @@
       .onb-quick-btn:hover {
         background: var(--accent, #D98A4E) !important;
         color: var(--accent-ink, #140E09) !important;
+      }
+      .onb-quick-secondary {
+        margin: 0 !important;
+        min-height: 38px !important;
+        padding: 6px 14px !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        border-radius: 4px !important;
+        background: var(--surface, #211E1A) !important;
+        border: 1px solid var(--rule-strong, rgba(236, 232, 224, 0.22)) !important;
+        color: var(--ink-2, #A8A095) !important;
+      }
+      .onb-quick-secondary:hover {
+        border-color: var(--accent-border, rgba(217, 138, 78, 0.45)) !important;
+        color: var(--ink, #ECE8E0) !important;
       }
       .onb-foot {
         display: flex;
@@ -299,6 +319,12 @@
   dialog.setAttribute('data-coffee-user-text', 'true');
   document.body.append(dialog);
 
+  function launchBrewSchool() {
+    if (window.CoffeeBrewSchool && typeof window.CoffeeBrewSchool.openDialog === 'function') {
+      window.CoffeeBrewSchool.openDialog('pourover');
+    }
+  }
+
   function markSeen() {
     try {
       localStorage.setItem(STORAGE_KEY, '1');
@@ -363,6 +389,20 @@
       if (typeof s.runAction === 'function') s.runAction();
     };
     quickWrap.append(quickBtn);
+    if (s.showBrewSchool) {
+      const schoolBtn = document.createElement('button');
+      schoolBtn.type = 'button';
+      schoolBtn.className = 'onb-quick-secondary';
+      schoolBtn.textContent = en
+        ? '🎓 Animated Pour-Over & AeroPress Guide'
+        : '🎓 新手手沖／愛樂壓動畫教學';
+      schoolBtn.onclick = () => {
+        markSeen();
+        dialog.close();
+        launchBrewSchool();
+      };
+      quickWrap.append(schoolBtn);
+    }
     body.append(quickWrap);
 
     const foot = document.createElement('div');
@@ -434,6 +474,19 @@
       if (usageDetails) usageDetails.before(sBtn);
       else settings.append(sBtn);
     }
+    if (settings && !document.getElementById('openBrewSchoolGuide')) {
+      const bBtn = document.createElement('button');
+      bBtn.type = 'button';
+      bBtn.id = 'openBrewSchoolGuide';
+      bBtn.className = 'champ-trigger-btn';
+      bBtn.setAttribute('data-coffee-user-text', 'true');
+      bBtn.style.marginLeft = '8px';
+      bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
+      bBtn.onclick = launchBrewSchool;
+      const anchor = document.getElementById('openOnboardingGuide');
+      if (anchor) anchor.after(bBtn);
+      else settings.append(bBtn);
+    }
   }
 
   function refreshTriggerLabels() {
@@ -445,6 +498,10 @@
     const sBtn = document.getElementById('openOnboardingGuide');
     if (sBtn) {
       sBtn.textContent = L('📖 開啟新手教學（4 步使用指南）', '📖 Open Quick Start Guide (4 steps)');
+    }
+    const bBtn = document.getElementById('openBrewSchoolGuide');
+    if (bBtn) {
+      bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
     }
   }
 

@@ -1527,6 +1527,7 @@
           </div>
         </div>
         <div class="cv-studio-subtools">
+          <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn"><span>🎓 ${L('沖煮教室', 'Brew School')}</span></button>
           <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
           <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
           <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn"><span>${L('萃取診斷', 'Diagnose')}</span></button>
@@ -1757,6 +1758,14 @@
           }
         }
         setStudioEditorExpanded(true);
+      };
+    }
+    const schoolBtn = document.getElementById('cvStudioSchoolBtn');
+    if (schoolBtn) {
+      schoolBtn.onclick = () => {
+        if (window.CoffeeBrewSchool && typeof window.CoffeeBrewSchool.openDialog === 'function') {
+          window.CoffeeBrewSchool.openDialog(r && r.method === '愛樂壓' ? 'aeropress' : 'pourover');
+        }
       };
     }
     const coldBrewBtn = document.getElementById('cvStudioColdBrewBtn');

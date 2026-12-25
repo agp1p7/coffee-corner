@@ -3,17 +3,23 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v3.2-clean';
+  const RELEASE_ID = '2026-12-25-v3.3';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '最新功能一覽（v3.2）',
-    versionEn: 'What’s New (v3.2)',
+    versionZh: '最新功能一覽（v3.3）',
+    versionEn: 'What’s New (v3.3)',
     subtitleZh: '近期新增的核心沖煮、品飲與咖啡手札功能',
     subtitleEn: 'New brewing, tasting, and coffee journal features',
     items: [
+      {
+        titleZh: '🎓 新手沖煮教室（手沖 ＋ 愛樂壓互動動畫）',
+        titleEn: '🎓 Beginner Brew School (Pour-Over & AeroPress Animations)',
+        descZh: '手沖 V60 與愛樂壓各 5 步互動動畫教學，提供慢動作／暫停與重播控制、常見新手失誤避雷提示，並支援一鍵帶入新手配方直接開沖。',
+        descEn: '5-step animated guides for Pour-Over (V60) and AeroPress with slow-motion, pause & replay controls, rookie mistake tips, and 1-click starter recipe loading.'
+      },
       {
         titleZh: '即時注水配速導引 ＋ 自動亮屏 ＋ 3 秒預告',
         titleEn: 'Live Pour Pace Guide, Auto Wake Lock & 3s Pre-Step Cue',
