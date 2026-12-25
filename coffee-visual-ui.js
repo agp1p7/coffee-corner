@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=2';
+    cssLink.href = './coffee-visual-ui.css?v=3';
     document.head.append(cssLink);
   }
 
@@ -1213,6 +1213,31 @@
 
   let studioGrinderOverrideId = null;
   let studioGrinderOverrideRecipeId = null;
+  let studioCurveExpanded = false;
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('coffee-coldbrew-change', () => renderStudioView(true));
+  }
+  const STUDIO_STEP_EN = {
+    '悶蒸注水': 'Bloom pour',
+    '注水': 'Pour',
+    '繞圈注水': 'Circle pour',
+    '中心注水': 'Center pour',
+    '等待／斷水': 'Wait / pause',
+    '攪拌／繞圈': 'Stir / swirl',
+    '攪拌': 'Stir',
+    '下壓': 'Press',
+    '開關閥門': 'Valve',
+    '滴濾／等待完成': 'Drawdown / finish',
+    '後加水（bypass）': 'Bypass water',
+    '後加冰塊': 'Add ice'
+  };
+  const STUDIO_METHOD_EN = {
+    '手沖': 'POUR-OVER',
+    '愛樂壓': 'AEROPRESS',
+    '浸泡式': 'IMMERSION',
+    '越南滴濾壺': 'PHIN',
+    '其他': 'OTHER'
+  };
 
   function renderStudioView(force = false) {
     const brewSection = document.getElementById('brew');
@@ -1252,15 +1277,15 @@
     const grinderApi = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
     const activeGrinderPref = grinderApi ? grinderApi.getPreferredGrinderId() : '';
     const isBrewActive = typeof run !== 'undefined' && Boolean(run);
-    const activeCbNow = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.loadActive === 'function')
-      ? window.CoffeeColdBrew.loadActive(localStorage)
+    const activeCbNow = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.getActive === 'function')
+      ? window.CoffeeColdBrew.getActive()
       : null;
     const coldBrewKey = activeCbNow ? `${activeCbNow.startedAt}:${Math.ceil(window.CoffeeColdBrew.remainingMs(activeCbNow) / 60000)}` : '';
 
     const key = JSON.stringify([
       r.id, r.name, r.method, r.dripper, r.shape, r.filter, r.grinder, r.grind,
       r.dose, r.temp, r.cold, r.ice, r.bean, r.roaster, r.roast, r.process, r.beanFlavor,
-      r.steps, recipeIds, beanKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, document.documentElement.lang
+      r.steps, recipeIds, beanKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, studioCurveExpanded, document.documentElement.lang
     ]);
     if (!force && key === lastStudioKey) return;
     lastStudioKey = key;
@@ -1309,7 +1334,7 @@
           if (/關閥|關閉|close/i.test(n)) return L('關閉閥門', 'Close valve');
           if (/開閥|開啟|打開|放流|open|release/i.test(n)) return L('開啟閥門', 'Open valve');
         }
-        return s.type;
+        return en ? (STUDIO_STEP_EN[s.type] || s.type) : s.type;
       })();
       return `
         <div class="cv-step-cell ${idx === 0 ? 'active' : ''}">
@@ -1468,8 +1493,8 @@
         <span>${L('冰量會隨粉量與粉水比同步等比縮放，直接對冰萃取', 'Ice scales proportionally with dose & ratio')}</span>
       </div>` : '';
 
-    const activeColdBrew = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.loadActive === 'function')
-      ? window.CoffeeColdBrew.loadActive(localStorage)
+    const activeColdBrew = (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.getActive === 'function')
+      ? window.CoffeeColdBrew.getActive()
       : null;
     const coldBrewBadgeText = activeColdBrew
       ? L(
@@ -1491,7 +1516,7 @@
       <div class="cv-studio-left">
         <div class="cv-studio-head">
           <div style="min-width:0;flex:1 1 220px;">
-            <div class="cv-kicker">${esc(r.method || L('手沖', 'POUR-OVER'))} · ${esc(r.dripper || r.shape || '—')}</div>
+            <div class="cv-kicker">${esc(en ? (STUDIO_METHOD_EN[r.method] || r.method || 'POUR-OVER') : (r.method || '手沖'))} · ${esc(r.dripper || r.shape || '—')}</div>
             <div class="cv-studio-title cv-serif">${esc(r.name)}</div>
           </div>
           <div class="cv-studio-tools">
@@ -1553,10 +1578,10 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="cv-kicker">${L('注水步驟', 'POUR STEPS')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
-              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" style="padding:3px 8px !important;font-size:11px !important;">${L('顯示曲線', 'Chart')}</button>
+              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" style="padding:3px 8px !important;font-size:11px !important;">${studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart')}</button>
             </div>
           </div>
-          <div class="cv-curve-visual is-mobile-collapsed" id="cvCurveVisualWrap">
+          <div class="cv-curve-visual ${studioCurveExpanded ? '' : 'is-mobile-collapsed'}" id="cvCurveVisualWrap">
             ${buildBlueprintCurveSvg(r, summary)}
             <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);gap:6px;">
               ${axisMarks.map(mTxt => `<span>${esc(mTxt)}</span>`).join('')}
@@ -1665,8 +1690,9 @@
     const curveVisualWrap = document.getElementById('cvCurveVisualWrap');
     if (curveToggleBtn && curveVisualWrap) {
       curveToggleBtn.onclick = () => {
-        const collapsed = curveVisualWrap.classList.toggle('is-mobile-collapsed');
-        curveToggleBtn.textContent = collapsed ? L('顯示曲線', 'Chart') : L('收合曲線', 'Hide');
+        studioCurveExpanded = !studioCurveExpanded;
+        curveVisualWrap.classList.toggle('is-mobile-collapsed', !studioCurveExpanded);
+        curveToggleBtn.textContent = studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart');
       };
     }
     const personalGrindInp = document.getElementById('cvStudioPersonalGrind');
@@ -1736,7 +1762,13 @@
     const coldBrewBtn = document.getElementById('cvStudioColdBrewBtn');
     if (coldBrewBtn) {
       coldBrewBtn.onclick = () => {
-        if (window.CoffeeColdBrew && typeof window.CoffeeColdBrew.openDialog === 'function') {
+        if (!window.CoffeeColdBrew) return;
+        const curCb = typeof window.CoffeeColdBrew.getActive === 'function' ? window.CoffeeColdBrew.getActive() : null;
+        if (curCb && typeof window.CoffeeColdBrew.openFinishDialog === 'function') {
+          const w = document.getElementById('cbWidget-brew');
+          if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else window.CoffeeColdBrew.openFinishDialog(curCb);
+        } else if (typeof window.CoffeeColdBrew.openDialog === 'function') {
           window.CoffeeColdBrew.openDialog();
         }
       };
@@ -2472,7 +2504,7 @@
           subBtn.addEventListener('click', () => {
             overviewActive = false;
             syncOverviewMode(subBtn);
-          });
+          }, true);
         }
       }
       ovBtn.textContent = L('雙欄總覽', 'Overview');
@@ -2495,6 +2527,22 @@
       if (beanPane) beanPane.hidden = false;
       if (gearPane) gearPane.hidden = true;
       if (recordsPane) recordsPane.hidden = false;
+    } else if (explicitSubBtn && wsTabs) {
+      const subBtns = Array.from(wsTabs.querySelectorAll('button:not(#cvWorkspaceOverviewTab)'));
+      const idx = subBtns.indexOf(explicitSubBtn);
+      if (idx === 0) {
+        if (beanPane) beanPane.hidden = false;
+        if (gearPane) gearPane.hidden = true;
+        if (recordsPane) recordsPane.hidden = true;
+      } else if (idx === 1) {
+        if (beanPane) beanPane.hidden = true;
+        if (gearPane) gearPane.hidden = false;
+        if (recordsPane) recordsPane.hidden = true;
+      } else if (idx === 2) {
+        if (beanPane) beanPane.hidden = true;
+        if (gearPane) gearPane.hidden = true;
+        if (recordsPane) recordsPane.hidden = false;
+      }
     }
     if (ovBtn) {
       ovBtn.setAttribute('aria-pressed', String(activeOverview));

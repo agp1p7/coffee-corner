@@ -64,6 +64,11 @@ function loadEditDraft(recipeId=selected){
 }
 function saveEditDraft(recipeId,data){
  if(!recipeId||!data)return;
+ try{
+  if(typeof localStorage!=='undefined'&&!localStorage.getItem(KEY)&&typeof save==='function'){
+   save();
+  }
+ }catch(e){}
  const map=loadEditDraftMap();
  map[recipeId]={recipeId,savedAt:Date.now(),data};
  saveEditDraftMap(map);
@@ -318,6 +323,8 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
   renderEditDraftBanner
  };
  setTimeout(renderEditDraftBanner,180);
+ setTimeout(renderEditDraftBanner,600);
+ window.addEventListener('coffee-tab-change',()=>setTimeout(renderEditDraftBanner,60));
 }
 $('fav').onclick=()=>{if(!drafts.has(selected)){originalFavorite();return;}const r=read();r.favorite=!r.favorite;drafts.set(selected,r);load();msg('收藏設定會隨草稿一起儲存');};
 $('deleteRecipe').onclick=()=>{if(!drafts.has(selected)){originalDelete();return;}ask('放棄目前草稿？已存配方和沖煮紀錄不受影響。',()=>{const id=selected;drafts.delete(id);for(const [k,v]of draftKinds)if(v===id)draftKinds.delete(k);selected=db.recipes[0].id;reset();load();msg('已放棄草稿');});};

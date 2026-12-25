@@ -271,23 +271,29 @@
       --surface-2: #FFF0E5;
       --input-bg: #FFFFFF;
       --ink: #111418;
-      --ink-2: #1E293B;
-      --ink-3: #475569;
+      --ink-2: #111418;
+      --ink-3: #1E242B;
       --accent: #111418;
       --accent-hover: #0D5BB5;
       --accent-ink: #FFFFFF;
-      --accent-soft: rgba(255, 107, 26, 0.16);
+      --accent-soft: rgba(255, 255, 255, 0.88);
       --accent-border: #111418;
-      --rule: rgba(17, 20, 24, 0.24);
+      --rule: rgba(17, 20, 24, 0.34);
       --rule-strong: #111418;
-      --danger: #C81E1E;
-      --danger-soft: rgba(200, 30, 30, 0.12);
-      --danger-border: rgba(200, 30, 30, 0.50);
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --danger-border: #991B1B;
       --success: #0D5BB5;
       --cup-b: #0D5BB5;
       --backdrop: rgba(17, 20, 24, 0.65);
       --grain-op: 0.020;
       --card-shadow: 4px 4px 0 #111418;
+    }
+    html[data-theme="current"] .ws-bean-empty,
+    html[data-theme="current"] .cv-empty-card {
+      background: #FFFFFF !important;
+      border: 2px solid #111418 !important;
+      color: #111418 !important;
     }
     html[data-theme="current"] body {
       background-image: repeating-linear-gradient(-24deg, rgba(255, 255, 255, 0.08) 0 18px, transparent 18px 46px) !important;
@@ -721,11 +727,14 @@
 
     /* ================= 髮線主導覽列 ================= */
     nav {
+      position: sticky;
+      top: 0;
+      z-index: 35;
       display: flex !important;
       flex-wrap: nowrap;
       align-items: stretch;
       gap: 4px !important;
-      background: transparent !important;
+      background: var(--bg) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 0 !important;
@@ -1213,15 +1222,26 @@
       .cv-curve-visual.is-mobile-collapsed {
         display: none !important;
       }
+      .cv-card-actions button,
+      #coffeeOnboardingTrigger {
+        min-height: 44px !important;
+        min-width: 44px !important;
+      }
+    }
+    @media (max-width: 719px) {
+      main {
+        position: relative;
+        z-index: 2;
+      }
       #brew.cv-editor-collapsed:not([hidden]) {
-        padding-bottom: 104px !important;
+        padding-bottom: 24px !important;
       }
       #brew.cv-editor-collapsed:not([hidden]) .cv-studio-cta-wrap {
         position: fixed !important;
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 25;
+        z-index: 40;
         background: var(--surface);
         border-top: 1px solid var(--rule-strong);
         padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
@@ -1229,12 +1249,7 @@
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
       }
       #toast, #coffeeUpdateBanner {
-        bottom: 112px !important;
-      }
-      .cv-card-actions button,
-      #coffeeOnboardingTrigger {
-        min-height: 44px !important;
-        min-width: 44px !important;
+        bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
       }
     }
     .ws-bean-rest.is-old {
@@ -1430,10 +1445,13 @@
       body { padding: 14px 16px 52px !important; }
       #brew > .grid { grid-template-columns: 1fr !important; }
     }
+    @media (max-width: 719px) {
+      body { padding: 14px 16px calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
+    }
 
     /* ================= 手機版面 (<= 599px) ================= */
     @media (max-width: 599px) {
-      body { padding: 10px 12px 48px !important; }
+      body { padding: 10px 12px calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
       .cv-header-bar {
         padding-bottom: 10px;
         margin-bottom: 4px;
@@ -1915,14 +1933,16 @@
     }
     .cv-tasting-label-row {
       display: flex;
-      align-items: baseline;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 10px;
     }
     .cv-tasting-label {
       font-size: 13.5px;
       font-weight: 500;
       color: var(--ink);
+      white-space: nowrap;
     }
     .cv-tasting-value-hint {
       font-size: 13px;
@@ -2944,13 +2964,35 @@
       }
       html body #history.cv-overview-active {
         display: grid;
-        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
         gap: 16px;
         align-items: start;
       }
-      html body #history.cv-overview-active > #cvJournalHeader,
-      html body #history.cv-overview-active > #coffeeWorkspace {
+      html body #history.cv-overview-active > #cvJournalHeader {
         grid-column: 1 / -1;
+      }
+      html body #history.cv-overview-active > #coffeeWorkspace {
+        display: contents !important;
+      }
+      html body #history.cv-overview-active #coffeeWorkspace > .workspace-tabs {
+        grid-column: 1 / -1;
+      }
+      html body #history.cv-overview-active #coffeeWorkspace > div:nth-of-type(2) {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        grid-column: 1;
+      }
+      html body #history.cv-overview-active > div:last-child {
+        display: block !important;
+        grid-column: 2;
+      }
+      html body #history.cv-overview-active #coffeeWorkspace > div:nth-of-type(3) {
+        display: none !important;
+      }
+      html body #history #search {
+        max-width: 100% !important;
+        flex: 1 1 220px !important;
       }
     }
     html body .cv-grinder-select {

@@ -80,9 +80,9 @@
     style.textContent = `
       dialog#coffeeWhatsNewDialog {
         width: min(560px, calc(100vw - 24px));
-        max-height: min(86vh, 760px);
+        max-height: min(82vh, 660px);
         overflow: auto;
-        padding: 22px 24px;
+        padding: 0 24px 22px;
         border-radius: 10px;
         border: 1px solid var(--rule-strong, #444);
         background: var(--surface, #1a1816);
@@ -92,11 +92,15 @@
         background: var(--backdrop, rgba(0, 0, 0, 0.72));
       }
       .wn-head {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--surface, #1a1816);
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 12px;
-        padding-bottom: 14px;
+        padding: 20px 0 14px;
         border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
       }
       .wn-head h2 {

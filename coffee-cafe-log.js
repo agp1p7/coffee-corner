@@ -158,14 +158,20 @@ function openDialog(editing=null){
  form.append(starWrap);
 
  const notes=mkField(form,'風味筆記（選填）','Tasting notes (optional)',editing?editing.notes:'','textarea');
- const quickFlavors=['花香','柑橘','莓果','白桃','焦糖','可可','堅果','茶感','乾淨','甜感高','厚實'];
+ const quickFlavors=[
+  ['花香','Floral'],['柑橘','Citrus'],['莓果','Berry'],['白桃','White peach'],
+  ['焦糖','Caramel'],['可可','Cocoa'],['堅果','Nutty'],['茶感','Tea-like'],
+  ['乾淨','Clean'],['甜感高','Sweet'],['厚實','Full body']
+ ];
  const chipRow=E('div');chipRow.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 8px;';
- quickFlavors.forEach(tok=>{
+ quickFlavors.forEach(([zh,enLbl])=>{
+  const tok=L(zh,enLbl);
   const cb=E('button','+ '+tok);cb.type='button';cb.className='cv-chip';
   cb.style.cssText='margin:0;min-height:28px;padding:2px 8px;font-size:12px;';
   cb.onclick=()=>{
    const cur=notes.value.trim();
-   if(!cur.includes(tok))notes.value=cur?`${cur}、${tok}`:tok;
+   const sep=document.documentElement.lang==='en'?', ':'、';
+   if(!cur.includes(tok))notes.value=cur?`${cur}${sep}${tok}`:tok;
   };
   chipRow.append(cb);
  });

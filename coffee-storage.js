@@ -73,7 +73,7 @@
   async function getStorageStats() {
     let lsBytes = 0;
     try {
-      const raw = localStorage.getItem(MAIN_KEY) || '';
+      const raw = localStorage.getItem(MAIN_KEY) || (typeof db !== 'undefined' && db ? JSON.stringify(db) : '');
       lsBytes = raw.length * 2;
     } catch (e) {}
     let usage = null, quota = null, pct = null;
@@ -121,6 +121,7 @@
       if (json) {
         if (ok) {
           idbPut(MAIN_KEY, json).catch(() => {});
+          setTimeout(renderStorageMeter, 80);
         } else if (typeof indexedDB !== 'undefined') {
           // Fallback: localStorage full -> persist cleanly to IndexedDB instead of failing
           try { localStorage.setItem(PRIMARY_FLAG_KEY, '1'); } catch (e) {}
@@ -206,6 +207,9 @@
   } else {
     initMigrationAndHydration();
   }
+  window.addEventListener('coffee-tab-change', e => {
+    if (e && e.detail && e.detail.id === 'settings') renderStorageMeter();
+  });
 
   let lastLang = document.documentElement.lang;
   new MutationObserver(() => {

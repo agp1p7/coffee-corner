@@ -464,6 +464,16 @@ function renderSyncStatusUI() {
   setTextIfChanged(btnLogin, L('使用 Google 登入同步', 'Sign in with Google'));
   setTextIfChanged(btnLogout, L('登出帳號', 'Sign out'));
   setTextIfChanged(btnSync, L('立即同步', 'Sync now'));
+  const btnConflicts = document.getElementById('btnSyncConflicts');
+  if (btnConflicts) {
+    const cCount = loadConflicts().length;
+    setTextIfChanged(
+      btnConflicts,
+      cCount
+        ? L(`衝突備份 (${cCount})`, `Conflict backups (${cCount})`)
+        : L('檢視同步衝突備份', 'Sync conflict backups')
+    );
+  }
 
   if (!statusEl) return;
   setAttrIfChanged(statusEl, 'data-sync-state', lastStateInfo.state);

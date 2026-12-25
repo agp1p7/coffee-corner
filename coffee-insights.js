@@ -212,7 +212,10 @@
     const avgSec = Math.round(top.reduce((s, c) => s + (Number(c.seconds) || 150), 0) / top.length);
     const mm = Math.floor(avgSec / 60), ss = String(avgSec % 60).padStart(2, '0');
     const en = lang === 'en';
-    const tag = [bean.roast !== '未填' ? bean.roast : '', bean.process || ''].filter(Boolean).join(' ') || (en ? 'similar beans' : '同類豆');
+    const matchedRoast = top[0] && top[0].recipe && top[0].recipe.roast && top[0].recipe.roast !== '未填' ? top[0].recipe.roast : '';
+    const sameProcess = bean.process && top.every(c => c.recipe.process && c.recipe.process.includes(bean.process.slice(0, 2)));
+    const matchedProcess = sameProcess ? bean.process : (top.length === 1 && top[0].recipe.process ? top[0].recipe.process : '');
+    const tag = [matchedRoast, matchedProcess].filter(Boolean).join(' ') || (en ? 'similar beans' : '同類豆');
     return {
       matchCount: top.length,
       avgTemp,

@@ -22,12 +22,12 @@
       descEn: 'Everything before pouring lives on the Brew tab—tap DOSE or TEMP tiles, swap beans/gear, or browse 100 curated recipes.',
       bulletsZh: [
         '點「專家配方」瀏覽 100 支手沖、混合式、冰沖與愛樂壓配方，或直接點粉量與水溫格調整這杯。',
-        '點右側「換豆／換器材／拍豆袋」設定豆單與器材，曲線圖旁可切換 13 款磨豆機換算刻度。',
+        '點右側「換豆／換器材／拍豆袋」設定豆單與器材，建議研磨卡片內可直接切換 30 款磨豆機換算刻度。',
         '只有在需要修改分段注水秒數與水流步驟時，才需要點右上角「編輯配方」。'
       ],
       bulletsEn: [
         'Tap "Champions" to browse 100 pour-over, hybrid, iced, and AeroPress recipes, or adjust dose and temperature inline.',
-        'Use "Beans / Gear / Scan" on the deck and switch among 13 mainstream grinders for instant dial + micron settings.',
+        'Use "Beans / Gear / Scan" on the deck and switch among 30 mainstream grinders right inside the Grind card for instant dial + micron settings.',
         'Tap "Edit" only when you want to customize pour steps or create a saved recipe.'
       ],
       actionZh: '開啟名家／冠軍配方庫 →',

@@ -206,7 +206,7 @@
         const path = document.createElementNS(svgNS, 'path');
         path.setAttribute('d', donutArcPath(cx, cy, 42, isActive ? 98 : 90, start, end));
         path.setAttribute('fill', cat.color);
-        path.setAttribute('fill-opacity', isActive ? '0.96' : selectedCount > 0 ? '0.72' : '0.45');
+        path.setAttribute('fill-opacity', isActive ? '0.98' : selectedCount > 0 ? '0.90' : '0.84');
         path.setAttribute('stroke', 'var(--bg, #111)');
         path.setAttribute('stroke-width', '1.5');
         path.style.cursor = 'pointer';
@@ -221,8 +221,11 @@
         txt.setAttribute('text-anchor', 'middle');
         txt.setAttribute('dominant-baseline', 'central');
         txt.setAttribute('fill', '#ffffff');
+        txt.setAttribute('stroke', 'rgba(0,0,0,0.45)');
+        txt.setAttribute('stroke-width', '2.2');
+        txt.setAttribute('paint-order', 'stroke');
         txt.setAttribute('font-size', isEn() ? '9.5' : '11');
-        txt.setAttribute('font-weight', isActive ? '700' : '500');
+        txt.setAttribute('font-weight', isActive ? '700' : '600');
         txt.style.pointerEvents = 'none';
         txt.textContent = L(cat.zh, cat.en.split(' ')[0]) + (selectedCount > 0 ? `·${selectedCount}` : '');
         svg.appendChild(txt);

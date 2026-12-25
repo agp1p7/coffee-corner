@@ -205,6 +205,9 @@
   function setActive(session) {
     if (typeof localStorage !== 'undefined') saveActive(localStorage, session);
     renderWidgets();
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      try { window.dispatchEvent(new Event('coffee-coldbrew-change')); } catch (e) {}
+    }
   }
 
   function openDialog(preset = null) {
@@ -535,6 +538,7 @@
     openDialog,
     openFinishDialog,
     getActive,
+    loadActive,
     setActive,
     renderWidgets,
     computeColdBrew,
