@@ -213,12 +213,13 @@ function getCollectionArray(sourceDb, colName) {
   if (colName === 'cups') return Array.isArray(sourceDb.cups) ? sourceDb.cups : [];
   if (colName === 'beans') return (sourceDb.beanCatalog && Array.isArray(sourceDb.beanCatalog.items)) ? sourceDb.beanCatalog.items : [];
   if (colName === 'equipment') return (sourceDb.equipment && Array.isArray(sourceDb.equipment.items)) ? sourceDb.equipment.items : [];
+  if (colName === 'cafeLogs') return (sourceDb.cafeLogs && Array.isArray(sourceDb.cafeLogs.items)) ? sourceDb.cafeLogs.items : [];
   return [];
 }
 
 // 偵測本機與已知基準之間的新增、修改與刪除，維護 tombstones
 function reconcileLocalDiff(localDb, meta, now, markNewItemsAsNow = false) {
-  const cols = ['recipes', 'cups', 'beans', 'equipment'];
+  const cols = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
   const currentKeys = new Set();
 
   for (const col of cols) {
@@ -288,6 +289,7 @@ function applyDbToMemoryAndUI(updatedDb, writeToStorage = true) {
     if (typeof db !== 'undefined' && db && typeof db === 'object') {
       const prevEquipObj = db.equipment && typeof db.equipment === 'object' ? db.equipment : null;
       const prevBeanObj = db.beanCatalog && typeof db.beanCatalog === 'object' ? db.beanCatalog : null;
+      const prevCafeObj = db.cafeLogs && typeof db.cafeLogs === 'object' ? db.cafeLogs : null;
       for (const k of Object.keys(db)) {
         if (!(k in finalDb)) delete db[k];
       }
@@ -303,6 +305,11 @@ function applyDbToMemoryAndUI(updatedDb, writeToStorage = true) {
         prevBeanObj.version = finalDb.beanCatalog.version ?? 1;
         prevBeanObj.items.splice(0, prevBeanObj.items.length, ...finalDb.beanCatalog.items);
         db.beanCatalog = prevBeanObj;
+      }
+      if (prevCafeObj && Array.isArray(prevCafeObj.items) && finalDb.cafeLogs && Array.isArray(finalDb.cafeLogs.items)) {
+        prevCafeObj.version = finalDb.cafeLogs.version ?? 1;
+        prevCafeObj.items.splice(0, prevCafeObj.items.length, ...finalDb.cafeLogs.items);
+        db.cafeLogs = prevCafeObj;
       }
       if (typeof selected !== 'undefined' && Array.isArray(db.recipes) && db.recipes.length > 0) {
         if (!db.recipes.some(r => r.id === selected)) {
@@ -444,8 +451,8 @@ async function syncWithCloud(user) {
     reconcileLocalDiff(local, meta, now, false);
 
     // 1. 讀取雲端各集合（同時支援新舊 docId 對應）
-    const colNames = ['recipes', 'cups', 'beans', 'equipment'];
-    const cloudMaps = { recipes: new Map(), cups: new Map(), beans: new Map(), equipment: new Map() };
+    const colNames = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
+    const cloudMaps = { recipes: new Map(), cups: new Map(), beans: new Map(), equipment: new Map(), cafeLogs: new Map() };
 
     for (const colName of colNames) {
       const colRef = collection(dbStore, 'users', userId, colName);
@@ -626,6 +633,10 @@ async function syncWithCloud(user) {
           version: 1,
           legacyImported: local.equipment?.legacyImported ?? true,
           items: mergedResult.equipment
+        },
+        cafeLogs: {
+          version: 1,
+          items: mergedResult.cafeLogs || []
         }
       };
       applyDbToMemoryAndUI(updatedDB, true);

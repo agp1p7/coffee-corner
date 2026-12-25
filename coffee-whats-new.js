@@ -3,46 +3,40 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-23-v2.7';
+  const RELEASE_ID = '2026-12-25-v2.8';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '2.7 更新說明',
-    versionEn: 'What’s New in v2.7',
-    subtitleZh: '草稿隔離與還原時機優化、離線就緒偵測修正與數值一致性收尾',
-    subtitleEn: 'Draft isolation, immediate draft prompts, reliable offline-ready status, and consistent rounding',
+    versionZh: '2.8 更新說明（Wave 1）',
+    versionEn: 'What’s New in v2.8',
+    subtitleZh: '選豆與多段刻度徹底升級、沖煮配速導引、自動亮屏與低耗電效能優化',
+    subtitleEn: 'Unified bean & structured grind inputs, live pace guide, auto wake lock, and idle perf boost',
     items: [
       {
-        titleZh: '本杯微調與配方草稿完全隔離',
-        titleEn: 'Isolated Cup Tweaks from Recipe Edit Drafts',
-        descZh: '沖煮台調整這一杯的水溫、粉量或比例不再寫入配方編輯草稿；進入配方編輯頁仍維持原配方數值，不誤跳草稿提醒。',
-        descEn: 'Quick Brew Studio tweaks no longer create recipe edit drafts or pollute the recipe editor.'
+        titleZh: '「改參數／補記」統一選豆器（含封存豆）＋ #grind 支援 1圈2 多段刻度',
+        titleEn: 'Unified Bean Picker (With Archived Beans) & Structured Grind Dial Input',
+        descZh: '改參數視窗預設收合 7 個原始豆文字框避免斷鏈，上方直接從豆庫選豆（支援選取「沖完的咖啡」封存豆與就地新增）；研磨刻度支援 1圈2、1.5.2、4.3 與 ±1 格微調。',
+        descEn: 'Collapsed raw bean fields in Edit Params, added active & archived bean selection plus in-place add, and unlocked text/structured grind notation (1r 2, 1.5.2, 4.3) with ±1 click buttons.'
       },
       {
-        titleZh: '重整保留選定配方，進站即見草稿還原提示',
-        titleEn: 'Preserves Selected Recipe & Shows Draft Prompts Immediately',
-        descZh: '重整頁面會停留在上次選定的配方；凡有未儲存的配方編輯草稿（含多筆），進入沖煮台即刻列出並提供一鍵還原或捨棄。',
-        descEn: 'Reloading keeps your selected recipe and immediately surfaces any unsaved edit drafts across recipes.'
+        titleZh: '沖煮自動亮屏＋段尾 3 秒預告＋退回上一步',
+        titleEn: 'Auto Wake Lock, 3-Second Pre-Step Cue & Step Back',
+        descZh: '開始計時自動保持螢幕常亮並於切回前景時自動重連；段尾剩 3 秒自動語音／音效預告下一步；誤按「下一步」可隨時退回上一步。',
+        descEn: 'Auto-acquires screen wake lock during brewing, gives a 3-second pre-step audio/voice cue, and lets you step back if tapped early.'
       },
       {
-        titleZh: '未存草稿不影響豆卡與正式成本計算',
-        titleEn: 'Unsaved Drafts Never Affect Formal Bean Costs or Stats',
-        descZh: '豆卡、統計與月報一律以已儲存配方／正式紀錄計算，未儲存草稿縮放粉量不會改動正式成本顯示。',
-        descEn: 'Bean cards, stats, and monthly reports always calculate from saved recipes and logged cups only.'
+        titleZh: '免硬體即時「注水配速導引」＋ 沖前 1 鍵檢核',
+        titleEn: 'Live Pour Pace Guide & Pre-Brew Quick Checklist',
+        descZh: '注水段即時跳動此刻應達克數並於圓環顯示移動配速點，拿一般電子秤也能穩控流速；10 秒倒數附上潤紙／歸零／關閥／放冰快點檢核。',
+        descEn: 'Real-time expected weight readout and moving pace dot on the brew gauge without needing a Bluetooth scale, plus quick pre-brew checks.'
       },
       {
-        titleZh: '離線就緒狀態即時偵測與明確提示',
-        titleEn: 'Accurate Real-Time Offline-Ready Status',
-        descZh: '正確監聽 Service Worker 啟用與核心快取完成，自動切換為「離線就緒：核心頁面已快取，斷網也能開啟」，不再停在重新整理提示。',
-        descEn: 'Tracks Service Worker activation and cache readiness automatically instead of getting stuck on reload prompts.'
-      },
-      {
-        titleZh: '時間捨入統一與準備倒數恢復提示',
-        titleEn: 'Unified Time Rounding & Countdown Recovery Badge',
-        descZh: '完成頁、實測秒數與診斷建議統一四捨五入規則與配方目標總時長；準備倒數重整恢復時補上「已恢復」提示標章。',
-        descEn: 'Completion card, actual seconds, and diagnostics share identical rounding; recovered countdowns display a clear recovery banner.'
+        titleZh: '大幅降耗電、長清單流暢度、平板雙欄吧台模式與外喝雲端同步',
+        titleEn: 'Idle Power Savings, Fast Long Lists, Tablet Bar Layout & Café Log Sync',
+        descZh: '關閉閒置雙重 250ms 輪詢、補齊店家紀錄雲端同步與離線快取清單；日記搜尋防抖＋分批載入、豆卡 O(N) 聚合；iPad／平板（768–1180px）升級雙欄吧台體驗。',
+        descEn: 'Stopped idle 250ms polling loops, synced café logs to Firestore, debounced/batched journal lists, and polished 768–1180px tablet dual-pane layout.'
       }
     ]
   };

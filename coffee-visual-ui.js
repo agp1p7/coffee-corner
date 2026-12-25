@@ -2985,6 +2985,12 @@
       margin: 0 !important;
     }
     @media (min-width: 720px) and (max-width: 1180px) {
+      html body {
+        padding-left: max(20px, env(safe-area-inset-left)) !important;
+        padding-right: max(20px, env(safe-area-inset-right)) !important;
+        padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
+        touch-action: manipulation;
+      }
       html body #coffeeBrewFlow .flow-primary,
       html body #coffeeBrewFlow #start,
       html body #coffeeBrewFlow #resetTimer {
@@ -2992,6 +2998,35 @@
       }
       html body .workspace-dialog {
         width: min(760px, calc(100vw - 48px)) !important;
+      }
+      html body #coffeeBrewFlow .flow-brewing {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) !important;
+        align-items: start !important;
+        gap: 18px !important;
+      }
+      html body #coffeeBrewFlow .flow-timeline {
+        max-height: calc(100dvh - 150px);
+        overflow-y: auto;
+        position: sticky;
+        top: 16px;
+      }
+      html body #coffeeBrewFlow .flow-timeline-toggle {
+        display: none !important;
+      }
+      html body #coffeeBrewFlow .flow-timeline > h3,
+      html body #coffeeBrewFlow .flow-timeline > p,
+      html body #coffeeBrewFlow .flow-timeline > [role="list"] {
+        display: block !important;
+      }
+      html body #history.cv-overview-active {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 16px;
+        align-items: start;
+      }
+      html body #history.cv-overview-active > #cvJournalHeader,
+      html body #history.cv-overview-active > #coffeeWorkspace {
+        grid-column: 1 / -1;
       }
     }
     html body .cv-grinder-select {
@@ -5331,6 +5366,7 @@
             ${CHRONO_TICKS_HTML}
             <circle cx="107" cy="107" r="81" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
             <circle id="cvOuterArc" cx="107" cy="107" r="81" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${outerCirc}" stroke-dashoffset="${outerOffset}" stroke-linecap="butt" transform="rotate(-90 107 107)"/>
+            <circle id="cvPaceDot" cx="107" cy="26" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2" ${isPourStep && !isManStep ? '' : 'style="display:none"'}/>
             <circle cx="107" cy="107" r="70" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 3"/>
             <circle id="cvInnerArc" cx="107" cy="107" r="70" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-dasharray="${innerCirc}" stroke-dashoffset="${innerOffset}" stroke-linecap="butt" transform="rotate(-90 107 107)"/>
           </svg>
@@ -5358,6 +5394,7 @@
       gaugeRefs = {
         outerArc: brewVisualBox.querySelector('#cvOuterArc'),
         innerArc: brewVisualBox.querySelector('#cvInnerArc'),
+        paceDot: brewVisualBox.querySelector('#cvPaceDot'),
         timeEl: brewVisualBox.querySelector('#cvGaugeTime'),
         subEl: brewVisualBox.querySelector('#cvGaugeSub')
       };
@@ -5375,13 +5412,23 @@
         gaugeRefs.subEl.textContent = centerSubText;
       }
     }
+    if (gaugeRefs && gaugeRefs.paceDot) {
+      if (isPourStep && !isManStep) {
+        const angle = (-Math.PI / 2) + (stepRatio * Math.PI * 2);
+        gaugeRefs.paceDot.setAttribute('cx', (107 + 81 * Math.cos(angle)).toFixed(1));
+        gaugeRefs.paceDot.setAttribute('cy', (107 + 81 * Math.sin(angle)).toFixed(1));
+        gaugeRefs.paceDot.style.display = '';
+      } else {
+        gaugeRefs.paceDot.style.display = 'none';
+      }
+    }
   }
 
   // =========================================================================
   // 7. 手札與豆單總覽（印刷規格列 + 雙欄總覽切換）
   // =========================================================================
   let lastSpecKey = '';
-  let overviewActive = window.innerWidth >= 960;
+  let overviewActive = window.innerWidth >= 768;
 
   function ensureJournalHeader() {
     const historySec = document.getElementById('history');
@@ -5484,7 +5531,7 @@
         }
       }
       ovBtn.textContent = L('雙欄總覽', 'Overview');
-      ovBtn.hidden = window.innerWidth < 960;
+      ovBtn.hidden = window.innerWidth < 768;
       syncOverviewMode();
     }
   }
@@ -5494,7 +5541,7 @@
     const ovBtn = document.getElementById('cvWorkspaceOverviewTab');
     const wsTabs = document.querySelector('#coffeeWorkspace .workspace-tabs');
     if (!historySec) return;
-    const activeOverview = overviewActive && window.innerWidth >= 960;
+    const activeOverview = overviewActive && window.innerWidth >= 768;
     historySec.classList.toggle('cv-overview-active', activeOverview);
     const beanPane = document.querySelector('#coffeeWorkspace > div:nth-of-type(2)');
     const gearPane = document.querySelector('#coffeeWorkspace > div:nth-of-type(3)');
@@ -5920,7 +5967,7 @@
 
     window.addEventListener('resize', () => {
       const ovBtn = document.getElementById('cvWorkspaceOverviewTab');
-      if (ovBtn) ovBtn.hidden = window.innerWidth < 960;
+      if (ovBtn) ovBtn.hidden = window.innerWidth < 768;
       syncOverviewMode();
     });
 
@@ -5964,13 +6011,35 @@
       }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
+    let uiRefreshQueued = false;
+    function scheduleVisualSync() {
+      if (uiRefreshQueued) return;
+      uiRefreshQueued = true;
+      requestAnimationFrame(() => {
+        uiRefreshQueued = false;
+        updateSyncPill();
+        enhanceCompactButtons();
+        renderStudioView();
+        renderRecipeWaterChart();
+        renderActiveBrewGauge();
+      });
+    }
+    window.CoffeeScheduleVisualSync = scheduleVisualSync;
+    for (const ev of ['input', 'change', 'click']) {
+      document.addEventListener(ev, scheduleVisualSync, { passive: true });
+    }
+    // 僅於沖煮計時中啟用 250ms 高頻重繪，閒置時降至極低耗電心跳
+    setInterval(() => {
+      const isBrewRunning = (typeof running !== 'undefined' && running);
+      if (isBrewRunning) {
+        renderActiveBrewGauge();
+        renderStudioView();
+      }
+    }, 250);
     setInterval(() => {
       updateSyncPill();
-      enhanceCompactButtons();
-      renderStudioView();
-      renderRecipeWaterChart();
-      renderActiveBrewGauge();
-    }, 250);
+      if (typeof run !== 'undefined' && run) renderActiveBrewGauge();
+    }, 2500);
 
     document.documentElement.classList.remove('cv-booting');
   }

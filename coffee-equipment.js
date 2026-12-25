@@ -51,7 +51,49 @@ for(const t of ['dripper','grinder']){
  select.onchange=()=>{choice[t]=select.value==='__snapshot'?choice[t]:copy(ensure().items.find(x=>x.id===select.value)||null);const x=choice[t];$(t).value=x?x.name:'';if(t==='dripper'){$('shape').value=x?x.shape:SH[4];$('material').value=x?x.material:MA[4];}else{legacy='';$('grind').value='';}syncDescription();const fn=$(t).oninput;if(fn)fn.call($(t),new Event('input',{bubbles:true}));};
 }
 for(const k of ['shape','material'])$(k).closest('label').hidden=true;
-const grind=$('grind'),grindNote=E('p');grindNote.className='hint';grindNote.setAttribute('data-coffee-user-text','true');grind.closest('label').append(grindNote);grind.type='number';grind.min='0';grind.step='any';grind.inputMode='decimal';grind.removeAttribute('max');grind.required=false;
+function stepGrindText(raw,delta){
+ const s=String(raw||'').trim();
+ if(!s)return delta>0?'1':'0';
+ // Format: X圈Y or X圈Y.Z (Timemore C5 Pro / Chesnut)
+ const mRot=s.match(/^(\d+)\s*圈\s*(\d+)(?:\.(\d+))?(.*)$/);
+ if(mRot){
+  const rot=Number(mRot[1]),num=Number(mRot[2]),sub=mRot[3]!==undefined?Number(mRot[3]):null,tail=mRot[4]||'';
+  if(sub!==null){
+   let tot=rot*48+num*3+sub+delta;
+   if(tot<0)tot=0;
+   const nr=Math.floor(tot/48),rem=tot%48,nn=Math.floor(rem/3),ns=rem%3;
+   return `${nr>0?nr+'圈':''}${nn}${ns?'.'+ns:''}${tail}`;
+  }
+  let tot=rot*16+num+delta;
+  if(tot<0)tot=0;
+  const nr=Math.floor(tot/16),nn=tot%16;
+  return `${nr>0?nr+'圈':''}${nn}${tail}`;
+ }
+ // Format: X.Y.Z (1Zpresso X-Ultra / Q Air)
+ const mDot3=s.match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);
+ if(mDot3){
+  let tot=Number(mDot3[1])*60+Number(mDot3[2])*6+Number(mDot3[3])+delta;
+  if(tot<0)tot=0;
+  return `${Math.floor(tot/60)}.${Math.floor((tot%60)/6)}.${tot%6}${mDot3[4]||''}`;
+ }
+ // Format: decimal e.g. 4.3 (ZP6 / K-Ultra)
+ const mDec=s.match(/^(\d+)\.(\d+)(.*)$/);
+ if(mDec){
+  const scale=Math.pow(10,mDec[2].length);
+  const next=Math.max(0,Math.round(Number(mDec[1]+'.'+mDec[2])*scale)+delta)/scale;
+  return next.toFixed(mDec[2].length)+(mDec[3]||'');
+ }
+ // Format: plain integer e.g. 24 (C40)
+ const mInt=s.match(/^(\d+)(.*)$/);
+ if(mInt)return Math.max(0,Number(mInt[1])+delta)+(mInt[2]||'');
+ return s;
+}
+if(typeof window!=='undefined')window.CoffeeStepGrindText=stepGrindText;
+const grind=$('grind'),grindNote=E('p');grindNote.className='hint';grindNote.setAttribute('data-coffee-user-text','true');grind.type='text';grind.removeAttribute('min');grind.removeAttribute('step');grind.removeAttribute('max');grind.inputMode='text';grind.placeholder=L('例如 1圈2、4.3、1.5.2 或 24','e.g. 1r 2, 4.3, 1.5.2, or 24');grind.required=false;
+const grindStepRow=E('div');grindStepRow.className='equipment-line';grindStepRow.setAttribute('data-coffee-user-text','true');
+const grindFinerBtn=button(grindStepRow,'－ 調細 1 格','−1 finer',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,-1);grind.dispatchEvent(new Event('input',{bubbles:true}));});
+const grindCoarserBtn=button(grindStepRow,'＋ 調粗 1 格','+1 coarser',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,+1);grind.dispatchEvent(new Event('input',{bubbles:true}));});
+grind.closest('label').append(grindStepRow,grindNote);
 const grindInput=grind.oninput;grind.oninput=function(event){legacy='';syncDescription();if(grindInput)grindInput.call(this,event);};
 let guide={zh:'',en:'',minUm:null,maxUm:null,levelZh:'',levelEn:''};
 const methodEl=$('method');if(methodEl)methodEl.addEventListener('change',()=>syncDescription());
@@ -65,11 +107,11 @@ function options(type,r){const s=picker[type],raw=snapshot(r,type),saved=r.equip
  }
  if(choice[type]){const exact=match&&key(match)===key(raw);if(exact)s.value=match.id;else{o=E('option',raw.name+L('（配方快照）',' (recipe snapshot)'));o.value='__snapshot';s.append(o);s.value='__snapshot';}}else s.value='';
 }
-function syncDescription(){const d=choice.dripper,g=choice.grinder,rec=recommendedGrind();summaries.dripper.textContent=d?fixed(d.shape,'shape')+' · '+fixed(d.material,'material'):'';summaries.grinder.textContent=g?[g.brand,g.model,g.unit,g.zeroOffset?L('歸零偏移：','Zero offset: ')+g.zeroOffset:''].filter(Boolean).join(' · '):'';grindNote.textContent=(legacy?L('舊版文字刻度：','Legacy setting: ')+legacy+L('（輸入數字可覆蓋）',' (enter number to replace)'):(g&&g.unit?L('單位：','Unit: ')+g.unit+' · ':''))+(rec?L('推薦：','Recommended: ')+rec:'');}
-function sync(r){ensure();options('dripper',r);options('grinder',r);guide={zh:String(r.grindGuide||''),en:String(r.grindGuideEn||''),minUm:Number.isFinite(Number(r.grindMinUm))?Number(r.grindMinUm):null,maxUm:Number.isFinite(Number(r.grindMaxUm))?Number(r.grindMaxUm):null,levelZh:String(r.grindLevel||''),levelEn:String(r.grindLevelEn||'')};legacy=String(r.grind||'').trim()!==''&&number(r.grind)===null?String(r.grind):'';grind.value=legacy?'':String(r.grind||'');const cl=$('convertLegacy');if(cl)cl.hidden=!(Number(r.cold)>0||Number(r.ice)>0);syncDescription();}
-read=function(){const r=oldRead();if(busy)return r;for(const t of ['dripper','grinder']){const x=choice[t];r[t]=x?x.name:'';r[t+'EquipmentId']=x?x.id:'';if(t==='dripper'){r.shape=x?x.shape:SH[4];r.material=x?x.material:MA[4];}}r.grind=grind.value===''&&legacy?legacy:grind.value.trim();r.grindValue=number(r.grind);r.grindUnit=choice.grinder?choice.grinder.unit:'';if(guide.zh)r.grindGuide=guide.zh;if(guide.en)r.grindGuideEn=guide.en;if(Number.isFinite(guide.minUm)&&Number.isFinite(guide.maxUm)){r.grindMinUm=guide.minUm;r.grindMaxUm=guide.maxUm;}if(guide.levelZh)r.grindLevel=guide.levelZh;if(guide.levelEn)r.grindLevelEn=guide.levelEn;r.equipmentSnapshot={dripper:copy(choice.dripper),grinder:copy(choice.grinder)};return r;};
+function syncDescription(){const d=choice.dripper,g=choice.grinder,rec=recommendedGrind();summaries.dripper.textContent=d?fixed(d.shape,'shape')+' · '+fixed(d.material,'material'):'';summaries.grinder.textContent=g?[g.brand,g.model,g.unit,g.zeroOffset?L('歸零偏移：','Zero offset: ')+g.zeroOffset:''].filter(Boolean).join(' · '):'';grindNote.textContent=(g&&g.unit?L('單位：','Unit: ')+g.unit+' · ':'')+(rec?L('推薦：','Recommended: ')+rec:'');}
+function sync(r){ensure();options('dripper',r);options('grinder',r);guide={zh:String(r.grindGuide||''),en:String(r.grindGuideEn||''),minUm:Number.isFinite(Number(r.grindMinUm))?Number(r.grindMinUm):null,maxUm:Number.isFinite(Number(r.grindMaxUm))?Number(r.grindMaxUm):null,levelZh:String(r.grindLevel||''),levelEn:String(r.grindLevelEn||'')};legacy='';grind.value=String(r.grind||'');const cl=$('convertLegacy');if(cl)cl.hidden=!(Number(r.cold)>0||Number(r.ice)>0);syncDescription();}
+read=function(){const r=oldRead();if(busy)return r;for(const t of ['dripper','grinder']){const x=choice[t];r[t]=x?x.name:'';r[t+'EquipmentId']=x?x.id:'';if(t==='dripper'){r.shape=x?x.shape:SH[4];r.material=x?x.material:MA[4];}}r.grind=grind.value.trim();r.grindValue=number(r.grind);r.grindUnit=choice.grinder?choice.grinder.unit:'';if(guide.zh)r.grindGuide=guide.zh;if(guide.en)r.grindGuideEn=guide.en;if(Number.isFinite(guide.minUm)&&Number.isFinite(guide.maxUm)){r.grindMinUm=guide.minUm;r.grindMaxUm=guide.maxUm;}if(guide.levelZh)r.grindLevel=guide.levelZh;if(guide.levelEn)r.grindLevelEn=guide.levelEn;r.equipmentSnapshot={dripper:copy(choice.dripper),grinder:copy(choice.grinder)};return r;};
 fill=function(r){busy=true;try{oldFill(r);}finally{busy=false;}sync(r);stats();live();render();};
-lock=function(v){oldLock(v);for(const t of ['dripper','grinder']){picker[t].disabled=v;addButtons[t].disabled=v;}};
+lock=function(v){oldLock(v);for(const t of ['dripper','grinder']){picker[t].disabled=v;addButtons[t].disabled=v;}grindFinerBtn.disabled=v;grindCoarserBtn.disabled=v;};
 const COMMON_PRESETS=[
  // === 常見濾杯／沖煮器具 (36 款) ===
  {type:'dripper',name:'HARIO V60 NEO 01',brand:'HARIO',model:'VDN-01-B',shape:'錐形',material:'樹脂／塑膠'},
