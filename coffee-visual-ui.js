@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=13';
+    cssLink.href = './coffee-visual-ui.css?v=14';
     document.head.append(cssLink);
   }
 
@@ -1338,11 +1338,11 @@
       })();
       return `
         <div class="cv-step-cell ${idx === 0 ? 'active' : ''}">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-            <span style="font-size:12.5px;font-weight:700;color:${idx === 0 ? 'var(--accent)' : 'var(--ink)'};white-space:nowrap;">${numStr} · ${esc(displayType)}</span>
-            <span class="cv-mono" style="font-size:11px;color:${idx === 0 ? 'var(--accent)' : 'var(--ink-2)'};font-weight:${idx === 0 ? 600 : 500};white-space:nowrap;">${esc(deltaStr)}</span>
+          <div class="cv-step-cell-head">
+            <span class="cv-step-cell-name" style="color:${idx === 0 ? 'var(--accent)' : 'var(--ink)'};">${numStr} · ${esc(displayType)}</span>
+            <span class="cv-mono cv-step-cell-meta" style="color:${idx === 0 ? 'var(--accent)' : 'var(--ink-2)'};font-weight:${idx === 0 ? 600 : 500};">${esc(deltaStr)}</span>
           </div>
-          <span style="font-size:12px;color:var(--ink-2);line-height:1.45;">${subText}</span>
+          <span class="cv-step-cell-note">${subText}</span>
         </div>
       `;
     }).join('');
@@ -1380,6 +1380,9 @@
               : r.shape === '平底'
                 ? L('Timemore C5 Pro · 建議刻度 1圈1.2 ～ 1圈8.1', 'Timemore C5 Pro · Dial 1r 1.2 to 1r 8.1')
                 : L('Timemore C5 Pro · 建議刻度 14.2 ～ 1圈5.2', 'Timemore C5 Pro · Dial 14.2 to 1r 5.2');
+    const grindSplitMatch = String(defaultGrind || '').match(/^([^（(]+?)\s*[（(](.+)[）)]$/);
+    const grindMainText = grindSplitMatch ? grindSplitMatch[1].trim() : defaultGrind;
+    const grindDetailText = grindSplitMatch ? grindSplitMatch[2].trim() : '';
     const studioGrinderOptionsHtml = grinderApi
       ? grinderApi.GRINDERS.map(g => `<option value="${esc(g.id)}" ${g.id === resolvedGrinderId ? 'selected' : ''}>${esc(g.shortName)}</option>`).join('')
       : '';
@@ -1575,31 +1578,30 @@
           <button type="button" class="cv-hair-btn" data-cv-dose="custom" style="padding:4px 10px !important;">${UI_ICONS.scale}<span>${L('粉量／成品量', 'Dose / Yield')}</span></button>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="cv-steps-section">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="cv-kicker">${L('注水步驟', 'POUR STEPS')} · ${esc(ratioStr)}</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
-              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" aria-expanded="${studioCurveExpanded}" style="padding:3px 8px !important;font-size:11px !important;">${studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart')}</button>
+              <button type="button" class="cv-hair-btn cv-curve-toggle-btn" id="cvCurveToggleBtn" aria-expanded="${studioCurveExpanded}" style="padding:3px 9px !important;font-size:11.5px !important;">${studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart')}</button>
             </div>
           </div>
           <div class="cv-curve-visual ${studioCurveExpanded ? '' : 'is-collapsed'}" id="cvCurveVisualWrap">
             ${buildBlueprintCurveSvg(r, summary)}
-            <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);gap:6px;">
+            <div class="cv-mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);gap:6px;">
               ${axisMarks.map(mTxt => `<span>${esc(mTxt)}</span>`).join('')}
             </div>
           </div>
+          <div class="cv-steps-grid">${stepsCardsHtml}</div>
         </div>
-
-        <div class="cv-steps-grid">${stepsCardsHtml}</div>
       </div>
 
       <aside class="cv-studio-right">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <span class="cv-kicker">${L('沖煮計時', 'TIMER')}</span>
-          <span class="cv-mono" style="font-size:11px;color:var(--accent);white-space:nowrap;">${L(`共 ${r.steps.length} 步`, `${r.steps.length} steps`)}</span>
+          <span class="cv-mono" style="font-size:11.5px;color:var(--accent);white-space:nowrap;">${L(`共 ${r.steps.length} 步`, `${r.steps.length} steps`)}</span>
         </div>
 
-        <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;gap:10px;">
+        <div class="cv-studio-gauge-block">
           <div class="cv-gauge-wrap">
             <svg class="cv-gauge-svg" viewBox="0 0 214 214">
               ${CHRONO_TICKS_HTML}
@@ -1610,12 +1612,12 @@
             </svg>
             <div class="cv-gauge-center">
               <div style="color:var(--accent);margin-bottom:2px">${getActionSvg(firstStep.type)}</div>
-              <div style="font-size:10px;color:var(--ink-3);letter-spacing:0.06em;">${L('首段時長', 'STEP 1')}</div>
-              <div class="cv-mono" style="font-size:32px;font-weight:600;color:var(--ink);line-height:1.05;letter-spacing:-0.03em">${esc(firstTimeStr)}</div>
-              <div class="cv-mono" style="font-size:11px;color:var(--ink-2);margin-top:4px">${L('總水', 'Total')} ${Math.round(summary.water)}g</div>
+              <div class="cv-gauge-kicker">${L('首段時長', 'STEP 1')}</div>
+              <div class="cv-mono cv-gauge-time">${esc(firstTimeStr)}</div>
+              <div class="cv-mono cv-gauge-sub">${L('總水', 'Total')} ${Math.round(summary.water)}g</div>
             </div>
           </div>
-          <div style="font-size:12px;color:var(--ink-2);text-align:center;">
+          <div class="cv-gauge-caption">
             ${esc(firstStep.type)}${firstStep.water > 0 ? ` +${firstStep.water}g` : ''}${firstStep.note ? ` · ${esc(firstStep.note)}` : ''}
           </div>
         </div>
@@ -1625,9 +1627,10 @@
             <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
             ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機', 'Switch grinder')}" style="max-width:190px;min-height:30px;padding:2px 8px;font-size:12px;">${studioGrinderOptionsHtml}</select>` : ''}
           </div>
-          <span style="font-size:13px;font-weight:700;color:var(--ink);">${esc(defaultGrind)}</span>
-          <span style="font-size:11.5px;color:var(--ink-2);">${esc(calibrationSub)}</span>
-          ${zeroOffsetNote ? `<span style="font-size:11px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
+          <span class="cv-grind-main">${esc(grindMainText)}</span>
+          ${grindDetailText ? `<span class="cv-grind-detail">${esc(grindDetailText)}</span>` : ''}
+          <span class="cv-grind-sub">${esc(calibrationSub)}</span>
+          ${zeroOffsetNote ? `<span style="font-size:11.5px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
           <div class="cv-personal-grind-row">
             <span style="font-size:11px;color:var(--ink-2);white-space:nowrap;">${L('個人讀數', 'My dial')}</span>
             <div class="cv-grind-stepper-row">
