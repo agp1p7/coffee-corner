@@ -173,7 +173,7 @@
         {
           id: 'ap-1',
           num: '01',
-          img: './assets/brew-school/ap-1.webp?v=1',
+          img: './assets/brew-school/ap-1.webp?v=2',
           timeZh: '倒立組裝',
           timeEn: 'Invert',
           titleZh: '活塞朝下倒立站穩，膠圈務必插過刻度「4」',
@@ -191,7 +191,7 @@
         {
           id: 'ap-2',
           num: '02',
-          img: './assets/brew-school/ap-2.webp?v=1',
+          img: './assets/brew-school/ap-2.webp?v=2',
           timeZh: '0:00–0:30 · +200g',
           timeEn: '0:00–0:30 · +200g',
           titleZh: '倒粉注滿 200g 熱水（88°C）並輕柔攪拌 5 下',
@@ -209,7 +209,7 @@
         {
           id: 'ap-3',
           num: '03',
-          img: './assets/brew-school/ap-3.webp?v=1',
+          img: './assets/brew-school/ap-3.webp?v=2',
           timeZh: '0:30–1:15 · 浸泡',
           timeEn: '0:30–1:15 · Steep',
           titleZh: '靜置浸泡 45 秒，同時潤濕濾蓋裡的圓濾紙',
@@ -465,20 +465,21 @@
             </defs>
             <!-- Phase 0: Stand plunger firmly on counter -->
             <g class="bs-phase-layer" data-phase-idx="0">
-              <ellipse cx="496" cy="456" rx="92" ry="24" fill="rgba(217,107,39,0.15)" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(216, 444, en ? '① Stand plunger flat on counter' : '① 活塞底座平穩倒立桌上', { dotX: 416, dotY: 454 })}
+              <ellipse cx="410" cy="456" rx="88" ry="26" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(172, 434, en ? '① Stand plunger flat on counter' : '① 活塞底座平穩倒立桌上', { dotX: 334, dotY: 454 })}
             </g>
-            <!-- Phase 1: Slide chamber upside-down onto seal -->
+            <!-- Phase 1: Slide chamber upside-down (hex flange UP) onto seal -->
             <g class="bs-phase-layer" data-phase-idx="1">
-              <path d="M398 118 L398 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
-              <path d="M594 118 L594 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
-              ${badgePin(225, 118, en ? '② Slide chamber down (open top)' : '② 外筒倒扣下壓（開口朝上）', { dotX: 432, dotY: 162 })}
+              <path d="M294 114 L294 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
+              <path d="M526 114 L526 186" stroke="#D96B27" stroke-width="4.2" marker-end="url(#bsArrAp1)" class="bs-anim bs-anim-nudge-down"/>
+              <ellipse cx="410" cy="96" rx="86" ry="24" fill="none" stroke="#D96B27" stroke-width="3" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(748, 102, en ? '② Hex flange UP · open mouth' : '② 六角底座朝上開口（套入外筒）', { dotX: 496, dotY: 96 })}
             </g>
             <!-- Phase 2: Rubber seal seated past mark 4! -->
             <g class="bs-phase-layer" data-phase-idx="2">
-              <line x1="418" y1="274" x2="574" y2="274" stroke="#D63E32" stroke-width="3.6" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
-              <rect x="438" y="250" width="116" height="58" rx="8" fill="rgba(214,62,50,0.14)" stroke="#D63E32" stroke-width="3" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(762, 166, en ? '③ Must seat past mark 4 (~2 cm)' : '③ 膠圈務必插過刻度 4 才穩！', { danger: true, dotX: 556, dotY: 274 })}
+              <line x1="332" y1="274" x2="488" y2="274" stroke="#D63E32" stroke-width="3.6" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              <rect x="350" y="246" width="120" height="58" rx="8" fill="rgba(214,62,50,0.14)" stroke="#D63E32" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(746, 264, en ? '③ Must seat past mark 4 (~2 cm)' : '③ 膠圈務必插過刻度 4 才穩！', { danger: true, dotX: 472, dotY: 274 })}
             </g>
           </svg>`;
 
@@ -492,21 +493,21 @@
             </defs>
             <!-- Phase 0: Add 16g grounds & tare on scale -->
             <g class="bs-phase-layer" data-phase-idx="0">
-              <ellipse cx="496" cy="170" rx="52" ry="18" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
-              <rect x="378" y="426" width="110" height="40" rx="6" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(204, 152, en ? '① Add 16g grounds & tare' : '① 倒入 16g 粉、電子秤歸零', { dotX: 446, dotY: 170 })}
+              <ellipse cx="498" cy="172" rx="68" ry="20" fill="rgba(217,107,39,0.16)" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              <rect x="436" y="458" width="124" height="36" rx="6" fill="none" stroke="#D96B27" stroke-width="3" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(204, 152, en ? '① Add 16g grounds & tare' : '① 倒入 16g 粉、電子秤歸零', { dotX: 432, dotY: 172 })}
             </g>
             <!-- Phase 1: Pour 200g hot water (zero drip) -->
             <g class="bs-phase-layer" data-phase-idx="1">
-              <path d="M558 106 Q518 124 508 176" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
-              <rect x="444" y="268" width="104" height="32" rx="6" fill="rgba(56,161,105,0.18)" stroke="#2F855A" stroke-width="2.8" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(768, 300, en ? '② Pour 200g · Zero dripping' : '② 注滿 200g · 底部密封不漏水', { dotX: 548, dotY: 284 })}
+              <path d="M554 110 Q514 134 504 196" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <rect x="446" y="294" width="104" height="34" rx="6" fill="rgba(56,161,105,0.18)" stroke="#2F855A" stroke-width="2.8" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(766, 312, en ? '② Pour 200g · Zero dripping' : '② 注滿 200g · 底部密封不漏水', { dotX: 552, dotY: 312 })}
             </g>
             <!-- Phase 2: Stir 5 times gently -->
             <g class="bs-phase-layer" data-phase-idx="2">
-              <path d="M356 296 Q388 184 468 156" fill="none" stroke="#D96B27" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-flow"/>
-              <path d="M466 138 L526 138" stroke="#D96B27" stroke-width="4" marker-start="url(#bsArrAp2)" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-stir"/>
-              ${badgePin(210, 212, en ? '③ Stir back & forth 5 times' : '③ 攪拌棒前後輕劃 5 下', { dotX: 342, dotY: 318 })}
+              <path d="M366 302 Q396 196 462 162" fill="none" stroke="#D96B27" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-flow"/>
+              <path d="M466 144 L530 144" stroke="#D96B27" stroke-width="4" marker-start="url(#bsArrAp2)" marker-end="url(#bsArrAp2)" class="bs-anim bs-anim-stir"/>
+              ${badgePin(202, 232, en ? '③ Stir back & forth 5 times' : '③ 攪拌棒前後輕劃 5 下', { dotX: 356, dotY: 332 })}
             </g>
           </svg>`;
 
@@ -515,23 +516,23 @@
           <svg viewBox="0 0 960 540" class="bs-overlay-svg" role="img" aria-label="${en ? 'Inverted steep and wet filter visual guide' : '反壓浸泡與濾蓋潤紙分鏡標示'}">
             <!-- Phase 0: Steep 45s calmly on left -->
             <g class="bs-phase-layer" data-phase-idx="0">
-              <g transform="translate(152, 165)">
+              <g transform="translate(122, 195)">
                 <circle cx="0" cy="0" r="46" fill="rgba(26,22,18,0.88)" stroke="#E39A64" stroke-width="2.4"/>
                 <circle cx="0" cy="0" r="37" fill="none" stroke="#F2A365" stroke-width="4.5" stroke-dasharray="232" stroke-linecap="round" transform="rotate(-90)" class="bs-anim bs-anim-ring-lg"/>
                 <text x="0" y="6" text-anchor="middle" fill="#FAF6EE" font-size="18" font-weight="700" font-family="var(--font-mono)">45s</text>
               </g>
-              ${badgePin(268, 56, en ? '① Steep calmly for 45s' : '① 外筒靜置浸泡 45 秒', { dotX: 295, dotY: 120 })}
+              ${badgePin(268, 52, en ? '① Steep calmly for 45s' : '① 外筒靜置浸泡 45 秒', { dotX: 298, dotY: 112 })}
             </g>
             <!-- Phase 1: Wet round paper filter in cap -->
             <g class="bs-phase-layer" data-phase-idx="1">
-              <path d="M676 236 Q652 276 644 316" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
-              <ellipse cx="634" cy="318" rx="64" ry="30" fill="none" stroke="#2D8CC9" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(750, 444, en ? '② Wet paper inside black cap' : '② 圓濾紙放進濾蓋淋濕', { dotX: 656, dotY: 344 })}
+              <path d="M694 252 Q674 292 666 336" fill="none" stroke="#2D8CC9" stroke-width="4.5" stroke-dasharray="9 6" class="bs-anim bs-anim-flow"/>
+              <ellipse cx="662" cy="346" rx="64" ry="30" fill="none" stroke="#2D8CC9" stroke-width="3.2" stroke-dasharray="8 5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(766, 464, en ? '② Wet paper inside black cap' : '② 圓濾紙放進濾蓋淋濕', { dotX: 682, dotY: 370 })}
             </g>
             <!-- Phase 2: Wet paper clings flat so it won't slip on flip -->
             <g class="bs-phase-layer" data-phase-idx="2">
-              <ellipse cx="634" cy="318" rx="54" ry="24" fill="rgba(56,161,105,0.22)" stroke="#2F855A" stroke-width="3.5" class="bs-anim bs-anim-pulse"/>
-              ${badgePin(472, 466, en ? '③ Wet paper sticks flat for flipping' : '③ 沾濕服貼，等一下倒扣不掉紙！', { dotX: 612, dotY: 338 })}
+              <ellipse cx="662" cy="346" rx="54" ry="24" fill="rgba(56,161,105,0.22)" stroke="#2F855A" stroke-width="3.5" class="bs-anim bs-anim-pulse"/>
+              ${badgePin(532, 476, en ? '③ Wet paper sticks flat for flipping' : '③ 沾濕服貼，等一下倒扣不掉紙！', { dotX: 642, dotY: 368 })}
             </g>
           </svg>`;
 

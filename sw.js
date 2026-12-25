@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yiyu-coffee-shell-v84';
+const CACHE_NAME = 'yiyu-coffee-shell-v85';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -26,15 +26,15 @@ const PRECACHE_URLS = [
   './coffee-tasting-ui.js?v=13',
   './coffee-champion-recipes.js?v=34',
   './coffee-visual-ui.js?v=70',
-  './coffee-brew-school.js?v=4',
+  './coffee-brew-school.js?v=5',
   './assets/brew-school/po-1.webp?v=1',
   './assets/brew-school/po-2.webp?v=1',
   './assets/brew-school/po-3.webp?v=1',
   './assets/brew-school/po-4.webp?v=1',
   './assets/brew-school/po-5.webp?v=1',
-  './assets/brew-school/ap-1.webp?v=1',
-  './assets/brew-school/ap-2.webp?v=1',
-  './assets/brew-school/ap-3.webp?v=1',
+  './assets/brew-school/ap-1.webp?v=2',
+  './assets/brew-school/ap-2.webp?v=2',
+  './assets/brew-school/ap-3.webp?v=2',
   './assets/brew-school/ap-4.webp?v=1',
   './assets/brew-school/ap-5.webp?v=1',
   './coffee-onboarding.js?v=7',
