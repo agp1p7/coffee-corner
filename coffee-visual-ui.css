@@ -3596,6 +3596,19 @@
       max-width: 1120px;
       margin: 0 auto;
     }
+    #guide .flow-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 6px !important;
+    }
+    #guide .flow-top-bar > button {
+      margin: 0 !important;
+      padding: 4px 12px !important;
+      min-height: 34px !important;
+      font-size: 12.5px !important;
+    }
     #guide:has(#flowBrewing:not([hidden])) > button:first-child {
       margin: 0 0 6px !important;
       padding: 4px 12px !important;
@@ -3749,6 +3762,93 @@
       }
       #flowBrewing #cvBrewVisualBox .cv-telemetry-cell:last-child {
         border-bottom: 0 !important;
+      }
+    }
+    /* 小米平板 6（16:10）與 8 Pro（3:2）在瀏覽器含網址列／分頁列橫向時（可用高度約 560–680px）極致一屏壓縮 */
+    @media (min-width: 720px) and (max-height: 680px) {
+      #guide:has(#flowBrewing:not([hidden])) .flow-top-bar {
+        margin: 0 0 4px !important;
+      }
+      #guide:has(#flowBrewing:not([hidden])) .flow-top-bar > button,
+      #guide:has(#flowBrewing:not([hidden])) > button:first-child {
+        margin: 0 !important;
+        min-height: 30px !important;
+        padding: 2px 10px !important;
+        font-size: 12px !important;
+      }
+      #guide:has(#flowBrewing:not([hidden])) .flow-progress {
+        margin: 0 0 6px !important;
+      }
+      #guide:has(#flowBrewing:not([hidden])) .flow-progress span {
+        padding: 3px 6px !important;
+        font-size: 11px !important;
+      }
+      #guide:has(#flowBrewing:not([hidden])) #coffeeTimerPanel {
+        padding: 8px 12px !important;
+      }
+      #flowBrewing .flow-focus > h3 {
+        font-size: 1rem !important;
+        margin: 0 !important;
+      }
+      #flowBrewing .flow-focus:has(#cvBrewVisualBox) #flowTarget {
+        font-size: clamp(1.75rem, 4.5dvh, 2.45rem) !important;
+        margin: 0 !important;
+      }
+      #flowBrewing .flow-pace-guide {
+        margin: 2px auto 4px !important;
+        padding: 2px 8px !important;
+        font-size: 11.5px !important;
+      }
+      #flowBrewing #cvBrewVisualBox {
+        margin: 4px 0 6px !important;
+        padding: 6px 10px !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-gauge-wrap {
+        width: clamp(98px, 18.5dvh, 126px) !important;
+        height: clamp(98px, 18.5dvh, 126px) !important;
+      }
+      #flowBrewing #cvBrewVisualBox .cv-telemetry-cell {
+        padding: 4px 4px !important;
+      }
+      html body #coffeeBrewFlow #flowNext {
+        min-height: 38px !important;
+        margin: 4px 0 4px !important;
+        padding: 5px 12px !important;
+        font-size: 15px !important;
+      }
+      #flowBrewing .cv-brew-sec-actions {
+        margin: 4px 0 2px !important;
+      }
+      html body #coffeeBrewFlow .cv-brew-sec-actions > button,
+      html body #coffeeBrewFlow #start,
+      html body #coffeeBrewFlow #resetTimer {
+        min-height: 36px !important;
+        padding: 4px 8px !important;
+        font-size: 12.5px !important;
+      }
+      #flowBrewing .flow-prev-btn {
+        min-height: 30px !important;
+        padding: 2px 10px !important;
+        font-size: 12px !important;
+        margin: 2px auto !important;
+      }
+      #flowBrewing .flow-total {
+        margin: 4px 0 0 !important;
+      }
+      #guide #flowBrewing .flow-total #timer {
+        font-size: 1.35rem !important;
+      }
+      #flowBrewing details {
+        margin: 4px 0 0 !important;
+        padding: 0 8px !important;
+      }
+      #flowBrewing details summary {
+        font-size: 12px !important;
+        margin: 3px 0 !important;
+      }
+      #coffeeBrewFlow .flow-timeline {
+        max-height: calc(100dvh - 82px) !important;
+        padding: 12px !important;
       }
     }
     @media (max-width: 719px) {
