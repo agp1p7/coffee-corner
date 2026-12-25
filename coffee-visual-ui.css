@@ -42,7 +42,7 @@
       --input-bg: #101923;
       --ink: #E6EFF6;
       --ink-2: #9BB1C6;
-      --ink-3: #6C8399;
+      --ink-3: #839CB3;
       --accent: #6EB2D4;
       --accent-hover: #88C5E3;
       --accent-ink: #0C141C;
@@ -67,7 +67,7 @@
       --input-bg: #FAF7F1;
       --ink: #1D1A17;
       --ink-2: #5D554B;
-      --ink-3: #877D70;
+      --ink-3: #6B6155;
       --accent: #A6542B;
       --accent-hover: #8D431E;
       --accent-ink: #FAF6EE;
@@ -92,8 +92,8 @@
       --input-bg: #FFF9FA;
       --ink: #2B1A20;
       --ink-2: #6B4D57;
-      --ink-3: #967580;
-      --accent: #B84A6E;
+      --ink-3: #785662;
+      --accent: #A93E62;
       --accent-hover: #9C3859;
       --accent-ink: #FFF7F9;
       --accent-soft: rgba(184, 74, 110, 0.11);
@@ -117,7 +117,7 @@
       --input-bg: #F8FBF7;
       --ink: #1B241C;
       --ink-2: #4D5E4F;
-      --ink-3: #758777;
+      --ink-3: #576B59;
       --accent: #47734B;
       --accent-hover: #385E3B;
       --accent-ink: #F5FBF5;
@@ -142,9 +142,9 @@
       --input-bg: #FCFBEF;
       --ink: #36251D;
       --ink-2: #6B4D3F;
-      --ink-3: #876353;
-      --accent: #A47864;
-      --accent-hover: #8C6351;
+      --ink-3: #6F4F40;
+      --accent: #825643;
+      --accent-hover: #6B4535;
       --accent-ink: #FFFDF2;
       --accent-soft: rgba(164, 120, 100, 0.14);
       --accent-border: rgba(164, 120, 100, 0.45);
@@ -195,8 +195,8 @@
       --ink: #2E1503;
       --ink-2: #4E2B14;
       --ink-3: #633C22;
-      --accent: #FF0000;
-      --accent-hover: #D90000;
+      --accent: #B80000;
+      --accent-hover: #960000;
       --accent-ink: #FFFDFB;
       --accent-soft: rgba(255, 0, 0, 0.12);
       --accent-border: rgba(255, 0, 0, 0.55);
@@ -220,7 +220,7 @@
       --input-bg: #1C2138;
       --ink: #FFFFFE;
       --ink-2: #B8C1EC;
-      --ink-3: #8F99C7;
+      --ink-3: #9AA5D4;
       --accent: #EEBBC3;
       --accent-hover: #F5CCD2;
       --accent-ink: #271C19;
@@ -300,6 +300,7 @@
     }
     html[data-theme="current"] .card,
     html[data-theme="current"] .cv-studio-card,
+    html[data-theme="current"] .cv-explore-card,
     html[data-theme="current"] .flow-timeline,
     html[data-theme="current"] dialog {
       border: 2px solid #111418 !important;
@@ -346,6 +347,7 @@
     }
     html[data-theme="encore"] .card,
     html[data-theme="encore"] .cv-studio-card,
+    html[data-theme="encore"] .cv-explore-card,
     html[data-theme="encore"] .flow-timeline,
     html[data-theme="encore"] dialog {
       border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
