@@ -7,6 +7,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
 import {
   getAuth,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
   signOut,
   onAuthStateChanged
@@ -15,6 +17,8 @@ import {
   getFirestore,
   doc,
   collection,
+  query,
+  where,
   getDoc,
   getDocs,
   setDoc,
@@ -38,9 +42,106 @@ const provider = new GoogleAuthProvider();
 
 const STORAGE_KEY = 'yiyu-coffee-v2';
 const SYNC_META_PREFIX = 'yiyu-coffee-sync-meta-v1:';
+const CONFLICTS_KEY = 'yiyu-coffee-sync-conflicts-v1';
 const LAST_UID_KEY = 'yiyu-coffee-sync-last-uid';
 const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+const CONFLICT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const FULL_RECONCILE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const MAX_BATCH_OPS = 350;
+
+function isIosStandalonePWA() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  return isIos && isStandalone;
+}
+
+function loadConflicts() {
+  try {
+    const raw = localStorage.getItem(CONFLICTS_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const now = Date.now();
+    return Array.isArray(arr) ? arr.filter(x => x && (now - Number(x.savedAt || 0)) <= CONFLICT_TTL_MS) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function recordConflictSnapshot(colName, id, overwrittenLocal, cloudWinner) {
+  try {
+    const list = loadConflicts();
+    list.unshift({
+      uid: `${colName}:${id}:${Date.now()}`,
+      colName,
+      id,
+      savedAt: Date.now(),
+      overwrittenLocal: JSON.parse(JSON.stringify(overwrittenLocal)),
+      cloudWinner: JSON.parse(JSON.stringify(cloudWinner))
+    });
+    localStorage.setItem(CONFLICTS_KEY, JSON.stringify(list.slice(0, 50)));
+  } catch (e) {}
+}
+
+function openConflictsDialog() {
+  if (typeof document === 'undefined') return;
+  let dlg = document.getElementById('coffeeSyncConflictsDialog');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'coffeeSyncConflictsDialog';
+    dlg.className = 'workspace-dialog';
+    dlg.setAttribute('data-coffee-user-text', 'true');
+    dlg.style.maxWidth = '600px';
+    dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+    document.body.append(dlg);
+  }
+  const list = loadConflicts();
+  dlg.replaceChildren();
+  const h = document.createElement('h3');
+  h.textContent = L('同步衝突本機備份（保留 7 天）', 'Sync Conflict Backups (7-day retention)');
+  const p = document.createElement('p');
+  p.className = 'hint';
+  p.textContent = L('當兩台裝置同時修改同一筆資料且雲端覆寫本機時，原本的本機版本會自動保存在這裡。', 'When two devices edited the same item and cloud won, your overwritten local copy is kept here for 7 days.');
+  dlg.append(h, p);
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'hint';
+    empty.textContent = L('目前沒有任何同步衝突紀錄。', 'No sync conflicts recorded.');
+    dlg.append(empty);
+  } else {
+    list.forEach(item => {
+      const box = document.createElement('article');
+      box.className = 'box';
+      const label = item.overwrittenLocal?.name || item.overwrittenLocal?.bean || item.overwrittenLocal?.shop || item.id;
+      const tStr = new Date(item.savedAt).toLocaleString(isEn() ? 'en-US' : 'zh-TW');
+      box.innerHTML = `<strong>${String(label).replace(/[<>&]/g, '')}</strong> <small>(${item.colName} · ${tStr})</small>`;
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.textContent = L('還原此本機版本', 'Restore local copy');
+      restoreBtn.onclick = () => {
+        const local = getLocalDB();
+        const arr = getCollectionArray(local, item.colName);
+        const idx = arr.findIndex(x => getItemId(item.colName, x) === item.id);
+        const copyItem = JSON.parse(JSON.stringify(item.overwrittenLocal));
+        copyItem.updatedAt = Date.now();
+        if (idx >= 0) arr[idx] = copyItem;
+        else arr.unshift(copyItem);
+        applyDbToMemoryAndUI(local, true);
+        recordLocalSaveMutation();
+        if (typeof msg === 'function') msg(L('已還原衝突備份並排入同步', 'Conflict copy restored and queued for sync'));
+        dlg.close();
+      };
+      box.append(document.createElement('br'), restoreBtn);
+      dlg.append(box);
+    });
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = L('關閉', 'Close');
+  close.onclick = () => dlg.close();
+  dlg.append(close);
+  if (!dlg.open) dlg.showModal();
+}
 
 const isEn = () => document.documentElement.lang === 'en';
 const L = (zh, en) => (isEn() ? en : zh);
@@ -449,13 +550,18 @@ async function syncWithCloud(user) {
     const meta = loadSyncMeta(userId);
     reconcileLocalDiff(local, meta, now, false);
 
-    // 1. 讀取雲端各集合（同時支援新舊 docId 對應）
+    // 1. 平行讀取雲端各集合：支援增量查詢（where updatedAt > lastSyncedAt），每 24 小時自動全量核對一次
     const colNames = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
     const cloudMaps = { recipes: new Map(), cups: new Map(), beans: new Map(), equipment: new Map(), cafeLogs: new Map() };
+    const lastFullAt = Number(meta.lastFullReconcileAt) || 0;
+    const lastSyncAt = Number(meta.lastSyncedAt) || 0;
+    const useIncremental = lastSyncAt > 0 && lastFullAt > 0 && (now - lastFullAt) < FULL_RECONCILE_INTERVAL_MS;
+    const sinceTs = Math.max(0, lastSyncAt - 5000);
 
-    for (const colName of colNames) {
+    await Promise.all(colNames.map(async colName => {
       const colRef = collection(dbStore, 'users', userId, colName);
-      const snap = await getDocs(colRef);
+      const qRef = useIncremental ? query(colRef, where('updatedAt', '>', sinceTs)) : colRef;
+      const snap = await getDocs(qRef);
       snap.forEach(d => {
         const data = d.data();
         const id = getItemId(colName, data) || d.id;
@@ -467,7 +573,7 @@ async function syncWithCloud(user) {
           cloudMaps[colName].set(id, { docId: d.id, data });
         }
       });
-    }
+    }));
 
     // 2. 逐集合執行雙向衝突比對與墓碑合併
     const pendingOps = [];
@@ -514,15 +620,22 @@ async function syncWithCloud(user) {
           const localHash = hashItem(localItem);
 
           if (!cloudRaw) {
-            // 僅本機存在：上傳雲端
-            const stamp = localTs || now;
-            mergedArr.push(localItem);
-            nextMetaItems[mKey] = { hash: localHash, updatedAt: stamp };
-            delete nextTombstones[mKey];
-            pendingOps.push({
-              ref: doc(dbStore, 'users', userId, colName, docIdToUse),
-              data: prepareCloudPayload(colName, id, localItem, stamp)
-            });
+            if (useIncremental && known && known.hash === localHash && localTs <= lastSyncAt) {
+              // 增量模式下遠端未回傳且本機未變動：維持不動，省去重複上傳
+              mergedArr.push(localItem);
+              nextMetaItems[mKey] = known;
+              delete nextTombstones[mKey];
+            } else {
+              // 僅本機存在或本機有新修改：上傳雲端
+              const stamp = localTs || now;
+              mergedArr.push(localItem);
+              nextMetaItems[mKey] = { hash: localHash, updatedAt: stamp };
+              delete nextTombstones[mKey];
+              pendingOps.push({
+                ref: doc(dbStore, 'users', userId, colName, docIdToUse),
+                data: prepareCloudPayload(colName, id, localItem, stamp)
+              });
+            }
           } else if (cloudIsDeleted) {
             if (localTs > cloudDeletedTs) {
               // 本機在遠端刪除之後又新建或編輯過 -> 本機勝出並覆寫雲端
@@ -560,7 +673,10 @@ async function syncWithCloud(user) {
                 data: prepareCloudPayload(colName, id, localItem, localTs)
               });
             } else if (cloudUpdatedTs > localTs) {
-              // 雲端較新 -> 下拉更新本機
+              // 雲端較新 -> 下拉更新本機；若本機亦曾異動，自動留存 7 天衝突備份供檢視還原
+              if (known && known.hash && known.hash !== localHash) {
+                recordConflictSnapshot(colName, id, localItem, cloudClean);
+              }
               mergedArr.push(cloudClean);
               nextMetaItems[mKey] = { hash: cloudHash, updatedAt: cloudUpdatedTs };
               delete nextTombstones[mKey];
@@ -640,6 +756,7 @@ async function syncWithCloud(user) {
 
     saveSyncMeta(userId, {
       lastSyncedAt: now,
+      lastFullReconcileAt: useIncremental ? lastFullAt : now,
       items: nextMetaItems,
       tombstones: nextTombstones
     });
@@ -724,13 +841,35 @@ function bindUIControls() {
     btnLogin._syncBound = true;
     btnLogin.onclick = async () => {
       try {
-        await signInWithPopup(auth, provider);
+        if (isIosStandalonePWA()) {
+          await signInWithRedirect(auth, provider);
+        } else {
+          await signInWithPopup(auth, provider);
+        }
       } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try { await signInWithRedirect(auth, provider); return; } catch (e2) {}
+        }
         console.error('[Sync] 登入失敗:', err);
         alert(L(`登入未完成：${err.message || err.code}`, `Sign-in incomplete: ${err.message || err.code}`));
       }
     };
   }
+  getRedirectResult(auth).catch(() => {});
+
+  const syncBox = document.getElementById('cloudSyncBox');
+  if (syncBox && !document.getElementById('btnSyncConflicts')) {
+    const conflicts = loadConflicts();
+    const cfBtn = document.createElement('button');
+    cfBtn.type = 'button';
+    cfBtn.id = 'btnSyncConflicts';
+    cfBtn.textContent = conflicts.length
+      ? L(`衝突備份 (${conflicts.length})`, `Conflict backups (${conflicts.length})`)
+      : L('檢視同步衝突備份', 'Sync conflict backups');
+    cfBtn.onclick = openConflictsDialog;
+    if (btnSync && btnSync.parentElement) btnSync.parentElement.append(cfBtn);
+  }
+  window.CoffeeCloudSync = { openConflictsDialog, loadConflicts, isIosStandalonePWA };
 
   if (btnLogout && !btnLogout._syncBound) {
     btnLogout._syncBound = true;

@@ -3,40 +3,40 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-25-v3.0';
+  const RELEASE_ID = '2026-12-25-v3.1';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '3.0 更新說明（Wave 3）',
-    versionEn: 'What’s New in v3.0',
-    subtitleZh: 'SCA 雙層互動風味輪、個人味覺指紋與甜蜜點實驗室、世界產區護照與年度咖啡回顧',
-    subtitleEn: 'Interactive SCA flavor wheel, taste fingerprint & sweet-spot lab, origin passport & annual wrapped',
+    versionZh: '3.1 更新說明（Wave 4 完整升級）',
+    versionEn: 'What’s New in v3.1',
+    subtitleZh: '啟動速度大幅瘦身、Firestore 增量同步＋iOS PWA 登入修復、IndexedDB 擴充儲存與自動化品質把關',
+    subtitleEn: 'Faster startup via split JSON/CSS, incremental cloud sync + iOS PWA redirect auth, IndexedDB storage & CI/E2E',
     items: [
       {
-        titleZh: 'SCA / CVA 雙層互動風味輪 ＋ 強弱／喜好分離模式',
-        titleEn: 'Interactive 2-Tier SCA Flavor Wheel & CVA Split Mode',
-        descZh: '品飲單新增純 SVG 兩層互動風味輪（內圈切大類、外圈點選直接寫入風味筆記，向下相容），並可切換 CVA 客觀強弱／主觀喜好標記。',
-        descEn: 'Added a pure SVG 2-tier flavor wheel that syncs directly with tasting notes, plus an optional CVA intensity/enjoyment split toggle.'
+        titleZh: '啟動瘦身：407KB 冠軍配方按需載入 ＋ 3,300 行 CSS 外置平行解析',
+        titleEn: 'Lean Startup: Lazy-Loaded 136-Recipe JSON & External CSS',
+        descZh: '將 136 款名家配方抽離為獨立 champions-data.json（開啟專家配方時才載入並離線快取），並將核心樣式外置為 coffee-visual-ui.css，首屏 JS 載入量大幅減半。',
+        descEn: 'Split 136 recipes into lazy-loaded champions-data.json and moved 3,300 lines of styles to coffee-visual-ui.css for dramatically faster cold starts.'
       },
       {
-        titleZh: '個人味覺指紋、買豆避雷指南與萃取甜蜜點實驗室',
-        titleEn: 'Personal Taste Fingerprint, Buy/Avoid Guide & Sweet-Spot Lab',
-        descZh: '純本機統計高分／低分偏好產出你的咖啡靈魂輪廓與買豆檢核，並以散點區間圖自動標示水溫、粉水比、時間偏差與豆齡的高分甜蜜區間。',
-        descEn: 'Analyzes rated brews locally to summarize your palate persona, buy/avoid patterns, and highlight sweet-spot parameter bands.'
+        titleZh: 'Firestore 增量同步 ＋ iOS PWA 自動轉址登入 ＋ 7 天衝突備份還原',
+        titleEn: 'Incremental Firestore Sync, iOS PWA Redirect Sign-In & 7-Day Conflict Backups',
+        descZh: '改以平行增量查詢同步減少雲端讀取次數；iOS 主畫面 PWA 自動改走 Redirect 登入避免彈窗攔截；雙端編輯發生覆寫時自動保留 7 天本機快照，可於設定頁一鍵還原。',
+        descEn: 'Uses parallel incremental queries, switches to redirect auth on iOS standalone PWAs, and saves 7-day local conflict snapshots with 1-click restore.'
       },
       {
-        titleZh: '去 AI 味隱形智慧：雙面豆袋掃描、咖啡小卡辨識、新豆首沖提示與復盤手記',
-        titleEn: 'Quiet Smart Helpers: Dual-Side Bag Scan, Café Card Scan, First-Brew Hint & Bag Reflection',
-        descZh: '豆袋掃描可一次選取正反 2 張並補抓袋重／價格／品種／海拔；店家紀錄支援拍咖啡小卡填表；選 0 杯新豆時依歷史高分相似豆給一行淡字起手建議；喝完豆卡可一鍵整理 2–3 句復盤手記。',
-        descEn: 'Front+back bag scanning with weight/price/varietal/altitude, café card scanning, calm local first-brew starter hint for new beans, and 2–3 sentence bag reflections.'
+        titleZh: 'IndexedDB 漸進儲存引擎（突破 5MB 上限）與設定頁容量監測',
+        titleEn: 'IndexedDB Mirror/Overflow Storage & Quota Meter',
+        descZh: '所有資料即時鏡像寫入 IndexedDB 並附遷移回滾備份，就算未來累積數千筆紀錄超過 localStorage 5MB 上限也不遺失；設定頁新增即時儲存空間用量與預警。',
+        descEn: 'Mirrors all data to IndexedDB with automatic QuotaExceeded fallback and displays live storage usage in Settings.'
       },
       {
-        titleZh: '世界產區咖啡護照集章冊 ＋ 年度咖啡回顧（Annual Wrapped）',
-        titleEn: 'World Coffee Origin Passport & Annual Coffee Wrapped',
-        descZh: '自動依豆庫／日記／跑店解鎖 20 產區（含台灣）、處理法與器具印章並匯出和紙集章卡；隨時可開啟 6 頁 9:16 互動年度回顧並下載 IG 限動圖卡。',
-        descEn: 'Auto-unlocks 20 origin stamps (incl. Taiwan), processes, brewers, and café check-ins with PNG export, plus a 6-slide 9:16 Annual Wrapped story viewer.'
+        titleZh: '全套自動化防護網（資產版本稽核 ＋ GitHub Actions CI ＋ Playwright E2E）',
+        titleEn: 'Automated Asset Audit, GitHub Actions CI & Playwright Smoke E2E',
+        descZh: '建立 ?v= 離線快取一致性自動稽核腳本與三裝置（桌機／手機／平板）自動化測試，長保離線可用與零回歸。',
+        descEn: 'Added automated ?v= precache verification, CI workflow, and multi-viewport Playwright smoke tests.'
       }
     ]
   };

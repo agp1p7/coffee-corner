@@ -1,0 +1,15 @@
+{
+  "name": "coffee-corner",
+  "version": "3.1.0",
+  "private": true,
+  "description": "一隅・咖啡角 — Local-first pour-over & specialty coffee brewing journal PWA",
+  "scripts": {
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const files=fs.readdirSync('.').filter(f=>f.endsWith('.js')&&f!=='coffee-cloud-sync.js');for(const f of files){const r=cp.spawnSync(process.execPath,['--check',f],{stdio:'inherit'});if(r.status!==0)process.exit(r.status);}console.log('Syntax OK:',files.length,'files');\"",
+    "verify:assets": "node scripts/verify-assets.cjs",
+    "test": "node --test tests/*.test.cjs tests/*.test.js",
+    "test:e2e": "npx playwright test tests/e2e/smoke.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}
