@@ -11,6 +11,7 @@ import {
   getRedirectResult,
   GoogleAuthProvider,
   signOut,
+  deleteUser,
   onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {
@@ -22,6 +23,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  deleteDoc,
   writeBatch
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -517,8 +519,7 @@ function renderSyncStatusUI() {
     setAttrIfChanged(box, 'data-coffee-user-text', 'true');
     const titleEl = box.querySelector('h3');
     setTextIfChanged(titleEl, L('☁️ 跨裝置雲端同步（Google 帳號）', '☁️ Cross-Device Cloud Sync (Google)'));
-    const hintPs = Array.from(box.querySelectorAll('p.hint'));
-    const noticeP = hintPs[hintPs.length - 1];
+    const noticeP = Array.from(box.querySelectorAll('p.hint')).find(p => p.id !== 'cloudSyncLegalLinks');
     if (noticeP && noticeP.getAttribute('data-sync-lang') !== currentLang) {
       noticeP.setAttribute('data-sync-lang', currentLang);
       noticeP.innerHTML = L(
@@ -531,6 +532,16 @@ function renderSyncStatusUI() {
   setTextIfChanged(btnLogin, L('使用 Google 登入同步', 'Sign in with Google'));
   setTextIfChanged(btnLogout, L('登出帳號', 'Sign out'));
   setTextIfChanged(btnSync, L('立即同步', 'Sync now'));
+  const btnDeleteCloud = document.getElementById('btnDeleteCloudData');
+  setTextIfChanged(btnDeleteCloud, L('刪除雲端帳號與資料', 'Delete cloud data & account'));
+  const legalRow = document.getElementById('cloudSyncLegalLinks');
+  if (legalRow && legalRow.getAttribute('data-sync-legal-lang') !== currentLang) {
+    legalRow.setAttribute('data-sync-legal-lang', currentLang);
+    legalRow.innerHTML = L(
+      '隱私與條款：<a href="./privacy.html" target="_blank" rel="noopener noreferrer">隱私權政策</a> · <a href="./terms.html" target="_blank" rel="noopener noreferrer">使用條款</a>',
+      'Legal: <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> · <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a>'
+    );
+  }
   const btnConflicts = document.getElementById('btnSyncConflicts');
   if (btnConflicts) {
     const cCount = loadConflicts().length;
@@ -888,15 +899,100 @@ function triggerDebouncedSync() {
   }, 1500);
 }
 
+async function deleteRefsInChunks(refs) {
+  for (let i = 0; i < refs.length; i += MAX_BATCH_OPS) {
+    const slice = refs.slice(i, i + MAX_BATCH_OPS);
+    const batch = writeBatch(dbStore);
+    for (const ref of slice) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+}
+
+async function deleteAccountAndCloudData() {
+  const user = auth.currentUser;
+  if (!user) {
+    if (typeof msg === 'function') {
+      msg(L('目前未登入 Google 帳號，無雲端資料可刪除', 'Not signed in; no cloud account or data to delete'));
+    }
+    return { ok: false, reason: 'not-signed-in' };
+  }
+  const userId = user.uid;
+  const colNames = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
+  clearTimeout(syncTimer);
+  isSyncInProgress = true;
+  pendingSyncAfterFinish = false;
+  const btnDel = document.getElementById('btnDeleteCloudData');
+  if (btnDel) btnDel.disabled = true;
+
+  try {
+    const allRefs = [];
+    for (const colName of colNames) {
+      const snap = await getDocs(collection(dbStore, 'users', userId, colName));
+      snap.forEach(d => allRefs.push(d.ref));
+    }
+    if (allRefs.length > 0) {
+      await deleteRefsInChunks(allRefs);
+    }
+    try {
+      await deleteDoc(doc(dbStore, 'users', userId));
+    } catch (e) {}
+
+    try {
+      localStorage.removeItem(SYNC_META_PREFIX + userId);
+      localStorage.removeItem(LAST_UID_KEY);
+      localStorage.removeItem(CONFLICTS_KEY);
+    } catch (e) {}
+
+    let accountDeleted = false;
+    let requiresRecentLogin = false;
+    try {
+      await deleteUser(user);
+      accountDeleted = true;
+    } catch (authErr) {
+      if (authErr && authErr.code === 'auth/requires-recent-login') {
+        requiresRecentLogin = true;
+      }
+      try { await signOut(auth); } catch (e2) {}
+    }
+
+    lastStateInfo = { state: 'idle', email: '', timeStr: '', detail: '' };
+    renderSyncStatusUI();
+
+    if (typeof msg === 'function') {
+      if (accountDeleted) {
+        msg(L('已永久刪除雲端同步資料與登入帳號（本機資料仍保留於此裝置）', 'Cloud sync data & account permanently deleted (local device data preserved)'));
+      } else if (requiresRecentLogin) {
+        msg(L('已清除全部雲端同步資料並登出；因登入驗證逾時，請重新登入後再點一次刪除以移除帳號。', 'All cloud data was wiped and you were signed out. For security, sign in again and click delete once more to remove the auth account.'));
+      } else {
+        msg(L('已清除全部雲端同步資料並登出帳號（本機資料仍保留於此裝置）', 'All cloud sync data cleared and signed out (local device data preserved)'));
+      }
+    }
+    return { ok: true, deletedDocs: allRefs.length, accountDeleted, requiresRecentLogin };
+  } catch (err) {
+    console.error('[Sync] 刪除雲端資料失敗:', err);
+    if (typeof msg === 'function') {
+      msg(L(`刪除雲端資料未完成：${err && err.message ? err.message : '請檢查網路連線'}`, `Cloud deletion incomplete: ${err && err.message ? err.message : 'Check your connection'}`));
+    }
+    return { ok: false, error: err };
+  } finally {
+    isSyncInProgress = false;
+    if (btnDel) btnDel.disabled = false;
+  }
+}
+
 onAuthStateChanged(auth, user => {
   const btnLogin = document.getElementById('btnGoogleLogin');
   const btnLogout = document.getElementById('btnGoogleLogout');
   const btnSync = document.getElementById('btnManualSync');
+  const btnDeleteCloud = document.getElementById('btnDeleteCloudData');
 
   if (user) {
     if (btnLogin) btnLogin.hidden = true;
     if (btnLogout) btnLogout.hidden = false;
     if (btnSync) btnSync.hidden = false;
+    if (btnDeleteCloud) btnDeleteCloud.hidden = false;
     lastStateInfo = { ...lastStateInfo, state: 'connected', email: user.email || '' };
     renderSyncStatusUI();
     syncWithCloud(user);
@@ -904,6 +1000,7 @@ onAuthStateChanged(auth, user => {
     if (btnLogin) btnLogin.hidden = false;
     if (btnLogout) btnLogout.hidden = true;
     if (btnSync) btnSync.hidden = true;
+    if (btnDeleteCloud) btnDeleteCloud.hidden = true;
     lastStateInfo = { state: 'idle', email: '', timeStr: '', detail: '' };
     renderSyncStatusUI();
   }
@@ -957,7 +1054,46 @@ function bindUIControls() {
     cfBtn.onclick = openConflictsDialog;
     if (btnSync && btnSync.parentElement) btnSync.parentElement.append(cfBtn);
   }
-  window.CoffeeCloudSync = { openConflictsDialog, loadConflicts, isIosStandalonePWA };
+  if (syncBox && !document.getElementById('btnDeleteCloudData')) {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.id = 'btnDeleteCloudData';
+    delBtn.className = 'cv-icon-danger';
+    delBtn.hidden = !auth.currentUser;
+    delBtn.textContent = L('刪除雲端帳號與資料', 'Delete cloud data & account');
+    delBtn.onclick = () => {
+      if (!auth.currentUser) return;
+      const step1 = L(
+        '確定要永久刪除雲端同步資料與帳號嗎？將清空您在雲端的所有配方、沖煮日記、豆庫、器材與外喝紀錄（本機資料不會被刪除）。',
+        'Permanently delete your cloud data and account? All synced recipes, journal entries, beans, equipment, and café logs will be erased from the cloud (local device data stays intact).'
+      );
+      const step2 = L(
+        '最後確認：此操作無法復原！按下確定後將立即永久清除所有雲端資料並刪除雲端帳號。',
+        'Final confirmation: This cannot be undone! Click OK to permanently erase all cloud data and delete your account.'
+      );
+      if (typeof ask === 'function') {
+        ask(step1, () => {
+          setTimeout(() => ask(step2, () => { deleteAccountAndCloudData(); }), 60);
+        });
+      } else if (typeof confirm === 'function' && confirm(step1) && confirm(step2)) {
+        deleteAccountAndCloudData();
+      }
+    };
+    if (btnSync && btnSync.parentElement) btnSync.parentElement.append(delBtn);
+  }
+  if (syncBox && !document.getElementById('cloudSyncLegalLinks')) {
+    const legalP = document.createElement('p');
+    legalP.id = 'cloudSyncLegalLinks';
+    legalP.className = 'hint cloud-sync-legal';
+    legalP.style.marginTop = '8px';
+    syncBox.append(legalP);
+  }
+  window.CoffeeCloudSync = {
+    openConflictsDialog,
+    loadConflicts,
+    isIosStandalonePWA,
+    deleteAccountAndCloudData
+  };
 
   if (btnLogout && !btnLogout._syncBound) {
     btnLogout._syncBound = true;
@@ -1111,7 +1247,7 @@ const APP_CHECK_SITE_KEY = '6Leo5icuAAAAAPrsS5v7vhfsPk9CnJ_keRrZY2A7';
 const SCAN_COOLDOWN_MS = 4000;
 const SCAN_MAX_FILE_BYTES = 20 * 1024 * 1024;
 const SCAN_MAX_EDGE = 1024;
-const SCAN_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+const SCAN_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
 
 async function ensureAppCheck() {
   if (!appCheckInitPromise) {
@@ -1206,6 +1342,12 @@ window.CoffeeBeanScanner = {
   isSignedIn() {
     return !!auth.currentUser;
   },
+  getDailyQuota() {
+    const utils = window.CoffeeBeanScannerUtils;
+    return utils && typeof utils.getDailyQuota === 'function'
+      ? utils.getDailyQuota()
+      : { date: '', used: 0, limit: 20, remaining: 20, exceeded: false };
+  },
   async signIn() {
     return signInWithGoogle();
   },
@@ -1223,6 +1365,7 @@ window.CoffeeBeanScanner = {
     }
     const utils = window.CoffeeBeanScannerUtils;
     if (!utils) throw new Error('Scanner utils not loaded');
+    if (typeof utils.checkDailyQuota === 'function') utils.checkDailyQuota();
 
     const fileList = (Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles]).filter(Boolean).slice(0, 2);
     if (!fileList.length) {
@@ -1278,6 +1421,7 @@ window.CoffeeBeanScanner = {
           : '';
         const beanData = utils.parseScannerJson(text);
         lastScanAt = Date.now();
+        if (typeof utils.consumeDailyQuota === 'function') utils.consumeDailyQuota();
         return { beanData, modelUsed: modelName, previewDataUrl };
       } catch (err) {
         lastErr = err;
@@ -1314,6 +1458,7 @@ window.CoffeeBeanScanner = {
     }
     const utils = window.CoffeeBeanScannerUtils;
     if (!utils || typeof utils.parseCafeCardJson !== 'function') throw new Error('Scanner utils not loaded');
+    if (typeof utils.checkDailyQuota === 'function') utils.checkDailyQuota();
     const { base64, mimeType, previewDataUrl } = await compressImageFile(file);
     const { mod, ai } = await loadFirebaseAI();
     const { getGenerativeModel, Schema } = mod;
@@ -1341,6 +1486,7 @@ window.CoffeeBeanScanner = {
         const text = result && result.response && typeof result.response.text === 'function' ? result.response.text() : '';
         const cafeData = utils.parseCafeCardJson(text);
         lastScanAt = Date.now();
+        if (typeof utils.consumeDailyQuota === 'function') utils.consumeDailyQuota();
         return { cafeData, modelUsed: modelName, previewDataUrl };
       } catch (err) {
         lastErr = err;

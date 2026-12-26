@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F3EEE4">
+  <title>隱私權政策｜一隅・咖啡角 Privacy Policy — Coffee Corner</title>
+  <meta name="description" content="一隅・咖啡角（Coffee Corner）隱私權政策：Local-First 儲存、選用 Google 雲端同步、AI 豆袋辨識與資料刪除說明。">
+  <link rel="icon" type="image/svg+xml" href="./coffee-icon-192.svg?v=corner-1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F3EEE4;
+      --surface: #FAF7F1;
+      --surface-2: #EBE4D6;
+      --ink: #1D1A17;
+      --ink-2: #5D554B;
+      --accent: #A6542B;
+      --accent-soft: rgba(166, 84, 43, 0.10);
+      --accent-border: rgba(166, 84, 43, 0.36);
+      --rule: rgba(29, 26, 23, 0.14);
+      --font-brand: 'Iansui', 'Noto Serif TC', Georgia, serif;
+      --font-ui: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    html[data-mode="dark"] {
+      color-scheme: dark;
+      --bg: #11100F;
+      --surface: #171513;
+      --surface-2: #1F1C19;
+      --ink: #F3EFE8;
+      --ink-2: #C8C0B4;
+      --accent: #C88A4B;
+      --accent-soft: rgba(200, 138, 75, 0.12);
+      --accent-border: rgba(200, 138, 75, 0.42);
+      --rule: rgba(239, 234, 225, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.78;
+      font-size: 16px;
+      padding: 20px 16px 56px;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 14px;
+    }
+    .back-link:hover { opacity: 0.88; }
+    .lang-toggle {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .lang-toggle button {
+      font: inherit;
+      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .lang-toggle button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    header h1 {
+      font-family: var(--font-brand);
+      font-size: clamp(1.7rem, 4.5vw, 2.25rem);
+      font-weight: 500;
+      margin: 0 0 6px;
+      letter-spacing: 0.02em;
+    }
+    .meta {
+      color: var(--ink-2);
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 16px 0;
+    }
+    h2 {
+      font-family: var(--font-brand);
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin: 0 0 10px;
+      color: var(--accent);
+    }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    li { margin: 6px 0; }
+    a { color: var(--accent); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    [data-lang] { display: none; }
+    html[lang="zh-Hant"] [data-lang="zh"] { display: block; }
+    html[lang="en"] [data-lang="en"] { display: block; }
+    html[lang="zh-Hant"] span[data-lang="zh"], html[lang="en"] span[data-lang="en"] { display: inline; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var darkThemes = { sumi: 1, ocean: 1, nightrose: 1, cocoa: 1, encore: 1 };
+        var savedTheme = localStorage.getItem('yiyu-coffee-theme');
+        var isDark = savedTheme ? !!darkThemes[savedTheme] : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.mode = isDark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = isDark ? '#11100F' : '#F3EEE4';
+        if (localStorage.getItem('coffee-corner-language') === 'en') {
+          document.documentElement.lang = 'en';
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Navigation">
+      <a class="back-link" href="./">
+        <span data-lang="zh">← 返回一隅・咖啡角</span>
+        <span data-lang="en">← Back to Coffee Corner</span>
+      </a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btnZh" aria-pressed="true">繁體中文</button>
+        <button type="button" id="btnEn" aria-pressed="false">English</button>
+      </div>
+    </nav>
+
+    <main data-lang="zh">
+      <header>
+        <h1>隱私權政策</h1>
+        <p class="meta">一隅・咖啡角（Coffee Corner） · 最後更新：2026 年 12 月</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Local-First 本機優先儲存</h2>
+        <p>「一隅・咖啡角」以本機優先（Local-First）架構設計。您的配方、沖煮日記、咖啡豆庫、器材清單與咖啡廳紀錄，預設僅保存在您裝置的瀏覽器儲存空間（<code>localStorage</code> 與 <code>IndexedDB</code>）中，完全不需註冊帳號即可離線使用。</p>
+      </section>
+
+      <section class="card">
+        <h2>2. 選用的 Google 帳號登入與雲端同步</h2>
+        <p>僅當您主動點擊「使用 Google 登入同步」時，本應用才會透過 Google Firebase Authentication 驗證您的帳號，並將以下資料同步至您的專屬雲端集合（Firebase Firestore）：</p>
+        <ul>
+          <li>您的帳號識別碼（UID）與顯示 Email（僅用於呈現登入狀態與隔離您專屬的雲端資料空間）。</li>
+          <li>您的配方（<code>recipes</code>）、沖煮紀錄（<code>cups</code>）、豆庫（<code>beans</code>）、器材（<code>equipment</code>）與外喝紀錄（<code>cafeLogs</code>）。</li>
+          <li>若您主動點擊「產生極短分享網址」，該單一配方快照會存入 <code>shared_recipes</code> 以便透過短碼開啟；其中不含您的帳號個資。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>3. AI 拍豆袋與咖啡小卡辨識（Gemini AI）</h2>
+        <p>當您主動使用「拍豆袋辨識」或「拍咖啡小卡」功能時，壓縮後的照片會透過 Firebase AI Logic（Google Gemini Developer API）傳送以擷取豆名、產地、處理法與風味描述等文字欄位。</p>
+        <ul>
+          <li>本應用<strong>不會</strong>將您的照片儲存在我們的伺服器或您的雲端資料庫中。</li>
+          <li>請避免拍攝含有姓名、電話、地址等宅配單個人資訊的區域。</li>
+          <li>為保護免費服務額度，本功能需登入 Google 帳號並設有每日每裝置使用上限（每日 20 次，於本機計數）。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. 零廣告追蹤與最小化技術診斷</h2>
+        <ul>
+          <li><strong>無廣告與跨站追蹤</strong>：本應用不含第三方廣告 SDK、追蹤像素或行銷 Cookie，亦不出售任何資料。</li>
+          <li><strong>匿名流量統計</strong>：部署於 Vercel 網域時，僅於連線狀態載入無 Cookie、不收集個人資料的 Vercel Web Analytics 統計頁面瀏覽概況。</li>
+          <li><strong>本機錯誤紀錄</strong>：瀏覽器端僅保留最近 20 筆不含個人資料與配方內容的技術錯誤摘要於本機，僅在您主動點擊「複製診斷資訊」或「回報問題」時供您檢視與貼上。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>5. 資料匯出與永久刪除</h2>
+        <ul>
+          <li><strong>隨時匯出</strong>：您可隨時於「設定 → JSON 備份／CSV 匯出」下載完整本機資料。</li>
+          <li><strong>刪除本機資料</strong>：清除瀏覽器網站資料即可徹底移除裝置上的 <code>localStorage</code> 與 <code>IndexedDB</code> 資料。</li>
+          <li><strong>永久刪除雲端資料與帳號</strong>：登入後，前往「設定 → Google 雲端同步 → <strong>刪除雲端帳號與資料</strong>」，經二次確認後系統將立即清除您於 Firestore 的全部 5 個集合資料，並刪除您的 Firebase 登入帳號。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>6. 聯絡與問題回報</h2>
+        <p>如對隱私權政策或資料權利有任何疑問，歡迎透過 GitHub Issues 聯繫我們：<a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer">github.com/agp1p7/coffee-corner/issues</a>。</p>
+      </section>
+    </main>
+
+    <main data-lang="en">
+      <header>
+        <h1>Privacy Policy</h1>
+        <p class="meta">Coffee Corner (一隅・咖啡角) · Last updated: December 2026</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Local-First Storage by Default</h2>
+        <p>Coffee Corner is designed as a Local-First web application. Your recipes, brew journal, coffee bean catalog, equipment list, and café logs stay in your own browser storage (<code>localStorage</code> and <code>IndexedDB</code>) by default. No account is required to use the app offline.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Optional Google Sign-In &amp; Cloud Sync</h2>
+        <p>Only when you explicitly choose <strong>Sign in with Google</strong> does the app authenticate via Firebase Authentication and sync data to your private Firebase Firestore collections:</p>
+        <ul>
+          <li>Your Firebase user ID (UID) and email address (used solely to display sign-in status and isolate your personal cloud data).</li>
+          <li>Your synced collections: <code>recipes</code>, <code>cups</code>, <code>beans</code>, <code>equipment</code>, and <code>cafeLogs</code>.</li>
+          <li>When you explicitly generate a short share link, only that single recipe snapshot (without personal account metadata) is stored in <code>shared_recipes</code> so the recipient can open it.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>3. AI Bean-Bag &amp; Café Card Scanning (Gemini AI)</h2>
+        <p>When you choose to snap or upload a coffee bag or café tasting card photo, a compressed copy of the image is sent via Firebase AI Logic (Google Gemini Developer API) strictly to extract structured text fields (bean name, origin, process, roast, tasting notes).</p>
+        <ul>
+          <li>Your photos are <strong>never stored</strong> on our servers or saved to your Firestore database.</li>
+          <li>Please crop or avoid shipping labels containing personal names, phone numbers, or addresses.</li>
+          <li>To keep the free tier fair, scanning requires Google Sign-In and enforces a local per-day quota (20 scans/day).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Zero Ad Tracking &amp; Minimal Diagnostics</h2>
+        <ul>
+          <li><strong>No ads or trackers</strong>: Coffee Corner uses no advertising SDKs, tracking pixels, or marketing cookies, and never sells user data.</li>
+          <li><strong>Privacy-friendly analytics</strong>: When hosted on Vercel and online, cookie-free Vercel Web Analytics may record aggregate page views without PII.</li>
+          <li><strong>Local diagnostic buffer</strong>: Up to 20 sanitized technical error entries (with zero PII or recipe text) are kept locally and are never sent anywhere unless you manually copy or include them in an issue report.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>5. Exporting &amp; Permanently Deleting Your Data</h2>
+        <ul>
+          <li><strong>Export anytime</strong>: Download your full dataset via <em>Settings → Export JSON backup</em> or <em>Export CSV</em>.</li>
+          <li><strong>Delete local data</strong>: Clear site data in your browser settings to remove all <code>localStorage</code> and <code>IndexedDB</code> records on the device.</li>
+          <li><strong>Permanently delete cloud data &amp; account</strong>: While signed in, go to <em>Settings → Cross-Device Cloud Sync → Delete cloud data &amp; account</em>. After a 2-step confirmation, all 5 Firestore collections and your Firebase Auth account are permanently deleted.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>6. Contact &amp; Feedback</h2>
+        <p>Questions or privacy requests? Open an issue at <a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer">github.com/agp1p7/coffee-corner/issues</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>© Coffee Corner · 一隅・咖啡角</span>
+      <span>
+        <a href="./terms.html"><span data-lang="zh">使用條款</span><span data-lang="en">Terms of Use</span></a>
+        ·
+        <a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer"><span data-lang="zh">意見回饋</span><span data-lang="en">Feedback</span></a>
+      </span>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var btnZh = document.getElementById('btnZh');
+      var btnEn = document.getElementById('btnEn');
+      function setLang(lang) {
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+        btnZh.setAttribute('aria-pressed', String(lang !== 'en'));
+        btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+        try { localStorage.setItem('coffee-corner-language', document.documentElement.lang); } catch (e) {}
+      }
+      btnZh.onclick = function () { setLang('zh-Hant'); };
+      btnEn.onclick = function () { setLang('en'); };
+      setLang(document.documentElement.lang);
+    })();
+  </script>
+</body>
+</html>

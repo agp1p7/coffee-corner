@@ -11,7 +11,175 @@
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
 
+  const QUICK_DRIPPERS = [
+    {
+      id: 'v60',
+      name: 'HARIO V60 02',
+      labelZh: 'HARIO V60 02',
+      labelEn: 'HARIO V60 02',
+      subZh: '錐形手沖',
+      subEn: 'Conical pour-over',
+      method: '手沖',
+      shape: '錐形',
+      material: '樹脂／塑膠',
+      brand: 'HARIO',
+      model: 'V60 02',
+      filter: 'V60 02 濾紙',
+      dose: 15,
+      temp: 92,
+      grindMinUm: 650,
+      grindMaxUm: 780,
+      grindLevel: '中細至中研磨',
+      grindLevelEn: 'Medium-fine to medium',
+      recipeNameZh: '我的 V60 專屬首沖（15g / 240g）',
+      recipeNameEn: 'My V60 Starter Brew (15g / 240g)',
+      steps: [
+        { type: '悶蒸注水', sec: 10, water: 45, note: '繞圈均勻浸潤咖啡粉' },
+        { type: '等待／斷水', sec: 25, water: 0, note: '悶蒸排氣 25 秒' },
+        { type: '繞圈注水', sec: 25, water: 95, note: '穩定繞圈注水至 140g' },
+        { type: '等待／斷水', sec: 10, water: 0, note: '液面微降後接續末段' },
+        { type: '中心注水', sec: 25, water: 100, note: '柔水集中至 240g 拉出甜感' },
+        { type: '滴濾／等待完成', sec: 40, water: 0, note: '待粉床流乾，總時間約 2:15' }
+      ]
+    },
+    {
+      id: 'switch',
+      name: 'HARIO Switch',
+      labelZh: 'HARIO Switch',
+      labelEn: 'HARIO Switch',
+      subZh: '浸泡／閥門',
+      subEn: 'Immersion valve',
+      method: '浸泡式',
+      shape: '浸泡／閥門式',
+      material: '玻璃',
+      brand: 'HARIO',
+      model: 'Switch 02',
+      filter: 'V60 02 濾紙',
+      dose: 15,
+      temp: 93,
+      grindMinUm: 700,
+      grindMaxUm: 840,
+      grindLevel: '中研磨',
+      grindLevelEn: 'Medium',
+      recipeNameZh: '我的 Switch 專屬首沖（15g / 240g）',
+      recipeNameEn: 'My Switch Starter Brew (15g / 240g)',
+      steps: [
+        { type: '開關閥門', sec: 5, water: 0, note: '關閥：準備浸泡萃取' },
+        { type: '悶蒸注水', sec: 15, water: 50, note: '均勻淋濕粉層' },
+        { type: '繞圈注水', sec: 25, water: 190, note: '注滿至 240g 後輕搖' },
+        { type: '等待／斷水', sec: 60, water: 0, note: '關閥浸泡 60 秒' },
+        { type: '開關閥門', sec: 5, water: 0, note: '開閥放流' },
+        { type: '滴濾／等待完成', sec: 45, water: 0, note: '等待完全滴濾完成，約 2:35' }
+      ]
+    },
+    {
+      id: 'aeropress',
+      name: 'AeroPress',
+      labelZh: 'AeroPress',
+      labelEn: 'AeroPress',
+      subZh: '愛樂壓反壓',
+      subEn: 'Inverted AeroPress',
+      method: '愛樂壓',
+      shape: '其他／不適用',
+      material: '樹脂／塑膠',
+      brand: 'AeroPress',
+      model: 'Original',
+      filter: 'AeroPress 單層濾紙',
+      dose: 16,
+      temp: 90,
+      grindMinUm: 580,
+      grindMaxUm: 700,
+      grindLevel: '中細研磨',
+      grindLevelEn: 'Medium-fine',
+      recipeNameZh: '我的愛樂壓反壓首沖（16g / 220g）',
+      recipeNameEn: 'My Inverted AeroPress Starter (16g / 220g)',
+      steps: [
+        { type: '注水', sec: 15, water: 220, note: '反壓朝上一次注入 220g 熱水' },
+        { type: '攪拌', sec: 10, water: 0, note: '前後輕攪 4–5 下讓粉均勻浸潤' },
+        { type: '等待／斷水', sec: 65, water: 0, note: '浸泡 65 秒後蓋緊濾紙蓋並翻轉' },
+        { type: '下壓', sec: 30, water: 0, note: '穩定緩慢下壓 30 秒，聽到嘶聲即停' }
+      ]
+    },
+    {
+      id: 'kalita',
+      name: 'Kalita Wave 185',
+      labelZh: 'Kalita Wave 185',
+      labelEn: 'Kalita Wave 185',
+      subZh: '平底濾杯',
+      subEn: 'Flat-bottom',
+      method: '手沖',
+      shape: '平底',
+      material: '陶瓷',
+      brand: 'Kalita',
+      model: 'Wave 185',
+      filter: 'Kalita 185 波浪蛋糕濾紙',
+      dose: 16,
+      temp: 92,
+      grindMinUm: 700,
+      grindMaxUm: 820,
+      grindLevel: '中研磨',
+      grindLevelEn: 'Medium',
+      recipeNameZh: '我的 Kalita 平底首沖（16g / 256g）',
+      recipeNameEn: 'My Kalita Wave Starter (16g / 256g)',
+      steps: [
+        { type: '悶蒸注水', sec: 10, water: 48, note: '均勻浸潤平底粉床' },
+        { type: '等待／斷水', sec: 25, water: 0, note: '悶蒸排氣 25 秒' },
+        { type: '繞圈注水', sec: 25, water: 104, note: '小圈穩定注水至 152g' },
+        { type: '等待／斷水', sec: 10, water: 0, note: '待水位下降' },
+        { type: '繞圈注水', sec: 25, water: 104, note: '補水至 256g 維持甜感厚度' },
+        { type: '滴濾／等待完成', sec: 45, water: 0, note: '自然滴濾完成，約 2:20' }
+      ]
+    },
+    {
+      id: 'clever',
+      name: 'Clever 聰明濾杯',
+      labelZh: 'Clever 聰明濾杯',
+      labelEn: 'Clever Dripper',
+      subZh: '經典浸泡',
+      subEn: 'Easy immersion',
+      method: '浸泡式',
+      shape: '浸泡／閥門式',
+      material: '樹脂／塑膠',
+      brand: 'Clever',
+      model: 'Dripper',
+      filter: '102 梯形濾紙',
+      dose: 16,
+      temp: 93,
+      grindMinUm: 750,
+      grindMaxUm: 900,
+      grindLevel: '中研磨',
+      grindLevelEn: 'Medium',
+      recipeNameZh: '我的聰明濾杯首沖（16g / 256g）',
+      recipeNameEn: 'My Clever Dripper Starter (16g / 256g)',
+      steps: [
+        { type: '注水', sec: 20, water: 256, note: '先倒水再下粉更不易堵塞，共 256g' },
+        { type: '攪拌', sec: 10, water: 0, note: '輕輕壓破粉殼攪勻' },
+        { type: '等待／斷水', sec: 120, water: 0, note: '蓋上蓋子靜置浸泡 2 分鐘' },
+        { type: '滴濾／等待完成', sec: 45, water: 0, note: '放上馬克杯自動放流完成' }
+      ]
+    }
+  ];
+
+  const QUICK_GRINDERS = [
+    { id: 'timemore-c5-pro', name: 'Timemore C5 Pro', brand: 'Timemore', model: 'C5 Pro', unitZh: '圈數.大格.小格', unitEn: 'rot.num.sub' },
+    { id: '1zpresso-zp6', name: '1Zpresso ZP6 Special', brand: '1Zpresso', model: 'ZP6 Special', unitZh: '刻度 (號.小格)', unitEn: 'Dial (num.click)' },
+    { id: '1zpresso-k-ultra', name: '1Zpresso K-Ultra', brand: '1Zpresso', model: 'K-Ultra', unitZh: '刻度 (號.小格)', unitEn: 'Dial (num.click)' },
+    { id: 'comandante-c40', name: 'Comandante C40 MK4', brand: 'Comandante', model: 'C40 MK4', unitZh: '格數 (clicks)', unitEn: 'Clicks' },
+    { id: 'fellow-ode-g2', name: 'Fellow Ode Gen 2', brand: 'Fellow', model: 'Ode Gen 2', unitZh: '刻度 (1–11)', unitEn: 'Dial (1–11)' },
+    { id: 'none', nameZh: '暫不指定', nameEn: 'Not specified' }
+  ];
+
   const STEPS = [
+    {
+      num: '00',
+      isQuickSetup: true,
+      tagZh: '30 秒首沖',
+      tagEn: '30s Setup',
+      titleZh: '30 秒配出你的第一杯專屬配方',
+      titleEn: '30-sec Personalized First Brew',
+      descZh: '挑出你手邊的濾杯與磨豆機，立刻幫你設為主力器材並換算好第一杯起始參數（之後隨時都能改）。',
+      descEn: 'Pick your brewer and grinder below—we will star them as your primary gear and build a calibrated starter recipe right away.'
+    },
     {
       num: '01',
       tagZh: '沖煮台準備',
@@ -254,6 +422,71 @@
         border-color: var(--accent-border, rgba(217, 138, 78, 0.45)) !important;
         color: var(--ink, #ECE8E0) !important;
       }
+      .onb-setup-group {
+        display: grid;
+        gap: 6px;
+      }
+      .onb-setup-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-2, #A8A095);
+      }
+      .onb-setup-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 7px;
+      }
+      .onb-setup-chip {
+        margin: 0 !important;
+        min-height: 44px !important;
+        padding: 7px 10px !important;
+        border-radius: 6px !important;
+        background: var(--surface, #211E1A) !important;
+        border: 1px solid var(--rule-strong, rgba(236, 232, 224, 0.22)) !important;
+        color: var(--ink, #ECE8E0) !important;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.25;
+      }
+      .onb-setup-chip small {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--ink-2, #A8A095);
+      }
+      .onb-setup-chip[aria-pressed="true"] {
+        background: var(--accent-soft, rgba(217, 138, 78, 0.14)) !important;
+        border: 1.5px solid var(--accent, #D98A4E) !important;
+        color: var(--accent, #D98A4E) !important;
+      }
+      .onb-setup-preview {
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--surface, #211E1A);
+        border: 1px dashed var(--accent-border, rgba(217, 138, 78, 0.45));
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink, #ECE8E0);
+      }
+      .onb-setup-preview strong {
+        color: var(--accent, #D98A4E);
+      }
+      .onb-setup-apply {
+        width: 100%;
+        margin: 0 !important;
+        min-height: 44px !important;
+        padding: 9px 16px !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        border-radius: 6px !important;
+        background: var(--accent, #D98A4E) !important;
+        color: var(--accent-ink, #140E09) !important;
+        border: 1px solid var(--accent, #D98A4E) !important;
+      }
       .onb-foot {
         display: flex;
         justify-content: space-between;
@@ -314,10 +547,173 @@
   }
 
   let stepIdx = 0;
+  let pickedDripperId = 'v60';
+  let pickedGrinderId = 'timemore-c5-pro';
   const dialog = document.createElement('dialog');
   dialog.id = 'coffeeOnboardingDialog';
   dialog.setAttribute('data-coffee-user-text', 'true');
   document.body.append(dialog);
+
+  function getGrinderPreviewText(dripper, grinderId, en) {
+    const api = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
+    if (api && typeof api.formatGrindGuide === 'function') {
+      const targetId = grinderId && grinderId !== 'none' ? grinderId : api.getPreferredGrinderId();
+      return api.formatGrindGuide({
+        grindMinUm: dripper.grindMinUm,
+        grindMaxUm: dripper.grindMaxUm,
+        grindLevel: dripper.grindLevel,
+        grindLevelEn: dripper.grindLevelEn,
+        method: dripper.method,
+        shape: dripper.shape
+      }, { lang: en ? 'en' : 'zh-Hant', grinderId: targetId });
+    }
+    return en ? dripper.grindLevelEn : dripper.grindLevel;
+  }
+
+  function applyQuickSetup() {
+    const en = isEn();
+    const dSpec = QUICK_DRIPPERS.find(x => x.id === pickedDripperId) || QUICK_DRIPPERS[0];
+    const gSpec = QUICK_GRINDERS.find(x => x.id === pickedGrinderId) || QUICK_GRINDERS[0];
+    const genId = () => (typeof uid === 'function' ? uid() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const api = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
+
+    if (typeof db === 'undefined' || !db || !Array.isArray(db.recipes)) {
+      markSeen();
+      dialog.close();
+      return;
+    }
+
+    // 1. Upsert primary starred dripper & grinder in db.equipment
+    if (!db.equipment || !Array.isArray(db.equipment.items)) {
+      db.equipment = { version: 1, items: [] };
+    }
+    const items = db.equipment.items;
+    items.forEach(x => { if (x && x.type === 'dripper') x.primary = false; });
+    let dripperItem = items.find(x => x && x.type === 'dripper' && x.name === dSpec.name);
+    if (!dripperItem && items.length < 1000) {
+      dripperItem = {
+        id: genId(),
+        type: 'dripper',
+        name: dSpec.name,
+        brand: dSpec.brand,
+        model: dSpec.model,
+        shape: dSpec.shape,
+        material: dSpec.material,
+        unit: '',
+        active: true,
+        primary: true
+      };
+      items.push(dripperItem);
+    } else if (dripperItem) {
+      dripperItem.active = true;
+      dripperItem.primary = true;
+    }
+
+    let grinderItem = null;
+    if (gSpec && gSpec.id !== 'none') {
+      items.forEach(x => { if (x && x.type === 'grinder') x.primary = false; });
+      grinderItem = items.find(x => x && x.type === 'grinder' && x.name === gSpec.name);
+      if (!grinderItem && items.length < 1000) {
+        grinderItem = {
+          id: genId(),
+          type: 'grinder',
+          name: gSpec.name,
+          brand: gSpec.brand,
+          model: gSpec.model,
+          shape: '',
+          material: '',
+          unit: en ? gSpec.unitEn : gSpec.unitZh,
+          active: true,
+          primary: true
+        };
+        items.push(grinderItem);
+      } else if (grinderItem) {
+        grinderItem.active = true;
+        grinderItem.primary = true;
+      }
+      if (api && typeof api.setPreferredGrinderId === 'function') {
+        try { api.setPreferredGrinderId(gSpec.id); } catch (e) {}
+      }
+    }
+
+    // 2. Build calibrated starter recipe
+    const grindZh = getGrinderPreviewText(dSpec, gSpec.id, false);
+    const grindEn = getGrinderPreviewText(dSpec, gSpec.id, true);
+    const baseName = en ? dSpec.recipeNameEn : dSpec.recipeNameZh;
+    let uniqueName = baseName;
+    let idx = 2;
+    while (db.recipes.some(x => x && x.name === uniqueName)) {
+      uniqueName = `${baseName} (${idx++})`;
+    }
+    const starter = {
+      id: genId(),
+      favorite: true,
+      name: uniqueName.slice(0, 300),
+      method: dSpec.method,
+      dripper: dSpec.name,
+      dripperEquipmentId: dripperItem ? dripperItem.id : '',
+      shape: dSpec.shape,
+      material: dSpec.material,
+      filter: dSpec.filter,
+      grinder: grinderItem ? grinderItem.name : '',
+      grinderEquipmentId: grinderItem ? grinderItem.id : '',
+      grind: '',
+      grindUnit: grinderItem ? grinderItem.unit : '',
+      grindGuide: grindZh,
+      grindGuideEn: grindEn,
+      grindMinUm: dSpec.grindMinUm,
+      grindMaxUm: dSpec.grindMaxUm,
+      grindLevel: dSpec.grindLevel,
+      grindLevelEn: dSpec.grindLevelEn,
+      equipmentSnapshot: {
+        dripper: dripperItem ? JSON.parse(JSON.stringify(dripperItem)) : null,
+        grinder: grinderItem ? JSON.parse(JSON.stringify(grinderItem)) : null
+      },
+      dose: dSpec.dose,
+      temp: dSpec.temp,
+      waterSource: '',
+      cold: 0,
+      ice: 0,
+      bean: '',
+      roaster: '',
+      origin: '',
+      process: '',
+      roast: '未填',
+      roastDate: '',
+      openDate: '',
+      notes: en
+        ? `Starter recipe for ${dSpec.labelEn}. Recommended grind: ${grindEn}.`
+        : `【專屬首沖配方】為 ${dSpec.labelZh} 建立的起始參數。推薦研磨：${grindZh}。`,
+      steps: JSON.parse(JSON.stringify(dSpec.steps))
+    };
+
+    if (db.recipes.length < 500 && (typeof vr !== 'function' || vr(starter))) {
+      db.recipes.unshift(starter);
+      if (typeof selected !== 'undefined') {
+        // eslint-disable-next-line no-global-assign
+        selected = starter.id;
+      }
+    }
+    if (typeof save === 'function') save();
+    if (typeof load === 'function') load();
+    if (typeof window !== 'undefined') {
+      if (typeof window.CoffeeScheduleVisualSync === 'function') {
+        try { window.CoffeeScheduleVisualSync(); } catch (e) {}
+      }
+      if (typeof window.dispatchEvent === 'function') {
+        try { window.dispatchEvent(new Event('coffee-grinder-change')); } catch (e) {}
+      }
+    }
+    markSeen();
+    dialog.close();
+    const brewTab = document.querySelector('nav button[data-tab="brew"]');
+    if (brewTab) brewTab.click();
+    if (typeof msg === 'function') {
+      msg(en
+        ? `Ready! Created "${starter.name}" and starred your primary gear.`
+        : `設定完成！已建立「${starter.name}」並將器材設為主力 ★`);
+    }
+  }
 
   function launchBrewSchool() {
     if (window.CoffeeBrewSchool && typeof window.CoffeeBrewSchool.openDialog === 'function') {
@@ -369,41 +765,104 @@
 
     const body = document.createElement('div');
     body.className = 'onb-body';
-    const bullets = en ? s.bulletsEn : s.bulletsZh;
-    body.innerHTML = `
-      <div class="onb-kicker">STEP ${s.num} / 0${STEPS.length} · ${esc(en ? s.tagEn : s.tagZh)}</div>
-      <h2 class="onb-title">${esc(en ? s.titleEn : s.titleZh)}</h2>
-      <p class="onb-desc">${esc(en ? s.descEn : s.descZh)}</p>
-      <ul class="onb-bullets">${bullets.map(line => `<li>${esc(line)}</li>`).join('')}</ul>
-    `;
+    if (s.isQuickSetup) {
+      const dSpec = QUICK_DRIPPERS.find(x => x.id === pickedDripperId) || QUICK_DRIPPERS[0];
+      const totalWater = dSpec.steps.reduce((acc, st) => acc + (Number(st.water) || 0), 0);
+      const grindHint = getGrinderPreviewText(dSpec, pickedGrinderId, en);
 
-    const quickWrap = document.createElement('div');
-    quickWrap.className = 'onb-quick-wrap';
-    const quickBtn = document.createElement('button');
-    quickBtn.type = 'button';
-    quickBtn.className = 'onb-quick-btn';
-    quickBtn.textContent = en ? s.actionEn : s.actionZh;
-    quickBtn.onclick = () => {
-      markSeen();
-      dialog.close();
-      if (typeof s.runAction === 'function') s.runAction();
-    };
-    quickWrap.append(quickBtn);
-    if (s.showBrewSchool) {
-      const schoolBtn = document.createElement('button');
-      schoolBtn.type = 'button';
-      schoolBtn.className = 'onb-quick-secondary';
-      schoolBtn.textContent = en
-        ? '🎓 Animated Pour-Over & AeroPress Guide'
-        : '🎓 新手手沖／愛樂壓動畫教學';
-      schoolBtn.onclick = () => {
+      body.innerHTML = `
+        <div class="onb-kicker">${en ? '30-SEC SETUP · STEP 00' : '30 秒專屬設定 · STEP 00'}</div>
+        <h2 class="onb-title">${esc(en ? s.titleEn : s.titleZh)}</h2>
+        <p class="onb-desc">${esc(en ? s.descEn : s.descZh)}</p>
+      `;
+
+      const dGroup = document.createElement('div');
+      dGroup.className = 'onb-setup-group';
+      const dLbl = document.createElement('div');
+      dLbl.className = 'onb-setup-label';
+      dLbl.textContent = en ? '1. Pick your primary brewer' : '1. 選擇你的主力濾杯／器材';
+      const dGrid = document.createElement('div');
+      dGrid.className = 'onb-setup-grid';
+      QUICK_DRIPPERS.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'onb-setup-chip';
+        b.setAttribute('aria-pressed', String(pickedDripperId === item.id));
+        b.innerHTML = `<span>${esc(en ? item.labelEn : item.labelZh)}</span><small>${esc(en ? item.subEn : item.subZh)}</small>`;
+        b.onclick = () => { pickedDripperId = item.id; renderDialog(); };
+        dGrid.append(b);
+      });
+      dGroup.append(dLbl, dGrid);
+
+      const gGroup = document.createElement('div');
+      gGroup.className = 'onb-setup-group';
+      const gLbl = document.createElement('div');
+      gLbl.className = 'onb-setup-label';
+      gLbl.textContent = en ? '2. Pick your grinder (for instant dial calibration)' : '2. 選擇磨豆機（自動換算起始刻度）';
+      const gGrid = document.createElement('div');
+      gGrid.className = 'onb-setup-grid';
+      QUICK_GRINDERS.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'onb-setup-chip';
+        b.setAttribute('aria-pressed', String(pickedGrinderId === item.id));
+        b.textContent = item.id === 'none' ? (en ? item.nameEn : item.nameZh) : item.name;
+        b.onclick = () => { pickedGrinderId = item.id; renderDialog(); };
+        gGrid.append(b);
+      });
+      gGroup.append(gLbl, gGrid);
+
+      const preview = document.createElement('div');
+      preview.className = 'onb-setup-preview';
+      preview.innerHTML = en
+        ? `Starter preview: <strong>${esc(dSpec.labelEn)}</strong> · ${dSpec.dose}g coffee / ${totalWater}g water (1:${(totalWater / dSpec.dose).toFixed(1)}) · ${dSpec.temp}°C<br>Calibrated grind: <strong>${esc(grindHint)}</strong>`
+        : `專屬起始配方預覽：<strong>${esc(dSpec.labelZh)}</strong> · ${dSpec.dose}g 粉 / ${totalWater}g 水（1:${(totalWater / dSpec.dose).toFixed(1)}）· ${dSpec.temp}°C<br>建議研磨：<strong>${esc(grindHint)}</strong>`;
+
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.id = 'onbApplyQuickSetupBtn';
+      applyBtn.className = 'onb-setup-apply';
+      applyBtn.textContent = en ? 'Apply & Create My Starter Recipe →' : '套用並建立專屬配方 →';
+      applyBtn.onclick = applyQuickSetup;
+
+      body.append(dGroup, gGroup, preview, applyBtn);
+    } else {
+      const bullets = en ? s.bulletsEn : s.bulletsZh;
+      body.innerHTML = `
+        <div class="onb-kicker">STEP ${s.num} / 0${STEPS.length - 1} · ${esc(en ? s.tagEn : s.tagZh)}</div>
+        <h2 class="onb-title">${esc(en ? s.titleEn : s.titleZh)}</h2>
+        <p class="onb-desc">${esc(en ? s.descEn : s.descZh)}</p>
+        <ul class="onb-bullets">${bullets.map(line => `<li>${esc(line)}</li>`).join('')}</ul>
+      `;
+
+      const quickWrap = document.createElement('div');
+      quickWrap.className = 'onb-quick-wrap';
+      const quickBtn = document.createElement('button');
+      quickBtn.type = 'button';
+      quickBtn.className = 'onb-quick-btn';
+      quickBtn.textContent = en ? s.actionEn : s.actionZh;
+      quickBtn.onclick = () => {
         markSeen();
         dialog.close();
-        launchBrewSchool();
+        if (typeof s.runAction === 'function') s.runAction();
       };
-      quickWrap.append(schoolBtn);
+      quickWrap.append(quickBtn);
+      if (s.showBrewSchool) {
+        const schoolBtn = document.createElement('button');
+        schoolBtn.type = 'button';
+        schoolBtn.className = 'onb-quick-secondary';
+        schoolBtn.textContent = en
+          ? '🎓 Animated Pour-Over & AeroPress Guide'
+          : '🎓 新手手沖／愛樂壓動畫教學';
+        schoolBtn.onclick = () => {
+          markSeen();
+          dialog.close();
+          launchBrewSchool();
+        };
+        quickWrap.append(schoolBtn);
+      }
+      body.append(quickWrap);
     }
-    body.append(quickWrap);
 
     const foot = document.createElement('div');
     foot.className = 'onb-foot';
@@ -423,7 +882,7 @@
     nextBtn.className = 'onb-next-btn';
     nextBtn.textContent = isLast
       ? (en ? 'Start brewing ✓' : '開始使用 ✓')
-      : (en ? 'Next step →' : '下一步 →');
+      : (s.isQuickSetup ? (en ? 'View 4-step tour →' : '看 4 步功能導覽 →') : (en ? 'Next step →' : '下一步 →'));
     nextBtn.onclick = () => {
       if (isLast) {
         markSeen();
@@ -468,7 +927,7 @@
       sBtn.id = 'openOnboardingGuide';
       sBtn.className = 'champ-trigger-btn';
       sBtn.setAttribute('data-coffee-user-text', 'true');
-      sBtn.textContent = L('📖 開啟新手教學（4 步使用指南）', '📖 Open Quick Start Guide (4 steps)');
+      sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
       sBtn.onclick = () => openGuide(0);
       const usageDetails = settings.querySelector('details');
       if (usageDetails) usageDetails.before(sBtn);
@@ -497,7 +956,7 @@
     }
     const sBtn = document.getElementById('openOnboardingGuide');
     if (sBtn) {
-      sBtn.textContent = L('📖 開啟新手教學（4 步使用指南）', '📖 Open Quick Start Guide (4 steps)');
+      sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
     }
     const bBtn = document.getElementById('openBrewSchoolGuide');
     if (bBtn) {

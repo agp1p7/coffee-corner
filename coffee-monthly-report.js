@@ -363,9 +363,33 @@ function openReport(initialMonth){
   const rep=computeReport(cups,sel.value);
   body.replaceChildren();
   if(!rep.count&&!rep.cafeCount){
-   const empty=E('p',L('這個月還沒有紀錄。','No brews logged this month.'));
-   empty.className='hint';
-   body.append(empty);
+   const emptyCard=E('div');
+   emptyCard.style.cssText='display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 18px;margin:8px 0;border-radius:12px;border:1px dashed var(--rule-strong,rgba(239,234,225,.24));background:var(--bg,#12100f);';
+   const plate=E('div');
+   plate.style.cssText='width:min(220px,68%);border-radius:10px;overflow:hidden;background:#FAF6EE;border:1px solid var(--rule,rgba(28,25,21,.14));padding:8px;';
+   const img=E('img');
+   img.src='./assets/empty-states/report.webp?v=1';
+   img.alt='';
+   img.loading='lazy';
+   img.decoding='async';
+   img.style.cssText='display:block;width:100%;height:auto;border-radius:6px;';
+   img.onerror=()=>{plate.style.display='none';};
+   plate.append(img);
+   const title=E('strong',L('這個月還沒有沖煮或跑店紀錄','No brews or café visits this month yet'));
+   title.style.cssText='font-size:15px;color:var(--ink,#f3efe8);';
+   const desc=E('p',L('沖下第一杯或記一筆店家咖啡，月報會自動幫你統計風味 Top 5、單杯成本與預算進度。','Brew your first cup or log a café visit—your monthly report will automatically track Top 5 flavors, cost per cup, and budget progress.'));
+   desc.className='hint';
+   desc.style.cssText='margin:0;max-width:340px;font-size:13px;line-height:1.55;';
+   const goBtn=E('button',L('前往沖煮台開始第一杯 →','Go to Brew Studio →'));
+   goBtn.type='button';
+   goBtn.style.cssText='margin:4px 0 0;min-height:40px;padding:8px 16px;background:var(--accent,#c88a4b);color:var(--accent-ink,#11100f);border-color:var(--accent,#c88a4b);font-weight:700;';
+   goBtn.onclick=()=>{
+    dlg.close();
+    const brewTab=document.querySelector('nav button[data-tab="brew"]');
+    if(brewTab)brewTab.click();
+   };
+   emptyCard.append(plate,title,desc,goBtn);
+   body.append(emptyCard);
    canvas.hidden=true;acts.hidden=true;
    return;
   }

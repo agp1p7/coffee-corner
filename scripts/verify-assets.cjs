@@ -10,6 +10,13 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const champJs = fs.readFileSync(path.join(ROOT, 'coffee-champion-recipes.js'), 'utf8');
 const schoolJs = fs.readFileSync(path.join(ROOT, 'coffee-brew-school.js'), 'utf8');
+const lazyJs = fs.existsSync(path.join(ROOT, 'coffee-lazy-loader.js'))
+  ? fs.readFileSync(path.join(ROOT, 'coffee-lazy-loader.js'), 'utf8')
+  : '';
+const visualJs = fs.readFileSync(path.join(ROOT, 'coffee-visual-ui.js'), 'utf8');
+const reportJs = fs.existsSync(path.join(ROOT, 'coffee-monthly-report.js'))
+  ? fs.readFileSync(path.join(ROOT, 'coffee-monthly-report.js'), 'utf8')
+  : '';
 
 function extractLocalAssets(text) {
   const found = new Set();
@@ -24,7 +31,17 @@ function extractLocalAssets(text) {
 const htmlAssets = extractLocalAssets(html);
 const champAssets = extractLocalAssets(champJs);
 const schoolAssets = extractLocalAssets(schoolJs);
-const requiredAssets = new Set([...htmlAssets, ...champAssets, ...schoolAssets]);
+const lazyAssets = extractLocalAssets(lazyJs);
+const visualAssets = extractLocalAssets(visualJs);
+const reportAssets = extractLocalAssets(reportJs);
+const requiredAssets = new Set([
+  ...htmlAssets,
+  ...champAssets,
+  ...schoolAssets,
+  ...lazyAssets,
+  ...visualAssets,
+  ...reportAssets
+]);
 
 const swMatch = sw.match(/const PRECACHE_URLS\s*=\s*\[([\s\S]*?)\];/);
 if (!swMatch) {

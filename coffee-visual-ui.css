@@ -2,9 +2,9 @@
     :root,
     html[data-theme="sumi"] {
       color-scheme: dark;
-      --font-brand: 'Iansui', '芫荽', serif;
-      --font-serif: 'Noto Serif TC', 'Iansui', Georgia, serif;
-      --font-ui: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-brand: 'Noto Serif TC', Georgia, serif;
+      --font-serif: 'Noto Serif TC', Georgia, serif;
+      --font-ui: "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
       --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -459,7 +459,9 @@
     }
 
     #timer, #flowTarget, #flowRemaining, #stats, #ey, #count, #actual,
-    input[type="number"], .cv-mono {
+    input[type="number"], .cv-mono, .cv-acaia-val, .cv-gauge-time, .cv-gauge-sub,
+    .cv-grind-main, .cv-spec-stat strong, .cv-step-num, .cv-step-water, .cv-step-time,
+    .flow-metric strong, .flow-pace-guide {
       font-family: var(--font-mono), var(--font-ui) !important;
       font-variant-numeric: tabular-nums !important;
     }
@@ -605,8 +607,43 @@
       gap: 10px;
       margin-top: 10px;
     }
+    .cv-theme-section-label {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-family: var(--font-mono), var(--font-ui);
+      margin-top: 2px;
+    }
+    .cv-theme-more {
+      grid-column: 1 / -1;
+      border: 1px solid var(--rule) !important;
+      border-radius: 6px !important;
+      padding: 4px 10px !important;
+      margin: 4px 0 0 !important;
+      background: var(--bg) !important;
+    }
+    .cv-theme-more[open] {
+      padding-bottom: 10px !important;
+    }
+    .cv-theme-more > summary {
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: var(--ink-2) !important;
+      margin: 6px 0 !important;
+      cursor: pointer;
+    }
+    .cv-theme-more-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
     @media (max-width: 520px) {
-      .cv-theme-grid { grid-template-columns: 1fr; }
+      .cv-theme-grid,
+      .cv-theme-more-grid { grid-template-columns: 1fr; }
     }
     html body button.cv-theme-card {
       display: flex !important;
@@ -3485,6 +3522,157 @@
       gap: 4px;
     }
     .cv-metric-label svg { width: 12px; height: 12px; color: var(--accent); }
+
+    /* Brew Studio ⋯ Tools Popover Menu */
+    .cv-studio-more-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    html body button#cvStudioMoreBtn {
+      gap: 4px;
+    }
+    .cv-studio-more-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .cv-studio-more-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 196px;
+      max-width: min(240px, calc(100vw - 24px));
+      padding: 6px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      box-shadow: 0 14px 32px -4px color-mix(in srgb, var(--backdrop, var(--rule-strong)) 58%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 60;
+      transform-origin: top right;
+      animation: cvToolsPop 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cv-studio-more-menu[hidden] {
+      display: none !important;
+    }
+    @media (max-width: 599px) {
+      .cv-studio-more-menu {
+        right: auto;
+        left: 0;
+        transform-origin: top left;
+      }
+    }
+    @keyframes cvToolsPop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    html body .cv-studio-more-menu button.cv-hair-btn {
+      width: 100% !important;
+      justify-content: flex-start !important;
+      padding: 8px 10px !important;
+      min-height: 36px !important;
+      border-color: transparent !important;
+      border-radius: 5px !important;
+      font-size: 13px !important;
+    }
+    html body .cv-studio-more-menu button.cv-hair-btn:hover {
+      background: var(--surface-2) !important;
+      border-color: var(--rule) !important;
+    }
+    html body .cv-studio-more-menu button.cv-hair-btn.accent {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--accent) !important;
+    }
+
+    /* Share Card 3-Style Segmented Switcher */
+    .cv-card-style-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .cv-card-style-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .cv-card-style-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--rule-strong);
+    }
+    html body .cv-card-style-seg button {
+      margin: 0 !important;
+      min-height: 34px !important;
+      padding: 5px 8px !important;
+      border: 1px solid transparent !important;
+      border-radius: 5px !important;
+      background: transparent !important;
+      color: var(--ink-2) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      white-space: nowrap;
+      box-shadow: none !important;
+    }
+    html body .cv-card-style-seg button[aria-pressed="true"] {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-color: var(--accent) !important;
+      font-weight: 700 !important;
+    }
+
+    /* Editorial Watercolor Empty States */
+    .cv-empty-state,
+    .ws-bean-empty.cv-has-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .cv-empty-art {
+      width: min(148px, 44vw);
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      object-fit: contain;
+      background: #FAF6EE;
+      padding: 6px;
+      border: 1px solid var(--rule);
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--backdrop, var(--rule-strong)) 22%, transparent);
+    }
+    .cv-empty-text {
+      max-width: 34ch;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+    html body button.cv-empty-cta {
+      width: auto !important;
+      min-height: 36px !important;
+      padding: 6px 14px !important;
+      margin: 2px 0 0 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-border) !important;
+      color: var(--ink) !important;
+      border-radius: 6px !important;
+    }
+    html body button.cv-empty-cta:hover {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-color: var(--accent) !important;
+    }
 
     /* v3.2 Layout & Discoverability Enhancements */
     .cv-studio-subtools {

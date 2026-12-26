@@ -519,6 +519,7 @@ function stopCountdown(){if(countdownTimer){clearInterval(countdownTimer);countd
 countdownDialog.addEventListener('close',()=>{if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}});
 function primeAudioContext(){
  try{
+  if(typeof window!=='undefined'&&window.CoffeeAudio&&typeof window.CoffeeAudio.prime==='function')window.CoffeeAudio.prime();
   if(typeof audio!=='undefined'){
    if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC();}
    if(audio&&typeof audio.resume==='function')audio.resume().catch(()=>{});
@@ -604,9 +605,18 @@ function runPrepCountdown(e,initialSec=10,opts=null){
  countdownDialog.showModal();
  countdownTimer=setInterval(()=>{
   left--;
-  if(left<=0){stopCountdown();if(typeof beep==='function')try{beep();}catch(err){}startBrewNow(e);return;}
+  if(left<=0){
+   stopCountdown();
+   const played=window.CoffeeAudio&&typeof window.CoffeeAudio.playStep==='function'?window.CoffeeAudio.playStep():false;
+   if(!played&&typeof beep==='function')try{beep();}catch(err){}
+   startBrewNow(e);
+   return;
+  }
   numEl.textContent=String(left);
-  if(left<=3&&typeof beep==='function')try{beep();}catch(err){}
+  if(left<=3){
+   const played=window.CoffeeAudio&&typeof window.CoffeeAudio.playTick==='function'?window.CoffeeAudio.playTick(left):false;
+   if(!played&&typeof beep==='function')try{beep();}catch(err){}
+  }
  },1000);
 }
 begin.onclick=e=>{if(run)return;if(!dose.reportValidity()||!temp.reportValidity()||!vr(prepared)){msg(L('請確認本次參數與步驟','Check this brew’s parameters and steps'));return;}primeAudioContext();runPrepCountdown(e);};

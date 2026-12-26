@@ -11,19 +11,25 @@
   document.head.append(marker);
 
   const THEME_KEY = 'yiyu-coffee-theme';
+  const CLASSIC_BADGE_KEY = 'yiyu-coffee-classic-badges';
+  const hasClassicBadges = () => {
+    try { return localStorage.getItem(CLASSIC_BADGE_KEY) === '1'; } catch (_) { return false; }
+  };
   const THEME_LIST = [
-    { id: 'sumi', mode: 'dark', zh: '深夜吧台', en: 'Sumi Dark', descZh: '炭墨深色 · 琥珀金', descEn: 'Charcoal dark · warm amber', bg: '#11100F', surface: '#171513', ink: '#EFEAE1', accent: '#C88A4B' },
-    { id: 'ocean', mode: 'dark', zh: '海霧藍', en: 'Ocean Mist', descZh: '深海靜謐 · 霧藍光澤', descEn: 'Midnight slate · misty blue', bg: '#0E151D', surface: '#141E29', ink: '#E6EFF6', accent: '#6EB2D4' },
-    { id: 'nightrose', mode: 'dark', zh: '夜櫻星藍', en: 'Night Rose', descZh: '靜謐靛藍 · 柔粉玫瑰', descEn: 'Deep indigo · soft rose', bg: '#232946', surface: '#2C3357', ink: '#FFFFFE', accent: '#EEBBC3', secondary: '#B8C1EC' },
-    { id: 'cocoa', mode: 'dark', zh: '可可蜜桃', en: 'Cocoa Peach', descZh: '深焙可可 · 暖杏蜜桃', descEn: 'Roasted cocoa · soft peach', bg: '#271C19', surface: '#55423D', ink: '#FFFFFE', accent: '#FFC0AD', secondary: '#FFF3EC' },
-    { id: 'washi', mode: 'light', zh: '和紙手札', en: 'Washi Light', descZh: '溫潤米紙 · 陶土棕', descEn: 'Warm paper · terracotta', bg: '#F3EEE4', surface: '#EBE4D6', ink: '#1D1A17', accent: '#A6542B' },
-    { id: 'sakura', mode: 'light', zh: '櫻花粉', en: 'Sakura Rose', descZh: '柔霧櫻粉 · 莓果玫瑰', descEn: 'Soft sakura · berry rose', bg: '#FBF1F3', surface: '#F4E4E8', ink: '#2B1A20', accent: '#B84A6E' },
-    { id: 'matcha', mode: 'light', zh: '抹茶綠', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
-    { id: 'mocha', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
-    { id: 'dusk', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
-    { id: 'mint', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' },
-    { id: 'current', mode: 'light', zh: '洋流啟航', en: 'Current Sail', descZh: '滿版陽光橘 · 黑白海報框 · 洋流雙箭頭', descEn: 'Full sunlight orange · bold B&W · ocean loop', bg: '#FF6B1A', surface: '#FFFFFF', ink: '#111418', accent: '#FF6B1A', secondary: '#0D5BB5', logoKey: 'current' },
-    { id: 'encore', mode: 'dark', zh: '台北安可', en: 'Taipei Encore', descZh: '舞台聚光燈 · 皇家藍底 · 交錯應援黃', descEn: 'Stage spotlights · royal blue · encore yellow', bg: '#091B4C', surface: '#102868', ink: '#FFFFFF', accent: '#FFD600', secondary: '#38BDF8', logoKey: 'encore' }
+    // 6 Flagship Themes
+    { id: 'sumi', tier: 'flagship', mode: 'dark', zh: '深夜吧台', en: 'Sumi Dark', descZh: '炭墨深色 · 琥珀金', descEn: 'Charcoal dark · warm amber', bg: '#11100F', surface: '#171513', ink: '#EFEAE1', accent: '#C88A4B' },
+    { id: 'washi', tier: 'flagship', mode: 'light', zh: '和紙手札', en: 'Washi Light', descZh: '溫潤米紙 · 陶土棕', descEn: 'Warm paper · terracotta', bg: '#F3EEE4', surface: '#EBE4D6', ink: '#1D1A17', accent: '#A6542B' },
+    { id: 'ocean', tier: 'flagship', mode: 'dark', zh: '遠洋夜海', en: 'Ocean Mist', descZh: '深海靜謐 · 霧藍光澤', descEn: 'Midnight slate · misty blue', bg: '#0E151D', surface: '#141E29', ink: '#E6EFF6', accent: '#6EB2D4' },
+    { id: 'matcha', tier: 'flagship', mode: 'light', zh: '宇治抹茶', en: 'Matcha Paper', descZh: '宇治淺紙 · 焙茶深綠', descEn: 'Matcha paper · tea green', bg: '#EFF3EC', surface: '#E3EAE0', ink: '#1B241C', accent: '#47734B' },
+    { id: 'cocoa', tier: 'flagship', mode: 'dark', zh: '深焙可可', en: 'Cocoa Roast', descZh: '深焙可可 · 暖杏蜜桃', descEn: 'Roasted cocoa · soft peach', bg: '#271C19', surface: '#55423D', ink: '#FFFFFE', accent: '#FFC0AD', secondary: '#FFF3EC' },
+    { id: 'sakura', tier: 'flagship', mode: 'light', zh: '櫻花拿鐵', en: 'Sakura Latte', descZh: '柔霧櫻粉 · 莓果玫瑰', descEn: 'Soft sakura · berry rose', bg: '#FBF1F3', surface: '#F4E4E8', ink: '#2B1A20', accent: '#B84A6E' },
+    // 6 Secondary Themes
+    { id: 'nightrose', tier: 'more', mode: 'dark', zh: '夜櫻星藍', en: 'Night Rose', descZh: '靜謐靛藍 · 柔粉玫瑰', descEn: 'Deep indigo · soft rose', bg: '#232946', surface: '#2C3357', ink: '#FFFFFE', accent: '#EEBBC3', secondary: '#B8C1EC' },
+    { id: 'mocha', tier: 'more', mode: 'light', zh: '摩卡奶油', en: 'Mocha Cream', descZh: '奶油柔黃 · 摩卡慕斯', descEn: 'Butter cream · mocha mousse', bg: '#EFEDB6', surface: '#F6F5D4', ink: '#36251D', accent: '#A47864' },
+    { id: 'dusk', tier: 'more', mode: 'light', zh: '暮色蜜桃', en: 'Peach Dusk', descZh: '粉瓷暖杏 · 暮藍蜜桃', descEn: 'Blush cream · peach & slate', bg: '#FFF2EF', surface: '#FFDBB6', ink: '#262D42', accent: '#5D688A', secondary: '#F7A5A5' },
+    { id: 'mint', tier: 'more', mode: 'light', zh: '薄荷朱紅', en: 'Mint Pop', descZh: '薄荷青底 · 朱紅按鈕 · 深焙線條', descEn: 'Mint aqua · crimson accent · espresso lines', bg: '#A8DBD9', surface: '#C4E8E6', ink: '#2E1503', accent: '#FF0000' },
+    { id: 'current', tier: 'more', mode: 'light', zh: '暖陽柑橘', en: 'Sunlit Citrus', descZh: '明亮陽光橘 · 黑白高對比海報框', descEn: 'Bright citrus orange · crisp monochrome frames', bg: '#FF6B1A', surface: '#FFFFFF', ink: '#111418', accent: '#FF6B1A', secondary: '#0D5BB5' },
+    { id: 'encore', tier: 'more', mode: 'dark', zh: '午夜深藍', en: 'Midnight Indigo', descZh: '深海午夜藍 · 暖金點綴 · 沉靜夜讀', descEn: 'Deep midnight indigo · warm gold accents', bg: '#091B4C', surface: '#102868', ink: '#FFFFFF', accent: '#FFD600', secondary: '#38BDF8' }
   ];
   const THEME_DEFS = Object.fromEntries(THEME_LIST.map(t => [t.id, t]));
   const isEn = () => document.documentElement.lang === 'en';
@@ -68,7 +74,7 @@
   if (!document.querySelector('link[href*="Noto+Serif+TC"]')) {
     const fontLink = document.createElement('link');
     fontLink.rel = 'stylesheet';
-    fontLink.href = 'https://fonts.googleapis.com/css2?family=Iansui&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap';
+    fontLink.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap';
     document.head.append(fontLink);
   }
 
@@ -76,7 +82,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=16';
+    cssLink.href = './coffee-visual-ui.css?v=19';
     document.head.append(cssLink);
   }
 
@@ -198,40 +204,73 @@
     }
   }
 
+  function buildThemeCardButton(t, en) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cv-theme-card';
+    btn.setAttribute('aria-pressed', String(currentTheme === t.id));
+    btn.setAttribute('data-coffee-user-text', 'true');
+    const modeBadge = t.mode === 'light' ? (en ? 'Light' : '淺色') : (en ? 'Dark' : '深色');
+    const checkMark = currentTheme === t.id ? ' ✓' : '';
+    const showBadge = hasClassicBadges() && (t.id === 'current' || t.id === 'encore');
+    btn.innerHTML = `
+      <span class="cv-theme-preview" style="background:${t.bg}" aria-hidden="true">
+        <span class="cv-theme-preview-bar" style="background:${t.surface}"></span>
+        ${showBadge ? `<span class="cv-theme-preview-logo">${getBrandLogoSvg(t.id)}</span>` : ''}
+        <span class="cv-theme-preview-dots">
+          <span style="background:${t.ink}"></span>
+          ${t.secondary ? `<span style="background:${t.secondary}"></span>` : ''}
+          <span style="background:${t.accent}"></span>
+        </span>
+      </span>
+      <span class="cv-theme-meta">
+        <span class="cv-theme-name-row">
+          <strong>${esc(en ? t.en : t.zh)}${checkMark}</strong>
+          <span class="cv-theme-badge">${esc(modeBadge)}</span>
+        </span>
+        <span class="cv-theme-desc">${esc(en ? t.descEn : t.descZh)}</span>
+      </span>
+    `;
+    btn.onclick = () => {
+      applyTheme(t.id, true);
+    };
+    return btn;
+  }
+
   function renderThemeSwatchGrid(container) {
     if (!container) return;
     const en = isEn();
+    const prevMore = container.querySelector('details.cv-theme-more');
+    const wasMoreOpen = prevMore ? prevMore.open : false;
     container.replaceChildren();
-    for (const t of THEME_LIST) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cv-theme-card';
-      btn.setAttribute('aria-pressed', String(currentTheme === t.id));
-      btn.setAttribute('data-coffee-user-text', 'true');
-      const modeBadge = t.mode === 'light' ? (en ? 'Light' : '淺色') : (en ? 'Dark' : '深色');
-      const checkMark = currentTheme === t.id ? ' ✓' : '';
-      btn.innerHTML = `
-        <span class="cv-theme-preview" style="background:${t.bg}" aria-hidden="true">
-          <span class="cv-theme-preview-bar" style="background:${t.surface}"></span>
-          ${t.logoKey ? `<span class="cv-theme-preview-logo">${getBrandLogoSvg(t.logoKey)}</span>` : ''}
-          <span class="cv-theme-preview-dots">
-            <span style="background:${t.ink}"></span>
-            ${t.secondary ? `<span style="background:${t.secondary}"></span>` : ''}
-            <span style="background:${t.accent}"></span>
-          </span>
-        </span>
-        <span class="cv-theme-meta">
-          <span class="cv-theme-name-row">
-            <strong>${esc(en ? t.en : t.zh)}${checkMark}</strong>
-            <span class="cv-theme-badge">${esc(modeBadge)}</span>
-          </span>
-          <span class="cv-theme-desc">${esc(en ? t.descEn : t.descZh)}</span>
-        </span>
-      `;
-      btn.onclick = () => {
-        applyTheme(t.id, true);
-      };
-      container.append(btn);
+
+    const flagshipList = THEME_LIST.filter(t => t.tier === 'flagship');
+    const moreList = THEME_LIST.filter(t => t.tier !== 'flagship');
+
+    const flagLabel = document.createElement('div');
+    flagLabel.className = 'cv-theme-section-label';
+    flagLabel.textContent = en ? 'FLAGSHIP THEMES (6)' : '旗艦精選主題（6 款）';
+    container.append(flagLabel);
+
+    for (const t of flagshipList) {
+      container.append(buildThemeCardButton(t, en));
+    }
+
+    if (moreList.length) {
+      const moreDetails = document.createElement('details');
+      moreDetails.className = 'cv-theme-more';
+      const activeInMore = moreList.some(t => t.id === currentTheme);
+      if (wasMoreOpen || activeInMore) moreDetails.open = true;
+
+      const summary = document.createElement('summary');
+      summary.textContent = en ? `More Themes (${moreList.length})` : `更多主題（${moreList.length} 款）`;
+      const moreGrid = document.createElement('div');
+      moreGrid.className = 'cv-theme-more-grid';
+      for (const t of moreList) {
+        moreGrid.append(buildThemeCardButton(t, en));
+      }
+      moreDetails.append(summary, moreGrid);
+      container.append(moreDetails);
     }
   }
 
@@ -403,22 +442,21 @@
   // 3. 頂部品牌列 + 主題切換鈕
   // =========================================================================
   function getBrandLogoSvg(themeId) {
-    if (themeId === 'current') {
-      // 洋流啟航：高對比陽光橘底＋黑白雙箭頭無限循環＋海洋水滴
+    if (hasClassicBadges() && themeId === 'current') {
       return `<svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#FF6214" stroke="#111418" stroke-width="1.4"/><path d="M4.8 10.5C6.2 7.2 9.4 6.6 12 9.1C14.6 11.6 17.8 11 19.2 7.7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><path d="M16.4 7.3L19.6 7.1L19.4 10.3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 13.5C17.8 16.8 14.6 17.4 12 14.9C9.4 12.4 6.2 13 4.8 16.3" stroke="#111418" stroke-width="2.2" stroke-linecap="round"/><path d="M7.6 16.7L4.4 16.9L4.6 13.7" stroke="#111418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
-    if (themeId === 'encore') {
-      // 台北安可：深藍舞台＋亮黃＆亮藍交錯直立應援棒／聚光燈幾何造型
+    if (hasClassicBadges() && themeId === 'encore') {
       return `<svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0B1E4A" stroke="#38BDF8" stroke-width="1.2"/><rect x="9.6" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(-18 11.3 12)" fill="#FFD400"/><rect x="11" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(18 12.7 12)" fill="#38BDF8"/><rect x="9.6" y="2.8" width="3.4" height="18.4" rx="1.7" transform="rotate(-18 11.3 12)" fill="#FFD400" fill-opacity="0.72"/></svg>`;
     }
     return `<svg viewBox="0 0 24 24" fill="none"><path d="M3.2 8.2V3.2H8.2" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M20.8 15.8V20.8H15.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="square"/><path d="M6.8 6.5H17.2L13.5 13.5H10.5L6.8 6.5Z" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 6.7L11.2 13.3M14.6 6.7L12.8 13.3" stroke="var(--ink)" stroke-opacity="0.38" stroke-width="1"/><path d="M9.2 15H14.8" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><path d="M12 16.5C12 16.5 14 18.4 14 19.6A2 2 0 1 1 10 19.6C10 18.4 12 16.5 12 16.5Z" fill="var(--accent)"/></svg>`;
   }
 
-  function updateBrandLogo() {
+  function updateBrandLogo(force = false) {
     const logo = document.querySelector('#cvHeaderBar .cv-brand-logo');
     if (!logo) return;
-    if (logo.dataset.logoTheme === currentTheme) return;
-    logo.dataset.logoTheme = currentTheme;
+    const key = `${currentTheme}|${hasClassicBadges() ? '1' : '0'}`;
+    if (!force && logo.dataset.logoTheme === key) return;
+    logo.dataset.logoTheme = key;
     logo.innerHTML = getBrandLogoSvg(currentTheme);
   }
 
@@ -1527,13 +1565,16 @@
             <button type="button" class="cv-hair-btn ${r.favorite ? 'accent' : ''}" id="cvStudioFavBtn" aria-pressed="${r.favorite ? 'true' : 'false'}" title="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}" aria-label="${r.favorite ? L('取消常用星號', 'Remove favorite star') : L('設為常用配方 ★', 'Star as favorite')}">${r.favorite ? UI_ICONS.starFilled : UI_ICONS.star}</button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯', 'Edit')}</span></button>
+            <div class="cv-studio-more-wrap">
+              <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cvStudioToolsMenu" title="${L('更多沖煮工具', 'More brew tools')}"><span>⋯ ${L('工具', 'Tools')}</span>${activeColdBrew ? '<span class="cv-studio-more-dot" aria-hidden="true"></span>' : ''}</button>
+              <div class="cv-studio-more-menu" id="cvStudioToolsMenu" role="menu" hidden>
+                <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn" role="menuitem"><span>🎓 ${L('沖煮教室', 'Brew School')}</span></button>
+                <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn" role="menuitem"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn" role="menuitem"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn" role="menuitem"><span>${L('萃取診斷', 'Diagnose')}</span></button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="cv-studio-subtools">
-          <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn"><span>🎓 ${L('沖煮教室', 'Brew School')}</span></button>
-          <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
-          <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
-          <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn"><span>${L('萃取診斷', 'Diagnose')}</span></button>
         </div>
 
         <div class="cv-acaia-strip">
@@ -1751,7 +1792,22 @@
         if (realChamp) realChamp.click();
       };
     }
+    const moreBtn = document.getElementById('cvStudioMoreBtn');
+    const toolsMenu = document.getElementById('cvStudioToolsMenu');
+    const closeToolsMenu = () => {
+      if (toolsMenu) toolsMenu.hidden = true;
+      if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+    };
+    if (moreBtn && toolsMenu) {
+      moreBtn.onclick = e => {
+        e.stopPropagation();
+        const willOpen = toolsMenu.hidden;
+        toolsMenu.hidden = !willOpen;
+        moreBtn.setAttribute('aria-expanded', String(willOpen));
+      };
+    }
     const openDiagHandler = () => {
+      closeToolsMenu();
       if (window.CoffeeDiagnostic && typeof window.CoffeeDiagnostic.openDialog === 'function') {
         window.CoffeeDiagnostic.openDialog({ getRecipe: () => (typeof read === 'function' ? read() : null) });
       }
@@ -1763,6 +1819,7 @@
     const editBtn = document.getElementById('cvStudioEditBtn');
     if (editBtn) {
       editBtn.onclick = () => {
+        closeToolsMenu();
         // P1-1 草稿隔離：從沖煮台進入配方編輯時，若僅有本杯微調，先還原為已存配方本體，避免本杯微調污染配方編輯與草稿
         if (savedRecipeRef && typeof fill === 'function') {
           window.__cvSuppressDraftSave = true;
@@ -1778,6 +1835,7 @@
     const schoolBtn = document.getElementById('cvStudioSchoolBtn');
     if (schoolBtn) {
       schoolBtn.onclick = () => {
+        closeToolsMenu();
         if (window.CoffeeBrewSchool && typeof window.CoffeeBrewSchool.openDialog === 'function') {
           window.CoffeeBrewSchool.openDialog(r && r.method === '愛樂壓' ? 'aeropress' : 'pourover');
         }
@@ -1786,6 +1844,7 @@
     const coldBrewBtn = document.getElementById('cvStudioColdBrewBtn');
     if (coldBrewBtn) {
       coldBrewBtn.onclick = () => {
+        closeToolsMenu();
         if (!window.CoffeeColdBrew) return;
         const curCb = typeof window.CoffeeColdBrew.getActive === 'function' ? window.CoffeeColdBrew.getActive() : null;
         if (curCb && typeof window.CoffeeColdBrew.openFinishDialog === 'function') {
@@ -1799,7 +1858,10 @@
     }
     const versionsBtn = document.getElementById('cvStudioVersionsBtn');
     if (versionsBtn) {
-      versionsBtn.onclick = () => openStudioVersionsModal(savedRecipeRef || r);
+      versionsBtn.onclick = () => {
+        closeToolsMenu();
+        openStudioVersionsModal(savedRecipeRef || r);
+      };
     }
     const revertBtn = document.getElementById('cvStudioRevertBtn');
     if (revertBtn && savedRecipeRef) {
@@ -2501,14 +2563,29 @@
           window.CoffeeInsights.openDialog();
         }
       };
-      if (passBtn) passBtn.onclick = () => {
-        if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') {
-          window.CoffeePassport.openDialog();
+      if (passBtn) passBtn.onclick = async () => {
+        try {
+          if (!window.CoffeePassport && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+            await window.CoffeeLazy.load('passport');
+            ensureJournalHeader();
+          }
+          if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') {
+            window.CoffeePassport.openDialog();
+          }
+        } catch (err) {
+          if (typeof msg === 'function') msg(L('載入產區護照失敗，請檢查連線後重試', 'Failed to load Origin Passport'));
         }
       };
-      if (wrapBtn) wrapBtn.onclick = () => {
-        if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') {
-          window.CoffeeWrapped.openDialog();
+      if (wrapBtn) wrapBtn.onclick = async () => {
+        try {
+          if (!window.CoffeeWrapped && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+            await window.CoffeeLazy.load('wrapped');
+          }
+          if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') {
+            window.CoffeeWrapped.openDialog();
+          }
+        } catch (err) {
+          if (typeof msg === 'function') msg(L('載入年度回顧失敗，請檢查連線後重試', 'Failed to load Annual Wrapped'));
         }
       };
       if (cmpBtn) cmpBtn.onclick = () => {
@@ -2703,15 +2780,23 @@
 
     const existingEmpty = entriesRoot.querySelector('.cv-empty-state');
     if (!list.length) {
-      if (!existingEmpty || existingEmpty.dataset.lang !== langKey) {
+      if (!existingEmpty || existingEmpty.dataset.lang !== langKey || existingEmpty.dataset.hasQ !== (q ? '1' : '0')) {
         if (existingEmpty) existingEmpty.remove();
         const emptyCard = document.createElement('div');
         emptyCard.className = 'cv-empty-state';
         emptyCard.dataset.lang = langKey;
+        emptyCard.dataset.hasQ = q ? '1' : '0';
         emptyCard.setAttribute('data-coffee-user-text', 'true');
-        emptyCard.textContent = q
+        const msgTxt = q
           ? L('找不到符合條件的沖煮紀錄。', 'No matching brew entries found.')
-          : L('尚未記錄沖煮日記。沖完一杯或點上方「補記」開始累積你的風味庫。', 'No brews logged yet. Finish a brew or tap Log above to start your journal.');
+          : L('尚未記錄沖煮日記。沖完一杯或點下方「補記」開始累積你的風味庫。', 'No brews logged yet. Finish a brew or tap Log below to start your journal.');
+        emptyCard.innerHTML = `
+          <img class="cv-empty-art" src="./assets/empty-states/journal.webp?v=1" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <div class="cv-empty-text">${esc(msgTxt)}</div>
+          ${!q ? `<button type="button" class="cv-empty-cta" id="cvEmptyJournalCta">${L('＋ 補記一杯', '＋ Log a brew')}</button>` : ''}
+        `;
+        const ctaBtn = emptyCard.querySelector('#cvEmptyJournalCta');
+        if (ctaBtn) ctaBtn.onclick = () => document.getElementById('addCupEntry')?.click();
         entriesRoot.append(emptyCard);
       }
       return;
@@ -2866,6 +2951,35 @@
         btnWrap.append(btnGroup);
         beanPanel.prepend(btnWrap);
       }
+    }
+
+    const beanEmpty = beanPanel.querySelector('.ws-bean-empty');
+    if (beanEmpty && (!beanEmpty.querySelector('.cv-empty-art') || beanEmpty.dataset.cvArtLang !== langKey)) {
+      beanEmpty.classList.add('cv-has-art');
+      beanEmpty.dataset.cvArtLang = langKey;
+      const origText = (beanEmpty.dataset.cvOrigEmptyText || beanEmpty.textContent || '').trim();
+      beanEmpty.dataset.cvOrigEmptyText = origText;
+      beanEmpty.replaceChildren();
+      const img = document.createElement('img');
+      img.className = 'cv-empty-art';
+      img.src = './assets/empty-states/beans.webp?v=1';
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = function () { this.style.display = 'none'; };
+      const txtDiv = document.createElement('div');
+      txtDiv.className = 'cv-empty-text';
+      txtDiv.textContent = origText;
+      const addCta = document.createElement('button');
+      addCta.type = 'button';
+      addCta.className = 'cv-empty-cta';
+      addCta.setAttribute('data-coffee-user-text', 'true');
+      addCta.textContent = L('＋ 新增咖啡豆', '＋ Add coffee bean');
+      addCta.onclick = () => {
+        const firstAdd = beanPanel.querySelector('.cv-bean-actions-wrap button, :scope > button');
+        if (firstAdd) firstAdd.click();
+      };
+      beanEmpty.append(img, txtDiv, addCta);
     }
 
     const beanBoxes = Array.from(beanPanel.querySelectorAll('.ws-bean-list > article.box, :scope > article.box'));
@@ -3151,6 +3265,168 @@
     }
     setupSwipeNavigation();
 
+    // =========================================================================
+    // Share Card 3-Style Segmented Picker (Classic / Receipt / Note)
+    // =========================================================================
+    let activeShareCardStyle = 'classic';
+    let lastShareCardCup = null;
+    let lastShareQrUrl = '';
+    let lastShareQrKey = '';
+
+    function wrapCardRenderer() {
+      const api = window.CoffeeCardB;
+      if (!api || api.__cvStyleWrapped) return;
+      const origDraw = typeof api.draw === 'function' ? api.draw.bind(api) : null;
+      if (!origDraw) return;
+      const wrappedDraw = function (ctx, cup, opts = {}) {
+        lastShareCardCup = cup || lastShareCardCup;
+        const merged = Object.assign({}, opts);
+        if (!merged.style) merged.style = activeShareCardStyle;
+        const openShareDlg = Array.from(document.querySelectorAll('dialog.workspace-dialog[open]')).find(d => d.querySelector('#cvShareCardStyleWrap'));
+        const qrCb = openShareDlg ? Array.from(openShareDlg.querySelectorAll('input[type="checkbox"]')).pop() : null;
+        const wantQr = !qrCb || qrCb.checked;
+        if (!merged.qrUrl && merged.style !== 'classic' && wantQr && lastShareQrUrl) {
+          merged.qrUrl = lastShareQrUrl;
+        }
+        const res = origDraw(ctx, cup, merged);
+        // When receipt/note already rendered its integrated QR, skip workspace.js's redundant bottom-right white QR box
+        if (merged.style !== 'classic' && merged.qrUrl && window.CoffeeQR) {
+          const savedQr = window.CoffeeQR;
+          window.CoffeeQR = null;
+          queueMicrotask(() => {
+            if (!window.CoffeeQR) window.CoffeeQR = savedQr;
+          });
+        }
+        return res;
+      };
+      try {
+        window.CoffeeCardB = Object.assign({}, api, {
+          draw: wrappedDraw,
+          renderCard: wrappedDraw,
+          __cvStyleWrapped: true
+        });
+      } catch (_) {}
+    }
+
+    function enhanceShareCardModal() {
+      wrapCardRenderer();
+      const dialogs = document.querySelectorAll('dialog.workspace-dialog');
+      for (const dlg of dialogs) {
+        const canvas = dlg.querySelector('canvas');
+        const fmtSel = Array.from(dlg.querySelectorAll('select')).find(s => s.querySelector('option[value="square"]') && s.querySelector('option[value="story"]'));
+        if (!canvas || !fmtSel) continue;
+        const controlsHost = fmtSel.closest('div');
+        if (!controlsHost) continue;
+
+        let wrap = dlg.querySelector('#cvShareCardStyleWrap');
+        const langKey = document.documentElement.lang;
+        if (!wrap || wrap.dataset.lang !== langKey) {
+          if (wrap) wrap.remove();
+          wrap = document.createElement('div');
+          wrap.id = 'cvShareCardStyleWrap';
+          wrap.className = 'cv-card-style-wrap';
+          wrap.dataset.lang = langKey;
+          wrap.setAttribute('data-coffee-user-text', 'true');
+
+          const lbl = document.createElement('span');
+          lbl.className = 'cv-card-style-label';
+          lbl.textContent = L('分享卡版面風格', 'Card template');
+
+          const seg = document.createElement('div');
+          seg.id = 'cvShareCardStyleSeg';
+          seg.className = 'cv-card-style-seg';
+          seg.setAttribute('role', 'group');
+          seg.setAttribute('aria-label', L('分享卡版面風格', 'Card template'));
+
+          const styleItems = [
+            ['classic', '經典', 'Classic'],
+            ['receipt', '熱感收據', 'Receipt'],
+            ['note', '手寫小卡', 'Note']
+          ];
+          for (const [id, zh, enLbl] of styleItems) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.cardStyle = id;
+            b.setAttribute('aria-pressed', String(activeShareCardStyle === id));
+            b.textContent = L(zh, enLbl);
+            b.onclick = async () => {
+              activeShareCardStyle = id;
+              seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cardStyle === id)));
+              wrapCardRenderer();
+              // Pre-compute recipe share QR URL for receipt / note templates if available
+              const qrCb = Array.from(dlg.querySelectorAll('input[type="checkbox"]')).pop();
+              if (id !== 'classic' && (!qrCb || qrCb.checked) && lastShareCardCup && lastShareCardCup.recipe && window.CoffeeRecipeShare && typeof window.CoffeeRecipeShare.buildShareUrl === 'function') {
+                const qKey = String(lastShareCardCup.id || '') + '|' + String(lastShareCardCup.recipe.name || '');
+                if (qKey !== lastShareQrKey || !lastShareQrUrl) {
+                  try {
+                    const qrRes = await window.CoffeeRecipeShare.buildShareUrl(lastShareCardCup.recipe, { includeBean: false, includeEquipment: false, includeNotes: false, includeStepNotes: false });
+                    if (qrRes && qrRes.url) {
+                      lastShareQrUrl = qrRes.url;
+                      lastShareQrKey = qKey;
+                    }
+                  } catch (_) {}
+                }
+              }
+              fmtSel.dispatchEvent(new Event('input', { bubbles: true }));
+            };
+            seg.append(b);
+          }
+
+          wrap.append(lbl, seg);
+          controlsHost.prepend(wrap);
+        }
+      }
+    }
+    enhanceShareCardModal();
+
+    // Close Studio ⋯ Tools popover on outside click or Escape
+    document.addEventListener('click', e => {
+      const toolsMenu = document.getElementById('cvStudioToolsMenu');
+      const moreBtn = document.getElementById('cvStudioMoreBtn');
+      if (!toolsMenu || toolsMenu.hidden) return;
+      if (toolsMenu.contains(e.target) || (moreBtn && moreBtn.contains(e.target))) return;
+      toolsMenu.hidden = true;
+      if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const toolsMenu = document.getElementById('cvStudioToolsMenu');
+      const moreBtn = document.getElementById('cvStudioMoreBtn');
+      if (toolsMenu && !toolsMenu.hidden) {
+        toolsMenu.hidden = true;
+        if (moreBtn) {
+          moreBtn.setAttribute('aria-expanded', 'false');
+          moreBtn.focus();
+        }
+      }
+    });
+
+    // Optional subtle Easter-egg: 5 rapid taps on footer toggles classic badges
+    const footerEl = document.getElementById('storageStatus');
+    if (footerEl && !footerEl.dataset.cvTapBound) {
+      footerEl.dataset.cvTapBound = '1';
+      let tapCount = 0;
+      let tapTimer = 0;
+      footerEl.addEventListener('click', () => {
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1400);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          const next = !hasClassicBadges();
+          try {
+            if (next) localStorage.setItem(CLASSIC_BADGE_KEY, '1');
+            else localStorage.removeItem(CLASSIC_BADGE_KEY);
+          } catch (_) {}
+          updateBrandLogo(true);
+          refreshThemePickers();
+          if (typeof msg === 'function') {
+            msg(next ? L('已開啟經典主題徽章', 'Classic theme badges enabled') : L('已切換回預設咖啡徽章', 'Restored default coffee emblem'));
+          }
+        }
+      });
+    }
+
     if (typeof window.addEventListener === 'function') {
       window.addEventListener('coffee-grinder-change', () => {
         renderStudioView(true);
@@ -3166,6 +3442,13 @@
         } else if (d.id === 'brew') {
           setStudioEditorExpanded(false, false);
           renderStudioView(true);
+        } else if (d.id === 'history') {
+          // Idle-prefetch Origin Passport summary when visiting My Coffee
+          if (!window.CoffeePassport && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+            setTimeout(() => {
+              window.CoffeeLazy.load('passport').then(() => ensureJournalHeader()).catch(() => {});
+            }, 300);
+          }
         }
       });
     }
@@ -3190,6 +3473,7 @@
         renderActiveBrewGauge();
         enhanceJournalEntries();
         enhanceBeanCatalogDots();
+        enhanceShareCardModal();
         if (document.querySelector('#comparison .cv-compare-radar')) enhanceComparisonRadar();
       }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -3205,6 +3489,7 @@
         renderStudioView();
         renderRecipeWaterChart();
         renderActiveBrewGauge();
+        enhanceShareCardModal();
       });
     }
     window.CoffeeScheduleVisualSync = scheduleVisualSync;

@@ -1,10 +1,12 @@
-const CACHE_NAME = 'yiyu-coffee-shell-v98';
+const CACHE_NAME = 'yiyu-coffee-shell-v99';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './privacy.html',
+  './terms.html',
   './manifest.webmanifest?v=corner-4',
   './coffee-header.css?v=1',
-  './coffee-visual-ui.css?v=18',
+  './coffee-visual-ui.css?v=19',
   './coffee-storage.js?v=2',
   './champions-data.json?v=1',
   './coffee-step-model.js?v=1',
@@ -25,7 +27,8 @@ const PRECACHE_URLS = [
   './coffee-coldbrew.js?v=2',
   './coffee-tasting-ui.js?v=13',
   './coffee-champion-recipes.js?v=34',
-  './coffee-visual-ui.js?v=83',
+  './coffee-lazy-loader.js?v=1',
+  './coffee-visual-ui.js?v=84',
   './coffee-select-ui.js?v=2',
   './coffee-brew-school.js?v=7',
   './assets/brew-school/po-1.webp?v=1',
@@ -48,7 +51,11 @@ const PRECACHE_URLS = [
   './coffee-icon-180.png?v=corner-1',
   './coffee-icon-192.png?v=corner-1',
   './coffee-icon-512.png?v=corner-1',
-  './coffee-icon-192.svg?v=corner-1'
+  './coffee-icon-192.svg?v=corner-1',
+  './assets/og-cover.png?v=1',
+  './assets/empty-states/beans.webp?v=1',
+  './assets/empty-states/journal.webp?v=1',
+  './assets/empty-states/report.webp?v=1'
 ];
 
 self.addEventListener('install', event => {

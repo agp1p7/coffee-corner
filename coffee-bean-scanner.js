@@ -2,6 +2,8 @@
   'use strict';
 
   const ROAST_LEVELS = ['未填', '淺焙', '中淺焙', '中焙', '中深焙', '深焙'];
+  const DAILY_SCAN_LIMIT = 20;
+  const DAILY_QUOTA_KEY = 'yiyu-coffee-ai-scan-quota-v1';
   const FIELD_LIMITS = {
     bean: 120,
     roaster: 100,
@@ -9,6 +11,69 @@
     process: 80,
     beanFlavor: 300
   };
+
+  function localDateKey(nowMs) {
+    const dt = Number.isFinite(Number(nowMs)) ? new Date(Number(nowMs)) : new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function resolveStorage(opts) {
+    if (opts && opts.storage) return opts.storage;
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getDailyQuota(opts) {
+    const o = opts || {};
+    const limit = Number.isInteger(o.limit) && o.limit > 0 ? o.limit : DAILY_SCAN_LIMIT;
+    const today = localDateKey(o.now);
+    const storage = resolveStorage(o);
+    let used = 0;
+    if (storage && typeof storage.getItem === 'function') {
+      try {
+        const raw = storage.getItem(DAILY_QUOTA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today && Number.isFinite(Number(parsed.count)) && Number(parsed.count) >= 0) {
+            used = Math.floor(Number(parsed.count));
+          }
+        }
+      } catch (e) {}
+    }
+    const remaining = Math.max(0, limit - used);
+    return { date: today, used, limit, remaining, exceeded: used >= limit };
+  }
+
+  function checkDailyQuota(opts) {
+    const q = getDailyQuota(opts);
+    if (q.exceeded) {
+      const err = new Error('DAILY_QUOTA');
+      err.code = 'DAILY_QUOTA';
+      err.quota = q;
+      throw err;
+    }
+    return q;
+  }
+
+  function consumeDailyQuota(opts) {
+    const o = opts || {};
+    const q = checkDailyQuota(o);
+    const nextUsed = q.used + 1;
+    const storage = resolveStorage(o);
+    if (storage && typeof storage.setItem === 'function') {
+      try {
+        storage.setItem(DAILY_QUOTA_KEY, JSON.stringify({ date: q.date, count: nextUsed }));
+      } catch (e) {}
+    }
+    const remaining = Math.max(0, q.limit - nextUsed);
+    return { date: q.date, used: nextUsed, limit: q.limit, remaining, exceeded: nextUsed >= q.limit };
+  }
 
   function cleanStr(val, maxLen) {
     if (val === null || val === undefined) return '';
@@ -224,6 +289,13 @@
         en: 'Please select a valid image file (JPG/PNG/WEBP, under 20 MB).'
       };
     }
+    if (code === 'DAILY_QUOTA' || low.includes('daily_quota')) {
+      return {
+        code: 'DAILY_QUOTA',
+        zh: `今日 AI 辨識已達每日上限（${DAILY_SCAN_LIMIT} 次），明天將自動重置；目前可直接手動填寫。`,
+        en: `Daily AI scan limit (${DAILY_SCAN_LIMIT}/day) reached. Resets tomorrow — you can still fill fields manually.`
+      };
+    }
     if (low.includes('429') || low.includes('resource_exhausted') || low.includes('quota') || low.includes('rate limit')) {
       return {
         code: 'QUOTA_EXCEEDED',
@@ -276,7 +348,13 @@
 
   const api = {
     ROAST_LEVELS,
+    DAILY_SCAN_LIMIT,
+    DAILY_QUOTA_KEY,
     FIELD_LIMITS,
+    localDateKey,
+    getDailyQuota,
+    checkDailyQuota,
+    consumeDailyQuota,
     mapRoastLevel,
     normalizeIsoDate,
     normalizeScannedBean,

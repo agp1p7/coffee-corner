@@ -1,0 +1,409 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Coffee Corner (一隅・咖啡角) PWA
+// ===============================================================
+//
+// Firebase Project: coffee-corner-96380
+// Auth: Firebase Authentication (Google Sign-In)
+// Architecture: Local-First PWA with bidirectional per-user sync,
+//   soft-delete tombstones, and optional short-link recipe sharing.
+//
+// 1. Document: users/{userId} (optional owner metadata/profile doc)
+//    Access: Strict owner-only (read, create, update, delete)
+//    Fields (all optional, max 30 keys, privilege fields forbidden):
+//      - uid: string (must match userId if present; immutable on update)
+//      - email: string (<= 320 chars)
+//      - displayName: string (<= 160 chars)
+//      - createdAt: number (epoch ms) or timestamp (immutable on update)
+//      - updatedAt: number (epoch ms) or timestamp
+//      - lastSyncedAt: number (epoch ms) or timestamp
+//      - schemaVersion: int (1..100)
+//
+// 2. Synced User Subcollections (exact paths from coffee-cloud-sync.js):
+//    - users/{userId}/recipes/{docId}
+//    - users/{userId}/cups/{docId}
+//    - users/{userId}/beans/{docId}
+//    - users/{userId}/equipment/{docId}
+//    - users/{userId}/cafeLogs/{docId}
+//    Access: Strict owner-only (read, create, update, delete)
+//    Queries supported:
+//      - Full collection list: getDocs(collection(db, 'users', uid, col))
+//      - Incremental sync: where('updatedAt', '>', sinceTs)
+//    Common Sync Fields:
+//      - id: string (required, 1..512 chars)
+//      - updatedAt: number (epoch ms, 0..9999999999999) or timestamp (required)
+//      - deletedAt: number (epoch ms, > 0) or timestamp (tombstone soft-delete)
+//      - _syncHash: string (optional, <= 128 chars)
+//    Tombstone Document Shape:
+//      - Only ['id', 'deletedAt', 'updatedAt'] (+ optional '_syncHash')
+//    Active Document Shape:
+//      - Max 60 top-level keys (supports flexible / future optional fields)
+//      - Domain-specific type, range, and length checks on known fields
+//
+// 3. Collection: shared_recipes/{shortId} (short-link recipe snapshots)
+//    Access:
+//      - get: Permitted by valid shortId format (no PII; immutable snapshot)
+//      - list: Denied (prevents collection enumeration / scraping)
+//      - create: Authenticated users only, strict schema & size validation
+//      - update, delete: Denied (write-once immutable snapshots)
+//    Fields (strict allowlist):
+//      - format: string == 'coffee-corner.recipe' (required)
+//      - version: int == 1 (required)
+//      - createdAt: number (epoch ms, required)
+//      - recipe: map (required, strict allowed recipe snapshot fields)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -----------------------------------------------------------
+    // Helper Functions
+    // -----------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        (!('uid' in resource.data) && request.resource.data.uid == request.auth.uid) ||
+        ('uid' in resource.data && request.resource.data.uid == resource.data.uid);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDocId(docId) {
+      return docId is string && docId.size() > 0 && docId.size() <= 512;
+    }
+
+    function isValidEpochOrTimestamp(val) {
+      return (val is number && val >= 0 && val <= 9999999999999) ||
+        (val is timestamp);
+    }
+
+    function isValidOptStr(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptBool(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is bool;
+    }
+
+    function isValidOptNum(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptList(data, field, maxSize) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // Common base checks shared by all synced user subcollection docs
+    function isValidSyncBase(data) {
+      return data is map &&
+        data.keys().size() <= 60 &&
+        hasRequiredFields(data, ['id', 'updatedAt']) &&
+        data.id is string &&
+        data.id.size() > 0 &&
+        data.id.size() <= 512 &&
+        isValidEpochOrTimestamp(data.updatedAt) &&
+        isValidOptStr(data, '_syncHash', 128) &&
+        (!('deletedAt' in data) || data.deletedAt == null || isValidEpochOrTimestamp(data.deletedAt));
+    }
+
+    // Soft-delete tombstone payload written by coffee-cloud-sync.js
+    function isValidTombstone(data) {
+      return isValidSyncBase(data) &&
+        hasOnlyAllowedFields(data, ['id', 'deletedAt', 'updatedAt', '_syncHash']) &&
+        'deletedAt' in data &&
+        ((data.deletedAt is number && data.deletedAt > 0 && data.deletedAt <= 9999999999999) ||
+         data.deletedAt is timestamp);
+    }
+
+    // -----------------------------------------------------------
+    // Domain Validators (called in BOTH create and update rules)
+    // -----------------------------------------------------------
+
+    function isValidUserDoc(data) {
+      return data is map &&
+        data.keys().size() <= 30 &&
+        !data.keys().hasAny([
+          'role', 'roles', 'isAdmin', 'admin', 'permissions', 'claims', 'plan', 'tier'
+        ]) &&
+        isValidOptStr(data, 'uid', 128) &&
+        isValidOptStr(data, 'email', 320) &&
+        isValidOptStr(data, 'displayName', 160) &&
+        (!('createdAt' in data) || isValidEpochOrTimestamp(data.createdAt)) &&
+        (!('updatedAt' in data) || isValidEpochOrTimestamp(data.updatedAt)) &&
+        (!('lastSyncedAt' in data) || isValidEpochOrTimestamp(data.lastSyncedAt)) &&
+        isValidOptInt(data, 'schemaVersion', 1, 100);
+    }
+
+    function isValidRecipeDoc(data) {
+      return isValidTombstone(data) || (
+        isValidSyncBase(data) &&
+        isValidOptStr(data, 'name', 5000) &&
+        isValidOptStr(data, 'method', 100) &&
+        isValidOptNum(data, 'dose', 0, 500) &&
+        isValidOptNum(data, 'temp', 0, 120) &&
+        isValidOptNum(data, 'cold', 0, 5000) &&
+        isValidOptNum(data, 'ice', 0, 5000) &&
+        isValidOptList(data, 'steps', 60) &&
+        isValidOptBool(data, 'favorite') &&
+        isValidOptStr(data, 'dripper', 5000) &&
+        isValidOptStr(data, 'filter', 5000) &&
+        isValidOptStr(data, 'grinder', 5000) &&
+        isValidOptStr(data, 'grind', 5000) &&
+        isValidOptStr(data, 'grindUnit', 5000) &&
+        isValidOptStr(data, 'waterSource', 5000) &&
+        isValidOptStr(data, 'bean', 5000) &&
+        isValidOptStr(data, 'roaster', 5000) &&
+        isValidOptStr(data, 'origin', 5000) &&
+        isValidOptStr(data, 'process', 5000) &&
+        isValidOptStr(data, 'roast', 5000) &&
+        isValidOptStr(data, 'roastDate', 100) &&
+        isValidOptStr(data, 'openDate', 100) &&
+        isValidOptStr(data, 'shape', 5000) &&
+        isValidOptStr(data, 'material', 5000) &&
+        isValidOptStr(data, 'notes', 5000) &&
+        isValidOptStr(data, 'grindGuide', 500) &&
+        isValidOptStr(data, 'grindGuideEn', 500) &&
+        isValidOptStr(data, 'dripperEquipmentId', 200) &&
+        isValidOptStr(data, 'grinderEquipmentId', 200) &&
+        isValidOptStr(data, 'beanId', 200) &&
+        (!('equipmentSnapshot' in data) || data.equipmentSnapshot == null ||
+          (data.equipmentSnapshot is map && data.equipmentSnapshot.keys().size() <= 10)) &&
+        (!('beanSnapshot' in data) || data.beanSnapshot == null ||
+          (data.beanSnapshot is map && data.beanSnapshot.keys().size() <= 30))
+      );
+    }
+
+    function isValidCupDoc(data) {
+      return isValidTombstone(data) || (
+        isValidSyncBase(data) &&
+        isValidOptStr(data, 'date', 100) &&
+        (!('recipe' in data) || data.recipe == null ||
+          (data.recipe is map && data.recipe.keys().size() <= 60)) &&
+        isValidOptStr(data, 'strength', 5000) &&
+        isValidOptStr(data, 'taste', 5000) &&
+        isValidOptStr(data, 'next', 5000) &&
+        isValidOptNum(data, 'seconds', 0, 864000) &&
+        isValidOptInt(data, 'breaks', 0, 1000) &&
+        isValidOptNum(data, 'rating', 1, 5) &&
+        isValidOptNum(data, 'acidity', 1, 5) &&
+        isValidOptNum(data, 'sweetness', 1, 5) &&
+        isValidOptNum(data, 'bitterness', 1, 5) &&
+        isValidOptNum(data, 'body', 1, 5) &&
+        isValidOptNum(data, 'yieldMass', 0, 10000) &&
+        isValidOptNum(data, 'tds', 0, 100) &&
+        isValidOptList(data, 'markers', 2000)
+      );
+    }
+
+    function isValidBeanDoc(data) {
+      return isValidTombstone(data) || (
+        isValidSyncBase(data) &&
+        isValidOptStr(data, 'bean', 5000) &&
+        isValidOptStr(data, 'roaster', 5000) &&
+        isValidOptStr(data, 'origin', 5000) &&
+        isValidOptStr(data, 'process', 5000) &&
+        isValidOptStr(data, 'roast', 5000) &&
+        isValidOptStr(data, 'roastDate', 100) &&
+        isValidOptStr(data, 'openDate', 100) &&
+        isValidOptStr(data, 'beanFlavor', 3000) &&
+        isValidOptBool(data, 'active') &&
+        isValidOptNum(data, 'bagWeight', 0, 50000) &&
+        isValidOptNum(data, 'bagPrice', 0, 1000000) &&
+        isValidOptStr(data, 'varietal', 500) &&
+        isValidOptStr(data, 'altitude', 500) &&
+        isValidOptStr(data, 'finishedDate', 100)
+      );
+    }
+
+    function isValidEquipmentDoc(data) {
+      return isValidTombstone(data) || (
+        isValidSyncBase(data) &&
+        (!('type' in data) || data.type in ['dripper', 'grinder']) &&
+        isValidOptStr(data, 'name', 300) &&
+        isValidOptStr(data, 'brand', 300) &&
+        isValidOptStr(data, 'model', 300) &&
+        isValidOptStr(data, 'shape', 300) &&
+        isValidOptStr(data, 'material', 300) &&
+        isValidOptStr(data, 'unit', 300) &&
+        isValidOptBool(data, 'active') &&
+        isValidOptBool(data, 'review') &&
+        isValidOptBool(data, 'primary')
+      );
+    }
+
+    function isValidCafeLogDoc(data) {
+      return isValidTombstone(data) || (
+        isValidSyncBase(data) &&
+        isValidOptStr(data, 'shop', 500) &&
+        isValidOptStr(data, 'drink', 500) &&
+        isValidOptStr(data, 'style', 100) &&
+        isValidOptStr(data, 'roaster', 500) &&
+        isValidOptStr(data, 'date', 100) &&
+        isValidOptStr(data, 'notes', 5000) &&
+        isValidOptNum(data, 'price', 0, 1000000) &&
+        isValidOptNum(data, 'rating', 1, 5)
+      );
+    }
+
+    function isValidSharedRecipePayload(r) {
+      return r is map &&
+        hasOnlyAllowedFields(r, [
+          'name', 'method', 'dose', 'temp', 'cold', 'ice', 'steps',
+          'dripper', 'filter', 'grinder', 'grind', 'grindUnit', 'waterSource',
+          'bean', 'roaster', 'origin', 'process', 'roast', 'roastDate', 'openDate',
+          'shape', 'material', 'notes', 'grindGuide', 'grindGuideEn'
+        ]) &&
+        hasRequiredFields(r, ['name', 'method', 'dose', 'temp', 'steps']) &&
+        r.name is string && r.name.size() > 0 && r.name.size() <= 300 &&
+        r.method is string && r.method in ['手沖', '愛樂壓', '浸泡式', '越南滴濾壺', '其他'] &&
+        r.dose is number && r.dose > 0 && r.dose <= 200 &&
+        r.temp is number && r.temp >= 15 && r.temp <= 100 &&
+        isValidOptNum(r, 'cold', 0, 3000) &&
+        isValidOptNum(r, 'ice', 0, 3000) &&
+        r.steps is list && r.steps.size() >= 1 && r.steps.size() <= 60 &&
+        isValidOptStr(r, 'dripper', 5000) &&
+        isValidOptStr(r, 'filter', 5000) &&
+        isValidOptStr(r, 'grinder', 5000) &&
+        isValidOptStr(r, 'grind', 5000) &&
+        isValidOptStr(r, 'grindUnit', 5000) &&
+        isValidOptStr(r, 'waterSource', 5000) &&
+        isValidOptStr(r, 'bean', 5000) &&
+        isValidOptStr(r, 'roaster', 5000) &&
+        isValidOptStr(r, 'origin', 5000) &&
+        isValidOptStr(r, 'process', 5000) &&
+        isValidOptStr(r, 'roast', 100) &&
+        isValidOptStr(r, 'roastDate', 100) &&
+        isValidOptStr(r, 'openDate', 100) &&
+        isValidOptStr(r, 'shape', 100) &&
+        isValidOptStr(r, 'material', 100) &&
+        isValidOptStr(r, 'notes', 3000) &&
+        isValidOptStr(r, 'grindGuide', 300) &&
+        isValidOptStr(r, 'grindGuideEn', 300);
+    }
+
+    function isValidSharedRecipeDoc(data) {
+      return data is map &&
+        hasOnlyAllowedFields(data, ['format', 'version', 'recipe', 'createdAt']) &&
+        hasRequiredFields(data, ['format', 'version', 'recipe', 'createdAt']) &&
+        data.format == 'coffee-corner.recipe' &&
+        data.version is int &&
+        data.version == 1 &&
+        isValidEpochOrTimestamp(data.createdAt) &&
+        isValidSharedRecipePayload(data.recipe);
+    }
+
+    // -----------------------------------------------------------
+    // User Data & Synced Subcollections (Strict Owner-Only)
+    // -----------------------------------------------------------
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUserDoc(request.resource.data);
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        (!('createdAt' in resource.data) || areImmutableFieldsUnchanged(['createdAt'])) &&
+        isValidUserDoc(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /recipes/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDocId(docId) && isValidRecipeDoc(request.resource.data);
+        allow update: if isOwner(userId) && isValidDocId(docId) && isValidRecipeDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /cups/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDocId(docId) && isValidCupDoc(request.resource.data);
+        allow update: if isOwner(userId) && isValidDocId(docId) && isValidCupDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /beans/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDocId(docId) && isValidBeanDoc(request.resource.data);
+        allow update: if isOwner(userId) && isValidDocId(docId) && isValidBeanDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /equipment/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDocId(docId) && isValidEquipmentDoc(request.resource.data);
+        allow update: if isOwner(userId) && isValidDocId(docId) && isValidEquipmentDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /cafeLogs/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDocId(docId) && isValidCafeLogDoc(request.resource.data);
+        allow update: if isOwner(userId) && isValidDocId(docId) && isValidCafeLogDoc(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // -----------------------------------------------------------
+    // Short-Link Recipe Snapshots (coffee-cloud-sync.js CoffeeShortShare)
+    // -----------------------------------------------------------
+    // Direct get by unguessable shortId allows friends to open shared #s=
+    // links without signing in. Listing, editing, and deleting are denied;
+    // creating requires sign-in + strict payload validation to prevent abuse.
+
+    match /shared_recipes/{shortId} {
+      allow get: if shortId.matches('^[A-Za-z0-9_-]{4,32}$');
+      allow list: if false;
+      allow create: if isAuthenticated() &&
+        shortId.matches('^[A-Za-z0-9_-]{8,32}$') &&
+        isValidSharedRecipeDoc(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // -----------------------------------------------------------
+    // Default Deny — Block all other paths
+    // -----------------------------------------------------------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

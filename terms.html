@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F3EEE4">
+  <title>使用條款｜一隅・咖啡角 Terms of Use — Coffee Corner</title>
+  <meta name="description" content="一隅・咖啡角（Coffee Corner）使用條款：本機資料備份、選用雲端同步、AI 拍豆袋合理使用與免責聲明。">
+  <link rel="icon" type="image/svg+xml" href="./coffee-icon-192.svg?v=corner-1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F3EEE4;
+      --surface: #FAF7F1;
+      --surface-2: #EBE4D6;
+      --ink: #1D1A17;
+      --ink-2: #5D554B;
+      --accent: #A6542B;
+      --accent-soft: rgba(166, 84, 43, 0.10);
+      --accent-border: rgba(166, 84, 43, 0.36);
+      --rule: rgba(29, 26, 23, 0.14);
+      --font-brand: 'Iansui', 'Noto Serif TC', Georgia, serif;
+      --font-ui: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    html[data-mode="dark"] {
+      color-scheme: dark;
+      --bg: #11100F;
+      --surface: #171513;
+      --surface-2: #1F1C19;
+      --ink: #F3EFE8;
+      --ink-2: #C8C0B4;
+      --accent: #C88A4B;
+      --accent-soft: rgba(200, 138, 75, 0.12);
+      --accent-border: rgba(200, 138, 75, 0.42);
+      --rule: rgba(239, 234, 225, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.78;
+      font-size: 16px;
+      padding: 20px 16px 56px;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 14px;
+    }
+    .back-link:hover { opacity: 0.88; }
+    .lang-toggle {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .lang-toggle button {
+      font: inherit;
+      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .lang-toggle button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    header h1 {
+      font-family: var(--font-brand);
+      font-size: clamp(1.7rem, 4.5vw, 2.25rem);
+      font-weight: 500;
+      margin: 0 0 6px;
+      letter-spacing: 0.02em;
+    }
+    .meta {
+      color: var(--ink-2);
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 16px 0;
+    }
+    h2 {
+      font-family: var(--font-brand);
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin: 0 0 10px;
+      color: var(--accent);
+    }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    li { margin: 6px 0; }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    [data-lang] { display: none; }
+    html[lang="zh-Hant"] [data-lang="zh"] { display: block; }
+    html[lang="en"] [data-lang="en"] { display: block; }
+    html[lang="zh-Hant"] span[data-lang="zh"], html[lang="en"] span[data-lang="en"] { display: inline; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var darkThemes = { sumi: 1, ocean: 1, nightrose: 1, cocoa: 1, encore: 1 };
+        var savedTheme = localStorage.getItem('yiyu-coffee-theme');
+        var isDark = savedTheme ? !!darkThemes[savedTheme] : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.mode = isDark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = isDark ? '#11100F' : '#F3EEE4';
+        if (localStorage.getItem('coffee-corner-language') === 'en') {
+          document.documentElement.lang = 'en';
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Navigation">
+      <a class="back-link" href="./">
+        <span data-lang="zh">← 返回一隅・咖啡角</span>
+        <span data-lang="en">← Back to Coffee Corner</span>
+      </a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btnZh" aria-pressed="true">繁體中文</button>
+        <button type="button" id="btnEn" aria-pressed="false">English</button>
+      </div>
+    </nav>
+
+    <main data-lang="zh">
+      <header>
+        <h1>使用條款</h1>
+        <p class="meta">一隅・咖啡角（Coffee Corner） · 最後更新：2026 年 12 月</p>
+      </header>
+
+      <section class="card">
+        <h2>1. 服務性質</h2>
+        <p>「一隅・咖啡角」是一款免費的個人手沖咖啡配方管理、引導計時與品飲日記網頁應用（PWA）。使用本服務即表示您同意本使用條款與<a href="./privacy.html">隱私權政策</a>。</p>
+      </section>
+
+      <section class="card">
+        <h2>2. 您的資料所有權與備份責任</h2>
+        <ul>
+          <li>您在本應用建立的所有配方、沖煮紀錄、豆庫與筆記，其所有權皆完全歸您所有。</li>
+          <li>因為本應用採本機優先儲存，清除瀏覽器快取、更換裝置或瀏覽器儲存空間受限可能導致本機資料遺失；建議您定期使用「JSON 備份」留存檔案，或啟用選用的 Google 雲端同步。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>3. 選用雲端服務與 AI 辨識合理使用</h2>
+        <ul>
+          <li>雲端同步與 AI 拍豆袋辨識依賴 Google Firebase 與 Gemini API 免費配額提供，可能因第三方服務調整或配額上限而暫時受限。</li>
+          <li>AI 辨識設有合理每日使用上限（每日 20 次），請勿以自動化腳本濫用或傳送與咖啡豆袋／咖啡小卡無關之不當圖片。</li>
+          <li>AI 擷取之欄位結果僅供自動填表輔助，請於儲存前自行核對正確性。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. 免責聲明</h2>
+        <p>本應用依「現狀（AS-IS）」提供，不對任何明示或默示的適售性、特定用途適用性或持續不中斷提供擔保。對於因裝置故障、瀏覽器清除資料、第三方雲端服務中斷或沖煮配方建議所造成的任何直接或間接損失，開發者不承擔賠償責任。</p>
+      </section>
+
+      <section class="card">
+        <h2>5. 條款更新與聯絡方式</h2>
+        <p>本條款可能隨功能演進進行修訂並公布於本頁。如有建議、錯誤回報或條款疑問，請前往 <a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 聯繫。</p>
+      </section>
+    </main>
+
+    <main data-lang="en">
+      <header>
+        <h1>Terms of Use</h1>
+        <p class="meta">Coffee Corner (一隅・咖啡角) · Last updated: December 2026</p>
+      </header>
+
+      <section class="card">
+        <h2>1. Service Scope</h2>
+        <p>Coffee Corner is a free personal coffee recipe studio, guided brew timer, and tasting journal Progressive Web App (PWA). By using this app, you agree to these Terms of Use and our <a href="./privacy.html">Privacy Policy</a>.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Data Ownership &amp; Backups</h2>
+        <ul>
+          <li>You retain full ownership of all recipes, brew logs, coffee bean records, and notes you create in the app.</li>
+          <li>Because storage is Local-First, clearing browser storage or switching devices may remove local records. Please export periodic JSON backups or enable optional Google Cloud Sync.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>3. Fair Use of Cloud Sync &amp; AI Scanning</h2>
+        <ul>
+          <li>Optional cloud sync and AI label scanning rely on Google Firebase and Gemini API free-tier infrastructure and may be rate-limited or temporarily unavailable.</li>
+          <li>AI scanning includes a daily fair-use limit (20 scans/day). Please do not automate requests or upload unrelated or abusive content.</li>
+          <li>AI-extracted coffee metadata is a convenience draft — please verify accuracy before saving.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Disclaimer of Warranty</h2>
+        <p>This app is provided strictly on an “AS-IS” and “AS-AVAILABLE” basis without warranties of any kind. The developer is not liable for data loss caused by browser eviction, device failure, third-party cloud outages, or reliance on recipe/grind estimates.</p>
+      </section>
+
+      <section class="card">
+        <h2>5. Updates &amp; Contact</h2>
+        <p>These terms may be updated as features evolve. For feedback, bug reports, or questions, please visit <a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>© Coffee Corner · 一隅・咖啡角</span>
+      <span>
+        <a href="./privacy.html"><span data-lang="zh">隱私權政策</span><span data-lang="en">Privacy Policy</span></a>
+        ·
+        <a href="https://github.com/agp1p7/coffee-corner/issues" target="_blank" rel="noopener noreferrer"><span data-lang="zh">意見回饋</span><span data-lang="en">Feedback</span></a>
+      </span>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var btnZh = document.getElementById('btnZh');
+      var btnEn = document.getElementById('btnEn');
+      function setLang(lang) {
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+        btnZh.setAttribute('aria-pressed', String(lang !== 'en'));
+        btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+        try { localStorage.setItem('coffee-corner-language', document.documentElement.lang); } catch (e) {}
+      }
+      btnZh.onclick = function () { setLang('zh-Hant'); };
+      btnEn.onclick = function () { setLang('en'); };
+      setLang(document.documentElement.lang);
+    })();
+  </script>
+</body>
+</html>

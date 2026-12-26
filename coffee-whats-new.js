@@ -3,52 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-26-v3.4';
+  const RELEASE_ID = '2026-12-26-v3.5';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '最新功能一覽（v3.4）',
-    versionEn: 'What’s New (v3.4)',
-    subtitleZh: '全站客製主題選單、12 主題視覺統一與行動端健檢升級',
-    subtitleEn: 'Themed custom dropdowns, 12-theme unification & mobile polish',
+    versionZh: '最新功能一覽（v3.5）',
+    versionEn: 'What’s New (v3.5)',
+    subtitleZh: '公開發佈版：精簡沖煮台、溫潤音效、熱感收據／手寫分享卡與 30 秒首沖',
+    subtitleEn: 'Launch & Design Edition: refined studio, warm brew chimes, viral share cards & 30s setup',
     items: [
       {
-        titleZh: '✨ 全站主題化客製下拉選單（含長清單快搜）',
-        titleEn: '✨ Themed Custom Dropdowns with Quick Search',
-        descZh: '沖煮台、配方庫、磨豆機與各視窗下拉選單全面換上客製主題元件，支援鍵盤操作與彈窗頂層顯示；超過 10 個選項時自動提供關鍵字搜尋。',
-        descEn: 'Replaced native dropdowns across Studio, Champions, grinders, and modals with custom 12-theme menus featuring keyboard navigation and auto quick-search for 10+ options.'
+        titleZh: '✨ 沖煮台精簡工具列與 6 款旗艦主題分級',
+        titleEn: '✨ Streamlined Brew Studio & Flagship Theme Tiers',
+        descZh: '將沖煮教室、冷泡、版本歷史與萃取診斷收整至單一「⋯ 工具」選單，主畫面更專注；12 主題劃分為 6 款旗艦精選與更多主題，全站換上客製快搜下拉選單。',
+        descEn: 'Folded Brew School, Cold Brew, Version History & Diagnostics into a single "Tools" menu; organized 12 themes into 6 Flagship picks + More Themes with custom quick-search dropdowns.'
       },
       {
-        titleZh: '🎨 12 主題全模組視覺統一與對比度升級',
-        titleEn: '🎨 Unified 12-Theme Visual System & Contrast Polish',
-        descZh: '名家配方庫、分享、沖煮教室、冷泡、風味輪與新手導覽全面對齊 12 種主題色票，並提升高對比警示按鈕、主題預覽圖示與淺色系細節辨識度。',
-        descEn: 'Unified Champions, Share, Brew School, Cold Brew, Flavor Wheel, and Onboarding under all 12 themes with crisper danger button contrast and centered swatch previews.'
+        titleZh: '🎵 溫潤手沖木質音效與液面節奏視覺',
+        titleEn: '🎵 Warm Web Audio Chimes & Live Liquid Pour Rhythm',
+        descZh: '以純 Web Audio 合成木琴與水滴提示音取代生硬嗶聲（搭配細緻震動回饋）；沖煮畫面背景隨注水進度溫柔上升並脈動提示配速。',
+        descEn: 'Replaced harsh beeps with synthesized warm wood-chime & water-drop tones plus subtle haptics, paired with a calm rising liquid level backdrop during pouring.'
       },
       {
-        titleZh: '📱 手機介面優化與全站核心健檢',
-        titleEn: '📱 Mobile Layout Polish & Core Reliability Fixes',
-        descZh: '精簡手機頂欄與懸浮「開始沖煮」列、修正窄螢幕彈窗按鈕排版；強化冷泡紀錄驗證、沖煮退回上一步、品飲診斷一鍵套用與離線同步穩定度。',
-        descEn: 'Refined compact mobile header, floating Start Brew dock, and modal wrapping; hardened cold-brew validation, auto-mode step-back, post-brew diagnostics, and offline sync.'
+        titleZh: '🧾 全新「熱感收據」與「日系手寫小卡」分享圖卡',
+        titleEn: '🧾 New Café Receipt & Japanese Tasting Note Share Cards',
+        descZh: '分享沖煮紀錄新增「熱感紙收據」與「和紙手寫小卡」兩款新模板，可附上專屬 QR Code 讓好友一掃匯入同款配方。',
+        descEn: 'Share cups as serrated thermal Café Receipts or ruled Washi Tasting Note cards—complete with an optional scannable QR code to import the exact recipe.'
       },
       {
-        titleZh: '🎓 新手沖煮教室（手沖 ＋ 愛樂壓圖解分鏡）',
-        titleEn: '🎓 Beginner Brew School (Pour-Over & AeroPress)',
-        descZh: '手沖 V60 與愛樂壓各 5 步圖解分鏡教學，提供慢動作／暫停與重播控制、常見新手失誤避雷提示，並支援一鍵帶入新手配方直接開沖。',
-        descEn: '5-step illustrated guides for Pour-Over (V60) and AeroPress with slow-motion, pause & replay controls, rookie mistake tips, and 1-click starter recipe loading.'
+        titleZh: '⚡ 30 秒專屬首沖引導與水彩空狀態插畫',
+        titleEn: '⚡ 30-Second Personalized Setup & Editorial Empty States',
+        descZh: '新手開啟即可點選濾杯與磨豆機，一鍵設為主力器材並建立對應刻度的專屬首沖配方；豆庫、日記與月報空白頁全面加入溫潤水彩插畫引導。',
+        descEn: 'Pick your brewer & grinder in 30 seconds to star primary gear and generate a calibrated starter recipe, complemented by watercolor empty-state illustrations.'
       },
       {
-        titleZh: '即時注水配速導引、30 款磨豆機換算與 8–16 小時冷泡',
-        titleEn: 'Live Pour Pace Guide, 30 Grinder Curves & 8–16h Cold Brew',
-        descZh: '沖煮時免藍牙秤即看即時應達克數、自動亮屏與 3 秒預告；支援 30 款磨豆機換算、刻度 ±1 快調與 8–16 小時長時冷泡計時。',
-        descEn: 'Track real-time target weight with auto wake lock and 3s cues, switch among 30 calibrated grinders with ±1 steppers, and time 8–16h cold brews.'
-      },
-      {
-        titleZh: 'SCA 風味輪、咖啡月報、味覺洞察、產區護照與年度回顧',
-        titleEn: 'SCA Flavor Wheel, Monthly Report, Insights, Passport & Wrapped',
-        descZh: '品飲單內建純 SVG 風味輪與 3/8 分降溫提醒；「我的咖啡」一鍵查看合併帳本、月預算、味覺甜蜜點、世界產區集章與 9:16 年度回顧圖卡。',
-        descEn: 'Tap petals on the SVG flavor wheel with 3m/8m alerts; explore combined home/café reports, inline monthly budget, sweet-spot charts, origin stamps, and 9:16 Annual Wrapped.'
+        titleZh: '🚀 啟動效能瘦身、離線快取與隱私／帳號管理',
+        titleEn: '🚀 Faster Lazy Loading, Offline Cache & Privacy Controls',
+        descZh: '重型圖卡與探索模組改採按需載入大幅加速首屏；新增隱私政策、使用條款、意見回報與「一鍵刪除雲端帳號與資料」完整自主控制。',
+        descEn: 'On-demand lazy loading speeds up startup while preserving full offline caching; added Privacy Policy, Terms, feedback link, and 1-click cloud account & data deletion.'
       }
     ]
   };
