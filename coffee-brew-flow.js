@@ -142,6 +142,17 @@ function restoreActiveBrew(){
   clearActiveBrew();
   return false;
  }
+ const prevState={
+  run,
+  selected:typeof selected!=='undefined'?selected:undefined,
+  ms,
+  running,
+  done,
+  startAt,
+  marks,
+  engine,
+  recoveredInfo
+ };
  try{
   run=s.run;
   if(typeof selected!=='undefined'&&run.id)selected=run.id;
@@ -150,10 +161,12 @@ function restoreActiveBrew(){
   done=!!s.done;
   startAt=running?(Number(s.startAt)||Date.now()-ms):(Date.now()-ms);
   marks=Array.isArray(s.marks)?s.marks:[];
-  engine=s.engine?{ref:run,i:Math.min(Math.max(0,Number(s.engine.i)||0),run.steps.length-1),start:Math.max(0,Number(s.engine.start)||0),mode:['auto','manual'].includes(s.engine.mode)?s.engine.mode:'auto',events:Array.isArray(s.engine.events)?s.engine.events:[]}:null;
+  const curNow=now();
+  engine=s.engine?{ref:run,i:Math.min(Math.max(0,Math.trunc(Number(s.engine.i)||0)),run.steps.length-1),start:Math.min(curNow,Math.max(0,Number(s.engine.start)||0)),mode:['auto','manual'].includes(s.engine.mode)?s.engine.mode:'auto',events:Array.isArray(s.engine.events)?s.engine.events:[]}:null;
   if(!engine)initialize();
+  if(engine.start>curNow)engine.start=curNow;
   if(!done&&running){
-   tick(engine,now(),run.steps);
+   tick(engine,curNow,run.steps);
    run.guideCursor={i:engine.i,start:engine.start};
   }
   recoveredInfo={savedAt:s.savedAt,phase:s.phase||(running?'running':'paused')};
@@ -161,19 +174,34 @@ function restoreActiveBrew(){
   if(typeof lock==='function')try{lock(true);}catch(e){}
   render();
   const showGuide=()=>{
-   document.querySelectorAll('main>section').forEach(sec=>sec.hidden=sec.id!=='guide');
-   const guideTab=document.querySelector('nav button[data-tab="guide"]');
+   if(typeof document.querySelectorAll==='function')document.querySelectorAll('main>section').forEach(sec=>sec.hidden=sec.id!=='guide');
+   const guideTab=typeof document.querySelector==='function'?document.querySelector('nav button[data-tab="guide"]'):null;
    if(guideTab)guideTab.click();
    else if(typeof location!=='undefined')location.hash='#guide';
   };
   showGuide();
-  setTimeout(()=>{
-   showGuide();
-   updateRecoveryBanner();
-   if(typeof msg==='function')msg(L('已恢復中斷的沖煮','Recovered interrupted brew'));
-  },120);
+  if(typeof setTimeout==='function'){
+   setTimeout(()=>{
+    showGuide();
+    updateRecoveryBanner();
+    if(typeof msg==='function')msg(L('已恢復中斷的沖煮','Recovered interrupted brew'));
+   },120);
+  }
   return true;
- }catch(e){return false;}
+ }catch(e){
+  run=prevState.run;
+  if(typeof selected!=='undefined')selected=prevState.selected;
+  ms=prevState.ms;
+  running=prevState.running;
+  done=prevState.done;
+  startAt=prevState.startAt;
+  marks=prevState.marks;
+  engine=prevState.engine;
+  recoveredInfo=prevState.recoveredInfo;
+  if(typeof lock==='function')try{lock(!!run);}catch(err){}
+  clearActiveBrew();
+  return false;
+ }
 }
 function readAutoFinish(){try{return typeof localStorage!=='undefined'&&localStorage.getItem(AUTO_FINISH_KEY)==='1';}catch(e){return false;}}
 function saveAutoFinish(v){try{if(typeof localStorage!=='undefined')localStorage.setItem(AUTO_FINISH_KEY,v?'1':'0');}catch(e){}}
@@ -234,6 +262,7 @@ render=function(){
  if(!run){engine=null;lastNotifiedRun=null;pendingTargetMs=null;recoveredInfo=null;lastPreCueStep=-1;lastPreCueRun=null;releaseBrewWakeLock();if(recoveryBanner)recoveryBanner.hidden=true;oldRender();show('prepare');mode.disabled=false;autoFinish.disabled=false;preCueCheck.disabled=false;prep();return;}
  if(!engine||engine.ref!==run)initialize();mode.disabled=true;autoFinish.disabled=true;preCueCheck.disabled=true;const elapsed=now();
  if(running&&!done)acquireBrewWakeLock();else releaseBrewWakeLock();
+ if(engine.start>elapsed)engine.start=elapsed;
  if(!done&&running&&tick(engine,elapsed,run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);}run.guideCursor={i:engine.i,start:engine.start};persistActiveBrew(false);
  set($('timer'),clock(elapsed));set(totalLabel,L('總計時','Total time'));startButton.disabled=done;set(startButton,running?L('暫停計時','Pause timer'):L('繼續計時','Resume timer'));set(finishButton,L('提前結束','Finish early'));set(resetButton,L('長按重設','Hold to reset'));set(extrasTitle,L('更多操作與停注紀錄','More actions & pause log'));set(warning,L('暫停只會停止App計時，不會停止咖啡萃取。','Pausing only stops the app timer, not extraction.'));set(again,L('重新準備一杯','Prepare another cup'));
  if(done){next.classList.toggle('is-complete-due',false);prevStepBtn.hidden=true;paceGuide.hidden=true;finishTarget.hidden=true;pendingTargetMs=null;if(recoveryBanner)recoveryBanner.hidden=true;show('taste');set(reviewSummary,L('本次實際計時 ','Actual timed duration ')+clockRounded(ms)+' · '+L('配方目標 ','Recipe target ')+clockRounded(Math.round(Number(m(run).total)||0)*1000)+(run.steps.some(isPost)?L('（不含手動後加等待）',' (excluding manual post-addition waiting)'):''));return;}
@@ -296,15 +325,15 @@ if(oldResetFn){reset=function(){recoveredInfo=null;clearActiveBrew();return oldR
 recoveryAbandonBtn.onclick=()=>{recoveredInfo=null;clearActiveBrew();reset();if(typeof msg==='function')msg(L('已放棄這杯中斷的沖煮','Abandoned recovered brew'));};
 recoveryDismissBtn.onclick=()=>{recoveredInfo=null;recoveryBanner.hidden=true;};
 next.onclick=()=>{if(!run||!running)return;noUndo();if(advance(engine,now(),run.steps)){beep();speakStep(run.steps[engine.i],targetWater(run.steps,engine.i));persistActiveBrew(true);render();}else finish();};
-prevStepBtn.onclick=()=>{if(!run||done||!engine||engine.i<=0)return;noUndo();const prevIdx=engine.i-1;let prevStart=0;for(let k=0;k<prevIdx;k++){if(!isPost(run.steps[k]))prevStart+=(Number(run.steps[k].sec)||0)*1000;}engine.i=prevIdx;engine.start=Math.min(now(),prevStart);engine.events.push({step:prevIdx,atMs:now(),trigger:'back'});if(lastPreCueStep===prevIdx)lastPreCueStep=-1;persistActiveBrew(true);render();if(typeof msg==='function')msg(L(`已退回第 ${prevIdx+1} 步`,`Moved back to step ${prevIdx+1}`));};
+prevStepBtn.onclick=()=>{if(!run||done||!engine||engine.i<=0)return;noUndo();const curElapsed=now(),prevIdx=engine.i-1;if(engine.i===run.steps.length-1||lastNotifiedRun===run)lastNotifiedRun=null;engine.i=prevIdx;engine.start=curElapsed;engine.events.push({step:prevIdx,atMs:curElapsed,trigger:'back'});if(lastPreCueStep>=prevIdx)lastPreCueStep=-1;persistActiveBrew(true);render();if(typeof msg==='function')msg(L(`已退回第 ${prevIdx+1} 步`,`Moved back to step ${prevIdx+1}`));};
 finishTarget.onclick=()=>{if(!run)return;finish(Number.isFinite(pendingTargetMs)?pendingTargetMs:undefined);};finishButton.onclick=()=>finish();
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){window.addEventListener('beforeunload',e=>{if(run&&!done){persistActiveBrew(true);e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{if(run)persistActiveBrew(true);releaseBrewWakeLock();});if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden){if(run)persistActiveBrew(true);}else if(run&&running&&!done){acquireBrewWakeLock();render();}});}
-if(typeof window!=='undefined'){window.CoffeeBrewFlow={persistActiveBrew,persistPrepCountdown,clearActiveBrew,restoreActiveBrew,consumeRestoredCountdown};}
+if(typeof window!=='undefined'){window.CoffeeBrewFlow={persistActiveBrew,persistPrepCountdown,clearActiveBrew,restoreActiveBrew,consumeRestoredCountdown,speakStep,targetWater};}
 resetButton.onclick=()=>{const saved=run?{r:copy(run),elapsed:now(),marks:copy(marks),done,engine:engine?{i:engine.i,start:engine.start,mode:engine.mode}:null}:null;reset();msg(L('已重設，配方與筆記保留','Reset; recipe and notes kept'),saved?()=>{if(run)return;run=saved.r;selected=run.id;ms=saved.elapsed;marks=saved.marks;done=saved.done;running=false;engine=saved.engine?{...saved.engine,ref:run,events:run.guideEvents||[]}:null;fill(run);lock(true);persistActiveBrew(true);render();}:null);};again.onclick=()=>resetButton.onclick();
 timelineButton.onclick=()=>{const expanded=aside.classList.toggle('expanded');timelineButton.setAttribute('aria-expanded',String(expanded));};
 let language=document.documentElement.lang;new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==language){language=next;prepKey='';timelineKey='';syncFsBtn();render();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepKey='';render();});
-const style=E('style');style.textContent=String.raw`.flow-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.flow-recovery-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;margin:0 0 10px;border-radius:8px;border:1px solid var(--accent-border,rgba(226,168,99,.55));background:var(--accent-soft,rgba(226,168,99,.14));color:var(--ink,#f4f1ea);font-size:13.5px;text-align:left}.flow-recovery-acts{display:flex;gap:6px;flex-wrap:wrap}.flow-recovery-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12.5px!important}.flow-recovery-abandon{border-color:var(--danger-border,rgba(255,107,107,.55))!important;color:var(--danger,#fca5a5)!important;background:var(--danger-soft,rgba(255,107,107,.12))!important}.flow-brew-meta{margin:0 0 6px;font-size:13px;opacity:.9}.flow-pace-guide{margin:4px auto 8px;padding:6px 12px;border-radius:999px;display:inline-block;background:var(--accent-soft,rgba(226,168,99,.14));border:1px solid var(--accent-border,rgba(226,168,99,.4));color:var(--ink,#f4f1ea);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}.flow-prev-btn{display:inline-block;margin:6px auto 4px;padding:6px 14px;min-height:38px;font-size:13px;opacity:.88}#guide .coffee-guide-grid{display:block}#coffeeBrewFlow{min-width:0}.flow-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.flow-progress span{padding:12px;text-align:center;border:1px solid #555;border-radius:10px;color:#aaa}.flow-progress .active{background:white;color:black}.flow-prepare{max-width:760px;margin:20px auto}.flow-prepare h3{font-size:26px}.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.flow-metric{border:1px solid #444;border-radius:10px;padding:10px 8px;text-align:center;background:#191919}.flow-metric span{display:block;font-size:13px;color:#aaa}.flow-metric strong{display:block;font-size:20px;font-weight:600;margin-top:4px}@media(max-width:520px){.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.flow-primary{display:block;width:100%;min-height:56px;background:white;color:black;font-size:22px;margin:16px 0}.flow-brewing{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.flow-focus{text-align:center}.flow-focus h3{font-size:28px}.flow-target{font-size:clamp(2.5rem,8vw,5.5rem);line-height:1.25;overflow-wrap:anywhere}.flow-remaining{font-size:clamp(1.8rem,4vw,2.8rem);margin:18px 0}.flow-total{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}#guide .flow-total #timer{font-size:2rem}.flow-timeline{min-width:0;border:1px solid #555;border-radius:16px;padding:20px}.flow-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px;border:1px solid #444;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.flow-step.current{border:2px solid white}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:none}.flow-timeline.expanded>h3,.flow-timeline.expanded>p,.flow-timeline.expanded>[role=list]{display:block}#coffeeReviewPanel{max-width:900px;margin:20px auto}#coffeeReviewPanel #saveCup{width:100%;min-height:56px}#coffeeBrewFlow #coffeeTimerPanel{position:static;max-height:none;overflow:visible;margin:0}#coffeeBrewFlow details{margin-top:16px}@media(min-width:860px){.flow-brewing{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.flow-timeline-toggle{display:none}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:block}}@media(pointer:coarse){#coffeeBrewFlow button{min-height:52px}}`;
+const style=E('style');style.textContent=String.raw`.flow-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.flow-recovery-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;margin:0 0 10px;border-radius:8px;border:1px solid var(--accent-border,rgba(226,168,99,.55));background:var(--accent-soft,rgba(226,168,99,.14));color:var(--ink,#f4f1ea);font-size:13.5px;text-align:left}.flow-recovery-acts{display:flex;gap:6px;flex-wrap:wrap}.flow-recovery-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12.5px!important}.flow-recovery-abandon{border-color:var(--danger-border,rgba(255,107,107,.55))!important;color:var(--danger,#fca5a5)!important;background:var(--danger-soft,rgba(255,107,107,.12))!important}.flow-brew-meta{margin:0 0 6px;font-size:13px;opacity:.9}.flow-pace-guide{margin:4px auto 8px;padding:6px 12px;border-radius:999px;display:inline-block;background:var(--accent-soft,rgba(226,168,99,.14));border:1px solid var(--accent-border,rgba(226,168,99,.4));color:var(--ink,#f4f1ea);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}.flow-prev-btn{display:inline-block;margin:6px auto 4px;padding:6px 14px;min-height:38px;font-size:13px;opacity:.88}#guide .coffee-guide-grid{display:block}#coffeeBrewFlow{min-width:0}.flow-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.flow-progress span{padding:12px;text-align:center;border:1px solid var(--rule-strong,#555);border-radius:10px;color:var(--ink-2,#aaa)}.flow-progress .active{background:var(--ink,#f3efe8);color:var(--bg,#11100f);border-color:var(--ink,#f3efe8)}.flow-prepare{max-width:760px;margin:20px auto}.flow-prepare h3{font-size:26px}.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.flow-metric{border:1px solid var(--rule,#444);border-radius:10px;padding:10px 8px;text-align:center;background:var(--surface,#171513)}.flow-metric span{display:block;font-size:13px;color:var(--ink-2,#aaa)}.flow-metric strong{display:block;font-size:20px;font-weight:600;margin-top:4px;color:var(--ink,#f3efe8)}@media(max-width:520px){.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}.flow-primary{display:block;width:100%;min-height:56px;background:var(--accent,#c88a4b);color:var(--accent-ink,#11100f);border-color:var(--accent,#c88a4b);font-size:22px;margin:16px 0}.flow-brewing{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.flow-focus{text-align:center}.flow-focus h3{font-size:28px}.flow-target{font-size:clamp(2.5rem,8vw,5.5rem);line-height:1.25;overflow-wrap:anywhere}.flow-remaining{font-size:clamp(1.8rem,4vw,2.8rem);margin:18px 0}.flow-total{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}#guide .flow-total #timer{font-size:2rem}.flow-timeline{min-width:0;border:1px solid var(--rule-strong,#555);border-radius:16px;padding:20px;background:var(--surface,#171513)}.flow-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:14px;border:1px solid var(--rule,#444);border-radius:10px;margin:12px 0;overflow-wrap:anywhere;background:var(--surface-2,#1f1c19);color:var(--ink,#f3efe8)}.flow-step.current{border:2px solid var(--accent,#c88a4b)}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:none}.flow-timeline.expanded>h3,.flow-timeline.expanded>p,.flow-timeline.expanded>[role=list]{display:block}#coffeeReviewPanel{max-width:900px;margin:20px auto}#coffeeReviewPanel #saveCup{width:100%;min-height:56px}#coffeeBrewFlow #coffeeTimerPanel{position:static;max-height:none;overflow:visible;margin:0}#coffeeBrewFlow details{margin-top:16px}@media(min-width:860px){.flow-brewing{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.flow-timeline-toggle{display:none}.flow-timeline>h3,.flow-timeline>p,.flow-timeline>[role=list]{display:block}}@media(pointer:coarse){#coffeeBrewFlow button{min-height:52px}}`;
 document.head.append(style);if(!restoreActiveBrew())render();
 })();
 (function(){

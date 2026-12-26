@@ -280,16 +280,16 @@ function renderTempStageBar(rowEl,targetTextarea,withReminder){
         Notification.requestPermission().catch(()=>{});
       }
       const fire=(zh,en)=>{
-        const msg=L(zh,en);
+        const alertText=L(zh,en);
         if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
-          try{new Notification(L('一隅・咖啡角','Corner Brew'),{body:msg});}catch(e){}
+          try{new Notification(L('一隅・咖啡角','Coffee Corner'),{body:alertText});}catch(e){}
         }
-        if(typeof window.toast==='function')window.toast(msg);
+        if(typeof msg==='function')msg(alertText);
       };
       coolDownTimers.push(setTimeout(()=>fire('☕ 咖啡降到溫飲（3 分鐘），適合記下中段甜感與果酸','☕ 3 min — Warm stage: note mid-palate sweetness & acidity'),180000));
       coolDownTimers.push(setTimeout(()=>{fire('☕ 咖啡進入涼飲（8 分鐘），適合記下乾淨度與餘韻','☕ 8 min — Cool stage: note clarity & finish');clearCoolDownTimers();renderTempStageBar(rowEl,targetTextarea,true);},480000));
       renderTempStageBar(rowEl,targetTextarea,true);
-      if(typeof window.toast==='function')window.toast(L('已設定 3 分鐘（溫）與 8 分鐘（涼）品飲提醒','Set 3m (warm) & 8m (cool) tasting reminders'));
+      if(typeof msg==='function')msg(L('已設定 3 分鐘（溫）與 8 分鐘（涼）品飲提醒','Set 3m (warm) & 8m (cool) tasting reminders'));
     };
     if(!coolRemindBtn.parentElement||coolRemindBtn.parentElement!==flavorFeatureBar){
       coolRemindBtn.style.marginLeft='0';
@@ -658,7 +658,7 @@ function mountTastingControls(opts){
   for(let n=1;n<=5;n++){
     const b=E('button','★');
     b.type='button';b.className='cv-star-btn';b.dataset.value=String(n);b.setAttribute('aria-label',String(n));
-    b.onclick=()=>{if(ratingEl)ratingEl.value=String(n);sync();};
+    b.onclick=()=>{if(ratingEl)ratingEl.value=(ratingEl.value===String(n))?'':String(n);sync();};
     sBtns.push(b);sRow.append(b);
   }
   rBlock.append(rHead,sRow);
@@ -670,7 +670,7 @@ function mountTastingControls(opts){
   const stBtns=STRENGTH_OPTS.map(opt=>{
     const b=E('button',L(opt.zh,opt.en));
     b.type='button';b.className='cv-seg-btn';b.dataset.value=opt.val;
-    b.onclick=()=>{if(strengthEl)strengthEl.value=opt.val;sync();};
+    b.onclick=()=>{if(strengthEl)strengthEl.value=(strengthEl.value===opt.val)?'':opt.val;sync();};
     stGrp.append(b);
     return {opt,btn:b};
   });
@@ -767,7 +767,7 @@ function mountTastingControls(opts){
     }else{
       fHitBadge.hidden=true;
     }
-    if(inlineWheelCtrl&&!flavorWheelHost.hidden)inlineWheelCtrl.refresh();
+    if(modalWheelCtrl&&!fWheelHost.hidden)modalWheelCtrl.refresh();
   const seen=new Set();
     if(modalFlavorGroup==='core'){
       beanNotes.forEach(note=>{

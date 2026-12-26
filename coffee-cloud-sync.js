@@ -120,7 +120,7 @@ function openConflictsDialog() {
       restoreBtn.textContent = L('還原此本機版本', 'Restore local copy');
       restoreBtn.onclick = () => {
         const local = getLocalDB();
-        const arr = getCollectionArray(local, item.colName);
+        const arr = getCollectionArray(local, item.colName, true);
         const idx = arr.findIndex(x => getItemId(item.colName, x) === item.id);
         const copyItem = JSON.parse(JSON.stringify(item.overwrittenLocal));
         copyItem.updatedAt = Date.now();
@@ -280,6 +280,7 @@ function loadSyncMeta(uid) {
       const parsed = JSON.parse(raw);
       return {
         lastSyncedAt: Number(parsed.lastSyncedAt) || 0,
+        lastFullReconcileAt: Number(parsed.lastFullReconcileAt) || 0,
         items: parsed.items && typeof parsed.items === 'object' ? parsed.items : {},
         tombstones: parsed.tombstones && typeof parsed.tombstones === 'object' ? parsed.tombstones : {}
       };
@@ -287,7 +288,7 @@ function loadSyncMeta(uid) {
   } catch (e) {
     console.warn('[Sync] 讀取同步中繼資料失敗', e);
   }
-  return { lastSyncedAt: 0, items: {}, tombstones: {} };
+  return { lastSyncedAt: 0, lastFullReconcileAt: 0, items: {}, tombstones: {} };
 }
 
 function saveSyncMeta(uid, meta) {
@@ -299,6 +300,9 @@ function saveSyncMeta(uid, meta) {
 }
 
 function getLocalDB() {
+  if (typeof window !== 'undefined' && window.CoffeeStorage && typeof window.CoffeeStorage.isIdbPrimary === 'function' && window.CoffeeStorage.isIdbPrimary() && typeof db !== 'undefined' && db) {
+    try { return JSON.parse(JSON.stringify(db)); } catch (e) {}
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yiyu-coffee-v1');
     if (raw) return JSON.parse(raw);
@@ -308,13 +312,51 @@ function getLocalDB() {
   return typeof db !== 'undefined' ? db : { version: 2, recipes: [], cups: [] };
 }
 
-function getCollectionArray(sourceDb, colName) {
+function getCollectionArray(sourceDb, colName, ensureCreate = false) {
   if (!sourceDb || typeof sourceDb !== 'object') return [];
-  if (colName === 'recipes') return Array.isArray(sourceDb.recipes) ? sourceDb.recipes : [];
-  if (colName === 'cups') return Array.isArray(sourceDb.cups) ? sourceDb.cups : [];
-  if (colName === 'beans') return (sourceDb.beanCatalog && Array.isArray(sourceDb.beanCatalog.items)) ? sourceDb.beanCatalog.items : [];
-  if (colName === 'equipment') return (sourceDb.equipment && Array.isArray(sourceDb.equipment.items)) ? sourceDb.equipment.items : [];
-  if (colName === 'cafeLogs') return Array.isArray(sourceDb.cafeLogs) ? sourceDb.cafeLogs : (sourceDb.cafeLogs && Array.isArray(sourceDb.cafeLogs.items) ? sourceDb.cafeLogs.items : []);
+  if (colName === 'recipes') {
+    if (!Array.isArray(sourceDb.recipes)) {
+      if (!ensureCreate) return [];
+      sourceDb.recipes = [];
+    }
+    return sourceDb.recipes;
+  }
+  if (colName === 'cups') {
+    if (!Array.isArray(sourceDb.cups)) {
+      if (!ensureCreate) return [];
+      sourceDb.cups = [];
+    }
+    return sourceDb.cups;
+  }
+  if (colName === 'beans') {
+    if (!sourceDb.beanCatalog || typeof sourceDb.beanCatalog !== 'object') {
+      if (!ensureCreate) return [];
+      sourceDb.beanCatalog = { version: 1, items: [] };
+    }
+    if (!Array.isArray(sourceDb.beanCatalog.items)) {
+      if (!ensureCreate) return [];
+      sourceDb.beanCatalog.items = [];
+    }
+    return sourceDb.beanCatalog.items;
+  }
+  if (colName === 'equipment') {
+    if (!sourceDb.equipment || typeof sourceDb.equipment !== 'object') {
+      if (!ensureCreate) return [];
+      sourceDb.equipment = { version: 1, legacyImported: true, items: [] };
+    }
+    if (!Array.isArray(sourceDb.equipment.items)) {
+      if (!ensureCreate) return [];
+      sourceDb.equipment.items = [];
+    }
+    return sourceDb.equipment.items;
+  }
+  if (colName === 'cafeLogs') {
+    if (Array.isArray(sourceDb.cafeLogs)) return sourceDb.cafeLogs;
+    if (sourceDb.cafeLogs && Array.isArray(sourceDb.cafeLogs.items)) return sourceDb.cafeLogs.items;
+    if (!ensureCreate) return [];
+    sourceDb.cafeLogs = [];
+    return sourceDb.cafeLogs;
+  }
   return [];
 }
 
@@ -338,15 +380,21 @@ function reconcileLocalDiff(localDb, meta, now, markNewItemsAsNow = false) {
         const ts = (markNewItemsAsNow || meta.lastSyncedAt > 0)
           ? Math.max(explicitTs, now)
           : explicitTs;
-        meta.items[mKey] = { hash: h, updatedAt: ts };
+        meta.items[mKey] = {
+          hash: h,
+          updatedAt: ts,
+          locallyModified: Boolean(markNewItemsAsNow || meta.lastSyncedAt > 0)
+        };
         // 若使用者以同 ID 重建曾經刪除的項目，清除舊墓碑
         if (meta.tombstones[mKey] && ts > meta.tombstones[mKey]) {
           delete meta.tombstones[mKey];
         }
       } else {
         if (known.hash !== h) {
+          if (!known.prevHash && known.hash) known.prevHash = known.hash;
           known.hash = h;
           known.updatedAt = Math.max(Number(known.updatedAt) || 0, explicitTs, now);
+          known.locallyModified = true;
           delete meta.tombstones[mKey];
         } else if (explicitTs > (Number(known.updatedAt) || 0)) {
           known.updatedAt = explicitTs;
@@ -385,8 +433,24 @@ function applyDbToMemoryAndUI(updatedDb, writeToStorage = true) {
   isApplyingCloudSync = true;
   try {
     if (writeToStorage) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(finalDb));
+      const json = JSON.stringify(finalDb);
+      const ts = Date.now();
+      let lsWrote = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, json);
+        lsWrote = true;
+      } catch (e) {
+        console.warn('[Sync] localStorage 寫入受限，改以 IndexedDB 鏡像儲存:', e);
+      }
+      if (typeof window !== 'undefined' && window.CoffeeStorage) {
+        if (typeof window.CoffeeStorage.mirrorSnapshot === 'function') {
+          window.CoffeeStorage.mirrorSnapshot(json, ts, !lsWrote).catch(() => {});
+        } else if (typeof window.CoffeeStorage.idbPut === 'function') {
+          window.CoffeeStorage.idbPut(STORAGE_KEY, json, ts).catch(() => {});
+        }
+      }
     }
+    const isBrewActive = typeof run !== 'undefined' && !!run;
     if (typeof db !== 'undefined' && db && typeof db === 'object') {
       const prevEquipObj = db.equipment && typeof db.equipment === 'object' ? db.equipment : null;
       const prevBeanObj = db.beanCatalog && typeof db.beanCatalog === 'object' ? db.beanCatalog : null;
@@ -411,16 +475,19 @@ function applyDbToMemoryAndUI(updatedDb, writeToStorage = true) {
         prevCafeObj.splice(0, prevCafeObj.length, ...finalDb.cafeLogs);
         db.cafeLogs = prevCafeObj;
       }
-      if (typeof selected !== 'undefined' && Array.isArray(db.recipes) && db.recipes.length > 0) {
+      if (!isBrewActive && typeof selected !== 'undefined' && Array.isArray(db.recipes) && db.recipes.length > 0) {
         if (!db.recipes.some(r => r.id === selected)) {
           // eslint-disable-next-line no-global-assign
           selected = db.recipes[0].id;
         }
       }
     }
-    if (typeof load === 'function') try { load(); } catch (e) {}
+    if (!isBrewActive && typeof load === 'function') try { load(); } catch (e) {}
     if (typeof logs === 'function') try { logs(); } catch (e) {}
     if (typeof render === 'function') try { render(); } catch (e) {}
+    if (typeof window !== 'undefined' && typeof window.CoffeeScheduleVisualSync === 'function') {
+      try { window.CoffeeScheduleVisualSync(); } catch (e) {}
+    }
   } finally {
     isApplyingCloudSync = false;
   }
@@ -630,10 +697,10 @@ async function syncWithCloud(user) {
           const localHash = hashItem(localItem);
 
           if (!cloudRaw) {
-            if (useIncremental && known && known.hash === localHash && localTs <= lastSyncAt) {
+            if (useIncremental && known && !known.locallyModified && known.hash === localHash && localTs <= lastSyncAt) {
               // 增量模式下遠端未回傳且本機未變動：維持不動，省去重複上傳
               mergedArr.push(localItem);
-              nextMetaItems[mKey] = known;
+              nextMetaItems[mKey] = { hash: known.hash, updatedAt: known.updatedAt };
               delete nextTombstones[mKey];
             } else {
               // 僅本機存在或本機有新修改：上傳雲端
@@ -684,7 +751,7 @@ async function syncWithCloud(user) {
               });
             } else if (cloudUpdatedTs > localTs) {
               // 雲端較新 -> 下拉更新本機；若本機亦曾異動，自動留存 7 天衝突備份供檢視還原
-              if (known && known.hash && known.hash !== localHash) {
+              if (known && (known.locallyModified || (known.prevHash && known.prevHash !== localHash) || (known.hash && known.hash !== localHash))) {
                 recordConflictSnapshot(colName, id, localItem, cloudClean);
               }
               mergedArr.push(cloudClean);
@@ -842,6 +909,24 @@ onAuthStateChanged(auth, user => {
   }
 });
 
+async function signInWithGoogle() {
+  if (auth.currentUser) return auth.currentUser;
+  try {
+    if (isIosStandalonePWA()) {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    const res = await signInWithPopup(auth, provider);
+    return res ? res.user : auth.currentUser;
+  } catch (err) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
+}
+
 function bindUIControls() {
   const btnLogin = document.getElementById('btnGoogleLogin');
   const btnLogout = document.getElementById('btnGoogleLogout');
@@ -851,15 +936,8 @@ function bindUIControls() {
     btnLogin._syncBound = true;
     btnLogin.onclick = async () => {
       try {
-        if (isIosStandalonePWA()) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          await signInWithPopup(auth, provider);
-        }
+        await signInWithGoogle();
       } catch (err) {
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-          try { await signInWithRedirect(auth, provider); return; } catch (e2) {}
-        }
         console.error('[Sync] 登入失敗:', err);
         alert(L(`登入未完成：${err.message || err.code}`, `Sign-in incomplete: ${err.message || err.code}`));
       }
@@ -1129,9 +1207,7 @@ window.CoffeeBeanScanner = {
     return !!auth.currentUser;
   },
   async signIn() {
-    if (auth.currentUser) return auth.currentUser;
-    const res = await signInWithPopup(auth, provider);
-    return res.user;
+    return signInWithGoogle();
   },
   async scanFile(fileOrFiles, opts = {}) {
     if (!auth.currentUser) {

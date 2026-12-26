@@ -174,7 +174,7 @@
               ? `${w.passportSummary.totalUnlocked} total stamps · ${w.passportSummary.uniqueShops} café(s) visited`
               : `共收集 ${w.passportSummary.totalUnlocked} 枚印章 · 走訪 ${w.passportSummary.uniqueShops} 間咖啡店`)
           : '',
-        foot: isEn ? 'Thank you for every unhurried cup — Corner Brew' : '感謝每一杯安靜沖煮的片刻 — 一隅・咖啡角'
+        foot: isEn ? 'Thank you for every unhurried cup — Coffee Corner' : '感謝每一杯安靜沖煮的片刻 — 一隅・咖啡角'
       }
     ];
     return slides;
@@ -270,7 +270,7 @@
     // Brand footer
     ctx.fillStyle = p.ink2;
     ctx.font = '500 28px "JetBrains Mono","Noto Sans TC",sans-serif';
-    ctx.fillText('一隅・咖啡角  CORNER BREW', 128, H - 180);
+    ctx.fillText('一隅・咖啡角  COFFEE CORNER', 128, H - 180);
     return canvas;
   }
 

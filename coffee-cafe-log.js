@@ -133,7 +133,11 @@ function openDialog(editing=null){
    if(d.notes)notes.value=d.notes;
    cardScanStatus.textContent=L('✓ 已填入小卡資訊，請核對後儲存','✓ Filled from card; review & save');
   }catch(err){
-   cardScanStatus.textContent=L('無法辨識小卡，請手動輸入','Could not read card; please enter manually');
+   const info=window.CoffeeBeanScannerUtils&&typeof window.CoffeeBeanScannerUtils.classifyScanError==='function'
+    ?window.CoffeeBeanScannerUtils.classifyScanError(err):null;
+   cardScanStatus.textContent=info&&info.code!=='UNKNOWN'
+    ?L(info.zh,info.en)
+    :L('無法辨識小卡，請手動輸入','Could not read card; please enter manually');
   }finally{
    cardScanBtn.disabled=false;cardFile.value='';
   }
@@ -325,12 +329,17 @@ function openDialog(editing=null){
    const editB=E('button',L('編輯','Edit'));editB.type='button';editB.onclick=()=>openDialog(item);
    const delB=E('button',L('刪除','Delete'));delB.type='button';delB.className='cv-icon-danger';
    delB.onclick=()=>{
-    const arr=ensureList();
-    const idx=arr.findIndex(x=>x.id===item.id);
-    if(idx<0)return;
-    arr.splice(idx,1);
-    if(typeof save==='function')save();
-    openDialog(null);
+    const doDelete=()=>{
+     const arr=ensureList();
+     const idx=arr.findIndex(x=>x.id===item.id);
+     if(idx<0)return;
+     arr.splice(idx,1);
+     if(typeof save==='function')save();
+     if(typeof msg==='function')msg(L('已刪除此筆跑店紀錄','Café log deleted'));
+     openDialog(null);
+    };
+    if(typeof ask==='function')ask(L(`刪除「${item.shop} · ${item.drink}」這筆跑店紀錄？`,`Delete café log "${item.shop} · ${item.drink}"?`),doDelete);
+    else doDelete();
    };
    acts.append(toBeanB,editB,delB);
    card.append(acts);

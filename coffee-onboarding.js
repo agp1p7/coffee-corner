@@ -133,10 +133,10 @@
         background: var(--bg, #171512) !important;
         color: var(--ink, #ECE8E0) !important;
         border: 1px solid var(--rule-strong, rgba(236, 232, 224, 0.22)) !important;
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+        box-shadow: var(--card-shadow, 0 20px 56px rgba(0, 0, 0, 0.38));
       }
       #coffeeOnboardingDialog::backdrop {
-        background: rgba(10, 9, 8, 0.72);
+        background: var(--backdrop, rgba(10, 9, 8, 0.72));
         backdrop-filter: blur(4px);
       }
       .onb-head {
@@ -530,7 +530,7 @@
       return;
     }
 
-    if (location.hash && /^#(share|recipe)=/i.test(location.hash)) {
+    if (location.hash && /^#(r|s|share-recipe|share|recipe)=/i.test(location.hash)) {
       markSeen();
       return;
     }

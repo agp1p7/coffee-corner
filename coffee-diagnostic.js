@@ -339,19 +339,43 @@ function readCtx(recipe){
 
 function applyActionToCurrentRecipe(action){
  if(!action)return false;
- if(typeof run!=='undefined'&&run){
+ const isFinishedRun=typeof run!=='undefined'&&run&&typeof done!=='undefined'&&done;
+ if(typeof run!=='undefined'&&run&&!isFinishedRun){
   if(typeof msg==='function')msg(L('沖煮計時中無法修改配方，請結束或重設後再調整','Cannot modify recipe during active brew'));
   return false;
  }
  if(typeof read!=='function'||typeof fill!=='function')return false;
- const cur=read();
+ const savedRec=isFinishedRun&&typeof db!=='undefined'&&Array.isArray(db.recipes)
+  ?db.recipes.find(x=>x&&x.id===(typeof selected!=='undefined'?selected:run.id))
+  :null;
+ const cur=savedRec?JSON.parse(JSON.stringify(savedRec)):read();
+ const commitRecipe=(next,zhLive,enLive,zhSaved,enSaved)=>{
+  if(isFinishedRun&&typeof db!=='undefined'&&Array.isArray(db.recipes)){
+   const idx=db.recipes.findIndex(x=>x&&x.id===cur.id);
+   if(idx>=0&&(typeof vr!=='function'||vr(next))){
+    if(Array.isArray(db.recipes[idx].versions))next.versions=db.recipes[idx].versions;
+    db.recipes[idx]=next;
+    if(typeof save==='function')save();
+    fill(next);
+    if(typeof msg==='function')msg(L(zhSaved,enSaved));
+    return true;
+   }
+  }
+  if(typeof noUndo==='function')noUndo();
+  fill(next);
+  if(typeof msg==='function')msg(L(zhLive,enLive));
+  return true;
+ };
  if(action.kind==='temp'){
   const next=JSON.parse(JSON.stringify(cur));
   next.temp=clamp(action.target,60,100);
-  if(typeof noUndo==='function')noUndo();
-  fill(next);
-  if(typeof msg==='function')msg(L(`已將目前配方水溫改為 ${next.temp}°C（記得儲存配方）`,`Updated recipe temp to ${next.temp}°C (save to keep)`));
-  return true;
+  return commitRecipe(
+   next,
+   `已將目前配方水溫改為 ${next.temp}°C（記得儲存配方）`,
+   `Updated recipe temp to ${next.temp}°C (save to keep)`,
+   `已更新配方水溫為 ${next.temp}°C，下次沖煮生效`,
+   `Saved recipe temp ${next.temp}°C for your next brew`
+  );
  }
  if(action.kind==='ratio'&&typeof window.CoffeeScaleRecipeByRatio==='function'){
   const scaled=window.CoffeeScaleRecipeByRatio(cur,action.target);
@@ -359,10 +383,13 @@ function applyActionToCurrentRecipe(action){
    if(typeof msg==='function')msg(L('縮放後超出範圍','Scaled amounts out of range'));
    return false;
   }
-  if(typeof noUndo==='function')noUndo();
-  fill(scaled);
-  if(typeof msg==='function')msg(L(`已將目前配方調整為 1:${action.target}（記得儲存配方）`,`Updated recipe ratio to 1:${action.target} (save to keep)`));
-  return true;
+  return commitRecipe(
+   scaled,
+   `已將目前配方調整為 1:${action.target}（記得儲存配方）`,
+   `Updated recipe ratio to 1:${action.target} (save to keep)`,
+   `已更新配方比例為 1:${action.target}，下次沖煮生效`,
+   `Saved recipe ratio 1:${action.target} for your next brew`
+  );
  }
  if(action.kind==='grind'){
   if(!cur.grind||typeof window.CoffeeStepGrindText!=='function'){
@@ -371,10 +398,13 @@ function applyActionToCurrentRecipe(action){
   }
   const next=JSON.parse(JSON.stringify(cur));
   next.grind=window.CoffeeStepGrindText(cur.grind,action.delta||0);
-  if(typeof noUndo==='function')noUndo();
-  fill(next);
-  if(typeof msg==='function')msg(L(`已將目前配方研磨調整為 ${next.grind}（記得儲存配方）`,`Updated recipe grind to ${next.grind} (save to keep)`));
-  return true;
+  return commitRecipe(
+   next,
+   `已將目前配方研磨調整為 ${next.grind}（記得儲存配方）`,
+   `Updated recipe grind to ${next.grind} (save to keep)`,
+   `已更新配方研磨為 ${next.grind}，下次沖煮生效`,
+   `Saved recipe grind ${next.grind} for your next brew`
+  );
  }
  return false;
 }
@@ -484,22 +514,30 @@ const inlineControllers=[];
 function mountInline({anchorEl,nextEl,getRecipe}){
  if(!anchorEl)return null;
  const det=own(E('details'));det.className='cv-diag-details';
- const sum=E('summary',L('不確定怎麼調？點症狀診斷','Not sure what to tweak? Diagnose by taste'));
- const body=buildDiagnosticBody({
-  compact:true,
-  getRecipe,
-  onFillNext:txt=>{
-   if(!nextEl)return;
-   nextEl.value=txt;
-   nextEl.dispatchEvent(new Event('input',{bubbles:true}));
-  }
- });
- det.append(sum,body);
+ const sum=E('summary');
+ let body=null;
+ const mountBody=()=>{
+  sum.textContent=L('不確定怎麼調？點症狀診斷','Not sure what to adjust? Diagnose by taste');
+  const nextBody=buildDiagnosticBody({
+   compact:true,
+   getRecipe,
+   onFillNext:txt=>{
+    if(!nextEl)return;
+    nextEl.value=txt;
+    nextEl.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+  });
+  if(body)body.replaceWith(nextBody);
+  else det.append(sum,nextBody);
+  body=nextBody;
+ };
+ mountBody();
  anchorEl.before(det);
  const ctrl={
   el:det,
-  reset:()=>{det.open=false;if(body._reset)body._reset();},
-  refresh:()=>{if(body._refresh)body._refresh();}
+  reset:()=>{det.open=false;if(body&&body._reset)body._reset();},
+  refresh:()=>{if(body&&body._refresh)body._refresh();},
+  relocalize:()=>{mountBody();}
  };
  inlineControllers.push(ctrl);
  return det;
@@ -512,6 +550,18 @@ function resetInline(){
 }
 function refreshInline(){
  for(const c of inlineControllers)if(c.el.isConnected)c.refresh();
+}
+if(typeof MutationObserver==='function'&&document.documentElement){
+ let lastDiagLang=document.documentElement.lang;
+ new MutationObserver(()=>{
+  const cur=document.documentElement.lang;
+  if(cur===lastDiagLang)return;
+  lastDiagLang=cur;
+  for(let i=inlineControllers.length-1;i>=0;i--){
+   if(!inlineControllers[i].el.isConnected){inlineControllers.splice(i,1);continue;}
+   inlineControllers[i].relocalize();
+  }
+ }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
 
 let dlg=null;

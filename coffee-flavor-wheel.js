@@ -244,7 +244,7 @@
         path.setAttribute('d', donutArcPath(cx, cy, 104, picked ? 145 : 138, start, end));
         path.setAttribute('fill', activeCat.color);
         path.setAttribute('fill-opacity', picked ? '0.98' : '0.26');
-        path.setAttribute('stroke', picked ? '#ffffff' : activeCat.color);
+        path.setAttribute('stroke', picked ? 'var(--ink, #f3efe8)' : activeCat.color);
         path.setAttribute('stroke-width', picked ? '1.8' : '0.9');
         path.style.cursor = 'pointer';
         path.onclick = () => {
@@ -262,6 +262,11 @@
         txt.setAttribute('text-anchor', 'middle');
         txt.setAttribute('dominant-baseline', 'central');
         txt.setAttribute('fill', picked ? '#ffffff' : 'var(--ink, #f4f1ea)');
+        if (picked) {
+          txt.setAttribute('stroke', 'rgba(0,0,0,0.42)');
+          txt.setAttribute('stroke-width', '1.8');
+          txt.setAttribute('paint-order', 'stroke');
+        }
         txt.setAttribute('font-size', isEn() ? '8.5' : '9.8');
         txt.setAttribute('font-weight', picked ? '700' : '500');
         txt.style.pointerEvents = 'none';

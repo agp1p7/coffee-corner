@@ -85,7 +85,7 @@
     for (const cl of cafeLogs) {
       if (!cl) continue;
       const rt = Number(cl.rating) || 0;
-      matchInto(originRecords, `${cl.origin || ''} ${cl.drink || ''} ${cl.notes || ''}`, rt);
+      matchInto(originRecords, `${cl.origin || ''} ${cl.roaster || ''} ${cl.drink || ''} ${cl.notes || ''}`, rt);
       const shop = String(cl.shop || '').trim();
       if (shop) {
         const cur = shopMap.get(shop) || { name: shop, count: 0, bestRating: 0 };
@@ -196,7 +196,7 @@
     ctx.beginPath(); ctx.moveTo(96, H - 126); ctx.lineTo(W - 96, H - 126); ctx.stroke();
     ctx.fillStyle = '#6B5D51';
     ctx.font = '500 22px "JetBrains Mono","Noto Sans TC",sans-serif';
-    ctx.fillText(isEn ? 'COLLECTED IN CORNER BREW' : '一隅・咖啡角 集章留念', 96, H - 82);
+    ctx.fillText(isEn ? 'COLLECTED IN COFFEE CORNER' : '一隅・咖啡角 集章留念', 96, H - 82);
     ctx.textAlign = 'right';
     ctx.fillText(new Date().toISOString().slice(0, 10), W - 96, H - 82);
     ctx.textAlign = 'left';

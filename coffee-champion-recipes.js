@@ -285,7 +285,7 @@
   const L = (zh, en) => (isEn() ? en : zh);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-  // Inject OLED Monochrome Styles matching Scheme C
+  // Inject Theme-Unified Styles (all 12 themes via CSS custom properties)
   if (!document.getElementById('coffeeChampionStyle')) {
     const style = document.createElement('style');
     style.id = 'coffeeChampionStyle';
@@ -295,9 +295,9 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        background: rgba(226, 168, 99, 0.13) !important;
-        border: 1.5px solid rgba(226, 168, 99, 0.42) !important;
-        color: #f3cfa0 !important;
+        background: var(--accent-soft, rgba(200, 138, 75, 0.13)) !important;
+        border: 1.5px solid var(--accent-border, rgba(200, 138, 75, 0.42)) !important;
+        color: var(--accent, #c88a4b) !important;
         font-weight: 600 !important;
         border-radius: 13px !important;
         padding: 9px 14px !important;
@@ -305,10 +305,10 @@
         transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
       }
       .champ-trigger-btn:hover {
-        background: linear-gradient(135deg, #e7b26f, #d3944b) !important;
-        color: #140e09 !important;
-        border-color: #e7b26f !important;
-        box-shadow: 0 4px 16px rgba(226, 168, 99, 0.25);
+        background: var(--accent, #c88a4b) !important;
+        color: var(--accent-ink, #11100f) !important;
+        border-color: var(--accent, #c88a4b) !important;
+        box-shadow: var(--card-shadow, none);
       }
       #openChampionLibraryGuide {
         display: flex;
@@ -320,12 +320,15 @@
         width: min(920px, calc(100% - 24px)) !important;
         max-width: calc(100% - 24px) !important;
         max-height: 90vh;
-        background: linear-gradient(180deg, #181411 0%, #110e0c 100%) !important;
-        border: 1px solid rgba(245, 222, 195, 0.16) !important;
+        background: var(--bg, #11100f) !important;
+        border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24)) !important;
         border-radius: 20px !important;
         padding: 18px !important;
-        color: #f5efe6 !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+        color: var(--ink, #f3efe8) !important;
+        box-shadow: var(--card-shadow, 0 20px 56px rgba(0, 0, 0, 0.38));
+      }
+      #coffeeChampionDialog::backdrop {
+        background: var(--backdrop, rgba(8, 7, 6, 0.8));
       }
       .champ-head {
         display: flex;
@@ -335,7 +338,7 @@
         gap: 10px;
         margin-bottom: 12px;
         padding-bottom: 10px;
-        border-bottom: 1px solid rgba(245, 222, 195, 0.1);
+        border-bottom: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
       }
       .champ-head > div {
         min-width: 0;
@@ -352,7 +355,7 @@
       .champ-head h2 {
         margin: 0;
         font-size: 1.25rem;
-        color: #f5efe6;
+        color: var(--ink, #f3efe8);
       }
       .champ-controls {
         display: grid;
@@ -371,20 +374,20 @@
         padding: 5px 12px !important;
         font-size: 13.5px !important;
         border-radius: 999px !important;
-        background: #211b17 !important;
-        border: 1px solid rgba(245, 222, 195, 0.14) !important;
-        color: #d6cbbd !important;
+        background: var(--surface, #171513) !important;
+        border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24)) !important;
+        color: var(--ink-2, #c8c0b4) !important;
       }
       .champ-pill[aria-pressed="true"] {
-        background: linear-gradient(135deg, #e7b26f, #d3944b) !important;
-        color: #140e09 !important;
-        border-color: #e7b26f !important;
+        background: var(--accent, #c88a4b) !important;
+        color: var(--accent-ink, #11100f) !important;
+        border-color: var(--accent, #c88a4b) !important;
         font-weight: 700 !important;
-        box-shadow: 0 2px 10px rgba(226, 168, 99, 0.22);
+        box-shadow: none;
       }
       .champ-dose-wrap {
-        background: #1c1714;
-        border: 1px solid rgba(245, 222, 195, 0.12);
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 14px;
         padding: 10px 14px;
         display: flex;
@@ -410,20 +413,46 @@
           grid-template-columns: 1fr;
         }
       }
+      .champ-head-acts {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .champ-head-acts button {
+        margin: 0 !important;
+        padding: 6px 12px !important;
+        min-height: 36px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0;
+      }
       @media (max-width: 599px) {
         #coffeeChampionDialog {
           padding: 14px !important;
           border-radius: 16px !important;
         }
         .champ-head {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
           margin-bottom: 10px;
           padding-bottom: 8px;
         }
         .champ-head h2 {
           font-size: 1.12rem;
+          line-height: 1.3;
         }
         .champ-head p {
           display: none;
+        }
+        .champ-head-acts {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        .champ-head-acts button:first-child {
+          flex: 1 1 auto;
         }
         .champ-controls {
           gap: 8px;
@@ -433,7 +462,14 @@
           flex-wrap: nowrap;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
-          padding-bottom: 4px;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          padding: 2px 18px 2px 0;
+          -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+          mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        }
+        .champ-cats::-webkit-scrollbar {
+          display: none;
         }
         .champ-cats .champ-pill {
           flex-shrink: 0;
@@ -451,8 +487,8 @@
         }
       }
       .champ-card {
-        background: #1f1a17;
-        border: 1px solid rgba(245, 222, 195, 0.12);
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 16px;
         padding: 16px;
         display: flex;
@@ -471,18 +507,18 @@
         font-size: 12px;
         padding: 3px 10px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #e7b26f, #d3944b);
-        color: #140e09;
+        background: var(--accent, #c88a4b);
+        color: var(--accent-ink, #11100f);
         font-weight: 700;
       }
       .champ-barista {
         font-size: 13px;
-        color: #b5a899;
+        color: var(--ink-2, #c8c0b4);
       }
       .champ-title {
         margin: 0;
         font-size: 1.08rem;
-        color: #f5efe6;
+        color: var(--ink, #f3efe8);
         font-weight: 600;
       }
       .champ-meta {
@@ -494,25 +530,25 @@
         font-size: 12px;
         padding: 3px 8px;
         border-radius: 8px;
-        background: rgba(245, 222, 195, 0.06);
-        border: 1px solid rgba(245, 222, 195, 0.12);
-        color: #e6dccf;
+        background: var(--surface-2, #1f1c19);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
+        color: var(--ink, #f3efe8);
         font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
       }
       .champ-chip.scaled {
-        background: rgba(226, 168, 99, 0.16);
-        border-color: rgba(226, 168, 99, 0.42);
-        color: #f7d8af;
+        background: var(--accent-soft, rgba(200, 138, 75, 0.11));
+        border-color: var(--accent-border, rgba(200, 138, 75, 0.42));
+        color: var(--accent, #c88a4b);
       }
       .champ-desc {
         margin: 0;
         font-size: 13.5px;
         line-height: 1.55;
-        color: #cfc5b8;
+        color: var(--ink-2, #c8c0b4);
       }
       .champ-46-box {
-        background: #171310;
-        border: 1px solid rgba(245, 222, 195, 0.14);
+        background: var(--surface-2, #1f1c19);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 12px;
         padding: 10px;
         display: grid;
@@ -525,25 +561,25 @@
       }
       .champ-46-label {
         font-size: 12px;
-        color: #b5a899;
+        color: var(--ink-2, #c8c0b4);
       }
       .champ-steps-details {
-        background: #171310;
-        border: 1px solid rgba(245, 222, 195, 0.1);
+        background: var(--surface-2, #1f1c19);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 12px;
         padding: 8px 12px;
       }
       .champ-steps-details summary {
         font-size: 13.5px !important;
         margin: 0 !important;
-        color: #e6dccf;
+        color: var(--ink, #f3efe8);
       }
       .champ-step-list {
         margin: 8px 0 0;
         padding-left: 18px;
         font-size: 13px;
         line-height: 1.6;
-        color: #cfc5b8;
+        color: var(--ink-2, #c8c0b4);
       }
       .champ-actions {
         display: flex;
@@ -555,15 +591,18 @@
       .champ-btn-primary {
         flex: 1 1 100%;
         margin: 0 !important;
-        background: linear-gradient(135deg, #e7b26f, #d3944b) !important;
-        color: #140e09 !important;
-        border-color: #e7b26f !important;
+        background: var(--accent, #c88a4b) !important;
+        color: var(--accent-ink, #11100f) !important;
+        border-color: var(--accent, #c88a4b) !important;
         font-weight: 700 !important;
       }
       .champ-btn-sec {
         flex: 1 1 calc(50% - 4px);
         margin: 0 !important;
         font-size: 13.5px !important;
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24));
+        color: var(--ink, #f3efe8);
       }
       .champ-card-clickable {
         cursor: pointer;
@@ -571,8 +610,8 @@
       }
       .champ-card-clickable:hover,
       .champ-card-clickable:focus-visible {
-        border-color: rgba(226, 168, 99, 0.45) !important;
-        background: #251f1b;
+        border-color: var(--accent-border, rgba(200, 138, 75, 0.42)) !important;
+        background: var(--surface-2, #1f1c19);
         outline: none;
       }
       .champ-desc-clamp {
@@ -586,7 +625,7 @@
         padding-top: 4px;
         font-size: 13px;
         font-weight: 600;
-        color: #e2a863;
+        color: var(--accent, #c88a4b);
         text-align: right;
       }
       .champ-detail {
@@ -599,7 +638,7 @@
         justify-content: space-between;
         gap: 10px;
         padding-bottom: 10px;
-        border-bottom: 1px solid rgba(245, 222, 195, 0.1);
+        border-bottom: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
       }
       .champ-detail-nav button {
         margin: 0 !important;
@@ -613,8 +652,8 @@
         gap: 8px;
       }
       .champ-metric {
-        background: #1f1a17;
-        border: 1px solid rgba(245, 222, 195, 0.12);
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 12px;
         padding: 10px 8px;
         text-align: center;
@@ -622,14 +661,14 @@
       .champ-metric span {
         display: block;
         font-size: 12px;
-        color: #b5a899;
+        color: var(--ink-2, #c8c0b4);
       }
       .champ-metric strong {
         display: block;
         margin-top: 4px;
         font-size: 18px;
         font-family: 'JetBrains Mono', monospace;
-        color: #f3cfa0;
+        color: var(--accent, #c88a4b);
       }
       @media (max-width: 520px) {
         .champ-metrics {
@@ -637,15 +676,15 @@
         }
       }
       .champ-detail-box {
-        background: #1a1512;
-        border: 1px solid rgba(245, 222, 195, 0.11);
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 14px;
         padding: 12px 14px;
       }
       .champ-detail-box h4 {
         margin: 0 0 8px;
         font-size: 14.5px;
-        color: #f3cfa0;
+        color: var(--accent, #c88a4b);
       }
       .champ-detail-steps {
         margin: 0;
@@ -655,8 +694,8 @@
         gap: 8px;
       }
       .champ-detail-step {
-        background: #231d19;
-        border: 1px solid rgba(245, 222, 195, 0.08);
+        background: var(--surface-2, #1f1c19);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         border-radius: 10px;
         padding: 10px 12px;
         font-size: 13.5px;
@@ -668,16 +707,16 @@
         justify-content: space-between;
         gap: 6px;
         font-weight: 600;
-        color: #f5efe6;
+        color: var(--ink, #f3efe8);
         margin-bottom: 3px;
       }
       .champ-detail-step-time {
         font-family: 'JetBrains Mono', monospace;
         font-size: 12.5px;
-        color: #e2a863;
+        color: var(--accent, #c88a4b);
       }
       .champ-detail-step-note {
-        color: #d6cbbd;
+        color: var(--ink-2, #c8c0b4);
         font-size: 13px;
       }
       .champ-filter-row {
@@ -708,7 +747,7 @@
       }
       .champ-count-note {
         font-size: 12.5px;
-        color: #b5a899;
+        color: var(--ink-2, #c8c0b4);
         margin: 0;
       }
       .champ-empty {
@@ -716,8 +755,8 @@
         text-align: center;
         padding: 28px 14px;
         border-radius: 14px;
-        border: 1px dashed rgba(245, 222, 195, 0.22);
-        color: #b5a899;
+        border: 1px dashed var(--rule-strong, rgba(239, 234, 225, 0.24));
+        color: var(--ink-2, #c8c0b4);
         font-size: 14px;
       }
       .champ-detail-head-row {
@@ -756,6 +795,9 @@
         min-height: 28px !important;
         padding: 2px 10px !important;
         font-size: 12px !important;
+        background: var(--surface, #171513);
+        border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24));
+        color: var(--ink, #f3efe8);
       }
       .champ-star-btn {
         display: inline-flex !important;
@@ -768,8 +810,8 @@
         margin: 0 0 0 auto !important;
         border-radius: 6px !important;
         background: transparent !important;
-        border: 1px solid var(--rule, rgba(245, 222, 195, 0.16)) !important;
-        color: var(--ink-2, #b5a899) !important;
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.16)) !important;
+        color: var(--ink-2, #c8c0b4) !important;
         font-size: 12.5px !important;
         line-height: 1 !important;
         cursor: pointer;
@@ -780,9 +822,9 @@
         transform: scale(0.92);
       }
       .champ-star-btn[aria-pressed="true"] {
-        color: var(--accent, #e2a863) !important;
-        border-color: var(--accent-border, rgba(226, 168, 99, 0.5)) !important;
-        background: var(--accent-soft, rgba(226, 168, 99, 0.14)) !important;
+        color: var(--accent, #c88a4b) !important;
+        border-color: var(--accent-border, rgba(200, 138, 75, 0.42)) !important;
+        background: var(--accent-soft, rgba(200, 138, 75, 0.11)) !important;
         font-weight: 600;
       }
       .champ-star-btn svg {
@@ -796,7 +838,7 @@
         flex-wrap: wrap;
         gap: 6px;
         padding: 6px 0 2px;
-        border-top: 1px solid rgba(245, 222, 195, 0.1);
+        border-top: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
       }
       .champ-subcats .champ-pill {
         min-height: 30px !important;
@@ -817,20 +859,20 @@
         gap: 10px;
         padding: 6px 10px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(245, 222, 195, 0.1);
+        background: var(--surface-2, #1f1c19);
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.11));
         font-size: 13px;
       }
       .champ-ing-name {
-        color: #f4efe8;
+        color: var(--ink, #f3efe8);
       }
       .champ-ing-note {
-        color: #b5a899;
+        color: var(--ink-2, #c8c0b4);
         font-size: 11.5px;
         margin-left: 6px;
       }
       .champ-ing-amt {
-        color: var(--accent, #e2a863);
+        color: var(--accent, #c88a4b);
         font-weight: 600;
         white-space: nowrap;
         flex-shrink: 0;
@@ -838,7 +880,7 @@
       .champ-source-line {
         margin: 8px 0 0;
         font-size: 12px;
-        color: #9e9386;
+        color: var(--ink-3, #9e9488);
       }
     `;
     document.head.append(style);
@@ -955,6 +997,64 @@
     { id: 'phin', group: 'style', zh: '越式滴濾壺 Phin', en: 'Phin', match: c => c.method === '越南滴濾壺' }
   ];
 
+  const EN_DRIPPER_MAP = {
+    'Clever 聰明濾杯': 'Clever Dripper',
+    'KONO 名門濾杯': 'KONO Meimon',
+    'KONO 名門濾杯 MDN-21': 'KONO Meimon MDN-21',
+    'Melitta 梯形濾杯': 'Melitta Wedge',
+    '法蘭絨濾布 Nel Drip': 'Nel Drip (Flannel)',
+    '越南滴濾壺 Phin': 'Vietnamese Phin',
+    'Solo 平底濾杯': 'Solo Flat-Bottom',
+    'CAFEC Flower 花瓣濾杯': 'CAFEC Flower Dripper',
+    'Timemore B75 冰瞳平底': 'Timemore B75',
+    'HARIO Mugen 無限濾杯': 'HARIO Mugen',
+    'Chemex 經典手沖壺': 'Chemex',
+    '星芒濾杯 M1': 'Starry M1 Dripper',
+    'CT62 濾杯': 'CT62 Dripper',
+    'AeroPress 愛樂壓': 'AeroPress',
+    '法式濾壓壺 French Press': 'French Press'
+  };
+  const EN_ROAST_MAP = {
+    '淺焙': 'Light',
+    '中淺焙': 'Medium-Light',
+    '中焙': 'Medium',
+    '中深焙': 'Medium-Dark',
+    '深焙': 'Dark'
+  };
+  const EN_GRINDER_MAP = {
+    'feima-600n': 'Yang Chia / Feima 600N',
+    'feima-610n': 'Feima 610N (Ghost Burr)',
+    'feima-cm300au': 'Feiying CM-300AU',
+    'fuji-r220': 'Fuji Royal R-220 (Ghost Burr)'
+  };
+  const EN_STEP_TYPE_MAP = {
+    '悶蒸注水': 'Bloom pour',
+    '注水': 'Pour',
+    '等待／斷水': 'Wait / pause pouring',
+    '攪拌／繞圈': 'Stir / swirl',
+    '下壓': 'Press',
+    '開關閥門': 'Operate valve',
+    '滴濾／等待完成': 'Drawdown / finish',
+    '繞圈注水': 'Circle pour',
+    '中心注水': 'Center pour',
+    '攪拌': 'Stir',
+    '後加水（bypass）': 'Bypass water',
+    '後加冰塊': 'Add ice'
+  };
+  function displayDripper(raw, en) {
+    if (!en || !raw) return raw;
+    return EN_DRIPPER_MAP[raw] || raw;
+  }
+  function displayRoast(raw, en) {
+    if (!en || !raw) return raw;
+    return EN_ROAST_MAP[raw] || raw;
+  }
+  function displayGrinderName(g, en) {
+    if (!g) return '';
+    if (!en) return g.name;
+    return EN_GRINDER_MAP[g.id] || g.name;
+  }
+
   function grinderGuideLine(tpl, en, compact) {
     const api = typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null;
     if (api) return api.formatGrindGuide(tpl, { lang: en ? 'en' : 'zh-Hant', compact });
@@ -972,7 +1072,7 @@
     for (const g of api.GRINDERS) {
       const opt = document.createElement('option');
       opt.value = g.id;
-      opt.textContent = (en ? 'Grinder: ' : '磨豆機：') + g.name;
+      opt.textContent = (en ? 'Grinder: ' : '磨豆機：') + displayGrinderName(g, en);
       if (g.id === currentId) opt.selected = true;
       sel.append(opt);
     }
@@ -1212,9 +1312,9 @@
     const gearMeta = document.createElement('div');
     gearMeta.className = 'champ-meta';
     const gearChips = [
-      `<span class="champ-chip">${esc(built.dripper)}</span>`,
-      built.filter ? `<span class="champ-chip">${esc(built.filter)}</span>` : '',
-      built.roast && built.roast !== '未填' ? `<span class="champ-chip">${esc(built.roast)}</span>` : '',
+      `<span class="champ-chip">${esc(displayDripper(built.dripper, en))}</span>`,
+      built.filter && !en ? `<span class="champ-chip">${esc(built.filter)}</span>` : '',
+      built.roast && built.roast !== '未填' ? `<span class="champ-chip">${esc(displayRoast(built.roast, en))}</span>` : '',
       `<span class="champ-chip scaled">${esc(grinderGuideLine(tpl, en, false))}</span>`
     ].filter(Boolean);
     if (sums.postIce > 0) gearChips.push(`<span class="champ-chip scaled">+${sums.postIce}g ${en ? 'Ice' : '冰塊'}</span>`);
@@ -1262,7 +1362,7 @@
     doseWrap.className = 'champ-dose-wrap';
     const doseLabel = document.createElement('span');
     doseLabel.style.fontSize = '13.5px';
-    doseLabel.style.color = '#e4e4e7';
+    doseLabel.style.color = 'var(--ink, #f3efe8)';
     doseLabel.textContent = en ? 'Scale Coffee Dose:' : '目標粉量（自動換算水量）：';
     const doseBar = document.createElement('div');
     doseBar.className = 'champ-dose-bar';
@@ -1390,7 +1490,7 @@
           if (/關閥|關閉|close/i.test(n)) return en ? 'Close valve' : '關閉閥門';
           if (/開閥|開啟|打開|放流|open|release/i.test(n)) return en ? 'Open valve' : '開啟閥門';
         }
-        return st.type;
+        return en ? (EN_STEP_TYPE_MAP[st.type] || st.type) : st.type;
       })();
       li.innerHTML = `
         <div class="champ-detail-step-head">
@@ -1455,7 +1555,7 @@
       </div>
     `;
     const headActs = document.createElement('div');
-    headActs.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+    headActs.className = 'champ-head-acts';
     const importBtn = document.createElement('button');
     importBtn.type = 'button';
     importBtn.textContent = en ? 'Import link / code' : '匯入連結／代碼';
@@ -1683,7 +1783,7 @@
           desc.textContent = en ? cb.summaryEn : cb.summaryZh;
           const startCb = document.createElement('button');
           startCb.type = 'button';
-          startCb.className = 'champ-btn-pri';
+          startCb.className = 'champ-btn-primary';
           startCb.style.marginTop = '6px';
           startCb.textContent = en ? `Start ${cb.hours}h Cold Brew Steep →` : `開始 ${cb.hours} 小時冷泡浸泡 →`;
           startCb.onclick = () => {
@@ -1762,7 +1862,7 @@
         const meta = document.createElement('div');
         meta.className = 'champ-meta';
         const chips = [
-          `<span class="champ-chip">${esc(built.dripper)}</span>`,
+          `<span class="champ-chip">${esc(displayDripper(built.dripper, en))}</span>`,
           `<span class="champ-chip">${built.dose}g : ${sums.brewWater}g (1:${ratio})</span>`,
           `<span class="champ-chip">${built.temp}°C</span>`,
           `<span class="champ-chip">${fmtSec(sums.totalSec)}</span>`,

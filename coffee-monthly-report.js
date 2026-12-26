@@ -7,10 +7,15 @@ function extractMonthKey(dateStr){
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 }
 
-function getAvailableMonths(cups){
+function getAvailableMonths(cups,cafeLogsInput=null){
  const set=new Set();
  for(const c of Array.isArray(cups)?cups:[]){
   const k=extractMonthKey(c&&c.date);
+  if(k)set.add(k);
+ }
+ const cafeList=Array.isArray(cafeLogsInput)?cafeLogsInput:getCafeLogsList();
+ for(const cl of cafeList){
+  const k=extractMonthKey(cl&&cl.date);
   if(k)set.add(k);
  }
  return [...set].sort((a,b)=>b.localeCompare(a));
@@ -406,14 +411,39 @@ function openReport(initialMonth){
    :L('月度咖啡預算（未設定）','Monthly coffee budget (not set)'));
   const bEdit=E('button',curBudget>0?L('改預算','Edit budget'):L('設定預算','Set budget'));
   bEdit.type='button';bEdit.style.cssText='margin:0;min-height:28px;padding:2px 10px;font-size:12px;';
-  bEdit.onclick=()=>{
-   const v=prompt(L('輸入每月咖啡預算（元，填 0 清除）：','Enter monthly coffee budget (0 to clear):'),curBudget?String(curBudget):'2000');
-   if(v===null)return;
-   const num=Number(v);
+  const bEditor=E('div');
+  bEditor.hidden=true;
+  bEditor.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;';
+  const bInput=E('input');
+  bInput.type='number';bInput.min='0';bInput.max='1000000';bInput.step='100';
+  bInput.placeholder=L('每月預算（0 為清除）','Monthly budget (0 to clear)');
+  bInput.value=curBudget?String(curBudget):'';
+  bInput.style.cssText='flex:1 1 130px;min-height:34px;padding:4px 8px;font-size:13px;';
+  const bSave=E('button',L('儲存','Save'));
+  bSave.type='button';bSave.style.cssText='margin:0;min-height:34px;padding:4px 12px;font-size:12.5px;background:var(--accent,#c88a4b);color:var(--accent-ink,#11100f);border-color:var(--accent,#c88a4b);font-weight:600;';
+  const bCancel=E('button',L('取消','Cancel'));
+  bCancel.type='button';bCancel.style.cssText='margin:0;min-height:34px;padding:4px 10px;font-size:12.5px;';
+  const commitBudget=()=>{
+   const raw=bInput.value.trim();
+   const num=raw===''?0:Number(raw);
    if(Number.isFinite(num)&&num>=0){saveBudget(num);render();}
   };
+  bSave.onclick=commitBudget;
+  bCancel.onclick=()=>{bEditor.hidden=true;bEdit.hidden=false;};
+  bInput.onkeydown=e=>{
+   if(e.key==='Enter'){e.preventDefault();commitBudget();}
+   else if(e.key==='Escape'){e.stopPropagation();bEditor.hidden=true;bEdit.hidden=false;}
+  };
+  bEditor.append(bInput,bSave,bCancel);
+  bEdit.onclick=()=>{
+   bEdit.hidden=true;
+   bEditor.hidden=false;
+   bInput.value=curBudget?String(curBudget):'2000';
+   bInput.focus();
+   bInput.select();
+  };
   bHead.append(bTitle,bEdit);
-  budgetBox.append(bHead);
+  budgetBox.append(bHead,bEditor);
   if(curBudget>0){
    const pct=Math.min(100,Math.round((rep.totalSpend/curBudget)*100));
    const bar=E('div');bar.style.cssText='height:8px;border-radius:999px;background:var(--rule,rgba(255,255,255,.12));margin-top:8px;overflow:hidden;';

@@ -19,8 +19,11 @@ const $=id=>document.getElementById(id),L=(a,b)=>document.documentElement.lang==
 const cardModuleBase=new URL('.',document.currentScript?document.currentScript.src:document.baseURI);
 function additionText(r){const x=postAmounts(r);return(x.water>0?' · '+L('後加水 ','Bypass water ')+x.water+' g':'')+(x.ice>0?' · '+L('後加冰 ','Ice added ')+x.ice+' g':'');}
 function grindGuideText(r){const g=typeof window!=='undefined'?window.CoffeeGrinderGuide:null;if(g)return g.formatGrindGuide(r,{lang:document.documentElement.lang});if(r.grindGuide||r.grindGuideEn)return L(r.grindGuide||r.grindGuideEn,r.grindGuideEn||r.grindGuide);const mNote=String(r.notes||'').match(/【推薦研磨】([^。\n]+)/);if(mNote&&document.documentElement.lang!=='en')return mNote[1];if(r.method==='愛樂壓')return L('中研磨（C5 Pro 刻度 11–15.2）','Medium (C5 Pro dial 11–15.2)');if(r.method==='浸泡式')return L('中粗研磨（C5 Pro 刻度 1圈4.2 ～ 1圈12）','Medium-coarse (C5 Pro dial 1r 4.2 to 1r 12)');if(r.method==='越南滴濾壺')return L('中細研磨（C5 Pro 刻度 12.1 ～ 1圈1.2）','Medium-fine (C5 Pro dial 12.1 to 1r 1.2)');if(r.method==='手沖'&&r.shape==='平底')return L('中研磨（C5 Pro 刻度 1圈1.2 ～ 1圈8.1）','Medium (C5 Pro dial 1r 1.2 to 1r 8.1)');if(r.method==='手沖')return L('中細至中研磨（C5 Pro 刻度 14.2 ～ 1圈5.2）','Medium-fine to medium (C5 Pro dial 14.2 to 1r 5.2)');return L('中研磨（C5 Pro 刻度 1圈0.2 ～ 1圈8.1）','Medium (C5 Pro dial 1r 0.2 to 1r 8.1)');}
+const C_LABEL_EN={name:'Recipe name',method:'Brew method',dripper:'Dripper / brewer model',shape:'Dripper shape',material:'Material',filter:'Paper / filter',grinder:'Grinder',grind:'Grind setting',dose:'Coffee dose (g)',temp:'Water temperature (°C)',waterSource:'Water source / recipe',cold:'Added cold water (g)',ice:'Ice (g)',bean:'Coffee name',roaster:'Roaster',origin:'Origin / farm',process:'Processing',roast:'Roast level',roastDate:'Roast date',openDate:'Opened on'};
+const PREP_STEP_EN={'悶蒸注水':'Bloom pour','注水':'Pour','等待／斷水':'Wait / pause','攪拌／繞圈':'Stir / swirl','下壓':'Press','開關閥門':'Operate valve','滴濾／等待完成':'Drawdown / finish','繞圈注水':'Circle pour','中心注水':'Center pour','攪拌':'Stir','後加水（bypass）':'Bypass water','後加冰塊':'Add ice'};
+const OPT_EN={'手沖':'Pour-over','愛樂壓':'AeroPress','浸泡式':'Immersion','越南滴濾壺':'Vietnamese phin','其他':'Other','錐形':'Conical','平底':'Flat-bottom','梯形':'Trapezoid','浸泡／閥門式':'Immersion / valve','其他／不適用':'Other / N/A','樹脂／塑膠':'Resin / plastic','陶瓷':'Ceramic','玻璃':'Glass','金屬':'Metal','其他／未填':'Other / unspecified','未填':'Not specified','淺焙':'Light','中淺焙':'Medium-light','中焙':'Medium','中深焙':'Medium-dark','深焙':'Dark','剛好':'Just right','太淡':'Too weak','太濃':'Too strong',...PREP_STEP_EN};
 const labels=[];function prune(){for(let i=labels.length-1;i>=0;i--)if(!labels[i][0].isConnected)labels.splice(i,1);}function text(x,a,b){labels.push([x,a,b||a]);x.textContent=L(a,b||a);return x;}function own(x){x.setAttribute('data-coffee-user-text','true');return x;}function button(p,a,b,fn){const x=text(E('button'),a,b);x.type='button';x.onclick=fn;p.append(x);return x;}
-function field(p,a,b,value,type='text'){const w=E('label'),s=text(E('span'),a,b),x=E(Array.isArray(type)?'select':type==='textarea'?'textarea':'input');if(Array.isArray(type)){for(const v of [...new Set([...type,value])]){const o=E('option',v);o.value=v;x.append(o);}}else{if(type!=='textarea')x.type=type;x.maxLength=5000;if(type==='number'){x.min='0';x.step='any';}}x.value=value??'';w.append(s,x);p.append(w);return x;}
+function field(p,a,b,value,type='text'){const w=E('label'),s=text(E('span'),a,b),x=E(Array.isArray(type)?'select':type==='textarea'?'textarea':'input');if(Array.isArray(type)){for(const v of [...new Set([...type,value])]){const enOpt=OPT_EN[v];const o=enOpt?text(E('option'),v,enOpt):E('option',v);o.value=v;x.append(o);}}else{if(type!=='textarea')x.type=type;x.maxLength=5000;if(type==='number'){x.min='0';x.step='any';}}x.value=value??'';w.append(s,x);p.append(w);return x;}
 function detail(p,a,b){const d=E('details');d.append(text(E('summary'),a,b));p.append(d);return d;}
 function modal(){const d=own(E('dialog'));d.className='workspace-dialog';document.body.append(d);return d;}
 function normalizeBeanCatalog(data){
@@ -173,7 +176,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  fileInput.onchange=()=>{if(fileInput.files&&fileInput.files.length)handleScanFile(Array.from(fileInput.files).slice(0,2));};
  scanBox.append(scanActions,camInput,fileInput,scanHint,scanPreview,scanStatus);
  beanDialog.append(scanBox);
- for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],c[1],item?item[k]:c[3],c[2]);}
+ for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],C_LABEL_EN[c[0]]||c[1],item?item[k]:c[3],c[2]);}
  const bagWeightInput=field(form,'袋重 / 總克數 g（選填）','Bag weight g (optional)',item&&Number.isFinite(Number(item.bagWeight))&&Number(item.bagWeight)>0?String(item.bagWeight):'','number');
  bagWeightInput.min='0';bagWeightInput.max='5000';bagWeightInput.step='0.1';bagWeightInput.placeholder=L('例如 227 或 200','e.g. 227 or 200');
  const bagPriceInput=field(form,'整袋價格 NT$（選填，用於計算每杯成本）','Bag price (optional, for cost per cup)',item&&Number.isFinite(Number(item.bagPrice))&&Number(item.bagPrice)>0?String(item.bagPrice):'','number');
@@ -401,7 +404,7 @@ const oldBeanDetails=$('beans').closest('details');if(oldBeanDetails)oldBeanDeta
 const advanced=detail($('form'),'進階設定','Advanced settings');for(const k of ['filter','waterSource','cold','ice','notes']){const label=$(k).closest('label');if(label)advanced.append(label);}const scale=$('scale').closest('details');if(scale)advanced.append(scale);
 const totals=own(E('p'));$('fields').after(totals);
 const recordHeading=records.querySelector('h2');if(recordHeading)text(own(recordHeading),'沖煮紀錄','Brew journal');
-const oldPrepare=$('flowPrepare'),begin=$('flowBegin'),mode=$('flowMode'),modeDetails=mode.closest('details'),prepHeading=text(E('h3'),'選配方，準備沖煮','Choose a recipe and brew'),prepGrid=E('div');prepGrid.className='fields';const recipePick=field(prepGrid,'配方','Recipe','',[]),beanPick=field(prepGrid,'咖啡豆','Coffee','',[]),dripperPick=field(prepGrid,'沖煮器具','Brewer','',[]),grinderPick=field(prepGrid,'磨豆機','Grinder','',[]),prepInfo=E('div');prepInfo.className='flow-prepare-summary';const tweak=detail(oldPrepare,'本次微調','Adjust this brew');const dose=field(tweak,'粉量 g','Coffee dose g',20,'number'),temp=field(tweak,'水溫 °C','Temperature °C',92,'number'),grind=field(tweak,'研磨刻度','Grind setting','');const tweakGrindHint=E('p');tweakGrindHint.className='hint';grind.closest('label').append(tweakGrindHint);dose.min='.1';dose.max='200';dose.required=true;temp.max='100';temp.required=true;
+const oldPrepare=$('flowPrepare'),begin=$('flowBegin'),mode=$('flowMode'),modeDetails=mode.closest('details'),prepHeading=text(E('h3'),'選配方，準備沖煮','Choose a recipe and brew'),prepGrid=E('div');prepGrid.className='fields';const recipePick=field(prepGrid,'配方','Recipe','',[]),beanPick=field(prepGrid,'咖啡豆','Coffee','',[]),dripperPick=field(prepGrid,'沖煮器具','Brewer','',[]),grinderPick=field(prepGrid,'磨豆機','Grinder','',[]),prepInfo=E('div');prepInfo.className='flow-prepare-summary';const tweak=detail(oldPrepare,'本次微調','Adjust this brew');const dose=field(tweak,'粉量 g','Coffee dose g',20,'number'),temp=field(tweak,'水溫 °C','Temperature °C',92,'number'),grind=field(tweak,'研磨刻度','Grind setting','');const tweakGrindHint=E('p');tweakGrindHint.className='hint';grind.closest('label').append(tweakGrindHint);dose.min='.1';dose.max='200';dose.required=true;temp.min='15';temp.max='100';temp.required=true;
 let prepared=clean(run||(restoredCountdownState&&restoredCountdownState.prepared)||db.recipes.find(r=>r.id===selected)||db.recipes[0]),preparedDoseBase=prepared.dose,editorRun=null;
 const prepIceCallout=own(E('div'));prepIceCallout.className='cv-ice-callout';prepIceCallout.hidden=true;
 const autoScaleKey='yiyu-coffee-autoscale-dose';
@@ -514,7 +517,40 @@ const countdownDialog=modal();countdownDialog.id='coffeePrepCountdown';countdown
 let countdownTimer=null;
 function stopCountdown(){if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}if(countdownDialog.open)countdownDialog.close();}
 countdownDialog.addEventListener('close',()=>{if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}});
-function startBrewNow(e){if(run)return;editorRun=copy(read());run=clean(prepared);lock(true);stats();live();originalStart.call($('start'),e);if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.persistActiveBrew)window.CoffeeBrewFlow.persistActiveBrew(true);}
+function primeAudioContext(){
+ try{
+  if(typeof audio!=='undefined'){
+   if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC();}
+   if(audio&&typeof audio.resume==='function')audio.resume().catch(()=>{});
+  }
+ }catch(err){}
+}
+function formatStepTypeLabel(step){
+ if(!step)return '';
+ const en=document.documentElement.lang==='en';
+ if(step.type==='開關閥門'){
+  const n=String(step.note||'');
+  if(/關閥|關閉|close/i.test(n))return en?'Close valve':'關閉閥門';
+  if(/開閥|開啟|打開|放流|open|release/i.test(n))return en?'Open valve':'開啟閥門';
+ }
+ return en?(PREP_STEP_EN[step.type]||step.type):step.type;
+}
+function startBrewNow(e){
+ if(run)return;
+ primeAudioContext();
+ editorRun=copy(read());
+ run=clean(prepared);
+ lock(true);
+ stats();
+ live();
+ originalStart.call($('start'),e);
+ if(window.CoffeeBrewFlow){
+  if(typeof window.CoffeeBrewFlow.persistActiveBrew==='function')window.CoffeeBrewFlow.persistActiveBrew(true);
+  if(run&&run.steps&&run.steps[0]&&typeof window.CoffeeBrewFlow.speakStep==='function'&&typeof window.CoffeeBrewFlow.targetWater==='function'){
+   window.CoffeeBrewFlow.speakStep(run.steps[0],window.CoffeeBrewFlow.targetWater(run.steps,0));
+  }
+ }
+}
 function runPrepCountdown(e,initialSec=10,opts=null){
  stopCountdown();
  let left=Math.max(1,Math.min(10,Math.ceil(Number(initialSec)||10)));
@@ -522,7 +558,7 @@ function runPrepCountdown(e,initialSec=10,opts=null){
   window.CoffeeBrewFlow.persistPrepCountdown(prepared,Date.now()+left*1000);
  }
  const first=prepared.steps[0];
- const firstDesc=first?(first.type+(first.water>0?' · '+first.water+' g':'')+(first.sec>0?' · '+first.sec+L(' 秒',' s'):'')):'';
+ const firstDesc=first?(formatStepTypeLabel(first)+(first.water>0?' · '+first.water+' g':'')+(first.sec>0?' · '+first.sec+L(' 秒',' s'):'')):'';
  const beanLine=prepared.bean?`${prepared.bean} · ${prepared.temp}°C`:`${prepared.temp}°C`;
  const recBadge=opts&&opts.recovered?own(E('div',L(`已恢復中斷的準備倒數（${beanLine}）`,`Recovered prep countdown (${beanLine})`))):null;
  if(recBadge){
@@ -561,7 +597,7 @@ function runPrepCountdown(e,initialSec=10,opts=null){
   };
   checkWrap.append(ck);
  }
- const nowBtn=E('button',L('立即開始','Start now'));nowBtn.type='button';nowBtn.className='flow-primary';nowBtn.onclick=()=>{stopCountdown();startBrewNow(e);};
+ const nowBtn=E('button',L('立即開始','Start now'));nowBtn.type='button';nowBtn.className='flow-primary';nowBtn.onclick=()=>{primeAudioContext();stopCountdown();startBrewNow(e);};
  const cancelBtn=E('button',L('放棄／取消','Cancel'));cancelBtn.type='button';cancelBtn.onclick=()=>{stopCountdown();if(window.CoffeeBrewFlow&&window.CoffeeBrewFlow.clearActiveBrew)window.CoffeeBrewFlow.clearActiveBrew();};
  actions.append(nowBtn,cancelBtn);
  countdownDialog.replaceChildren(...[recBadge,titleEl,nameEl,iceBanner,numEl,stepEl,checkWrap,actions].filter(Boolean));
@@ -573,7 +609,7 @@ function runPrepCountdown(e,initialSec=10,opts=null){
   if(left<=3&&typeof beep==='function')try{beep();}catch(err){}
  },1000);
 }
-begin.onclick=e=>{if(run)return;if(!dose.reportValidity()||!temp.reportValidity()||!vr(prepared)){msg(L('請確認本次參數與步驟','Check this brew’s parameters and steps'));return;}runPrepCountdown(e);};
+begin.onclick=e=>{if(run)return;if(!dose.reportValidity()||!temp.reportValidity()||!vr(prepared)){msg(L('請確認本次參數與步驟','Check this brew’s parameters and steps'));return;}primeAudioContext();runPrepCountdown(e);};
 const fillBeforeUndo=fill;fill=function(r){if(run&&r===run&&editorRun){selected=editorRun.id;fillBeforeUndo(editorRun);$('recipes').value=selected;}else fillBeforeUndo(r);};
 $('coffeeEnterGuide').onclick=()=>{const r=valid();if(!r)return;prepared=clean(r);preparedDoseBase=prepared.dose;refreshPickers();go('guide');};
 const scores=detail($('coffeeReviewPanel'),'進階品飲／測量（選填）','Advanced tasting / measurements (optional)');for(const k of [...S,'yieldMass','tds'])scores.append($(k).closest('label'));for(const k of S)$(k).value='';
@@ -609,7 +645,7 @@ function addCup(){
  const gPick=field(pickGrid,'磨豆機','Grinder','',[]);
  const quickGrid=E('div');quickGrid.className='fields';form.append(quickGrid);
  const qDose=field(quickGrid,'粉量 g','Coffee dose g',r.dose,'number');qDose.min='.1';qDose.max='200';qDose.required=true;
- const qTemp=field(quickGrid,'水溫 °C','Temperature °C',r.temp,'number');qTemp.min='0';qTemp.max='100';qTemp.required=true;
+ const qTemp=field(quickGrid,'水溫 °C','Temperature °C',r.temp,'number');qTemp.min='15';qTemp.max='100';qTemp.required=true;
  const qGrind=field(quickGrid,'研磨刻度','Grind setting',r.grind);
  const seconds=field(quickGrid,'實際計時（秒）','Actual timed seconds',m(r).total,'number');seconds.min='0';seconds.max='86400';seconds.step='1';seconds.required=true;
  const secSpan=seconds.closest('label')?.querySelector('span');const syncSecLabel=()=>{if(!secSpan)return;const v=Number(seconds.value);secSpan.textContent=L('實際計時（秒）','Actual timed seconds')+(Number.isFinite(v)&&v>=0?' · '+fmt(v*1000):'');};seconds.addEventListener('input',syncSecLabel);syncSecLabel();
@@ -627,7 +663,7 @@ function addCup(){
  const advFields=E('div');advFields.className='fields';more.append(advFields);
  const advSkip=new Set(['dose','temp','grind',...B]);
  const controls={};
- for(const spec of C){if(!advSkip.has(spec[0]))controls[spec[0]]=field(advFields,spec[1],spec[1],r[spec[0]],spec[2]);}
+ for(const spec of C){if(!advSkip.has(spec[0]))controls[spec[0]]=field(advFields,spec[1],C_LABEL_EN[spec[0]]||spec[1],r[spec[0]],spec[2]);}
  if(controls.name)controls.name.required=true;
  const stepWrap=E('div');more.append(stepWrap);
  let rows=cupStepEditor(stepWrap,r.steps);
@@ -748,13 +784,14 @@ function editCupParams(c){
  const beanFieldSet=new Set(B);
  for(const spec of C){
   const host=beanFieldSet.has(spec[0])?beanDetailGrid:paramGrid;
-  controls[spec[0]]=field(host,spec[1],spec[1],r[spec[0]],spec[2]);
+  controls[spec[0]]=field(host,spec[1],C_LABEL_EN[spec[0]]||spec[1],r[spec[0]],spec[2]);
  }
  controls.name.required=true;
+ if(controls.temp){controls.temp.min='15';controls.temp.max='100';}
  if(controls.grind&&typeof window!=='undefined'&&typeof window.CoffeeStepGrindText==='function'){
   const gRow=own(E('div'));gRow.style.cssText='display:flex;gap:6px;margin-top:4px;';
-  button(gRow,'－ 細 1 格','−1 finer',()=>{controls.grind.value=window.CoffeeStepGrindText(controls.grind.value,-1);});
-  button(gRow,'＋ 粗 1 格','+1 coarser',()=>{controls.grind.value=window.CoffeeStepGrindText(controls.grind.value,+1);});
+  button(gRow,'－ 細 1 格','−1 finer',()=>{controls.grind.value=window.CoffeeStepGrindText(controls.grind.value,-1,{grinder:controls.grinder?controls.grinder.value:r.grinder});});
+  button(gRow,'＋ 粗 1 格','+1 coarser',()=>{controls.grind.value=window.CoffeeStepGrindText(controls.grind.value,+1,{grinder:controls.grinder?controls.grinder.value:r.grinder});});
   controls.grind.closest('label').append(gRow);
  }
  bPick.onchange=()=>{
@@ -830,12 +867,14 @@ function cupSearchText(c){
  let s=cupSearchCache.get(c);
  if(s===undefined){
   const r=c.recipe||{};
-  s=[r.name,r.bean,r.roaster,r.origin,r.process,r.dripper,r.grinder,r.method,c.taste,c.next,c.strength,c.date].filter(Boolean).join(' ').toLowerCase();
+  const stepText=Array.isArray(r.steps)?r.steps.map(st=>[st.type,st.note,st.water,st.sec].filter(Boolean).join(' ')).join(' '):'';
+  s=[r.name,r.bean,r.roaster,r.origin,r.process,r.roast,r.dripper,r.shape,r.material,r.filter,r.grinder,r.grind,r.waterSource,r.method,r.dose,r.temp,r.notes,stepText,c.taste,c.next,c.strength,c.date].filter(v=>v!==undefined&&v!==null&&v!=='').join(' ').toLowerCase();
   cupSearchCache.set(c,s);
  }
  return s;
 }
-const oldLogs=logs;logs=function(){oldLogs();prune();const compCount=db.cups.filter(c=>c&&!c.incomplete).length,incCount=db.cups.filter(c=>c&&c.incomplete).length;if($('count'))$('count').textContent=incCount?L(`已計 ${compCount} 杯（另 ${incCount} 筆未完成） · 已選 ${chosen.size}`,`${compCount} logged (+${incCount} incomplete) · ${chosen.size} selected`):L(`共 ${compCount} 杯 · 已選 ${chosen.size}`,`${compCount} cups · ${chosen.size} selected`);const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;if(!pendingCount)logPendingOnly=false;pendingButton.hidden=!pendingCount;pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);pendingButton.classList.toggle('is-active',logPendingOnly);pendingButton.setAttribute('aria-pressed',String(logPendingOnly));const q=$('search').value.trim().toLowerCase(),list=q?db.cups.filter(c=>cupSearchText(c).includes(q)):db.cups,entriesEl=$('entries'),pairs=Array.from(entriesEl.children).map((entry,i)=>({entry,c:list[i],i})).filter(x=>x.c&&(!logPendingOnly||x.c.tastingPending));pairs.sort((a,b)=>{const ta=Date.parse(a.c.date),tb=Date.parse(b.c.date),va=Number.isFinite(ta)?ta:0,vb=Number.isFinite(tb)?tb:0;if(va!==vb)return logSortDesc?vb-va:va-vb;return logSortDesc?a.i-b.i:b.i-a.i;});const visiblePairs=pairs.slice(0,logPageLimit);visiblePairs.forEach(({entry,c})=>{entry.dataset.cupId=c.id;if(c.incomplete){const h3=entry.querySelector('h3');if(h3){const inc=own(E('span'));inc.className='ws-pending-badge';inc.textContent=L('未完成（不計統計）','Incomplete');h3.append(' ',inc);}}if(c.tastingPending){const h3=entry.querySelector('h3');if(h3){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}}const bar=own(E('div'));bar.className='ws-cup-bar';const editBtn=button(bar,c.tastingPending?'補填評價':'品飲評價',c.tastingPending?'Add tasting':'Tasting',()=>editCupTasting(c));if(c.tastingPending)editBtn.classList.add('ws-pending-edit');button(bar,'改參數','Params',()=>editCupParams(c));button(bar,'產生分享卡','Share card',()=>openShare(c));button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});entry.append(bar);});const nodes=visiblePairs.map(x=>x.entry);if(pairs.length>logPageLimit){const moreBtn=own(E('button',L(`載入更多紀錄（還有 ${pairs.length-logPageLimit} 筆）`,`Show more logs (${pairs.length-logPageLimit} left)`)));moreBtn.type='button';moreBtn.style.cssText='width:100%;margin:10px 0;min-height:44px;';moreBtn.onclick=()=>{logPageLimit+=30;logs();};nodes.push(moreBtn);}entriesEl.replaceChildren(...nodes);};
+window.CoffeeCupSearchText=cupSearchText;
+const oldLogs=logs;logs=function(){oldLogs();prune();const compCount=db.cups.filter(c=>c&&!c.incomplete).length,incCount=db.cups.filter(c=>c&&c.incomplete).length;if($('count'))$('count').textContent=incCount?L(`已計 ${compCount} 杯（另 ${incCount} 筆未完成） · 已選 ${chosen.size}`,`${compCount} logged (+${incCount} incomplete) · ${chosen.size} selected`):L(`共 ${compCount} 杯 · 已選 ${chosen.size}`,`${compCount} cups · ${chosen.size} selected`);const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;if(!pendingCount)logPendingOnly=false;pendingButton.hidden=!pendingCount;pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);pendingButton.classList.toggle('is-active',logPendingOnly);pendingButton.setAttribute('aria-pressed',String(logPendingOnly));const q=$('search').value.trim().toLowerCase(),cupById=new Map(db.cups.filter(c=>c&&c.id).map(c=>[c.id,c])),rawIndexList=q?db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q)):db.cups,entriesEl=$('entries'),pairs=Array.from(entriesEl.children).map((entry,i)=>({entry,c:(entry.dataset&&entry.dataset.cupId?cupById.get(entry.dataset.cupId):null)||rawIndexList[i],i})).filter(x=>x.c&&(!q||cupSearchText(x.c).includes(q))&&(!logPendingOnly||x.c.tastingPending));pairs.sort((a,b)=>{const ta=Date.parse(a.c.date),tb=Date.parse(b.c.date),va=Number.isFinite(ta)?ta:0,vb=Number.isFinite(tb)?tb:0;if(va!==vb)return logSortDesc?vb-va:va-vb;return logSortDesc?a.i-b.i:b.i-a.i;});const visiblePairs=pairs.slice(0,logPageLimit);visiblePairs.forEach(({entry,c})=>{entry.dataset.cupId=c.id;if(c.incomplete){const h3=entry.querySelector('h3');if(h3){const inc=own(E('span'));inc.className='ws-pending-badge';inc.textContent=L('未完成（不計統計）','Incomplete');h3.append(' ',inc);}}if(c.tastingPending){const h3=entry.querySelector('h3');if(h3){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}}const bar=own(E('div'));bar.className='ws-cup-bar';const editBtn=button(bar,c.tastingPending?'補填評價':'品飲評價',c.tastingPending?'Add tasting':'Tasting',()=>editCupTasting(c));if(c.tastingPending)editBtn.classList.add('ws-pending-edit');button(bar,'改參數','Params',()=>editCupParams(c));button(bar,'產生分享卡','Share card',()=>openShare(c));button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});entry.append(bar);});const nodes=visiblePairs.map(x=>x.entry);if(pairs.length>logPageLimit){const moreBtn=own(E('button',L(`載入更多紀錄（還有 ${pairs.length-logPageLimit} 筆）`,`Show more logs (${pairs.length-logPageLimit} left)`)));moreBtn.type='button';moreBtn.style.cssText='width:100%;margin:10px 0;min-height:44px;';moreBtn.onclick=()=>{logPageLimit+=30;logs();};nodes.push(moreBtn);}entriesEl.replaceChildren(...nodes);};
 $('search').oninput=()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>{logPageLimit=30;logs();},150);};
 function showSavedCupBanner(savedCup){
  const host=$('entries');if(!host||!savedCup)return;
@@ -852,7 +891,6 @@ function showSavedCupBanner(savedCup){
 const oldSaveCup=$('saveCup').onclick;$('saveCup').onclick=function(e){const n=db.cups.length;oldSaveCup.call(this,e);if(db.cups.length>n){const savedCup=db.cups[0];for(const k of S)$(k).value='';if(window.CoffeeTastingUI)window.CoffeeTastingUI.resetSheet();showSub('records');go('history');showSavedCupBanner(savedCup);setTimeout(()=>msg(savedCup.incomplete?L('已儲存為「未完成」紀錄（不計統計也不扣豆）','Saved as incomplete brew (excluded from stats & bean stock)'):L('這杯已儲存至沖煮紀錄','Brew saved to journal')),60);}};
 window.CoffeeSavePendingCup=function(){const n=db.cups.length;['taste','next','yieldMass','tds',...S].forEach(k=>{if($(k))$(k).value='';});if($('strength'))$('strength').value='';if($('rating'))$('rating').value='';oldSaveCup.call($('saveCup'));if(db.cups.length>n){db.cups[0].tastingPending=true;db.cups[0].rating=null;db.cups[0].strength='';save();for(const k of S)$(k).value='';if(window.CoffeeTastingUI)window.CoffeeTastingUI.resetSheet();logs();msg(L('已存下沖煮紀錄，喝完可至日記補評','Saved brew log. Add tasting notes in Journal anytime.'));}};
 const oldSave=save;let queued=false;save=function(){const ok=oldSave();if(!queued){queued=true;queueMicrotask(()=>{queued=false;if(newGearIds){for(const x of db.equipment?.items||[])if(!newGearIds.has(x.id)){stampGear(prepared,x.type,x.id);newGearIds.add(x.id);}}refresh();});}return ok;};
-const PREP_STEP_EN={'悶蒸注水':'Bloom pour','注水':'Pour','等待／斷水':'Wait / pause','攪拌／繞圈':'Stir / swirl','下壓':'Press','開關閥門':'Operate valve','滴濾／等待完成':'Drawdown / finish','繞圈注水':'Circle pour','中心注水':'Center pour','攪拌':'Stir','後加水（bypass）':'Bypass water','後加冰塊':'Add ice'};
 function buildPrepSteps(steps){
  const wrap=E('div');wrap.className='flow-prepare-steps';wrap.setAttribute('data-coffee-user-text','true');
  const list=Array.isArray(steps)?steps:[];
@@ -886,78 +924,100 @@ function buildPrepSteps(steps){
 }
 const baseRender=render;let prepSummaryKey='';render=function(){if(bound!==db){beans();if(!run){prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);preparedDoseBase=prepared.dose;}refresh();}baseRender();const r=read(),x=m(r);totals.textContent=L('萃取注水 ','Brew water ')+x.water+' g'+additionText(r)+' · '+L('粉水比 1:','Ratio 1:')+(r.dose>0?(x.water/r.dose).toFixed(1):'—')+' · '+L('預計 ','Target ')+fmt(x.total*1000);const pm=m(prepared),guideText=grindGuideText(prepared),gearLine=[prepared.dripper,prepared.grinder,prepared.grind?L('刻度 ','Setting ')+prepared.grind+(prepared.grindUnit?' '+prepared.grindUnit:''):L('推薦研磨：','Grind: ')+guideText].filter(Boolean).join(' · '),addLine=additionText(prepared),pKey=JSON.stringify([prepared.name,prepared.dose,pm.water,prepared.temp,pm.total,gearLine,addLine,prepared.steps,document.documentElement.lang]);if(pKey!==prepSummaryKey){prepSummaryKey=pKey;tweakGrindHint.textContent=L('推薦：','Recommended: ')+guideText;const h4=E('h4',prepared.name),grid=E('div');grid.className='flow-metrics';for(const [k,v]of [[L('粉量','Coffee'),(Number.isFinite(prepared.dose)?prepared.dose:'—')+' g'],[L('萃取水','Water'),pm.water+' g'],[L('水溫','Temp'),(Number.isFinite(prepared.temp)?prepared.temp:'—')+'°C'],[L('預計時間','Time'),fmt(pm.total*1000)]]){const box=E('div');box.className='flow-metric';box.append(E('span',k),E('strong',v));grid.append(box);}const gearP=E('p',gearLine+(addLine?addLine:''));gearP.className='flow-prepare-gear hint';const starterHint=(()=>{if(!prepared.bean||!window.CoffeeInsights||typeof window.CoffeeInsights.recommendForNewBean!=='function')return null;const curBean=beans().find(b=>(prepared.beanId&&b.id===prepared.beanId)||same(b,prepared));if(!curBean)return null;const rec=window.CoffeeInsights.recommendForNewBean(curBean,db.cups,document.documentElement.lang);if(!rec||!rec.text)return null;const sp=E('p',rec.text);sp.className='hint';sp.style.cssText='margin:4px 0 0;font-size:12.5px;color:var(--accent,#d98a4e);';return sp;})();prepInfo.replaceChildren(h4,grid,gearP,...(starterHint?[starterHint]:[]));if(pm.postIce>0){prepIceCallout.hidden=false;const iceVal=Math.round(pm.postIce*10)/10;prepIceCallout.replaceChildren(E('strong',L(`下壺先放 ${iceVal} g 冰塊`,`Put ${iceVal} g ice in carafe first`)),E('span',L('沖煮前先備好冰塊，直接對冰萃取','Chill your carafe with ice before pouring')));}else{prepIceCallout.hidden=true;}syncRatioBtns();prepStepsWrap.replaceChildren(buildPrepSteps(prepared.steps));}for(const p of [recipePick,beanPick,dripperPick,grinderPick])p.disabled=!!run;};
 let language=document.documentElement.lang;new MutationObserver(()=>{if(language===document.documentElement.lang)return;language=document.documentElement.lang;for(let i=labels.length-1;i>=0;i--){const [x,a,b]=labels[i];if(x.isConnected)x.textContent=L(a,b);else labels.splice(i,1);}updateSortLabel();refresh();if(typeof logs==='function')logs();if(shareDialog.open)drawCard();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>{prepSummaryKey='';render();});
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+ window.addEventListener('coffee-grinder-change',()=>{prepSummaryKey='';render();});
+ window.addEventListener('coffee-storage-hydrated',()=>{
+  bound=null;
+  beans();
+  if(!run){
+   prepared=clean(db.recipes.find(r=>r.id===selected)||db.recipes[0]);
+   preparedDoseBase=prepared.dose;
+   prepSummaryKey='';
+  }
+  refresh();
+  logs();
+  render();
+ });
+}
 // P1-1: 匯入 JSON 預覽與覆寫確認對話框
 const importPreviewDialog=modal();importPreviewDialog.id='coffeeImportPreviewDialog';
+async function previewAndImportBackupFile(f){
+ if(!f)return;
+ try{
+  if(f.size>15000000)throw Error(L('檔案超過 15 MB 上限','File exceeds 15 MB limit'));
+  const rawText=await f.text();
+  let parsed;
+  try{parsed=JSON.parse(rawText.replace(/^\uFEFF/,''));}catch(e){throw Error(L('JSON 格式錯誤，無法解析檔案','Invalid JSON syntax'));}
+  if(parsed&&parsed.format==='coffee-corner.recipe'&&window.CoffeeRecipeShare&&typeof window.CoffeeRecipeShare.importFromText==='function'){
+   await window.CoffeeRecipeShare.importFromText(rawText);
+   return;
+  }
+  const d=migrate(parsed);
+  const rCnt=Array.isArray(d.recipes)?d.recipes.length:0;
+  const cCnt=Array.isArray(d.cups)?d.cups.length:0;
+  const bCnt=d.beanCatalog&&Array.isArray(d.beanCatalog.items)?d.beanCatalog.items.length:0;
+  const eCnt=d.equipment&&Array.isArray(d.equipment.items)?d.equipment.items.length:0;
+  const cfCnt=Array.isArray(d.cafeLogs)?d.cafeLogs.length:(d.cafeLogs&&Array.isArray(d.cafeLogs.items)?d.cafeLogs.items.length:0);
+  const latestMs=(Array.isArray(d.cups)?d.cups:[]).reduce((mx,c)=>{const t=Date.parse(c&&c.date);return Number.isFinite(t)&&t>mx?t:mx;},0);
+  const dateStr=latestMs?localIsoDate(latestMs):(f.lastModified?localIsoDate(f.lastModified):L('未知','Unknown'));
+
+  importPreviewDialog.replaceChildren();
+  importPreviewDialog.append(text(E('h2'),'匯入備份預覽與覆寫確認','Import Backup Preview'));
+  const warnBox=own(E('div'));
+  warnBox.style.cssText='padding:10px 12px;border-radius:6px;border:1px solid var(--danger-border,rgba(255,107,107,.5));background:var(--danger-soft,rgba(255,107,107,.12));color:var(--danger,#fca5a5);font-size:13.5px;margin:8px 0 12px;';
+  warnBox.textContent=L('警告：執行匯入將會覆寫目前裝置上的全部本機資料！建議先點下方按鈕備份目前資料。','Warning: Importing will overwrite ALL current local data on this device. Export a backup of your current data first.');
+  const statsBox=own(E('div'));
+  statsBox.style.cssText='padding:12px 14px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:13.5px;line-height:1.8;margin-bottom:14px;';
+  statsBox.innerHTML=`
+   <div><strong>${L('檔案名稱：','File: ')}</strong>${String(f.name||'').replace(/[<>&]/g,'')}</div>
+   <div><strong>${L('備份／最新紀錄日期：','Backup / latest date: ')}</strong>${dateStr}</div>
+   <div><strong>${L('包含內容：','Contents: ')}</strong>${L(`配方 ${rCnt} 支 · 沖煮紀錄 ${cCnt} 筆 · 咖啡豆 ${bCnt} 支 · 器材 ${eCnt} 件 · 店家紀錄 ${cfCnt} 筆`,`${rCnt} recipes · ${cCnt} brews · ${bCnt} beans · ${eCnt} gear · ${cfCnt} café logs`)}</div>
+  `;
+  const acts=own(E('div'));acts.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;';
+  const backupBtn=button(acts,'先備份目前資料 (.json)','Back up current data first',()=>{
+   if(typeof download==='function')download(JSON.stringify(db,null,2),'application/json','coffee-before-import-backup.json');
+  });
+  const confirmBtn=button(acts,'覆寫匯入','Overwrite & import',()=>{
+   const prev=copy(db);
+   noUndo();
+   db=d;
+   chosen.clear();
+   if($('comparison'))$('comparison').replaceChildren();
+   selected=d.recipes[0].id;
+   reset();
+   const ok=save();
+   if(!ok){
+    db=prev;selected=db.recipes[0].id;load();logs();refresh();
+    importPreviewDialog.close();
+    msg(L('寫入失敗，已完整還原原本資料','Save failed; original data restored'));
+    return;
+   }
+   load();logs();refresh();
+   importPreviewDialog.close();
+   msg(L(`已匯入 ${rCnt} 個配方、${cCnt} 筆紀錄、${bCnt} 支咖啡豆`,`Imported ${rCnt} recipes, ${cCnt} brews, ${bCnt} beans`));
+  });
+  confirmBtn.className='cv-icon-danger';
+  button(acts,'取消','Cancel',()=>{importPreviewDialog.close();msg(L('已取消匯入，現有資料未變動','Import cancelled; existing data unchanged'));});
+  importPreviewDialog.append(warnBox,statsBox,acts);
+  importPreviewDialog.showModal();
+ }catch(err){
+  importPreviewDialog.replaceChildren();
+  importPreviewDialog.append(text(E('h2'),'無法匯入此備份檔','Cannot Import Backup'));
+  const errBox=own(E('p'));
+  errBox.style.cssText='color:var(--danger,#fca5a5);font-size:14px;line-height:1.6;';
+  errBox.textContent=L(`錯誤原因：${err.message||'格式不符'}。現有本機資料完全未變動。`,`Error: ${err.message||'Invalid format'}. Existing local data is untouched.`);
+  const okRow=own(E('div'));okRow.style.cssText='display:flex;justify-content:flex-end;margin-top:12px;';
+  button(okRow,'關閉','Close',()=>importPreviewDialog.close());
+  importPreviewDialog.append(errBox,okRow);
+  importPreviewDialog.showModal();
+  msg(L('匯入失敗：','Import failed: ')+(err.message||''));
+ }
+}
 const uploadEl=$('upload');
 if(uploadEl){
  uploadEl.onchange=async x=>{
   const f=x.target.files[0];if(!f)return;
-  try{
-   if(f.size>15000000)throw Error(L('檔案超過 15 MB 上限','File exceeds 15 MB limit'));
-   const rawText=await f.text();
-   let parsed;
-   try{parsed=JSON.parse(rawText.replace(/^\uFEFF/,''));}catch(e){throw Error(L('JSON 格式錯誤，無法解析檔案','Invalid JSON syntax'));}
-   const d=migrate(parsed);
-   const rCnt=Array.isArray(d.recipes)?d.recipes.length:0;
-   const cCnt=Array.isArray(d.cups)?d.cups.length:0;
-   const bCnt=d.beanCatalog&&Array.isArray(d.beanCatalog.items)?d.beanCatalog.items.length:0;
-   const eCnt=d.equipment&&Array.isArray(d.equipment.items)?d.equipment.items.length:0;
-   const cfCnt=Array.isArray(d.cafeLogs)?d.cafeLogs.length:(d.cafeLogs&&Array.isArray(d.cafeLogs.items)?d.cafeLogs.items.length:0);
-   const latestMs=(Array.isArray(d.cups)?d.cups:[]).reduce((mx,c)=>{const t=Date.parse(c&&c.date);return Number.isFinite(t)&&t>mx?t:mx;},0);
-   const dateStr=latestMs?localIsoDate(latestMs):(f.lastModified?localIsoDate(f.lastModified):L('未知','Unknown'));
-
-   importPreviewDialog.replaceChildren();
-   importPreviewDialog.append(text(E('h2'),'匯入備份預覽與覆寫確認','Import Backup Preview'));
-   const warnBox=own(E('div'));
-   warnBox.style.cssText='padding:10px 12px;border-radius:6px;border:1px solid var(--danger-border,rgba(255,107,107,.5));background:var(--danger-soft,rgba(255,107,107,.12));color:var(--danger,#fca5a5);font-size:13.5px;margin:8px 0 12px;';
-   warnBox.textContent=L('警告：執行匯入將會覆寫目前裝置上的全部本機資料！建議先點下方按鈕備份目前資料。','Warning: Importing will overwrite ALL current local data on this device. Export a backup of your current data first.');
-   const statsBox=own(E('div'));
-   statsBox.style.cssText='padding:12px 14px;border-radius:6px;border:1px solid var(--rule,rgba(255,255,255,.15));background:var(--bg,#12100f);font-size:13.5px;line-height:1.8;margin-bottom:14px;';
-   statsBox.innerHTML=`
-    <div><strong>${L('檔案名稱：','File: ')}</strong>${String(f.name||'').replace(/[<>&]/g,'')}</div>
-    <div><strong>${L('備份／最新紀錄日期：','Backup / latest date: ')}</strong>${dateStr}</div>
-    <div><strong>${L('包含內容：','Contents: ')}</strong>${L(`配方 ${rCnt} 支 · 沖煮紀錄 ${cCnt} 筆 · 咖啡豆 ${bCnt} 支 · 器材 ${eCnt} 件 · 店家紀錄 ${cfCnt} 筆`,`${rCnt} recipes · ${cCnt} brews · ${bCnt} beans · ${eCnt} gear · ${cfCnt} café logs`)}</div>
-   `;
-   const acts=own(E('div'));acts.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;';
-   const backupBtn=button(acts,'先備份目前資料 (.json)','Back up current data first',()=>{
-    if(typeof download==='function')download(JSON.stringify(db,null,2),'application/json','coffee-before-import-backup.json');
-   });
-   const confirmBtn=button(acts,'覆寫匯入','Overwrite & import',()=>{
-    const prev=copy(db);
-    noUndo();
-    db=d;
-    chosen.clear();
-    if($('comparison'))$('comparison').replaceChildren();
-    selected=d.recipes[0].id;
-    reset();
-    const ok=save();
-    if(!ok){
-     db=prev;selected=db.recipes[0].id;load();logs();refresh();
-     importPreviewDialog.close();
-     msg(L('寫入失敗，已完整還原原本資料','Save failed; original data restored'));
-     return;
-    }
-    load();logs();refresh();
-    importPreviewDialog.close();
-    msg(L(`已匯入 ${rCnt} 個配方、${cCnt} 筆紀錄、${bCnt} 支咖啡豆`,`Imported ${rCnt} recipes, ${cCnt} brews, ${bCnt} beans`));
-   });
-   confirmBtn.className='cv-icon-danger';
-   button(acts,'取消','Cancel',()=>{importPreviewDialog.close();msg(L('已取消匯入，現有資料未變動','Import cancelled; existing data unchanged'));});
-   importPreviewDialog.append(warnBox,statsBox,acts);
-   importPreviewDialog.showModal();
-  }catch(err){
-   importPreviewDialog.replaceChildren();
-   importPreviewDialog.append(text(E('h2'),'無法匯入此備份檔','Cannot Import Backup'));
-   const errBox=own(E('p'));
-   errBox.style.cssText='color:var(--danger,#fca5a5);font-size:14px;line-height:1.6;';
-   errBox.textContent=L(`錯誤原因：${err.message||'格式不符'}。現有本機資料完全未變動。`,`Error: ${err.message||'Invalid format'}. Existing local data is untouched.`);
-   const okRow=own(E('div'));okRow.style.cssText='display:flex;justify-content:flex-end;margin-top:12px;';
-   button(okRow,'關閉','Close',()=>importPreviewDialog.close());
-   importPreviewDialog.append(errBox,okRow);
-   importPreviewDialog.showModal();
-   msg(L('匯入失敗：','Import failed: ')+(err.message||''));
-  }
+  await previewAndImportBackupFile(f);
   x.target.value='';
  };
 }
@@ -980,7 +1040,7 @@ else if(restoredCountdownState&&restoredCountdownState.prepared){
   }
  },140);
 }
-// PWA Shortcuts & Deep Links (#action=quick-brew | scan-bean | cafe-log | cold-brew | share-receive)
+// PWA Shortcuts & Deep Links (#action=quick-brew | scan-bean | cafe-log | cold-brew | share-receive | import-file)
 function handleDeepLinkAction(){
  const h=String(location.hash||'');
  if(!h.startsWith('#action='))return;
@@ -992,12 +1052,36 @@ function handleDeepLinkAction(){
   else if(act==='cold-brew'&&window.CoffeeColdBrew&&window.CoffeeColdBrew.openDialog){window.CoffeeColdBrew.openDialog();}
   else if(act==='share-receive'){
    const sp=new URLSearchParams(location.search);
-   const sharedUrl=sp.get('url')||sp.get('text')||'';
-   if(sharedUrl&&window.CoffeeRecipeShare&&typeof window.CoffeeRecipeShare.openImportLinkDialog==='function'){
-    window.CoffeeRecipeShare.openImportLinkDialog();
+   const sharedUrl=(sp.get('url')||sp.get('text')||sp.get('title')||'').trim();
+   const rs=window.CoffeeRecipeShare;
+   if(rs){
+    if(sharedUrl&&typeof rs.importFromText==='function'){
+     Promise.resolve(rs.importFromText(sharedUrl)).catch(()=>{
+      if(typeof rs.openPasteImport==='function')rs.openPasteImport();
+     });
+    }else if(typeof rs.openPasteImport==='function'){
+     rs.openPasteImport();
+    }
    }
   }
+  else if(act==='import-file'){
+   go('settings');
+  }
  },220);
+}
+if(typeof window!=='undefined'&&window.launchQueue&&typeof window.launchQueue.setConsumer==='function'){
+ window.launchQueue.setConsumer(async launchParams=>{
+  if(!launchParams||!Array.isArray(launchParams.files)||!launchParams.files.length)return;
+  try{
+   const handle=launchParams.files[0];
+   const file=handle&&typeof handle.getFile==='function'?await handle.getFile():null;
+   if(!file)return;
+   if(run){msg(L('請先重設計時再匯入檔案','Reset the timer before importing a file'));return;}
+   await previewAndImportBackupFile(file);
+  }catch(err){
+   msg(L('無法讀取開啟的檔案：','Could not read opened file: ')+(err&&err.message?err.message:''));
+  }
+ });
 }
 handleDeepLinkAction();
 window.addEventListener('hashchange',handleDeepLinkAction);

@@ -30,7 +30,84 @@ function normalizeCatalog(data){
  data.equipment=out;return out;
 }
 function seed(data){const had=data.equipment!==undefined,prev=had?JSON.stringify(data.equipment):'';if(!had)data.equipment={version:1,items:[]};else normalizeCatalog(data);if(!catalogOK(data.equipment))throw Error('Invalid equipment catalog');const c=data.equipment;c.legacyImported=true;if(had&&prev!==JSON.stringify(c)&&typeof save==='function')try{save();}catch(e){}return c;}
-if(typeof module!=='undefined'&&module.exports)module.exports={number,itemOK,catalogOK,key,snapshot,seed};
+function resolveGrinderFormat(grinderOrOpts){
+ const api=(typeof globalThis!=='undefined'&&globalThis.CoffeeGrinderGuide)||(typeof window!=='undefined'&&window.CoffeeGrinderGuide)||null;
+ if(!api||typeof api.getGrinder!=='function')return null;
+ let id=null;
+ if(typeof grinderOrOpts==='string'&&grinderOrOpts.trim()){
+  const raw=grinderOrOpts.trim();
+  const byId=Array.isArray(api.GRINDERS)&&api.GRINDERS.some(g=>g.id===raw)?raw:null;
+  id=byId||(typeof api.matchGrinderByName==='function'?api.matchGrinderByName(raw):null);
+ }else if(grinderOrOpts&&typeof grinderOrOpts==='object'){
+  if(grinderOrOpts.grinderId&&Array.isArray(api.GRINDERS)&&api.GRINDERS.some(g=>g.id===grinderOrOpts.grinderId)){
+   id=grinderOrOpts.grinderId;
+  }else if(typeof api.resolveGrinderId==='function'){
+   id=api.resolveGrinderId(grinderOrOpts);
+  }
+ }else if(typeof api.resolveGrinderId==='function'){
+  id=api.resolveGrinderId({});
+ }
+ return id?api.getGrinder(id):null;
+}
+function stepGrindText(raw,delta,grinderOrOpts){
+ const s=String(raw||'').trim();
+ if(!s)return delta>0?'1':'0';
+ const spec=resolveGrinderFormat(grinderOrOpts);
+ const fmt=spec?spec.format:'';
+ // Format: X圈Y / X圈Y.Z / Xr Y / Xr Y.Z (Timemore C5 Pro: 48 clicks/rot, 3 clicks/num)
+ const mRot=s.match(/^(\d+)\s*([圈r])(?:\s*(\d+)(?:\.(\d+))?)?(.*)$/i);
+ if(mRot){
+  const rot=Number(mRot[1]),unitChar=mRot[2],num=mRot[3]!==undefined?Number(mRot[3]):0,sub=mRot[4]!==undefined?Math.min(2,Math.max(0,Number(mRot[4]))):0,tail=mRot[5]||'';
+  let tot=rot*48+num*3+sub+delta;
+  if(tot<0)tot=0;
+  const nr=Math.floor(tot/48),rem=tot%48,nn=Math.floor(rem/3),ns=rem%3;
+  const sep=/^r$/i.test(unitChar)?'r ':'圈';
+  return `${nr>0?nr+sep:''}${nn}${ns?'.'+ns:''}${tail}`;
+ }
+ // Format: X.Y.Z (1Zpresso X-Ultra / X-Pro: 60/rot, 10/num; Q Air: 30/rot, 3/num)
+ const mDot3=s.match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);
+ if(mDot3){
+  const r0=Number(mDot3[1]),n0=Number(mDot3[2]),s0=Number(mDot3[3]),tail=mDot3[4]||'';
+  const isQAir=fmt==='1z-qair'||(fmt!=='1z-xultra'&&n0>=6&&s0<=2);
+  const perRot=isQAir?30:60,perNum=isQAir?3:10;
+  let tot=r0*perRot+n0*perNum+s0+delta;
+  if(tot<0)tot=0;
+  return `${Math.floor(tot/perRot)}.${Math.floor((tot%perRot)/perNum)}.${tot%perNum}${tail}`;
+ }
+ // Timemore C5 Pro below 1 rotation (0..15 with optional .0/.1/.2 sub-clicks)
+ if(fmt==='timemore-c5'){
+  const mC5=s.match(/^(\d+)(?:\.([0-2]))?(.*)$/);
+  if(mC5&&Number(mC5[1])<=15&&!/^\.\d/.test(mC5[3]||'')){
+   const num=Number(mC5[1]),sub=mC5[2]!==undefined?Number(mC5[2]):0,tail=mC5[3]||'';
+   let tot=num*3+sub+delta;
+   if(tot<0)tot=0;
+   const nr=Math.floor(tot/48),rem=tot%48,nn=Math.floor(rem/3),ns=rem%3;
+   return `${nr>0?nr+'圈':''}${nn}${ns?'.'+ns:''}${tail}`;
+  }
+ }
+ // Fellow Ode (1–11, 3 sub-steps per number)
+ if(fmt==='ode'){
+  const mOde=s.match(/^(\d+)(?:\.([0-2]))?(.*)$/);
+  if(mOde&&Number(mOde[1])>=1&&Number(mOde[1])<=11&&!/^\.\d/.test(mOde[3]||'')){
+   const num=Number(mOde[1]),sub=mOde[2]!==undefined?Number(mOde[2]):0,tail=mOde[3]||'';
+   let tot=Math.max(0,Math.min(30,(num-1)*3+sub+delta));
+   const nn=1+Math.floor(tot/3),ns=tot%3;
+   return `${nn}${ns?'.'+ns:''}${tail}`;
+  }
+ }
+ // Format: decimal e.g. 4.3 (ZP6 / K-Ultra)
+ const mDec=s.match(/^(\d+)\.(\d+)(.*)$/);
+ if(mDec){
+  const scale=Math.pow(10,mDec[2].length);
+  const next=Math.max(0,Math.round(Number(mDec[1]+'.'+mDec[2])*scale)+delta)/scale;
+  return next.toFixed(mDec[2].length)+(mDec[3]||'');
+ }
+ // Format: plain integer e.g. 24 (C40)
+ const mInt=s.match(/^(\d+)(.*)$/);
+ if(mInt)return Math.max(0,Number(mInt[1])+delta)+(mInt[2]||'');
+ return s;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={number,itemOK,catalogOK,key,snapshot,seed,stepGrindText};
 if(typeof document==='undefined'||document.getElementById('coffeeEquipmentManager'))return;
 const $=x=>document.getElementById(x),en=()=>document.documentElement.lang==='en',L=(a,b)=>en()?b:a;
 let bound=null,catalog,legacy='',busy=false,choice={dripper:null,grinder:null},target=null,editingId=null;
@@ -51,48 +128,16 @@ for(const t of ['dripper','grinder']){
  select.onchange=()=>{choice[t]=select.value==='__snapshot'?choice[t]:copy(ensure().items.find(x=>x.id===select.value)||null);const x=choice[t];$(t).value=x?x.name:'';if(t==='dripper'){$('shape').value=x?x.shape:SH[4];$('material').value=x?x.material:MA[4];}else{legacy='';$('grind').value='';}syncDescription();const fn=$(t).oninput;if(fn)fn.call($(t),new Event('input',{bubbles:true}));};
 }
 for(const k of ['shape','material'])$(k).closest('label').hidden=true;
-function stepGrindText(raw,delta){
- const s=String(raw||'').trim();
- if(!s)return delta>0?'1':'0';
- // Format: X圈Y or X圈Y.Z (Timemore C5 Pro / Chesnut)
- const mRot=s.match(/^(\d+)\s*圈\s*(\d+)(?:\.(\d+))?(.*)$/);
- if(mRot){
-  const rot=Number(mRot[1]),num=Number(mRot[2]),sub=mRot[3]!==undefined?Number(mRot[3]):null,tail=mRot[4]||'';
-  if(sub!==null){
-   let tot=rot*48+num*3+sub+delta;
-   if(tot<0)tot=0;
-   const nr=Math.floor(tot/48),rem=tot%48,nn=Math.floor(rem/3),ns=rem%3;
-   return `${nr>0?nr+'圈':''}${nn}${ns?'.'+ns:''}${tail}`;
-  }
-  let tot=rot*16+num+delta;
-  if(tot<0)tot=0;
-  const nr=Math.floor(tot/16),nn=tot%16;
-  return `${nr>0?nr+'圈':''}${nn}${tail}`;
- }
- // Format: X.Y.Z (1Zpresso X-Ultra / Q Air)
- const mDot3=s.match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);
- if(mDot3){
-  let tot=Number(mDot3[1])*60+Number(mDot3[2])*6+Number(mDot3[3])+delta;
-  if(tot<0)tot=0;
-  return `${Math.floor(tot/60)}.${Math.floor((tot%60)/6)}.${tot%6}${mDot3[4]||''}`;
- }
- // Format: decimal e.g. 4.3 (ZP6 / K-Ultra)
- const mDec=s.match(/^(\d+)\.(\d+)(.*)$/);
- if(mDec){
-  const scale=Math.pow(10,mDec[2].length);
-  const next=Math.max(0,Math.round(Number(mDec[1]+'.'+mDec[2])*scale)+delta)/scale;
-  return next.toFixed(mDec[2].length)+(mDec[3]||'');
- }
- // Format: plain integer e.g. 24 (C40)
- const mInt=s.match(/^(\d+)(.*)$/);
- if(mInt)return Math.max(0,Number(mInt[1])+delta)+(mInt[2]||'');
- return s;
+function activeGrinderCtx(){
+ const g=choice.grinder;
+ const name=g?[g.brand,g.model,g.name].filter(Boolean).join(' '):($('grinder')?$('grinder').value:'');
+ return name?{grinder:name}:{};
 }
-if(typeof window!=='undefined')window.CoffeeStepGrindText=stepGrindText;
+if(typeof window!=='undefined')window.CoffeeStepGrindText=(raw,delta,opts)=>stepGrindText(raw,delta,opts!==undefined?opts:activeGrinderCtx());
 const grind=$('grind'),grindNote=E('p');grindNote.className='hint';grindNote.setAttribute('data-coffee-user-text','true');grind.type='text';grind.removeAttribute('min');grind.removeAttribute('step');grind.removeAttribute('max');grind.inputMode='text';grind.placeholder=L('例如 1圈2、4.3、1.5.2 或 24','e.g. 1r 2, 4.3, 1.5.2, or 24');grind.required=false;
 const grindStepRow=E('div');grindStepRow.className='equipment-line';grindStepRow.setAttribute('data-coffee-user-text','true');
-const grindFinerBtn=button(grindStepRow,'－ 調細 1 格','−1 finer',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,-1);grind.dispatchEvent(new Event('input',{bubbles:true}));});
-const grindCoarserBtn=button(grindStepRow,'＋ 調粗 1 格','+1 coarser',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,+1);grind.dispatchEvent(new Event('input',{bubbles:true}));});
+const grindFinerBtn=button(grindStepRow,'－ 調細 1 格','−1 finer',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,-1,activeGrinderCtx());grind.dispatchEvent(new Event('input',{bubbles:true}));});
+const grindCoarserBtn=button(grindStepRow,'＋ 調粗 1 格','+1 coarser',()=>{if(grind.disabled)return;grind.value=stepGrindText(grind.value,+1,activeGrinderCtx());grind.dispatchEvent(new Event('input',{bubbles:true}));});
 grind.closest('label').append(grindStepRow,grindNote);
 const grindInput=grind.oninput;grind.oninput=function(event){legacy='';syncDescription();if(grindInput)grindInput.call(this,event);};
 let guide={zh:'',en:'',minUm:null,maxUm:null,levelZh:'',levelEn:''};
@@ -350,5 +395,5 @@ function localize(refresh=true){for(const group of [labels,buttons])for(let i=gr
 let lastLanguage=document.documentElement.lang;const languageObserver=new MutationObserver(()=>{const next=document.documentElement.lang;if(next!==lastLanguage){lastLanguage=next;const r=read();options('dripper',r);options('grinder',r);localize();}});languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const style=E('style');style.textContent='.equipment-line{display:flex;gap:8px}.equipment-field{min-width:0}#coffeeEquipmentDialog{width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto}#coffeeEquipmentDialog input,#coffeeEquipmentDialog select{width:100%}.equip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--rule,rgba(245,222,195,.16));margin-bottom:12px}.equip-head h2{margin:0!important}.equip-head button{margin:0!important;min-height:36px!important;padding:4px 12px!important;font-size:13px!important}.equip-type-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.equip-tab-btn{margin:0!important;min-height:42px!important;font-size:14px!important;font-weight:600!important;background:var(--surface,transparent)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.22))!important;color:var(--ink-2,#b5a899)!important}.equip-tab-btn[aria-pressed="true"]{background:var(--ink,#f5efe6)!important;color:var(--bg,#111)!important;border-color:var(--ink,#f5efe6)!important}.equip-notice{font-size:13px;color:var(--accent,#d98a4e);margin-bottom:8px;min-height:0}.equip-section{margin-bottom:14px}.equip-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.equip-sec-head h3,.equip-preset-head h3{margin:0!important;font-size:14px!important;color:var(--ink-2,#b5a899)!important}.equip-owned-list{display:grid;gap:8px}.equip-owned-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:6px;background:var(--bg,#161311);border:1px solid var(--rule,rgba(245,222,195,.16))}.equip-owned-row.is-primary{border-color:var(--accent-border,rgba(217,138,78,.5));background:var(--accent-soft,rgba(217,138,78,.1))}.equip-owned-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.equip-owned-info strong{font-size:14px;color:var(--ink,#f5efe6)}.equip-owned-info span{font-size:12px;color:var(--ink-2,#b5a899)}.equip-owned-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.equip-owned-acts button{margin:0!important;min-height:34px!important;padding:4px 10px!important;font-size:12px!important}.equip-star-btn[aria-pressed="true"]{background:var(--accent,#d98a4e)!important;border-color:var(--accent,#d98a4e)!important;color:var(--accent-ink,#111)!important;font-weight:700!important}.equip-empty{margin:4px 0!important;font-size:13px!important}.equip-presets{margin:10px 0 12px;padding:12px;border-radius:6px;border:1px solid var(--rule,rgba(245,222,195,.16));background:var(--surface,rgba(245,222,195,.04))}.equip-preset-head{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.equip-brand-pills{display:flex;flex-wrap:wrap;gap:6px}.equip-brand-pill{margin:0!important;min-height:30px!important;padding:3px 10px!important;font-size:12px!important;border-radius:999px!important;background:var(--bg,#161311)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.2))!important;color:var(--ink-2,#b5a899)!important}.equip-brand-pill[aria-pressed="true"]{background:var(--accent-soft,rgba(217,138,78,.14))!important;border-color:var(--accent,#d98a4e)!important;color:var(--accent,#d98a4e)!important;font-weight:600!important}.equip-brand-group-title{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-2,#b5a899);padding:8px 2px 2px;border-bottom:1px solid var(--rule,rgba(245,222,195,.12))}.equip-brand-group-title:first-child{padding-top:0}.equip-preset-search{min-height:38px!important;font-size:13.5px!important}.equip-preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;max-height:320px;overflow:auto;padding-right:2px}.equip-preset-btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin:0!important;padding:8px 10px!important;min-height:48px!important;border-radius:6px!important;background:var(--bg,#161311)!important;border:1px solid var(--rule-strong,rgba(245,222,195,.18))!important;transition:transform 140ms cubic-bezier(0.23,1,0.32,1),border-color 150ms ease,background-color 150ms ease}.equip-preset-btn strong{font-size:13px;color:var(--ink,#f5efe6)}.equip-preset-btn span{font-size:11px;color:var(--ink-2,#b5a899)}.equip-preset-btn[aria-pressed="true"]{border-color:var(--accent,#d98a4e)!important;background:var(--accent-soft,rgba(217,138,78,.14))!important}.equip-preset-btn[aria-pressed="true"] strong{color:var(--accent,#d98a4e)}.equip-custom-bar{margin:8px 0}.equip-custom-bar button{width:100%;margin:0!important}.equipment-edit{display:grid;gap:12px;margin:14px 0 6px;padding:12px;border-radius:6px;border:1px solid var(--rule-strong,rgba(245,222,195,.2));background:var(--surface,transparent)}#coffeeEquipmentManager{margin:12px 0}.equipment-confirm{flex:1 0 100%;margin-top:8px;padding:10px 12px;border-radius:6px;border:1px solid var(--accent-border,rgba(226,168,99,.38));background:var(--accent-soft,rgba(226,168,99,.08))}.equipment-confirm p{margin:0 0 8px;font-size:13.5px}';document.head.append(style);
 const r=db.recipes.find(x=>x.id===selected)||db.recipes[0];sync(r);localize(false);
-if(typeof window!=='undefined'){if(typeof window.addEventListener==='function')window.addEventListener('coffee-grinder-change',()=>syncDescription());window.CoffeeEquipment={openManager:()=>manage.click(),openPresets:(type='dripper')=>{presetType=type==='grinder'?'grinder':'dripper';presetSearch.value='';presetQuery='';form.hidden=true;renderDialog();if(!dialog.open)dialog.showModal();},selectGrinder:(g)=>{if(!g||typeof g!=='object')return;const items=ensure().items;const gApi=window.CoffeeGrinderGuide;const matched=items.find(x=>x&&x.type==='grinder'&&((g.eqId&&x.id===g.eqId)||(g.name&&x.name===g.name)||(gApi&&g.id&&gApi.matchGrinderByName([x.brand,x.model,x.name].filter(Boolean).join(' '))===g.id)));const nextItem=matched?copy(matched):{id:'',type:'grinder',name:String(g.name||'').slice(0,160),brand:String(g.brand||'').slice(0,160),model:String(g.shortName||g.model||'').slice(0,160),shape:'',material:'',unit:String(g.unitZh||g.unit||'').slice(0,160),active:true,review:false};choice.grinder=nextItem;const curGrind=$('grind')?$('grind').value:'';const r=read();options('grinder',r);if($('grind'))$('grind').value=curGrind;syncDescription();stats();render();}};}
+if(typeof window!=='undefined'){if(typeof window.addEventListener==='function'){window.addEventListener('coffee-grinder-change',()=>syncDescription());window.addEventListener('coffee-storage-hydrated',()=>{bound=null;ensure();sync(read());});}window.CoffeeEquipment={openManager:()=>manage.click(),openPresets:(type='dripper')=>{presetType=type==='grinder'?'grinder':'dripper';presetSearch.value='';presetQuery='';form.hidden=true;renderDialog();if(!dialog.open)dialog.showModal();},selectGrinder:(g)=>{if(!g||typeof g!=='object')return;const items=ensure().items;const gApi=window.CoffeeGrinderGuide;const matched=items.find(x=>x&&x.type==='grinder'&&((g.eqId&&x.id===g.eqId)||(g.name&&x.name===g.name)||(gApi&&g.id&&gApi.matchGrinderByName([x.brand,x.model,x.name].filter(Boolean).join(' '))===g.id)));const nextItem=matched?copy(matched):{id:'',type:'grinder',name:String(g.name||'').slice(0,160),brand:String(g.brand||'').slice(0,160),model:String(g.shortName||g.model||'').slice(0,160),shape:'',material:'',unit:String(g.unitZh||g.unit||'').slice(0,160),active:true,review:false};choice.grinder=nextItem;const curGrind=$('grind')?$('grind').value:'';const r=read();options('grinder',r);if($('grind'))$('grind').value=curGrind;syncDescription();stats();render();}};}
 })();

@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=15';
+    cssLink.href = './coffee-visual-ui.css?v=16';
     document.head.append(cssLink);
   }
 
@@ -213,7 +213,7 @@
       btn.innerHTML = `
         <span class="cv-theme-preview" style="background:${t.bg}" aria-hidden="true">
           <span class="cv-theme-preview-bar" style="background:${t.surface}"></span>
-          ${t.logoKey ? `<span class="cv-theme-preview-logo" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:20px;height:20px;display:inline-flex">${getBrandLogoSvg(t.logoKey)}</span>` : ''}
+          ${t.logoKey ? `<span class="cv-theme-preview-logo">${getBrandLogoSvg(t.logoKey)}</span>` : ''}
           <span class="cv-theme-preview-dots">
             <span style="background:${t.ink}"></span>
             ${t.secondary ? `<span style="background:${t.secondary}"></span>` : ''}
@@ -536,7 +536,7 @@
       nextDotClass = 'cv-sync-dot warn';
       nextText = L('未同步（本機）', 'Local only');
     }
-    const syncPillBtn = document.getElementById('cvSyncPill');
+    const syncPillBtn = document.getElementById('cvHeaderSyncPill');
     if (syncPillBtn) {
       syncPillBtn.title = nextDotClass.includes('online')
         ? L('雲端同步正常', 'Cloud sync active')
@@ -963,7 +963,7 @@
     lbl.textContent = en ? 'Custom temperature (°C)' : '自訂水溫 (°C)';
     const input = document.createElement('input');
     input.type = 'number';
-    input.min = '0';
+    input.min = '15';
     input.max = '100';
     input.step = '0.5';
     input.required = true;
@@ -980,7 +980,7 @@
       e.preventDefault();
       if (!form.reportValidity()) return;
       const v = Number(input.value);
-      if (Number.isFinite(v) && v >= 0 && v <= 100) applyTemp(v);
+      if (Number.isFinite(v) && v >= 15 && v <= 100) applyTemp(v);
     };
 
     dlg.append(head, presets, form);
@@ -1618,7 +1618,7 @@
             </div>
           </div>
           <div class="cv-gauge-caption">
-            ${esc(firstStep.type)}${firstStep.water > 0 ? ` +${firstStep.water}g` : ''}${firstStep.note ? ` · ${esc(firstStep.note)}` : ''}
+            ${esc(en ? (STUDIO_STEP_EN[firstStep.type] || firstStep.type) : firstStep.type)}${firstStep.water > 0 ? ` +${firstStep.water}g` : ''}${firstStep.note ? ` · ${esc(firstStep.note)}` : ''}
           </div>
         </div>
 
@@ -1676,7 +1676,17 @@
       studioFavBtn.onclick = () => {
         const realFav = document.getElementById('fav');
         if (realFav && !realFav.disabled) {
+          const prevVersions = savedRecipeRef && Array.isArray(savedRecipeRef.versions)
+            ? JSON.parse(JSON.stringify(savedRecipeRef.versions))
+            : null;
           realFav.click();
+          if (prevVersions && typeof db !== 'undefined' && Array.isArray(db.recipes)) {
+            const cur = db.recipes.find(x => x && x.id === r.id);
+            if (cur && !Array.isArray(cur.versions)) {
+              cur.versions = prevVersions;
+              if (typeof save === 'function') save();
+            }
+          }
           renderStudioView(true);
         } else if (typeof msg === 'function') {
           msg(L('沖煮計時中無法切換星號，請先完成或重設計時', 'Cannot toggle star during active brew'));
@@ -1779,7 +1789,7 @@
         if (!window.CoffeeColdBrew) return;
         const curCb = typeof window.CoffeeColdBrew.getActive === 'function' ? window.CoffeeColdBrew.getActive() : null;
         if (curCb && typeof window.CoffeeColdBrew.openFinishDialog === 'function') {
-          const w = document.getElementById('cbWidget-brew');
+          const w = document.getElementById('cvColdBrewBannerBrew');
           if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' });
           else window.CoffeeColdBrew.openFinishDialog(curCb);
         } else if (typeof window.CoffeeColdBrew.openDialog === 'function') {
@@ -2731,7 +2741,10 @@
         const dur = typeof fmt === 'function' ? fmt((Number(cup.seconds) || 0) * 1000) : `${cup.seconds || 0}s`;
         const specs = [];
         if (r.bean) specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.bean}<span>${esc(r.bean)}</span></span>`);
-        if (r.dripper || r.method) specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.dripper}<span>${esc(r.dripper || r.method)}</span></span>`);
+        if (r.dripper || r.method) {
+          const methodDisp = r.dripper || (en ? ({ '手沖': 'Pour-over', '愛樂壓': 'AeroPress', '浸泡式': 'Immersion', '越南滴濾壺': 'Vietnamese phin', '其他': 'Other' }[r.method] || r.method) : r.method);
+          specs.push(`<span class="cv-cup-inline-spec">${UI_ICONS.dripper}<span>${esc(methodDisp)}</span></span>`);
+        }
         const actualW = Number(cup.actualWater);
         const waterDisp = (Number.isFinite(actualW) && actualW > 0 && Math.abs(actualW - Number(sum.water)) > 0.05)
           ? L(`實注 ${actualW}g（計畫 ${sum.water}g）`, `${actualW}g actual (${sum.water}g plan)`)
@@ -2745,14 +2758,25 @@
           }
         }
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);
+        const strengthDisp = cup.strength
+          ? (en ? ({ '剛好': 'Just right', '太淡': 'Too weak', '太濃': 'Too strong' }[cup.strength] || cup.strength) : cup.strength)
+          : '';
         const ratingMeta = [
           Number(cup.rating) > 0 ? `${esc(cup.rating)}/5` : L('未評分', 'Unrated'),
-          cup.strength ? esc(cup.strength) : ''
+          strengthDisp ? esc(strengthDisp) : ''
         ].filter(Boolean).join(' · ');
         specs.push(`<span class="cv-cup-inline-spec accent cv-mono">${UI_ICONS.starFilled}<span>${ratingMeta}</span></span>`);
         chipsRow.innerHTML = specs.join('<span style="opacity:0.4">·</span>');
         if (smallEl) smallEl.after(chipsRow);
         else card.prepend(chipsRow);
+      }
+
+      if (!cup.taste && rawInfoP && rawInfoP.nextElementSibling && rawInfoP.nextElementSibling.tagName === 'P') {
+        const emptyTasteP = rawInfoP.nextElementSibling;
+        const expectedEmptyTaste = L('未填風味', 'No tasting notes');
+        if (emptyTasteP.textContent === '未填風味' || emptyTasteP.textContent === 'No tasting notes') {
+          if (emptyTasteP.textContent !== expectedEmptyTaste) emptyTasteP.textContent = expectedEmptyTaste;
+        }
       }
 
       let radarBox = card.querySelector('.cv-radar-box');

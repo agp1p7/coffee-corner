@@ -106,8 +106,16 @@ function getAllValidEditDrafts(){
 function isRecipeDifferent(a,b){
  if(!a||!b)return false;
  return String(a.name||'')!==String(b.name||'')||
+  String(a.method||'')!==String(b.method||'')||
+  String(a.dripper||'')!==String(b.dripper||'')||
+  String(a.grinder||'')!==String(b.grinder||'')||
+  String(a.bean||'')!==String(b.bean||'')||
+  String(a.filter||'')!==String(b.filter||'')||
+  String(a.waterSource||'')!==String(b.waterSource||'')||
   Math.abs((Number(a.dose)||0)-(Number(b.dose)||0))>1e-6||
   Math.abs((Number(a.temp)||0)-(Number(b.temp)||0))>1e-6||
+  Math.abs((Number(a.cold)||0)-(Number(b.cold)||0))>1e-6||
+  Math.abs((Number(a.ice)||0)-(Number(b.ice)||0))>1e-6||
   String(a.grind||'')!==String(b.grind||'')||
   String(a.notes||'')!==String(b.notes||'')||
   JSON.stringify(a.steps||[])!==JSON.stringify(b.steps||[]);
@@ -138,6 +146,13 @@ function describeDraftDiffs(saved,data,en){
  if(Math.abs((Number(saved.dose)||0)-(Number(data.dose)||0))>1e-6)diffs.push(en?`dose ${data.dose}g`:`粉量 ${data.dose}g`);
  if(String(saved.name||'')!==String(data.name||''))diffs.push(en?`name "${data.name}"`:`名稱「${data.name}」`);
  if(String(saved.grind||'')!==String(data.grind||''))diffs.push(en?`grind ${data.grind||'cleared'}`:`研磨 ${data.grind||'已清空'}`);
+ if(String(saved.dripper||'')!==String(data.dripper||''))diffs.push(en?`brewer ${data.dripper||'cleared'}`:`器具 ${data.dripper||'已清空'}`);
+ if(String(saved.grinder||'')!==String(data.grinder||''))diffs.push(en?`grinder ${data.grinder||'cleared'}`:`磨豆機 ${data.grinder||'已清空'}`);
+ if(String(saved.method||'')!==String(data.method||''))diffs.push(en?`method ${data.method}`:`方式 ${data.method}`);
+ if(String(saved.bean||'')!==String(data.bean||''))diffs.push(en?`coffee ${data.bean||'cleared'}`:`咖啡豆 ${data.bean||'已清空'}`);
+ if(String(saved.filter||'')!==String(data.filter||''))diffs.push(en?'filter edited':'濾紙已調整');
+ if(String(saved.waterSource||'')!==String(data.waterSource||''))diffs.push(en?'water edited':'水源已調整');
+ if(Math.abs((Number(saved.cold)||0)-(Number(data.cold)||0))>1e-6||Math.abs((Number(saved.ice)||0)-(Number(data.ice)||0))>1e-6)diffs.push(en?'cold/ice edited':'冷水／冰塊已調整');
  if(JSON.stringify(saved.steps||[])!==JSON.stringify(data.steps||[]))diffs.push(en?'steps edited':'步驟已調整');
  return diffs;
 }
@@ -320,7 +335,8 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
   },
   clearEditDraft,
   getAllValidEditDrafts,
-  renderEditDraftBanner
+  renderEditDraftBanner,
+  isRecipeDifferent
  };
  setTimeout(renderEditDraftBanner,180);
  setTimeout(renderEditDraftBanner,600);

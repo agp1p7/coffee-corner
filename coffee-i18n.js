@@ -173,6 +173,7 @@ CSV匯出|Export CSV
 收藏設定會隨草稿一起儲存|Favorite status will be saved with the draft
 縮放後超出範圍|Scaled water amounts are outside the allowed range
 已縮放水量，請試沖後儲存|Water scaled. Test the recipe, then save it.
+已縮放水量與步驟提示，請試沖後儲存|Water and step hints scaled. Test the recipe, then save it.
 已重設，配方與筆記保留|Timer reset; recipe and notes preserved
 最多選兩杯|Select at most two cups
 請勾選兩杯|Select two cups to compare
@@ -227,7 +228,7 @@ function translate(raw,id=''){
  if(id==='recipes')return raw.replace(/^〔未儲存草稿〕 /,'[Unsaved draft] ');
  if(id==='target'&&!/^＋[\d.]+g／累計[\d.]+g／目標[\d.]+g\/s$/.test(s)&&s!=='本段不加水')return raw;
  if(D[s])return lead+D[s]+tail;
- if(id==='stats')return s.replace(/萃取水/g,'Brew water ').replace(/萃取注水/g,'Brew water ').replace(/後加冷水/g,'Cold bypass ').replace(/後加常溫水/g,'Room-temperature bypass ').replace(/後加熱水/g,'Hot bypass ').replace(/後加水/g,'Bypass water ').replace(/後加冰/g,'Ice added ').replace(/(?:另有)?(\d+)段手動確認/g,'$1 manual confirmations').replace(/ · 粉/g,' · Coffee ').replace(/萃取比1:/g,'Brew ratio 1:').replace(/含冰總投入比1:/g,'Total input ratio 1:').replace(/(\d+)段注水 · 預定斷水(\d+)次/g,'$1 pours · $2 planned pauses');
+ if(id==='stats')return s.replace(/萃取水/g,'Brew water ').replace(/萃取注水/g,'Brew water ').replace(/後加冷水/g,'Cold bypass ').replace(/後加常溫水/g,'Room-temperature bypass ').replace(/後加熱水/g,'Hot bypass ').replace(/後加水/g,'Bypass water ').replace(/後加冰/g,'Ice added ').replace(/(?:另有)?(\d+)段手動確認/g,'$1 manual confirmations').replace(/ · 粉/g,' · Coffee ').replace(/萃取比1:/g,'Brew ratio 1:').replace(/萃取比—/g,'Brew ratio —').replace(/含冰／後加總比1:/g,'Total ratio (incl. ice/bypass) 1:').replace(/含冰／後加總比—/g,'Total ratio (incl. ice/bypass) —').replace(/含冰總投入比1:/g,'Total input ratio 1:').replace(/(\d+)段注水 · 預定斷水(\d+)次/g,'$1 pours · $2 planned pauses').replace(/(\d+)段注水/g,'$1 pours');
  let m=s.match(/^(\d+)\/(\d+) (.+) · 剩(\d+)秒$/);if(id==='phase'&&m)return `${m[1]}/${m[2]} · ${tr(m[3])} · ${m[4]} s remaining`;
  m=s.match(/^＋([\d.]+)g／累計([\d.]+)g／目標([\d.]+)g\/s$/);if(id==='target'&&m)return `+${m[1]} g / Total ${m[2]} g / Target ${m[3]} g/s`;
  m=s.match(/^(\d+)次$/);if(id==='actual'&&m)return m[1]+' pauses';
@@ -257,7 +258,7 @@ const style=document.createElement('style');style.textContent='#coffeeLanguageSw
 const originalInfo=typeof info==='function'?info:null,originalDetail=typeof detail==='function'?detail:null,originalLogs=typeof logs==='function'?logs:null;
 if(originalInfo)info=function(c){return language==='en'?formatInfo(c):originalInfo(c);};
 if(originalDetail)detail=function(c){return language==='en'?formatDetail(c):originalDetail(c);};
-function diary(){if(typeof db==='undefined')return;const root=document.getElementById('entries'),search=document.getElementById('search');if(!root)return;const q=(search?search.value:'').trim().toLowerCase(),list=db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q));Array.from(root.children).forEach((entry,i)=>{const c=list[i];if(!c)return;const date=entry.querySelector('small');if(date)date.textContent=new Date(c.date).toLocaleString(language==='en'?'en-US':'zh-TW');const ps=Array.from(entry.children).filter(x=>x.tagName==='P');if(ps[2]&&c.next)ps[2].textContent=(language==='en'?'Next change: ':'下次只改：')+c.next;});}
+function diary(){if(typeof db==='undefined')return;const root=document.getElementById('entries'),search=document.getElementById('search');if(!root)return;const q=(search?search.value:'').trim().toLowerCase(),cups=Array.isArray(db.cups)?db.cups:[],cupById=new Map(cups.filter(c=>c&&c.id).map(c=>[c.id,c])),fallbackList=q?cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q)):cups;Array.from(root.children).forEach((entry,i)=>{if(entry.tagName&&entry.tagName!=='ARTICLE')return;const c=(entry.dataset&&entry.dataset.cupId?cupById.get(entry.dataset.cupId):null)||fallbackList[i];if(!c)return;const date=entry.querySelector('small');if(date)date.textContent=new Date(c.date).toLocaleString(language==='en'?'en-US':'zh-TW');const ps=Array.from(entry.children).filter(x=>x.tagName==='P');if(ps[2]&&c.next)ps[2].textContent=(language==='en'?'Next change: ':'下次只改：')+c.next;});}
 if(originalLogs)logs=function(){originalLogs();diary();};
 function context(parent){for(const id of ['recipes','stats','phase','target','actual','ey','count','live','coffeeLayoutStatus'])if(parent.closest('#'+id))return id;return '';}
 function skip(parent){if(!parent||parent.closest('[data-coffee-user-text]')||parent===version||parent.closest('script,style,textarea,input,pre,code,datalist,#coffeeLanguageSwitch,#coffeeGuideRecipe'))return true;if(parent.closest('#comparison td'))return true;if(parent.closest('#entries')&&!parent.closest('button,label,summary,small'))return true;return false;}

@@ -330,9 +330,9 @@
       --accent-border: #FFD600;
       --rule: rgba(56, 189, 248, 0.28);
       --rule-strong: #FFD600;
-      --danger: #FF6B6B;
-      --danger-soft: rgba(255, 107, 107, 0.15);
-      --danger-border: rgba(255, 107, 107, 0.50);
+      --danger: #FFA3AC;
+      --danger-soft: rgba(255, 138, 148, 0.22);
+      --danger-border: rgba(255, 163, 172, 0.72);
       --success: #38BDF8;
       --cup-b: #38BDF8;
       --backdrop: rgba(5, 12, 36, 0.84);
@@ -632,6 +632,8 @@
       background: var(--accent-soft) !important;
     }
     .cv-theme-preview {
+      position: relative;
+      overflow: hidden;
       width: 42px;
       height: 42px;
       border-radius: 6px;
@@ -642,6 +644,24 @@
       padding: 6px;
       box-sizing: border-box;
       flex-shrink: 0;
+    }
+    .cv-theme-preview-logo {
+      position: absolute !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 20px !important;
+      height: 20px !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cv-theme-preview-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     .cv-theme-preview-bar {
       height: 6px;
@@ -1541,6 +1561,90 @@
       #steps > .box .fields > label:first-child,
       #steps > .box .fields > label:last-child {
         grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 430px) {
+      .cv-header-bar {
+        gap: 6px 8px !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 2px !important;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      html[data-theme="current"] .cv-header-bar {
+        padding: 8px 8px !important;
+      }
+      .cv-brand-group {
+        gap: 7px !important;
+      }
+      .cv-brand-logo {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      .cv-brand-logo svg {
+        width: 18px !important;
+        height: 18px !important;
+      }
+      .cv-brand-title h1 {
+        font-size: 1.15rem !important;
+      }
+      .cv-header-actions {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 4px !important;
+        overflow: hidden;
+      }
+      html body button.cv-sync-pill,
+      html body button.cv-theme-toggle {
+        padding: 3px 6px !important;
+        font-size: 10.5px !important;
+        min-height: 28px !important;
+        gap: 4px !important;
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
+      }
+      html body button.cv-sync-pill svg {
+        display: none !important;
+      }
+      html body button.cv-sync-pill .cv-btn-content,
+      html body button.cv-theme-toggle .cv-btn-content {
+        gap: 4px !important;
+        min-width: 0;
+        overflow: hidden;
+      }
+      html body button.cv-sync-pill #cvSyncLabel,
+      html body button.cv-sync-pill .cv-btn-content > span:last-child,
+      html body button.cv-theme-toggle .cv-btn-content > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cv-theme-dot {
+        width: 10px !important;
+        height: 10px !important;
+      }
+      html body button#cvGuideHelpBtn,
+      .cv-header-actions > button:not(.cv-sync-pill):not(.cv-theme-toggle) {
+        min-height: 28px !important;
+        min-width: 26px !important;
+        width: 26px !important;
+        padding: 2px 4px !important;
+        font-size: 11px !important;
+        margin: 0 !important;
+        flex-shrink: 0;
+      }
+      html body #coffeeLanguageSwitch {
+        flex-shrink: 0;
+      }
+      html body #coffeeLanguageSwitch button {
+        min-height: 28px !important;
+        padding: 3px 5px !important;
+        font-size: 10.5px !important;
       }
     }
 
@@ -3527,49 +3631,49 @@
 
     @keyframes cvSectionIn {
       from { opacity: 0; transform: translateY(8px) scale(0.994); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 1; transform: none; }
     }
     @keyframes cvSwipeFromRight {
       from { opacity: 0.25; transform: translateX(26px); }
-      to { opacity: 1; transform: translateX(0); }
+      to { opacity: 1; transform: none; }
     }
     @keyframes cvSwipeFromLeft {
       from { opacity: 0.25; transform: translateX(-26px); }
-      to { opacity: 1; transform: translateX(0); }
+      to { opacity: 1; transform: none; }
     }
     @keyframes cvStageIn {
       from { opacity: 0; transform: translateY(10px) scale(0.986); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 1; transform: none; }
     }
     @keyframes cvStepReveal {
       from { opacity: 0.35; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      to { opacity: 1; transform: none; }
     }
     @keyframes cvDetailsIn {
       from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      to { opacity: 1; transform: none; }
     }
 
     main > section:not([hidden]) {
-      animation: cvSectionIn 240ms var(--ease-out) both;
+      animation: cvSectionIn 240ms var(--ease-out) backwards;
       touch-action: pan-y;
     }
     main > section.cv-swipe-from-right:not([hidden]) {
-      animation: cvSwipeFromRight 240ms var(--ease-out) both;
+      animation: cvSwipeFromRight 240ms var(--ease-out) backwards;
     }
     main > section.cv-swipe-from-left:not([hidden]) {
-      animation: cvSwipeFromLeft 240ms var(--ease-out) both;
+      animation: cvSwipeFromLeft 240ms var(--ease-out) backwards;
     }
     #flowPrepare:not([hidden]),
     #flowBrewing:not([hidden]),
     #coffeeReviewPanel:not([hidden]) {
-      animation: cvStageIn 260ms var(--ease-out) both;
+      animation: cvStageIn 260ms var(--ease-out) backwards;
     }
     .cv-step-change-pulse {
-      animation: cvStepReveal 230ms var(--ease-out) both;
+      animation: cvStepReveal 230ms var(--ease-out) backwards;
     }
     details[open] > *:not(summary) {
-      animation: cvDetailsIn 200ms var(--ease-out) both;
+      animation: cvDetailsIn 200ms var(--ease-out) backwards;
     }
 
     nav button,

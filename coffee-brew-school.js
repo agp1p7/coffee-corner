@@ -639,7 +639,33 @@
         padding: 15px 0 11px;
         border-bottom: 1px solid var(--rule, rgba(255,255,255,.12));
       }
-      .bs-head h2 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+      .bs-head h2 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+        margin: 0;
+        min-width: 0;
+        font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+      .bs-head-title {
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .bs-head-sub {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 0.76em;
+        color: var(--ink-2);
+        font-weight: 500;
+        padding: 1px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--rule);
+        background: var(--surface);
+      }
       .bs-course-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -717,15 +743,15 @@
         gap: 10px;
         padding: 3px 10px;
         border-radius: 7px;
-        background: #1C1915;
-        color: #FAF6EE;
-        border: 1px solid rgba(255,255,255,0.14);
+        background: var(--surface-2, #1f1c19);
+        color: var(--ink, #f3efe8);
+        border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24));
         font-family: var(--font-mono);
         font-size: 12.5px;
         font-weight: 600;
         letter-spacing: 0.02em;
       }
-      .bs-scale-readout span.bs-val-accent { color: #F2A365; }
+      .bs-scale-readout span.bs-val-accent { color: var(--accent, #c88a4b); }
 
       /* Tactile Japanese coffee magazine framed illustration plate */
       .bs-plate {
@@ -807,21 +833,29 @@
         min-height: 44px !important;
         padding: 6px 8px 9px !important;
         border-radius: 7px !important;
-        border: 1px solid var(--rule) !important;
-        background: var(--bg) !important;
-        color: var(--ink-2) !important;
+        border: 1px solid var(--rule, rgba(239, 234, 225, 0.14)) !important;
+        background: var(--surface-2, #1f1c19) !important;
+        color: var(--ink-2, #c8c0b4) !important;
+        opacity: 0.78;
         text-align: left;
         font-size: 12px !important;
         line-height: 1.35;
         display: flex;
         align-items: flex-start;
         gap: 5px;
+        transition: opacity 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      }
+      .bs-phase-btn:hover {
+        opacity: 1;
+        border-color: var(--rule-strong) !important;
       }
       .bs-phase-btn[aria-current="true"] {
-        border-color: var(--accent-border) !important;
-        background: var(--accent-soft) !important;
-        color: var(--ink) !important;
-        font-weight: 600 !important;
+        opacity: 1;
+        border: 1.5px solid var(--accent, #c88a4b) !important;
+        background: var(--surface, #171513) !important;
+        box-shadow: inset 0 0 0 1px var(--accent-border, rgba(200, 138, 75, 0.35));
+        color: var(--ink, #f3efe8) !important;
+        font-weight: 700 !important;
       }
       .bs-phase-num {
         font-family: var(--font-mono);
@@ -1135,6 +1169,10 @@
       selected = existing.id;
       if (typeof load === 'function') load();
     } else if (typeof sample === 'function' && typeof uid === 'function') {
+      if (db.recipes.length >= 500) {
+        if (typeof msg === 'function') msg(L('配方已達 500 筆上限，請先整理配方庫', 'Recipe limit (500) reached; please remove an unused recipe first'));
+        return;
+      }
       const base = sample(course.id === 'aeropress');
       const next = Object.assign(base, JSON.parse(JSON.stringify(course.recipePreset)), { id: uid(), favorite: false });
       if (typeof vr !== 'function' || vr(next)) {
@@ -1170,7 +1208,7 @@
 
     const head = document.createElement('div');
     head.className = 'bs-head';
-    head.innerHTML = `<h2>${L('☕ 新手沖煮教室（圖解分鏡）', '☕ Beginner Brew School (Guided)')}</h2>`;
+    head.innerHTML = `<h2><span class="bs-head-title">${L('☕ 新手沖煮教室', '☕ Beginner Brew School')}</span><span class="bs-head-sub">${L('圖解分鏡', 'Guided')}</span></h2>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.style.cssText = 'margin:0;min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap;flex-shrink:0;';

@@ -81,4 +81,55 @@ test('final timed step chimes once, shows overtime target-finish rescue, and sup
  assert.equal(b2.ctx.done,true,'auto-finishes when toggle is enabled');
  assert.equal(b2.ctx.ms,30000,'auto-finish records exact target time');
 });
+test('flowPrev in auto mode does not immediately re-advance and re-arms final step completion chime',()=>{
+ const steps=[s('悶蒸注水',10,40),s('注水',20,160),s('滴濾／等待完成',15)];
+ const b=boot(steps);b.start();
+ b.at(10000);assert.equal(b.ctx.run.guideCursor.i,1);
+ b.at(30000);assert.equal(b.ctx.run.guideCursor.i,2);
+ b.at(46000);
+ const beepsAtFinal=b.ctx.beeps;
+ b.doc.ids.flowPrev.onclick();
+ assert.equal(b.ctx.run.guideCursor.i,1,'stays on previous step instead of snapping back');
+ assert.equal(b.ctx.run.guideCursor.start,46000,'resets step start to current elapsed time');
+ assert.equal(b.ctx.beeps,beepsAtFinal,'does not re-beep by snapping back immediately');
+ b.at(55000);assert.equal(b.ctx.run.guideCursor.i,1,'remains on step 2 before its 20s duration elapses');
+ b.at(66000);assert.equal(b.ctx.run.guideCursor.i,2,'advances back to final step after 20s');
+ const beepsOnFinalEntry=b.ctx.beeps;
+ b.at(81000);assert.equal(b.ctx.beeps,beepsOnFinalEntry+1,'final completion chime fires again after stepping back');
+});
+test('restoreActiveBrew clamps clock-skew engine.start and rolls back globals on invalid restore',()=>{
+ const stepsModel=require('../coffee-step-model.js');
+ const steps=[s('悶蒸注水',10,40),s('滴濾／等待完成',20)];
+ const storeMap=new Map();
+ const ls={getItem:k=>storeMap.has(k)?storeMap.get(k):null,setItem:(k,v)=>storeMap.set(k,String(v)),removeItem:k=>storeMap.delete(k)};
+ // Case 1: clock skew backwards (startAt in future -> now()=0 < engine.start=15000)
+ const bSkew=boot(steps,stepsModel);
+ bSkew.ctx.localStorage=ls;
+ bSkew.ctx.clock=5000;
+ ls.setItem('yiyu-coffee-active-brew-v1',JSON.stringify({
+  version:2,phase:'running',savedAt:4000,
+  run:{...bSkew.recipe,steps},running:true,startAt:9000,ms:15000,done:false,marks:[],
+  engine:{i:1,start:15000,mode:'auto',events:[]}
+ }));
+ assert.equal(bSkew.ctx.CoffeeBrewFlow.restoreActiveBrew(),true,'restores cleanly under clock skew');
+ assert.equal(bSkew.ctx.run.guideCursor.i,1);
+ assert.equal(bSkew.ctx.run.guideCursor.start,0,'clamps engine.start to now()');
+ // Case 2: corrupted step inside saved run throws in tick() -> must roll back globals cleanly
+ const bErr=boot(steps,stepsModel);
+ bErr.ctx.localStorage=ls;
+ bErr.ctx.clock=20000;
+ ls.setItem('yiyu-coffee-active-brew-v1',JSON.stringify({
+  version:2,phase:'running',savedAt:19000,
+  run:{...bErr.recipe,steps:[{type:'INVALID_STEP',sec:10,water:40,note:''},{type:'滴濾／等待完成',sec:20,water:0,note:''}]},
+  running:true,startAt:0,ms:1000,done:false,marks:[5],
+  engine:{i:0,start:0,mode:'auto',events:[]}
+ }));
+ assert.equal(bErr.ctx.CoffeeBrewFlow.restoreActiveBrew(),false,'returns false when tick throws on invalid step');
+ assert.equal(bErr.ctx.run,null,'rolls back run to null');
+ assert.equal(bErr.ctx.running,false,'rolls back running to false');
+ assert.equal(bErr.ctx.done,false,'rolls back done to false');
+ assert.equal(bErr.ctx.ms,0,'rolls back ms to 0');
+ assert.deepEqual(bErr.ctx.marks,[],'rolls back marks');
+ assert.equal(ls.getItem('yiyu-coffee-active-brew-v1'),null,'clears corrupt persisted active brew');
+});
 console.log(JSON.stringify({passed,failed:0}));

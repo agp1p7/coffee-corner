@@ -36,8 +36,8 @@
   ];
 
   function computeColdBrew(dose, water, hours, startedAt = Date.now()) {
-    const d = Math.max(5, Math.min(500, Number(dose) || 50));
-    const w = Math.max(50, Math.min(5000, Number(water) || 500));
+    const d = Math.max(5, Math.min(200, Number(dose) || 50));
+    const w = Math.max(50, Math.min(3000, Number(water) || 500));
     const h = Math.max(8, Math.min(16, Number(hours) || 12));
     const start = Number.isFinite(Number(startedAt)) ? Number(startedAt) : Date.now();
     return {
@@ -121,8 +121,9 @@
         color: var(--ink, #f4f1ea);
       }
       .cb-active-card.is-ready {
-        border-color: var(--success, #4ade80);
-        background: rgba(74, 222, 128, 0.12);
+        border-color: var(--success, #67a87d);
+        background: var(--surface, #171513);
+        background: color-mix(in srgb, var(--success, #67a87d) 14%, var(--surface, transparent));
       }
       .cb-active-top {
         display: flex;
@@ -142,7 +143,7 @@
         color: var(--accent, #c88a4b);
       }
       .cb-active-card.is-ready .cb-active-rem {
-        color: var(--success, #4ade80);
+        color: var(--success, #67a87d);
       }
       .cb-active-meta {
         font-size: 12.5px;
@@ -170,6 +171,28 @@
         width: min(520px, calc(100vw - 24px));
         max-height: 88vh;
         overflow: auto;
+      }
+      .cb-dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .cb-dialog-head h2 {
+        margin: 0;
+        min-width: 0;
+        flex: 1 1 auto;
+        font-size: 1.15rem;
+        line-height: 1.35;
+      }
+      .cb-close-btn {
+        margin: 0 !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        min-height: 36px !important;
+        padding: 5px 12px !important;
+        font-size: 13px !important;
       }
       .cb-ratio-row {
         display: flex;
@@ -216,11 +239,11 @@
     d.replaceChildren();
 
     const head = E('div');
-    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
+    head.className = 'cb-dialog-head';
     head.append(E('h2', L('建立冷泡浸泡（8–16 小時）', 'Start Cold Brew Immersion (8–16h)')));
     const closeBtn = E('button', L('關閉', 'Close'));
     closeBtn.type = 'button';
-    closeBtn.style.margin = '0';
+    closeBtn.className = 'cb-close-btn';
     closeBtn.onclick = () => d.close();
     head.append(closeBtn);
 
@@ -253,10 +276,10 @@
     const row = E('div');
     row.className = 'fields';
     const doseLbl = E('label');
-    const doseInp = E('input'); doseInp.type = 'number'; doseInp.min = '5'; doseInp.max = '500'; doseInp.step = '0.5'; doseInp.value = String(p.dose || 50); doseInp.required = true;
+    const doseInp = E('input'); doseInp.type = 'number'; doseInp.min = '5'; doseInp.max = '200'; doseInp.step = '0.5'; doseInp.value = String(Math.min(200, p.dose || 50)); doseInp.required = true;
     doseLbl.append(E('span', L('粉量 (g)', 'Coffee dose (g)')), doseInp);
     const waterLbl = E('label');
-    const waterInp = E('input'); waterInp.type = 'number'; waterInp.min = '50'; waterInp.max = '5000'; waterInp.step = '5'; waterInp.value = String(p.water || 500); waterInp.required = true;
+    const waterInp = E('input'); waterInp.type = 'number'; waterInp.min = '50'; waterInp.max = '3000'; waterInp.step = '5'; waterInp.value = String(Math.min(3000, p.water || 500)); waterInp.required = true;
     waterLbl.append(E('span', L('冷水量 (g)', 'Cold water (g)')), waterInp);
     row.append(doseLbl, waterLbl);
     form.append(row);
@@ -267,8 +290,8 @@
       const bt = E('button', `1:${rv}`);
       bt.type = 'button';
       bt.onclick = () => {
-        const dv = Number(doseInp.value) || 50;
-        waterInp.value = String(Math.round(dv * rv));
+        const dv = Math.max(5, Math.min(200, Number(doseInp.value) || 50));
+        waterInp.value = String(Math.min(3000, Math.round(dv * rv)));
         syncPreview();
       };
       ratioRow.append(bt);
@@ -344,11 +367,11 @@
     d.replaceChildren();
 
     const head = E('div');
-    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
+    head.className = 'cb-dialog-head';
     head.append(E('h2', L('完成冷泡過濾與品飲紀錄', 'Filter & Log Cold Brew')));
     const closeBtn = E('button', L('關閉', 'Close'));
     closeBtn.type = 'button';
-    closeBtn.style.margin = '0';
+    closeBtn.className = 'cb-close-btn';
     closeBtn.onclick = () => d.close();
     head.append(closeBtn);
 
@@ -388,11 +411,31 @@
     form.onsubmit = e => {
       e.preventDefault();
       if (typeof db === 'undefined' || !Array.isArray(db.cups)) return;
+      if (db.cups.length >= 20000) {
+        if (typeof msg === 'function') msg(L('紀錄已達上限，請先備份清理', 'Journal limit reached; back up and archive older entries'));
+        return;
+      }
       const actualSec = Math.max(60, Math.round((Date.now() - session.startedAt) / 1000));
       const b = session.beanSnapshot || {};
+      const safeDose = Math.max(0.1, Math.min(200, Math.round((Number(session.dose) || 50) * 10) / 10));
+      const safeWater = Math.max(1, Math.min(10000, Math.round((Number(session.water) || 500) * 10) / 10));
+      const pourSteps = [];
+      let remWater = safeWater;
+      while (remWater > 0 && pourSteps.length < 60) {
+        const chunk = Math.round(Math.min(3000, remWater) * 10) / 10;
+        pourSteps.push({
+          type: '注水',
+          sec: 60,
+          water: chunk,
+          note: pourSteps.length === 0
+            ? L(`冷水與粗研磨咖啡粉拌勻，冷藏浸泡 ${session.hours} 小時後過濾`, `Steep coarse grounds in cold water for ${session.hours}h, then filter`)
+            : L('續加冷水至目標水量', 'Continue adding cold water to target volume')
+        });
+        remWater = Math.round((remWater - chunk) * 10) / 10;
+      }
       const recipeSnap = {
-        id: session.id,
-        name: session.name,
+        id: String(session.id || ('cb-' + Date.now().toString(36))),
+        name: String(session.name || L('冷泡咖啡', 'Cold Brew')).trim().slice(0, 300) || L('冷泡咖啡', 'Cold Brew'),
         method: '浸泡式',
         dripper: L('冷泡瓶／長時浸泡', 'Cold Brew Steep'),
         shape: '浸泡／閥門式',
@@ -401,22 +444,20 @@
         grinder: '',
         grind: '',
         waterSource: '',
-        dose: session.dose,
+        dose: safeDose,
         temp: 15,
         cold: 0,
         ice: 0,
-        bean: session.bean || '',
-        beanId: session.beanId || '',
-        roaster: b.roaster || '',
-        origin: b.origin || '',
-        process: b.process || '',
-        roast: b.roast || '未填',
-        roastDate: b.roastDate || '',
-        openDate: b.openDate || '',
+        bean: String(session.bean || ''),
+        beanId: String(session.beanId || ''),
+        roaster: String(b.roaster || ''),
+        origin: String(b.origin || ''),
+        process: String(b.process || ''),
+        roast: String(b.roast || '未填'),
+        roastDate: String(b.roastDate || ''),
+        openDate: String(b.openDate || ''),
         notes: L(`冷泡長時浸泡 ${elapsedHrs} 小時（計畫 ${session.hours} 小時）`, `Cold brew steeped ${elapsedHrs}h (planned ${session.hours}h)`),
-        steps: [
-          { type: '注水', sec: 60, water: session.water, note: L(`冷水與粗研磨咖啡粉拌勻，冷藏浸泡 ${session.hours} 小時後過濾`, `Steep coarse grounds in cold water for ${session.hours}h, then filter`) }
-        ]
+        steps: pourSteps
       };
       const cup = {
         id: typeof uid === 'function' ? uid() : 'cb-' + Date.now().toString(36),
@@ -432,8 +473,17 @@
         acidity: null, sweetness: null, bitterness: null, body: null,
         yieldMass: null, tds: null
       };
+      if ((typeof vr === 'function' && !vr(recipeSnap)) || (typeof vd === 'function' && !vd({ ...db, cups: [cup, ...db.cups] }))) {
+        if (typeof msg === 'function') msg(L('冷泡數值超出紀錄上限（粉量上限 200g、水量上限 3000g），未儲存', 'Cold brew values exceed journal schema limits (max 200g dose / 3000g water); not saved'));
+        return;
+      }
       db.cups.unshift(cup);
-      if (typeof save === 'function') save();
+      const savedOk = typeof save === 'function' ? save() : true;
+      if (savedOk === false) {
+        db.cups.shift();
+        if (typeof msg === 'function') msg(L('儲存失敗，請先備份資料再重試', 'Save failed; please back up your data and retry'));
+        return;
+      }
       setActive(null);
       d.close();
       if (typeof logs === 'function') logs();
