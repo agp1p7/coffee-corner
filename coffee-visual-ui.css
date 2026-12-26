@@ -3639,17 +3639,32 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      background: var(--surface);
+      padding: 24px 18px;
     }
     .cv-empty-art {
-      width: min(148px, 44vw);
+      width: min(156px, 46vw);
       height: auto;
-      border-radius: 10px;
       display: block;
       object-fit: contain;
-      background: #FAF6EE;
-      padding: 6px;
-      border: 1px solid var(--rule);
-      box-shadow: 0 4px 14px color-mix(in srgb, var(--backdrop, var(--rule-strong)) 22%, transparent);
+      background: transparent;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      mix-blend-mode: multiply;
+      opacity: 0.94;
+      pointer-events: none;
+      user-select: none;
+    }
+    html[data-theme="sumi"] .cv-empty-art,
+    html[data-theme="ocean"] .cv-empty-art,
+    html[data-theme="nightrose"] .cv-empty-art,
+    html[data-theme="cocoa"] .cv-empty-art,
+    html[data-theme="encore"] .cv-empty-art {
+      filter: invert(1) hue-rotate(180deg) saturate(1.15) brightness(0.95);
+      mix-blend-mode: screen;
+      opacity: 0.88;
     }
     .cv-empty-text {
       max-width: 34ch;

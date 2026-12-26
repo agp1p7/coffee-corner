@@ -82,7 +82,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=19';
+    cssLink.href = './coffee-visual-ui.css?v=21';
     document.head.append(cssLink);
   }
 
@@ -2791,7 +2791,7 @@
           ? L('找不到符合條件的沖煮紀錄。', 'No matching brew entries found.')
           : L('尚未記錄沖煮日記。沖完一杯或點下方「補記」開始累積你的風味庫。', 'No brews logged yet. Finish a brew or tap Log below to start your journal.');
         emptyCard.innerHTML = `
-          <img class="cv-empty-art" src="./assets/empty-states/journal.webp?v=1" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <img class="cv-empty-art" src="./assets/empty-states/journal.webp?v=2" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
           <div class="cv-empty-text">${esc(msgTxt)}</div>
           ${!q ? `<button type="button" class="cv-empty-cta" id="cvEmptyJournalCta">${L('＋ 補記一杯', '＋ Log a brew')}</button>` : ''}
         `;
@@ -2962,7 +2962,7 @@
       beanEmpty.replaceChildren();
       const img = document.createElement('img');
       img.className = 'cv-empty-art';
-      img.src = './assets/empty-states/beans.webp?v=1';
+      img.src = './assets/empty-states/beans.webp?v=2';
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';

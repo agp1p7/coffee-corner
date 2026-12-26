@@ -366,13 +366,14 @@ function openReport(initialMonth){
    const emptyCard=E('div');
    emptyCard.style.cssText='display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 18px;margin:8px 0;border-radius:12px;border:1px dashed var(--rule-strong,rgba(239,234,225,.24));background:var(--bg,#12100f);';
    const plate=E('div');
-   plate.style.cssText='width:min(220px,68%);border-radius:10px;overflow:hidden;background:#FAF6EE;border:1px solid var(--rule,rgba(28,25,21,.14));padding:8px;';
+   plate.style.cssText='width:min(176px,52%);display:flex;justify-content:center;align-items:center;';
    const img=E('img');
-   img.src='./assets/empty-states/report.webp?v=1';
+   img.className='cv-empty-art';
+   img.src='./assets/empty-states/report.webp?v=2';
    img.alt='';
    img.loading='lazy';
    img.decoding='async';
-   img.style.cssText='display:block;width:100%;height:auto;border-radius:6px;';
+   img.style.cssText='width:100%;height:auto;';
    img.onerror=()=>{plate.style.display='none';};
    plate.append(img);
    const title=E('strong',L('這個月還沒有沖煮或跑店紀錄','No brews or café visits this month yet'));
