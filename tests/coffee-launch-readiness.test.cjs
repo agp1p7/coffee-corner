@@ -81,11 +81,15 @@ test('zero-PII error telemetry ring buffer caps at 20 entries, redacts emails & 
   const issueUrl = diag.buildIssueUrl('en');
   assert.ok(issueUrl.startsWith('https://github.com/agp1p7/coffee-corner/issues/new?'));
   assert.ok(issueUrl.includes('390x844'));
+  assert.equal(Pwa.APP_VERSION, '3.5');
+  assert.equal(diag.getSummary().version, '3.5');
 
-  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'coffee-corner-xi.vercel.app' }, { onLine: true }), true);
-  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'coffee-corner-xi.vercel.app' }, { onLine: false }), false);
-  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'localhost' }, { onLine: true }), false);
-  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: '127.0.0.1' }, { onLine: true }), false);
+  // Vercel analytics is opt-in only so deployments without Vercel Web Analytics enabled produce 0 HTTP 404s
+  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'coffee-corner-xi.vercel.app' }, { onLine: true }, {}), false);
+  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'coffee-corner-xi.vercel.app' }, { onLine: true }, { __ENABLE_VERCEL_ANALYTICS__: true }), true);
+  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'coffee-corner-xi.vercel.app' }, { onLine: false }, { __ENABLE_VERCEL_ANALYTICS__: true }), false);
+  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: 'localhost' }, { onLine: true }, { __ENABLE_VERCEL_ANALYTICS__: true }), false);
+  assert.equal(Pwa.shouldInjectVercelAnalytics({ hostname: '127.0.0.1' }, { onLine: true }, { __ENABLE_VERCEL_ANALYTICS__: true }), false);
 
   assert.equal(Pwa.shouldShowInstallBanner({ visits: 1, cupCount: 0, isStandalone: false, dismissed: false, hasPrompt: true }), false);
   assert.equal(Pwa.shouldShowInstallBanner({ visits: 2, cupCount: 0, isStandalone: false, dismissed: false, hasPrompt: true }), true);
@@ -174,4 +178,6 @@ test('launch readiness static files (privacy.html, terms.html, robots.txt, sitem
   assert.ok(syncSrc.includes('gemini-2.5-flash-lite') && syncSrc.includes('gemini-2.5-flash'), 'uses GA Gemini 2.5 models');
   assert.ok(!syncSrc.includes('gemini-3.5-'), 'no nonexistent gemini-3.5 models remain');
   assert.ok(syncSrc.includes('deleteAccountAndCloudData'), 'exposes cloud account & data deletion');
+  assert.ok(syncSrc.includes('reauthenticateWithPopup') && syncSrc.includes('isDeletingAccount'), 'guards cloud deletion against re-upload races');
+  assert.ok(syncSrc.includes('canCreate()') && syncSrc.includes('AUTH_REQUIRED'), 'guards CoffeeShortShare.create for anonymous users');
 });

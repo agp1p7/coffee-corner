@@ -165,7 +165,7 @@
   }
 
   function lines(ctx, value, width, size) {
-    ctx.font = size + 'px Iansui, serif';
+    ctx.font = size + 'px "Noto Serif TC", Georgia, serif';
     const result = [];
     let row = '';
     for (const ch of String(value).replace(/\r/g, '')) {
@@ -197,7 +197,7 @@
   function block(ctx, value, x, y, width, height, max, min) {
     const m = measureBlock(ctx, value, width, height, max, min);
     if (!m.fits) return false;
-    ctx.font = m.size + 'px Iansui, serif';
+    ctx.font = m.size + 'px "Noto Serif TC", Georgia, serif';
     m.rows.forEach((v, i) => ctx.fillText(v, x, y + i * m.lineHeight));
     return true;
   }
@@ -696,7 +696,7 @@
         fits = false;
         return 0;
       }
-      ctx.font = `${weight || 500} ${m.size}px "Noto Serif TC", Iansui, Georgia, serif`;
+      ctx.font = `${weight || 500} ${m.size}px "Noto Serif TC", Georgia, serif`;
       m.rows.forEach((v, i) => ctx.fillText(v, xx, yy + i * m.lineHeight));
       return m.usedHeight;
     }
@@ -728,7 +728,7 @@
       ctx.stroke();
     }
     ctx.fillStyle = seal;
-    ctx.font = `700 ${story ? 24 : 20}px "Noto Serif TC", Iansui, serif`;
+    ctx.font = `700 ${story ? 24 : 20}px "Noto Serif TC", Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.fillText(en ? 'YIYU' : '一隅', sealCx, sealCy - (story ? 14 : 11));
     ctx.textAlign = 'left';
@@ -767,7 +767,7 @@
     if (rawTokens.length) {
       const pillH = story ? 48 : 38;
       const pillFont = story ? 22 : 18;
-      ctx.font = `500 ${pillFont}px "Noto Sans TC", Iansui, sans-serif`;
+      ctx.font = `500 ${pillFont}px "Noto Sans TC", sans-serif`;
       let px = leftX;
       let py = y;
       for (const tok of rawTokens) {
@@ -895,7 +895,7 @@
       const drew = drawQrBlock(ctx, options.qrUrl, qrX, footY, qrBoxSize, frameBorder);
       const leftW = drew ? (contentW - qrBoxSize - 24) : contentW;
       ctx.fillStyle = ink;
-      ctx.font = `600 ${story ? 26 : 20}px "Noto Serif TC", Iansui, serif`;
+      ctx.font = `600 ${story ? 26 : 20}px "Noto Serif TC", Georgia, serif`;
       ctx.fillText(L('一隅・咖啡角', 'Coffee Corner'), leftX, footY + (story ? 18 : 8));
       if (footMeta) {
         putSerif(footMeta, leftX, footY + (story ? 56 : 38), leftW, 64, story ? 20 : 15, 13, ink2, 400);
@@ -907,7 +907,7 @@
       }
     } else {
       ctx.fillStyle = ink;
-      ctx.font = `600 ${story ? 26 : 20}px "Noto Serif TC", Iansui, serif`;
+      ctx.font = `600 ${story ? 26 : 20}px "Noto Serif TC", Georgia, serif`;
       ctx.fillText(L('一隅・咖啡角', 'Coffee Corner'), leftX, footY + 4);
       if (footMeta) {
         putSerif(footMeta, leftX, footY + (story ? 40 : 30), contentW, 44, story ? 20 : 15, 13, ink2, 400);
@@ -951,7 +951,7 @@
         fits = false;
         return 0;
       }
-      ctx.font = m.size + 'px Iansui, serif';
+      ctx.font = m.size + 'px "Noto Serif TC", Georgia, serif';
       m.rows.forEach((v, i) => ctx.fillText(v, xx, y + i * m.lineHeight));
       return m.usedHeight;
     }
@@ -968,7 +968,7 @@
     // Top Header: Emblem + 44px Brand
     drawBrandEmblem(ctx, 96, story ? 86 : 68, story ? 56 : 50, pal);
     ctx.fillStyle = pal.ink;
-    ctx.font = '44px Iansui, serif';
+    ctx.font = '44px "Noto Serif TC", Georgia, serif';
     ctx.textAlign = 'right';
     ctx.fillText(L('一隅・咖啡角', 'Coffee Corner'), 984, story ? 92 : 76);
     ctx.textAlign = 'left';

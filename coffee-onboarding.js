@@ -189,12 +189,12 @@
       descZh: '沖煮前的參數都在「沖煮台」直接調整，不覆蓋原配方；想改分段步驟再點右上角「編輯」。',
       descEn: 'Adjust everything before pouring right on the Brew tab without overwriting your saved recipe—open Edit only when changing pour steps.',
       bulletsZh: [
-        '點「專家配方」瀏覽 136 款手沖、Switch、愛樂壓、冰沖與特調配方，或用上方輔助列開啟「🧊 冷泡計時」、「版本歷史」與「萃取診斷」。',
+        '點「專家配方」瀏覽 136 款手沖、Switch、愛樂壓、冰沖與特調配方，或點「⋯ 工具」開啟「🎓 沖煮教室」、「🧊 冷泡計時」、「版本歷史」與「萃取診斷」。',
         '點粉量／水溫格或粉水比（1:14–1:18）與成品量（ml）即可等比換算熱水與冰塊；選 0 杯新豆會自動提示參考首沖參數。',
         '在「建議研磨」卡片直接切換 30 款磨豆機換算刻度，個人讀數支援「1圈2」「4.3」並可直接按 −／＋ 微調 1 格。'
       ],
       bulletsEn: [
-        'Tap "Champions" for 136 pour-over, Switch, AeroPress, iced & drink recipes, or use the sub-bar for Cold Brew (8–16h), Version History & Diagnostics.',
+        'Tap "Champions" for 136 pour-over, Switch, AeroPress, iced & drink recipes, or open "⋯ Tools" for Brew School, Cold Brew (8–16h), Version History & Diagnostics.',
         'Tap DOSE, TEMP, ratio (1:14–1:18), or target cup yield (ml) to scale water and ice proportionally; new beans show a local first-brew starter hint.',
         'Switch among 30 calibrated grinders inside the Grind card and step personal dials (e.g. 1r 2, 4.3) inline with − / + buttons.'
       ],
@@ -687,31 +687,38 @@
       steps: JSON.parse(JSON.stringify(dSpec.steps))
     };
 
+    const isBrewActive = typeof run !== 'undefined' && !!run;
     if (db.recipes.length < 500 && (typeof vr !== 'function' || vr(starter))) {
       db.recipes.unshift(starter);
-      if (typeof selected !== 'undefined') {
+      if (!isBrewActive && typeof selected !== 'undefined') {
         // eslint-disable-next-line no-global-assign
         selected = starter.id;
       }
     }
     if (typeof save === 'function') save();
-    if (typeof load === 'function') load();
+    if (!isBrewActive && typeof load === 'function') load();
     if (typeof window !== 'undefined') {
-      if (typeof window.CoffeeScheduleVisualSync === 'function') {
+      if (!isBrewActive && typeof window.CoffeeScheduleVisualSync === 'function') {
         try { window.CoffeeScheduleVisualSync(); } catch (e) {}
       }
-      if (typeof window.dispatchEvent === 'function') {
+      if (!isBrewActive && typeof window.dispatchEvent === 'function') {
         try { window.dispatchEvent(new Event('coffee-grinder-change')); } catch (e) {}
       }
     }
     markSeen();
     dialog.close();
-    const brewTab = document.querySelector('nav button[data-tab="brew"]');
-    if (brewTab) brewTab.click();
+    if (!isBrewActive) {
+      const brewTab = document.querySelector('nav button[data-tab="brew"]');
+      if (brewTab) brewTab.click();
+    }
     if (typeof msg === 'function') {
-      msg(en
-        ? `Ready! Created "${starter.name}" and starred your primary gear.`
-        : `設定完成！已建立「${starter.name}」並將器材設為主力 ★`);
+      msg(isBrewActive
+        ? (en
+          ? `Saved "${starter.name}" & starred your primary gear — ready once your current brew finishes.`
+          : `已建立「${starter.name}」並設為主力器材 ★（目前沖煮進行中，結束後即可選用）`)
+        : (en
+          ? `Ready! Created "${starter.name}" and starred your primary gear.`
+          : `設定完成！已建立「${starter.name}」並將器材設為主力 ★`));
     }
   }
 

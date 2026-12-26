@@ -1542,11 +1542,13 @@
 
     // Clicking the enclosing <label> text toggles our custom trigger cleanly
     const parentLabel = select.closest('label');
+    inst.parentLabel = parentLabel || null;
     if (parentLabel && !hookedLabels.has(parentLabel)) {
       hookedLabels.add(parentLabel);
       const onLabelClick = (e) => {
         if (inst.destroyed || !select.isConnected) return;
-        if (e.target.closest('button, input, textarea, a, .cv-sel-trigger, .cv-sel-menu')) return;
+        const clickEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+        if (clickEl && clickEl.closest && clickEl.closest('button, input, textarea, a, .cv-sel-trigger, .cv-sel-menu')) return;
         if (parentLabel.contains(select) && trigger.isConnected && !trigger.disabled && !trigger.hidden) {
           e.preventDefault();
           trigger.focus({ preventScroll: true });
@@ -1561,6 +1563,7 @@
       inst.cleanups.push(() => {
         parentLabel.removeEventListener('click', onLabelClick);
         hookedLabels.delete(parentLabel);
+        inst.parentLabel = null;
       });
     }
 
@@ -1630,8 +1633,16 @@
       (e) => {
         if (!activeInstance || !activeInstance.isOpen) return;
         const target = e.target;
+        const targetEl = target && target.nodeType === 1 ? target : (target && target.parentElement);
         if (activeInstance.trigger && activeInstance.trigger.contains(target)) return;
         if (activeInstance.menu && activeInstance.menu.contains(target)) return;
+        if (
+          activeInstance.parentLabel &&
+          activeInstance.parentLabel.contains(target) &&
+          (!targetEl || !targetEl.closest || !targetEl.closest('button, input, textarea, a'))
+        ) {
+          return;
+        }
         closeInstance(activeInstance, { immediate: false, restoreFocus: false });
       },
       true

@@ -531,9 +531,16 @@ function openReport(initialMonth){
 
  sel.onchange=render;
  const extraBar=E('div');extraBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;';
- if(window.CoffeeWrapped&&typeof window.CoffeeWrapped.openDialog==='function'){
+ const lazy=window.CoffeeLazy&&typeof window.CoffeeLazy.ensure==='function'?window.CoffeeLazy:null;
+ if((window.CoffeeWrapped&&typeof window.CoffeeWrapped.openDialog==='function')||lazy){
   const wb=E('button',L('✨ 年度咖啡回顧','✨ Annual Wrapped'));wb.type='button';wb.className='cv-chip';
-  wb.onclick=()=>{dlg.close();window.CoffeeWrapped.openDialog();};
+  wb.onclick=async()=>{
+   dlg.close();
+   try{
+    if(lazy)await lazy.ensure(['wrapped','passport']);
+    if(window.CoffeeWrapped&&typeof window.CoffeeWrapped.openDialog==='function')window.CoffeeWrapped.openDialog();
+   }catch(e){}
+  };
   extraBar.append(wb);
  }
  if(window.CoffeeInsights&&typeof window.CoffeeInsights.openDialog==='function'){
@@ -541,9 +548,15 @@ function openReport(initialMonth){
   ib.onclick=()=>{dlg.close();window.CoffeeInsights.openDialog();};
   extraBar.append(ib);
  }
- if(window.CoffeePassport&&typeof window.CoffeePassport.openDialog==='function'){
+ if((window.CoffeePassport&&typeof window.CoffeePassport.openDialog==='function')||lazy){
   const pb=E('button',L('🗺️ 世界產區護照','🗺️ Origin Passport'));pb.type='button';pb.className='cv-chip';
-  pb.onclick=()=>{dlg.close();window.CoffeePassport.openDialog();};
+  pb.onclick=async()=>{
+   dlg.close();
+   try{
+    if(lazy)await lazy.ensure('passport');
+    if(window.CoffeePassport&&typeof window.CoffeePassport.openDialog==='function')window.CoffeePassport.openDialog();
+   }catch(e){}
+  };
   extraBar.append(pb);
  }
  dlg.append(head,sel,...(extraBar.children.length?[extraBar]:[]),body,canvas,acts);

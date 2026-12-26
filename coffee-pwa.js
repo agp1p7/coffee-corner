@@ -1,5 +1,6 @@
 (function(){
 'use strict';
+const APP_VERSION='3.5';
 const DIAG_KEY='yiyu-coffee-diag-errors-v1';
 const DIAG_MAX=20;
 const VISIT_COUNT_KEY='yiyu-coffee-visit-count-v1';
@@ -32,7 +33,9 @@ function pushErrorEntry(list,entry,max=DIAG_MAX){
  return arr.length>max?arr.slice(arr.length-max):arr;
 }
 
-function shouldInjectVercelAnalytics(loc,nav){
+function shouldInjectVercelAnalytics(loc,nav,win){
+ const g=win!==undefined?win:(typeof window!=='undefined'?window:null);
+ if(!g||g.__ENABLE_VERCEL_ANALYTICS__!==true)return false;
  const host=loc&&typeof loc.hostname==='string'?loc.hostname.toLowerCase():'';
  if(!host||!host.endsWith('.vercel.app'))return false;
  if(nav&&nav.onLine===false)return false;
@@ -75,10 +78,9 @@ function createDiagnostics(storage,env){
   const doc=env&&env.document?env.document:(typeof document!=='undefined'?document:null);
   const win=env&&env.window?env.window:(typeof window!=='undefined'?window:null);
   const nav=env&&env.navigator?env.navigator:(typeof navigator!=='undefined'?navigator:null);
-  const versionEl=doc?doc.querySelector('body>small, small'):null;
   return {
    app:'Coffee Corner (一隅・咖啡角)',
-   version:sanitizeDiagnosticText(versionEl?versionEl.textContent:'3.1.0',60)||'3.1.0',
+   version:APP_VERSION,
    lang:doc&&doc.documentElement?doc.documentElement.lang||'zh-Hant':'zh-Hant',
    theme:doc&&doc.documentElement&&doc.documentElement.dataset?doc.documentElement.dataset.theme||'sumi':'sumi',
    viewport:win?`${win.innerWidth||0}x${win.innerHeight||0}`:'unknown',
@@ -102,7 +104,7 @@ function createDiagnostics(storage,env){
 }
 
 if(typeof module!=='undefined'&&module.exports){
- module.exports={DIAG_KEY,DIAG_MAX,VISIT_COUNT_KEY,INSTALL_DISMISSED_KEY,sanitizeDiagnosticText,pushErrorEntry,shouldInjectVercelAnalytics,shouldShowInstallBanner,createDiagnostics};
+ module.exports={APP_VERSION,DIAG_KEY,DIAG_MAX,VISIT_COUNT_KEY,INSTALL_DISMISSED_KEY,sanitizeDiagnosticText,pushErrorEntry,shouldInjectVercelAnalytics,shouldShowInstallBanner,createDiagnostics};
 }
 
 if(typeof window==='undefined'||typeof document==='undefined'||document.getElementById('coffeePwaStyle'))return;
@@ -130,8 +132,8 @@ window.addEventListener('unhandledrejection',ev=>{
  }catch(e){}
 });
 
-// Conditional privacy-friendly Vercel Web Analytics (cookie-free, only on *.vercel.app when online)
-if(shouldInjectVercelAnalytics(location,navigator)&&!document.getElementById('coffeeVercelAnalytics')){
+// Conditional privacy-friendly Vercel Web Analytics (opt-in only via window.__ENABLE_VERCEL_ANALYTICS__ === true)
+if(shouldInjectVercelAnalytics(location,navigator,window)&&!document.getElementById('coffeeVercelAnalytics')){
  try{
   const va=document.createElement('script');
   va.id='coffeeVercelAnalytics';
@@ -333,7 +335,7 @@ function init(){
   panel=document.createElement('article');panel.id='coffeeInstallPanel';panel.className='card';panel.setAttribute('data-coffee-user-text','true');
   title=document.createElement('h3');note=document.createElement('p');note.className='hint';help=document.createElement('p');help.className='hint';
   install=document.createElement('button');install.type='button';
-  install.onclick=async()=>{const prompt=pending;if(!prompt)return;pending=null;install.disabled=true;try{await prompt.prompt();await prompt.userChoice;}catch(error){}finally{refresh();}};
+  install.onclick=async()=>{const prompt=pending;if(!prompt)return;pending=null;install.disabled=true;try{await prompt.prompt();const res=await prompt.userChoice;if(res&&res.outcome==='accepted')installedHere=true;}catch(error){}finally{refresh();}};
   const row=document.createElement('div');row.className='coffee-pwa-languages';row.setAttribute('role','group');row.setAttribute('aria-label','Language / 語言');
   for(const [label,language]of [['繁體中文','zh-Hant'],['English','en']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(window.CoffeeI18n)window.CoffeeI18n.setLanguage(language);};row.append(b);languages.push(b);}
   panel.append(title,note,install,help,row);

@@ -82,7 +82,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=21';
+    cssLink.href = './coffee-visual-ui.css?v=22';
     document.head.append(cssLink);
   }
 
@@ -1804,6 +1804,26 @@
         const willOpen = toolsMenu.hidden;
         toolsMenu.hidden = !willOpen;
         moreBtn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) {
+          const btnRect = moreBtn.getBoundingClientRect();
+          const vw = window.innerWidth || 390;
+          const pad = 12;
+          const menuW = Math.min(toolsMenu.offsetWidth || 210, Math.max(160, vw - pad * 2));
+          if (btnRect.right - menuW >= pad && btnRect.right <= vw - pad) {
+            toolsMenu.style.right = '0';
+            toolsMenu.style.left = 'auto';
+            toolsMenu.style.transformOrigin = 'top right';
+          } else if (btnRect.left + menuW <= vw - pad && btnRect.left >= pad) {
+            toolsMenu.style.left = '0';
+            toolsMenu.style.right = 'auto';
+            toolsMenu.style.transformOrigin = 'top left';
+          } else {
+            const clampedLeft = Math.max(pad, Math.min(vw - pad - menuW, btnRect.left));
+            toolsMenu.style.left = `${Math.round(clampedLeft - btnRect.left)}px`;
+            toolsMenu.style.right = 'auto';
+            toolsMenu.style.transformOrigin = 'top center';
+          }
+        }
       };
     }
     const openDiagHandler = () => {
@@ -2578,7 +2598,10 @@
       };
       if (wrapBtn) wrapBtn.onclick = async () => {
         try {
-          if (!window.CoffeeWrapped && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+          if (window.CoffeeLazy && typeof window.CoffeeLazy.ensure === 'function') {
+            await window.CoffeeLazy.ensure(['wrapped', 'passport']);
+            ensureJournalHeader();
+          } else if (!window.CoffeeWrapped && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
             await window.CoffeeLazy.load('wrapped');
           }
           if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') {
@@ -3267,49 +3290,12 @@
 
     // =========================================================================
     // Share Card 3-Style Segmented Picker (Classic / Receipt / Note)
+    // Coordinates cleanly with coffee-workspace.js via window.__cvShareCardStyle
+    // and window.__cvRedrawShareCard (zero monkey-patching of CoffeeCardB/CoffeeQR).
     // =========================================================================
-    let activeShareCardStyle = 'classic';
-    let lastShareCardCup = null;
-    let lastShareQrUrl = '';
-    let lastShareQrKey = '';
-
-    function wrapCardRenderer() {
-      const api = window.CoffeeCardB;
-      if (!api || api.__cvStyleWrapped) return;
-      const origDraw = typeof api.draw === 'function' ? api.draw.bind(api) : null;
-      if (!origDraw) return;
-      const wrappedDraw = function (ctx, cup, opts = {}) {
-        lastShareCardCup = cup || lastShareCardCup;
-        const merged = Object.assign({}, opts);
-        if (!merged.style) merged.style = activeShareCardStyle;
-        const openShareDlg = Array.from(document.querySelectorAll('dialog.workspace-dialog[open]')).find(d => d.querySelector('#cvShareCardStyleWrap'));
-        const qrCb = openShareDlg ? Array.from(openShareDlg.querySelectorAll('input[type="checkbox"]')).pop() : null;
-        const wantQr = !qrCb || qrCb.checked;
-        if (!merged.qrUrl && merged.style !== 'classic' && wantQr && lastShareQrUrl) {
-          merged.qrUrl = lastShareQrUrl;
-        }
-        const res = origDraw(ctx, cup, merged);
-        // When receipt/note already rendered its integrated QR, skip workspace.js's redundant bottom-right white QR box
-        if (merged.style !== 'classic' && merged.qrUrl && window.CoffeeQR) {
-          const savedQr = window.CoffeeQR;
-          window.CoffeeQR = null;
-          queueMicrotask(() => {
-            if (!window.CoffeeQR) window.CoffeeQR = savedQr;
-          });
-        }
-        return res;
-      };
-      try {
-        window.CoffeeCardB = Object.assign({}, api, {
-          draw: wrappedDraw,
-          renderCard: wrappedDraw,
-          __cvStyleWrapped: true
-        });
-      } catch (_) {}
-    }
+    if (!window.__cvShareCardStyle) window.__cvShareCardStyle = 'classic';
 
     function enhanceShareCardModal() {
-      wrapCardRenderer();
       const dialogs = document.querySelectorAll('dialog.workspace-dialog');
       for (const dlg of dialogs) {
         const canvas = dlg.querySelector('canvas');
@@ -3320,6 +3306,7 @@
 
         let wrap = dlg.querySelector('#cvShareCardStyleWrap');
         const langKey = document.documentElement.lang;
+        const curStyle = window.__cvShareCardStyle || 'classic';
         if (!wrap || wrap.dataset.lang !== langKey) {
           if (wrap) wrap.remove();
           wrap = document.createElement('div');
@@ -3347,33 +3334,26 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.dataset.cardStyle = id;
-            b.setAttribute('aria-pressed', String(activeShareCardStyle === id));
+            b.setAttribute('aria-pressed', String(curStyle === id));
             b.textContent = L(zh, enLbl);
-            b.onclick = async () => {
-              activeShareCardStyle = id;
+            b.onclick = () => {
+              window.__cvShareCardStyle = id;
               seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cardStyle === id)));
-              wrapCardRenderer();
-              // Pre-compute recipe share QR URL for receipt / note templates if available
-              const qrCb = Array.from(dlg.querySelectorAll('input[type="checkbox"]')).pop();
-              if (id !== 'classic' && (!qrCb || qrCb.checked) && lastShareCardCup && lastShareCardCup.recipe && window.CoffeeRecipeShare && typeof window.CoffeeRecipeShare.buildShareUrl === 'function') {
-                const qKey = String(lastShareCardCup.id || '') + '|' + String(lastShareCardCup.recipe.name || '');
-                if (qKey !== lastShareQrKey || !lastShareQrUrl) {
-                  try {
-                    const qrRes = await window.CoffeeRecipeShare.buildShareUrl(lastShareCardCup.recipe, { includeBean: false, includeEquipment: false, includeNotes: false, includeStepNotes: false });
-                    if (qrRes && qrRes.url) {
-                      lastShareQrUrl = qrRes.url;
-                      lastShareQrKey = qKey;
-                    }
-                  } catch (_) {}
-                }
+              if (typeof window.__cvRedrawShareCard === 'function') {
+                window.__cvRedrawShareCard();
+              } else {
+                fmtSel.dispatchEvent(new Event('input', { bubbles: true }));
               }
-              fmtSel.dispatchEvent(new Event('input', { bubbles: true }));
             };
             seg.append(b);
           }
 
           wrap.append(lbl, seg);
           controlsHost.prepend(wrap);
+        } else {
+          wrap.querySelectorAll('button[data-card-style]').forEach(x => {
+            x.setAttribute('aria-pressed', String(x.dataset.cardStyle === curStyle));
+          });
         }
       }
     }

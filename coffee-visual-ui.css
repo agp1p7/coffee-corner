@@ -3563,9 +3563,10 @@
     }
     @media (max-width: 599px) {
       .cv-studio-more-menu {
-        right: auto;
-        left: 0;
-        transform-origin: top left;
+        right: 0;
+        left: auto;
+        transform-origin: top right;
+        max-width: calc(100vw - 24px);
       }
     }
     @keyframes cvToolsPop {

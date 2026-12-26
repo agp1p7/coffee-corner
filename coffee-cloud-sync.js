@@ -8,6 +8,7 @@ import {
   getAuth,
   signInWithPopup,
   signInWithRedirect,
+  reauthenticateWithPopup,
   getRedirectResult,
   GoogleAuthProvider,
   signOut,
@@ -46,6 +47,7 @@ const STORAGE_KEY = 'yiyu-coffee-v2';
 const SYNC_META_PREFIX = 'yiyu-coffee-sync-meta-v1:';
 const CONFLICTS_KEY = 'yiyu-coffee-sync-conflicts-v1';
 const LAST_UID_KEY = 'yiyu-coffee-sync-last-uid';
+const PENDING_DELETE_UID_KEY = 'yiyu-coffee-pending-delete-uid';
 const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 const CONFLICT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FULL_RECONCILE_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -150,6 +152,8 @@ const L = (zh, en) => (isEn() ? en : zh);
 
 let isApplyingCloudSync = false;
 let isSyncInProgress = false;
+let isDeletingAccount = false;
+let activeSyncPromise = null;
 let pendingSyncAfterFinish = false;
 let syncTimer = null;
 let inWindowSave = false;
@@ -610,7 +614,10 @@ async function commitOpsInChunks(ops) {
 }
 
 async function syncWithCloud(user) {
-  if (!user) return;
+  if (!user || isDeletingAccount) return;
+  try {
+    if (localStorage.getItem(PENDING_DELETE_UID_KEY) === user.uid) return;
+  } catch (e) {}
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     lastStateInfo = { ...lastStateInfo, state: 'offline', email: user.email || '' };
     renderSyncStatusUI();
@@ -628,6 +635,9 @@ async function syncWithCloud(user) {
 
   lastStateInfo = { ...lastStateInfo, state: 'syncing', email: user.email || '' };
   renderSyncStatusUI();
+
+  let resolveSyncDone = null;
+  activeSyncPromise = new Promise(r => { resolveSyncDone = r; });
 
   try {
     const userId = user.uid;
@@ -871,8 +881,10 @@ async function syncWithCloud(user) {
     renderSyncStatusUI();
   } finally {
     isSyncInProgress = false;
+    activeSyncPromise = null;
+    if (resolveSyncDone) resolveSyncDone();
     if (btnSync) btnSync.disabled = false;
-    if (pendingSyncAfterFinish && auth.currentUser) {
+    if (pendingSyncAfterFinish && auth.currentUser && !isDeletingAccount) {
       pendingSyncAfterFinish = false;
       syncWithCloud(auth.currentUser);
     }
@@ -918,15 +930,39 @@ async function deleteAccountAndCloudData() {
     }
     return { ok: false, reason: 'not-signed-in' };
   }
+  if (isDeletingAccount) return { ok: false, reason: 'in-progress' };
   const userId = user.uid;
   const colNames = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
   clearTimeout(syncTimer);
-  isSyncInProgress = true;
   pendingSyncAfterFinish = false;
+  isDeletingAccount = true;
   const btnDel = document.getElementById('btnDeleteCloudData');
   if (btnDel) btnDel.disabled = true;
 
   try {
+    // Wait for any in-flight sync to settle so no concurrent batch writes race with deletion
+    if (activeSyncPromise) {
+      try { await activeSyncPromise; } catch (e) {}
+    }
+    isSyncInProgress = true;
+
+    // Re-authenticate before deleting cloud docs when popup is supported to prevent requires-recent-login mid-flow
+    if (!isIosStandalonePWA()) {
+      try {
+        await reauthenticateWithPopup(user, provider);
+      } catch (reauthErr) {
+        const code = reauthErr && reauthErr.code;
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          if (typeof msg === 'function') {
+            msg(L('已取消重新驗證，雲端資料與帳號未變動', 'Re-authentication cancelled; cloud data and account were not changed'));
+          }
+          return { ok: false, reason: 'cancelled' };
+        }
+      }
+    }
+
+    try { localStorage.setItem(PENDING_DELETE_UID_KEY, userId); } catch (e) {}
+
     const allRefs = [];
     for (const colName of colNames) {
       const snap = await getDocs(collection(dbStore, 'users', userId, colName));
@@ -952,9 +988,21 @@ async function deleteAccountAndCloudData() {
       accountDeleted = true;
     } catch (authErr) {
       if (authErr && authErr.code === 'auth/requires-recent-login') {
-        requiresRecentLogin = true;
+        try {
+          await reauthenticateWithPopup(user, provider);
+          await deleteUser(user);
+          accountDeleted = true;
+        } catch (retryErr) {
+          requiresRecentLogin = true;
+          try { await signOut(auth); } catch (e2) {}
+        }
+      } else {
+        try { await signOut(auth); } catch (e2) {}
       }
-      try { await signOut(auth); } catch (e2) {}
+    }
+
+    if (accountDeleted) {
+      try { localStorage.removeItem(PENDING_DELETE_UID_KEY); } catch (e) {}
     }
 
     lastStateInfo = { state: 'idle', email: '', timeStr: '', detail: '' };
@@ -964,7 +1012,7 @@ async function deleteAccountAndCloudData() {
       if (accountDeleted) {
         msg(L('已永久刪除雲端同步資料與登入帳號（本機資料仍保留於此裝置）', 'Cloud sync data & account permanently deleted (local device data preserved)'));
       } else if (requiresRecentLogin) {
-        msg(L('已清除全部雲端同步資料並登出；因登入驗證逾時，請重新登入後再點一次刪除以移除帳號。', 'All cloud data was wiped and you were signed out. For security, sign in again and click delete once more to remove the auth account.'));
+        msg(L('已清除全部雲端同步資料並登出（已鎖定自動回傳）；重新登入後可再次點擊刪除以移除帳號。', 'All cloud data was wiped and auto-upload paused. Sign in again and click delete once more to remove the auth account.'));
       } else {
         msg(L('已清除全部雲端同步資料並登出帳號（本機資料仍保留於此裝置）', 'All cloud sync data cleared and signed out (local device data preserved)'));
       }
@@ -978,6 +1026,7 @@ async function deleteAccountAndCloudData() {
     return { ok: false, error: err };
   } finally {
     isSyncInProgress = false;
+    isDeletingAccount = false;
     if (btnDel) btnDel.disabled = false;
   }
 }
@@ -993,9 +1042,16 @@ onAuthStateChanged(auth, user => {
     if (btnLogout) btnLogout.hidden = false;
     if (btnSync) btnSync.hidden = false;
     if (btnDeleteCloud) btnDeleteCloud.hidden = false;
-    lastStateInfo = { ...lastStateInfo, state: 'connected', email: user.email || '' };
-    renderSyncStatusUI();
-    syncWithCloud(user);
+    let isPendingDel = false;
+    try { isPendingDel = localStorage.getItem(PENDING_DELETE_UID_KEY) === user.uid; } catch (e) {}
+    if (!isDeletingAccount && !isPendingDel) {
+      lastStateInfo = { ...lastStateInfo, state: 'connected', email: user.email || '' };
+      renderSyncStatusUI();
+      syncWithCloud(user);
+    } else {
+      lastStateInfo = { ...lastStateInfo, state: 'connected', email: user.email || '' };
+      renderSyncStatusUI();
+    }
   } else {
     if (btnLogin) btnLogin.hidden = false;
     if (btnLogout) btnLogout.hidden = true;
@@ -1082,6 +1138,12 @@ function bindUIControls() {
     if (btnSync && btnSync.parentElement) btnSync.parentElement.append(delBtn);
   }
   if (syncBox && !document.getElementById('cloudSyncLegalLinks')) {
+    if (!document.getElementById('coffeeCloudSyncStyle')) {
+      const st = document.createElement('style');
+      st.id = 'coffeeCloudSyncStyle';
+      st.textContent = '#cloudSyncLegalLinks a,.cloud-sync-legal a{color:var(--accent,#c78b4b);text-decoration:underline;text-underline-offset:3px}#cloudSyncLegalLinks a:hover,.cloud-sync-legal a:hover{opacity:.85}';
+      document.head.append(st);
+    }
     const legalP = document.createElement('p');
     legalP.id = 'cloudSyncLegalLinks';
     legalP.className = 'hint cloud-sync-legal';
@@ -1201,7 +1263,13 @@ function makeShortId(len = 8) {
 }
 
 window.CoffeeShortShare = {
+  canCreate() {
+    return !!auth.currentUser;
+  },
   async create(pack) {
+    if (!auth.currentUser) {
+      throw new Error('AUTH_REQUIRED');
+    }
     if (!pack || pack.format !== 'coffee-corner.recipe' || pack.version !== 1 || !pack.recipe) {
       throw new Error('Invalid recipe package');
     }

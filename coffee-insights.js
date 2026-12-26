@@ -485,16 +485,29 @@
       // 3. Cross-links to Passport & Wrapped
       const foot = E('div');
       foot.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px;';
-      if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') {
+      const lazy = window.CoffeeLazy && typeof window.CoffeeLazy.ensure === 'function' ? window.CoffeeLazy : null;
+      if ((window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') || lazy) {
         const pb = E('button', L('🗺️ 世界產區護照', '🗺️ Origin Passport'));
         pb.type = 'button';
-        pb.onclick = () => { dlg.close(); window.CoffeePassport.openDialog(); };
+        pb.onclick = async () => {
+          dlg.close();
+          try {
+            if (lazy) await lazy.ensure('passport');
+            if (window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') window.CoffeePassport.openDialog();
+          } catch (e) {}
+        };
         foot.append(pb);
       }
-      if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') {
+      if ((window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') || lazy) {
         const wb = E('button', L('✨ 年度咖啡回顧', '✨ Annual Wrapped'));
         wb.type = 'button';
-        wb.onclick = () => { dlg.close(); window.CoffeeWrapped.openDialog(); };
+        wb.onclick = async () => {
+          dlg.close();
+          try {
+            if (lazy) await lazy.ensure(['wrapped', 'passport']);
+            if (window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') window.CoffeeWrapped.openDialog();
+          } catch (e) {}
+        };
         foot.append(wb);
       }
       dlg.append(foot);

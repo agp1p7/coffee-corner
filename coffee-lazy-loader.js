@@ -16,7 +16,7 @@
       globalKey: 'CoffeePassport'
     },
     shareCard: {
-      src: './coffee-share-card-renderer.js?v=layout-c-12theme-1',
+      src: './coffee-share-card-renderer.js?v=layout-c-12theme-2',
       globalKey: 'CoffeeCardB'
     },
     qr: {
