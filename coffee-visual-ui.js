@@ -76,7 +76,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=14';
+    cssLink.href = './coffee-visual-ui.css?v=15';
     document.head.append(cssLink);
   }
 
@@ -2987,6 +2987,146 @@
       syncOverviewMode();
     });
 
+    const SWIPE_TABS = ['brew', 'history', 'settings'];
+    let lastMainTabId = (() => {
+      const h = (typeof location !== 'undefined' ? location.hash.slice(1) : '');
+      return SWIPE_TABS.includes(h) ? h : 'brew';
+    })();
+
+    function applyTabDirectionClass(nextTabId) {
+      const prevIdx = SWIPE_TABS.indexOf(lastMainTabId);
+      const nextIdx = SWIPE_TABS.indexOf(nextTabId);
+      if (nextIdx !== -1) lastMainTabId = nextTabId;
+      if (prevIdx === -1 || nextIdx === -1 || prevIdx === nextIdx) return;
+      const targetSec = document.getElementById(nextTabId);
+      if (!targetSec) return;
+      const cls = nextIdx > prevIdx ? 'cv-swipe-from-right' : 'cv-swipe-from-left';
+      targetSec.classList.remove('cv-swipe-from-right', 'cv-swipe-from-left');
+      void targetSec.offsetWidth;
+      targetSec.classList.add(cls);
+      setTimeout(() => targetSec.classList.remove('cv-swipe-from-right', 'cv-swipe-from-left'), 320);
+    }
+
+    function setupSwipeNavigation() {
+      const mainEl = document.querySelector('main');
+      if (!mainEl || mainEl.dataset.cvSwipeBound) return;
+      mainEl.dataset.cvSwipeBound = '1';
+
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let lockedAxis = null; // 'x' | 'y' | null
+      let activeSec = null;
+      let curIdx = -1;
+      let lastDx = 0;
+
+      const isBlockedTarget = el => {
+        if (!el || !el.closest) return true;
+        if (el.closest('input, textarea, select, [contenteditable="true"], .scroll, table, dialog, .cv-dose-group')) return true;
+        let node = el;
+        while (node && node !== mainEl && node !== document.body) {
+          if (node.scrollWidth > node.clientWidth + 6) {
+            const ov = getComputedStyle(node).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          node = node.parentElement;
+        }
+        return false;
+      };
+
+      const resetDrag = (animateBack = true) => {
+        if (!activeSec) return;
+        const sec = activeSec;
+        if (animateBack && sec.style.transform) {
+          sec.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+          sec.style.transform = '';
+          setTimeout(() => { sec.style.transition = ''; }, 210);
+        } else {
+          sec.style.transition = '';
+          sec.style.transform = '';
+        }
+        activeSec = null;
+        lockedAxis = null;
+        lastDx = 0;
+      };
+
+      mainEl.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) { resetDrag(false); return; }
+        if (document.querySelector('dialog[open]')) return;
+        const guideSec = document.getElementById('guide');
+        if (guideSec && !guideSec.hidden) return; // 沖煮計時中禁止手勢切頁，避免誤觸
+        if (isBlockedTarget(e.target)) return;
+
+        const visibleTab = SWIPE_TABS.find(id => {
+          const s = document.getElementById(id);
+          return s && !s.hidden;
+        });
+        if (!visibleTab) return;
+        // 編輯配方表單展開時避免誤滑打斷輸入
+        if (visibleTab === 'brew') {
+          const brewSec = document.getElementById('brew');
+          if (brewSec && !brewSec.classList.contains('cv-editor-collapsed')) return;
+        }
+
+        curIdx = SWIPE_TABS.indexOf(visibleTab);
+        activeSec = document.getElementById(visibleTab);
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        lockedAxis = null;
+        lastDx = 0;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchmove', e => {
+        if (!activeSec || !e.touches || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (!lockedAxis) {
+          if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.4) {
+            lockedAxis = 'x';
+          } else {
+            lockedAxis = 'y';
+            resetDrag(false);
+            return;
+          }
+        }
+        if (lockedAxis !== 'x') return;
+        lastDx = dx;
+        const goingNext = dx < 0;
+        const hasTarget = goingNext ? curIdx < SWIPE_TABS.length - 1 : curIdx > 0;
+        const factor = hasTarget ? 0.26 : 0.08;
+        const cap = hasTarget ? 48 : 16;
+        const shift = Math.max(-cap, Math.min(cap, dx * factor));
+        activeSec.style.transition = 'none';
+        activeSec.style.transform = `translateX(${shift.toFixed(1)}px)`;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchend', () => {
+        if (!activeSec || lockedAxis !== 'x') { resetDrag(false); return; }
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = Math.abs(lastDx) / elapsed;
+        const triggered = Math.abs(lastDx) >= 64 || (Math.abs(lastDx) >= 42 && velocity >= 0.42);
+        const targetIdx = lastDx < 0 ? curIdx + 1 : curIdx - 1;
+        if (triggered && targetIdx >= 0 && targetIdx < SWIPE_TABS.length) {
+          const nextTab = SWIPE_TABS[targetIdx];
+          resetDrag(false);
+          const btn = document.querySelector(`nav button[data-tab="${nextTab}"]`);
+          if (btn) {
+            if (navigator.vibrate) {
+              try { navigator.vibrate(10); } catch (err) {}
+            }
+            btn.click();
+          }
+        } else {
+          resetDrag(true);
+        }
+      }, { passive: true });
+
+      mainEl.addEventListener('touchcancel', () => resetDrag(true), { passive: true });
+    }
+    setupSwipeNavigation();
+
     if (typeof window.addEventListener === 'function') {
       window.addEventListener('coffee-grinder-change', () => {
         renderStudioView(true);
@@ -2994,6 +3134,9 @@
       window.addEventListener('coffee-tab-change', e => {
         const d = e && e.detail;
         if (!d) return;
+        if (SWIPE_TABS.includes(d.id)) {
+          applyTabDirectionClass(d.id);
+        }
         if (d.raw === 'brew-edit') {
           setStudioEditorExpanded(true, false);
         } else if (d.id === 'brew') {

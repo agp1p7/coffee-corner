@@ -3529,6 +3529,14 @@
       from { opacity: 0; transform: translateY(8px) scale(0.994); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes cvSwipeFromRight {
+      from { opacity: 0.25; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes cvSwipeFromLeft {
+      from { opacity: 0.25; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
     @keyframes cvStageIn {
       from { opacity: 0; transform: translateY(10px) scale(0.986); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -3544,6 +3552,13 @@
 
     main > section:not([hidden]) {
       animation: cvSectionIn 240ms var(--ease-out) both;
+      touch-action: pan-y;
+    }
+    main > section.cv-swipe-from-right:not([hidden]) {
+      animation: cvSwipeFromRight 240ms var(--ease-out) both;
+    }
+    main > section.cv-swipe-from-left:not([hidden]) {
+      animation: cvSwipeFromLeft 240ms var(--ease-out) both;
     }
     #flowPrepare:not([hidden]),
     #flowBrewing:not([hidden]),

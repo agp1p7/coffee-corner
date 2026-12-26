@@ -1240,6 +1240,29 @@
     svgHolder.innerHTML = getStepSvg(cur.id, en);
     plate.append(svgHolder);
 
+    // Touch swipe left/right on illustration plate to flip steps like magazine pages
+    let swStartX = 0, swStartY = 0;
+    plate.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      swStartX = e.touches[0].clientX;
+      swStartY = e.touches[0].clientY;
+    }, { passive: true });
+    plate.addEventListener('touchend', e => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - swStartX;
+      const dy = e.changedTouches[0].clientY - swStartY;
+      if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dx < 0 && stepIdx < steps.length - 1) {
+        navDir = 1;
+        stepIdx++;
+        render();
+      } else if (dx > 0 && stepIdx > 0) {
+        navDir = -1;
+        stepIdx--;
+        render();
+      }
+    }, { passive: true });
+
     // Clickable ① → ② → ③ sequential phase strip
     const phasesStrip = document.createElement('div');
     phasesStrip.className = 'bs-phases-strip';
