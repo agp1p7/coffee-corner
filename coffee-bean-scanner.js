@@ -235,6 +235,7 @@
     return [
       'You are a specialty coffee bean bag label reader.',
       'Extract coffee bean information visible on this coffee bag image into JSON.',
+      'Photos may be rotated 90 degrees or taken on curved jars/bags, and labels may be in Chinese, English, Korean, or Japanese—read rotated/vertical and multilingual text carefully.',
       preferEn
         ? 'Keep text concise and natural in English (or preserve original proper nouns).'
         : '請使用繁體中文整理欄位（專有名詞、莊園名或烘豆商名稱可保留原文或常見中譯）。',

@@ -175,8 +175,8 @@ test('launch readiness static files (privacy.html, terms.html, robots.txt, sitem
     assert.ok(content.length > 40, `${file} should be non-empty`);
   }
   const syncSrc = fs.readFileSync(path.join(rootDir, 'coffee-cloud-sync.js'), 'utf8');
-  assert.ok(syncSrc.includes('gemini-2.5-flash-lite') && syncSrc.includes('gemini-2.5-flash'), 'uses GA Gemini 2.5 models');
-  assert.ok(!syncSrc.includes('gemini-3.5-'), 'no nonexistent gemini-3.5 models remain');
+  assert.ok(syncSrc.includes('gemini-3.5-flash-lite') && syncSrc.includes('gemini-3.5-flash'), 'uses active Gemini 3.5 Flash models');
+  assert.ok(!syncSrc.includes('gemini-2.5-flash-lite'), 'does not use retired gemini-2.5-flash-lite');
   assert.ok(syncSrc.includes('deleteAccountAndCloudData'), 'exposes cloud account & data deletion');
   assert.ok(syncSrc.includes('reauthenticateWithPopup') && syncSrc.includes('isDeletingAccount'), 'guards cloud deletion against re-upload races');
   assert.ok(syncSrc.includes('canCreate()') && syncSrc.includes('AUTH_REQUIRED'), 'guards CoffeeShortShare.create for anonymous users');
