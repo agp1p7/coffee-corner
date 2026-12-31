@@ -237,20 +237,32 @@
       'Extract coffee bean information visible on this coffee bag image into JSON.',
       'Photos may be rotated 90 degrees or taken on curved jars/bags, and labels may be in Chinese, English, Korean, or Japanese—read rotated/vertical and multilingual text carefully.',
       preferEn
-        ? 'Keep text concise and natural in English (or preserve original proper nouns).'
-        : '請使用繁體中文整理欄位（專有名詞、莊園名或烘豆商名稱可保留原文或常見中譯）。',
+        ? 'STRICT LANGUAGE RULE: Output ALL fields in clean, consistent English. Translate any Korean, Japanese, or Chinese text into natural specialty-coffee English; NEVER leave Korean Hangul, Japanese Kana, or Chinese characters in the output (except `roast`, which MUST use the exact allowed enum value).'
+        : 'STRICT LANGUAGE RULE：所有欄位一律統一輸出「台灣精品咖啡慣用繁體中文」，禁止中英韓日混雜！若原標籤為韓文、日文或英文，請全部翻譯整理為自然繁體中文；不可殘留韓文（한글）、日文假名或簡體字。僅「烘豆商英文品牌名」（如 KUNES）或無常見中譯的英文莊園／品種專有名詞可酌留簡潔英文。',
       'Rules:',
-      '- bean: Concise coffee name (e.g., Ethiopia Yirgacheffe Worka Sakaro / 衣索比亞 耶加雪菲 沃卡, or blend name like 好淺｜Singer Blend). Include variety if prominent.',
-      '- roaster: Coffee roaster / brand name.',
-      '- origin: Country, region, washing station, or farm. For a blend / house blend (配方豆), keep it concise as ' + (preferEn ? '"Blend (Country A / Country B)" (or "House Blend" if origins are not listed)' : '「配方豆（國家A／國家B）」（若袋上未標產國則填「綜合配方」）') + '; do NOT cram full percentages into origin.',
-      '- process: Processing method (e.g., 水洗 / 日曬 / 蜜處理 / 厭氧日曬 or Washed / Natural / Honey). For a blend with multiple processes listed, join unique methods concisely with ' + (preferEn ? '" / "' : '"／"') + '.',
+      preferEn
+        ? '- bean: Concise English coffee name (e.g., "Peru La Loma Catuai Washed", "Brazil Cerrado Daterra Summer Solstice Peaberry Natural").'
+        : '- bean: 統一繁體中文豆名（例如「秘魯 拉洛馬莊園 卡杜艾 水洗」、「哥倫比亞 阿龐特 卡杜拉 水洗」、「巴西 喜拉朵 達特拉莊園 夏至 圓豆 日曬」）。不可殘留韓文或整段英文。',
+      preferEn
+        ? '- roaster: Coffee roaster / brand name in English (romanize Korean/Japanese/Chinese brand names cleanly).'
+        : '- roaster: 烘豆商／品牌名（有中文名用繁中，有英文品牌名如 KUNES 可保留簡潔英文或翻繁中，不可殘留韓文）。',
+      preferEn
+        ? '- origin: Country, region, washing station, or farm in English (e.g., "Peru, Huamaca, Piura, La Loma"). For a blend, use "Blend (Country A / Country B)" or "House Blend".'
+        : '- origin: 統一繁體中文的國家、產區或莊園（例如「秘魯 皮烏拉 瓦馬卡 拉洛馬莊園」；配方豆寫「配方豆（國家A／國家B）」或「綜合配方」），不要夾雜韓文或英文國家名。',
+      preferEn
+        ? '- process: Processing method in English (e.g., "Washed", "Washed (Dry Fermentation)", "Natural", "Honey"). Join multiple methods with " / ".'
+        : '- process: 一律翻成繁體中文處理法（例如「水洗」、「水洗（乾式發酵）」、「全水洗」、「日曬」、「樹上自然乾燥日曬」、「蜜處理」），不可直接輸出英文 Washed/Natural 或韓文。多種處理法用「／」連接。',
       '- roast: MUST be exactly one of: "未填", "淺焙", "中淺焙", "中焙", "中深焙", "深焙". If unclear, return "未填".',
       '- roastDate: Roasted date in strict YYYY-MM-DD format if clearly printed or stamped (ignore best-before/expiry dates unless clearly labeled as roast date). If not visible, return "".',
-      '- beanFlavor: Tasting notes / flavor descriptors separated by "、" (or ", " in English), e.g., "白花、水蜜桃、柑橘、紅茶尾韻". For a blend where component origins/ratios are printed on the bag, append them concisely at the end after ' + (preferEn ? '" | Blend: "' : '"｜配方："') + '.',
-      '- bagWeight: Net weight in grams as a plain number string (e.g. "227", "200", "100"; convert 0.5lb -> "227", 1lb -> "454"). Return "" if not printed.',
+      preferEn
+        ? '- beanFlavor: Tasting notes in English separated by ", " (e.g., "Yellow Peach, Peach Oolong, Nougat, Sugarcane"). For blends with listed components, append concisely after " | Blend: ".'
+        : '- beanFlavor: 一律翻譯為台灣咖啡圈慣用的繁體中文風味詞，並以全形頓號「、」分隔（例如「黃桃、蜜桃烏龍、牛軋糖、甘蔗」或「葡萄柚、血橙、黑糖、紅茶」），絕對不可夾雜英文或韓文。配方豆成分可附於「｜配方：」後。',
+      '- bagWeight: Net weight in grams as a plain number string (e.g. "227", "200", "100"; convert 0.5lb -> "227", 1lb -> "454", Korean "내용량 200g" -> "200"). Return "" if not printed.',
       '- bagPrice: Price as a plain number string (e.g. "480"). Return "" if not visible.',
-      '- varietal: Coffee varietal / cultivar (e.g. "藝伎 Gesha", "SL28", "波旁 Bourbon") if printed, else "".',
-      '- altitude: Elevation (e.g. "1900-2100m") if printed, else "".',
+      preferEn
+        ? '- varietal: Coffee varietal / cultivar in English (e.g., "Gesha", "Catuai", "Caturra", "SL28") if printed, else "".'
+        : '- varietal: 統一繁體中文品種名（可附簡潔英文如「卡杜艾 Catuai」、「卡杜拉 Caturra」、「藝伎 Gesha」、「SL28」），不可殘留韓文。',
+      '- altitude: Elevation (e.g. "2,000m", "1800-2100m") if printed, else "".',
       '- NEVER fabricate information that is not visible on the bag. Return "" (or "未填" for roast) for any unreadable or absent field.'
     ].join('\n');
   }
@@ -259,8 +271,10 @@
     const preferEn = lang === 'en';
     return [
       'You are reading a specialty café coffee tasting card, menu item, or receipt.',
-      preferEn ? 'Return concise English JSON.' : '請以繁體中文整理咖啡小卡或菜單資訊為 JSON。',
-      'Fields: shop (café name), drink (coffee/bean/drink name), roaster (origin/roaster if shown), price (number string or ""), notes (tasting notes separated by "、" or ", "). Never fabricate missing fields.'
+      preferEn
+        ? 'STRICT LANGUAGE RULE: Return ALL fields in clean, consistent English (translate any Korean/Japanese/Chinese text; never leave mixed scripts).'
+        : 'STRICT LANGUAGE RULE：所有欄位請統一以台灣慣用繁體中文整理（將韓文、日文或英文風味與產區翻譯成繁體中文，僅店名品牌可留英文，禁止中英韓混雜）。',
+      'Fields: shop (café name), drink (coffee/bean/drink name), roaster (origin/roaster if shown), price (number string or ""), notes (tasting notes separated by "、" in Chinese or ", " in English). Never fabricate missing fields.'
     ].join('\n');
   }
 
