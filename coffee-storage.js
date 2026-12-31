@@ -305,7 +305,7 @@
     const stats = await getStorageStats();
     const warn = stats.pct !== null && stats.pct >= 75;
     box.innerHTML = `
-      <h3 style="margin:0 0 6px;font-size:15px;">${L('💾 本機儲存引擎（IndexedDB ＋ localStorage）', '💾 Local Storage Engine (IndexedDB + localStorage)')}</h3>
+      <h3 style="margin:0 0 6px;font-size:15px;">${L('本機儲存引擎（IndexedDB ＋ localStorage）', 'Local Storage Engine (IndexedDB + localStorage)')}</h3>
       <p class="hint" style="margin:0;font-size:13px;">
         ${L('目前資料大小：', 'Current data size: ')}<strong>${formatBytes(stats.lsBytes)}</strong>
         ${stats.idbSupported ? ' · ' + L('IndexedDB 鏡像備份已啟用（突破 5MB 上限）', 'IndexedDB mirror active (beyond 5MB limit)') : ''}
@@ -313,7 +313,7 @@
       ${stats.usage !== null && stats.quota !== null ? `
         <p class="hint" style="margin:4px 0 0;font-size:12.5px;${warn ? 'color:var(--danger,#f87171);' : ''}">
           ${L(`瀏覽器配額：已使用 ${formatBytes(stats.usage)} / ${formatBytes(stats.quota)}（${stats.pct}%）`, `Browser quota: ${formatBytes(stats.usage)} / ${formatBytes(stats.quota)} (${stats.pct}%)`)}
-          ${warn ? ' · ' + L('⚠ 空間偏高，建議匯出 JSON 備份', '⚠ Running high, export a JSON backup') : ''}
+          ${warn ? ' · ' + L('注意：空間偏高，建議匯出 JSON 備份', 'Warning: Running high, export a JSON backup') : ''}
         </p>` : ''}
     `;
   }

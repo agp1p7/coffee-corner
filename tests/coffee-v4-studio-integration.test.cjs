@@ -12,33 +12,33 @@ const Equipment = require('../coffee-equipment.js');
 test('CoffeeLazy.MANIFEST registers bleScale and experiments with matching globals', () => {
   assert.ok(CoffeeLazy && CoffeeLazy.MANIFEST);
   assert.deepEqual(CoffeeLazy.MANIFEST.bleScale, {
-    src: './coffee-ble-scale.js?v=1',
+    src: './coffee-ble-scale.js?v=2',
     globalKey: 'CoffeeBleScale'
   });
   assert.deepEqual(CoffeeLazy.MANIFEST.experiments, {
-    src: './coffee-experiments.js?v=1',
+    src: './coffee-experiments.js?v=2',
     globalKey: 'CoffeeExperiments'
   });
 });
 
-test('sw.js bumps cache to v106, precaches bleScale & experiments, and matches versioned assets', () => {
+test('sw.js bumps cache to v107, precaches bleScale & experiments, and matches versioned assets', () => {
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const visJs = fs.readFileSync(path.join(ROOT, 'coffee-visual-ui.js'), 'utf8');
 
-  assert.ok(swSrc.includes("const CACHE_NAME = 'yiyu-coffee-shell-v106';"), 'sw.js cache bumped to v106');
-  assert.ok(swSrc.includes("'./coffee-ble-scale.js?v=1'"), 'sw.js precaches coffee-ble-scale.js?v=1');
-  assert.ok(swSrc.includes("'./coffee-experiments.js?v=1'"), 'sw.js precaches coffee-experiments.js?v=1');
-  assert.ok(swSrc.includes("'./coffee-visual-ui.css?v=24'"), 'sw.js precaches coffee-visual-ui.css?v=24');
-  assert.ok(swSrc.includes("'./coffee-visual-ui.js?v=88'"), 'sw.js precaches coffee-visual-ui.js?v=88');
-  assert.ok(swSrc.includes("'./coffee-lazy-loader.js?v=3'"), 'sw.js precaches coffee-lazy-loader.js?v=3');
+  assert.ok(swSrc.includes("const CACHE_NAME = 'yiyu-coffee-shell-v107';"), 'sw.js cache bumped to v107');
+  assert.ok(swSrc.includes("'./coffee-ble-scale.js?v=2'"), 'sw.js precaches coffee-ble-scale.js?v=2');
+  assert.ok(swSrc.includes("'./coffee-experiments.js?v=2'"), 'sw.js precaches coffee-experiments.js?v=2');
+  assert.ok(swSrc.includes("'./coffee-visual-ui.css?v=25'"), 'sw.js precaches coffee-visual-ui.css?v=25');
+  assert.ok(swSrc.includes("'./coffee-visual-ui.js?v=89'"), 'sw.js precaches coffee-visual-ui.js?v=89');
+  assert.ok(swSrc.includes("'./coffee-lazy-loader.js?v=4'"), 'sw.js precaches coffee-lazy-loader.js?v=4');
   assert.ok(swSrc.includes("'./coffee-recipe-share.js?v=8'"), 'sw.js keeps coffee-recipe-share.js?v=8 matched to coffee-pwa.js');
 
-  assert.ok(htmlSrc.includes('./coffee-visual-ui.css?v=24'), 'index.html loads coffee-visual-ui.css?v=24');
-  assert.ok(htmlSrc.includes('./coffee-visual-ui.js?v=88'), 'index.html loads coffee-visual-ui.js?v=88');
-  assert.ok(htmlSrc.includes('./coffee-lazy-loader.js?v=3'), 'index.html loads coffee-lazy-loader.js?v=3');
+  assert.ok(htmlSrc.includes('./coffee-visual-ui.css?v=25'), 'index.html loads coffee-visual-ui.css?v=25');
+  assert.ok(htmlSrc.includes('./coffee-visual-ui.js?v=89'), 'index.html loads coffee-visual-ui.js?v=89');
+  assert.ok(htmlSrc.includes('./coffee-lazy-loader.js?v=4'), 'index.html loads coffee-lazy-loader.js?v=4');
   assert.ok(htmlSrc.includes('setInterval(()=>{if(running)render();},250)'), 'index.html keeps setInterval guarded by running');
-  assert.ok(visJs.includes('./coffee-visual-ui.css?v=24'), 'coffee-visual-ui.js fallback CSS link matches v24');
+  assert.ok(visJs.includes('./coffee-visual-ui.css?v=25'), 'coffee-visual-ui.js fallback CSS link matches v25');
 });
 
 test('parseRecommendedGrindMidpoint accurately parses dial ranges and seeds stepGrindText away from 0', () => {

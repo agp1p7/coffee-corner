@@ -386,32 +386,23 @@ function openReport(initialMonth){
   body.replaceChildren();
   if(!rep.count&&!rep.cafeCount){
    const emptyCard=E('div');
-   emptyCard.style.cssText='display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 18px;margin:8px 0;border-radius:12px;border:1px dashed var(--rule-strong,rgba(239,234,225,.24));background:var(--bg,#12100f);';
-   const plate=E('div');
-   plate.style.cssText='width:min(176px,52%);display:flex;justify-content:center;align-items:center;';
-   const img=E('img');
-   img.className='cv-empty-art';
-   img.src='./assets/empty-states/report.webp?v=2';
-   img.alt='';
-   img.loading='lazy';
-   img.decoding='async';
-   img.style.cssText='width:100%;height:auto;';
-   img.onerror=()=>{plate.style.display='none';};
-   plate.append(img);
+   emptyCard.style.cssText='display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:32px 22px;margin:8px 0;border-radius:6px;border:1px solid var(--rule,rgba(239,234,225,.16));background:var(--bg,#12100f);';
+   const eyebrow=E('span',L('MONTHLY REPORT · 月報尚無資料','MONTHLY REPORT'));
+   eyebrow.style.cssText='font-family:var(--font-mono,"JetBrains Mono",monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2,#a8a095);';
    const title=E('strong',L('這個月還沒有沖煮或跑店紀錄','No brews or café visits this month yet'));
-   title.style.cssText='font-size:15px;color:var(--ink,#f3efe8);';
-   const desc=E('p',L('沖下第一杯或記一筆店家咖啡，月報會自動幫你統計風味 Top 5、單杯成本與預算進度。','Brew your first cup or log a café visit—your monthly report will automatically track Top 5 flavors, cost per cup, and budget progress.'));
+   title.style.cssText='font-size:15.5px;font-weight:600;color:var(--ink,#f3efe8);line-height:1.45;';
+   const desc=E('p',L('完成第一杯沖煮或記下一筆外喝紀錄後，月報會自動整理風味統計、單杯成本與預算進度。','Log your first home brew or café visit to see flavor notes, per-cup cost, and budget progress.'));
    desc.className='hint';
-   desc.style.cssText='margin:0;max-width:340px;font-size:13px;line-height:1.55;';
-   const goBtn=E('button',L('前往沖煮台開始第一杯 →','Go to Brew Studio →'));
+   desc.style.cssText='margin:0;max-width:340px;font-size:13px;line-height:1.6;';
+   const goBtn=E('button',L('前往沖煮台 →','Go to Brew Studio →'));
    goBtn.type='button';
-   goBtn.style.cssText='margin:4px 0 0;min-height:40px;padding:8px 16px;background:var(--accent,#c88a4b);color:var(--accent-ink,#11100f);border-color:var(--accent,#c88a4b);font-weight:700;';
+   goBtn.style.cssText='margin:6px 0 0;min-height:38px;padding:6px 16px;border-radius:4px;background:transparent;color:var(--ink,#f3efe8);border:1px solid var(--rule-strong,rgba(239,234,225,.28));font-size:13px;font-weight:600;';
    goBtn.onclick=()=>{
     dlg.close();
     const brewTab=document.querySelector('nav button[data-tab="brew"]');
     if(brewTab)brewTab.click();
    };
-   emptyCard.append(plate,title,desc,goBtn);
+   emptyCard.append(eyebrow,title,desc,goBtn);
    body.append(emptyCard);
    canvas.hidden=true;acts.hidden=true;
    return;
@@ -556,7 +547,7 @@ function openReport(initialMonth){
  const extraBar=E('div');extraBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;';
  const lazy=window.CoffeeLazy&&typeof window.CoffeeLazy.ensure==='function'?window.CoffeeLazy:null;
  if((window.CoffeeWrapped&&typeof window.CoffeeWrapped.openDialog==='function')||lazy){
-  const wb=E('button',L('✨ 年度咖啡回顧','✨ Annual Wrapped'));wb.type='button';wb.className='cv-chip';
+  const wb=E('button',L('年度咖啡回顧','Annual Wrapped'));wb.type='button';wb.className='cv-chip';
   wb.onclick=async()=>{
    dlg.close();
    try{
@@ -567,12 +558,12 @@ function openReport(initialMonth){
   extraBar.append(wb);
  }
  if(window.CoffeeInsights&&typeof window.CoffeeInsights.openDialog==='function'){
-  const ib=E('button',L('🎯 味覺指紋與甜蜜點','🎯 Taste & Sweet-Spot'));ib.type='button';ib.className='cv-chip';
+  const ib=E('button',L('味覺指紋與甜蜜點','Taste & Sweet-Spot'));ib.type='button';ib.className='cv-chip';
   ib.onclick=()=>{dlg.close();window.CoffeeInsights.openDialog();};
   extraBar.append(ib);
  }
  if((window.CoffeePassport&&typeof window.CoffeePassport.openDialog==='function')||lazy){
-  const pb=E('button',L('🗺️ 世界產區護照','🗺️ Origin Passport'));pb.type='button';pb.className='cv-chip';
+  const pb=E('button',L('世界產區護照','Origin Passport'));pb.type='button';pb.className='cv-chip';
   pb.onclick=async()=>{
    dlg.close();
    try{

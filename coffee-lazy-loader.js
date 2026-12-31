@@ -8,7 +8,7 @@
 
   const MANIFEST = {
     wrapped: {
-      src: './coffee-wrapped.js?v=2',
+      src: './coffee-wrapped.js?v=3',
       globalKey: 'CoffeeWrapped'
     },
     passport: {
@@ -24,11 +24,11 @@
       globalKey: 'CoffeeQR'
     },
     bleScale: {
-      src: './coffee-ble-scale.js?v=1',
+      src: './coffee-ble-scale.js?v=2',
       globalKey: 'CoffeeBleScale'
     },
     experiments: {
-      src: './coffee-experiments.js?v=1',
+      src: './coffee-experiments.js?v=2',
       globalKey: 'CoffeeExperiments'
     }
   };

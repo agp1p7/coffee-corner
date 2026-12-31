@@ -193,7 +193,7 @@
       descZh: '沖煮前的參數都在「沖煮台」直接調整，不覆蓋原配方；想改分段步驟再點右上角「編輯」。',
       descEn: 'Adjust everything before pouring right on the Brew tab without overwriting your saved recipe—open Edit only when changing pour steps.',
       bulletsZh: [
-        '點「專家配方」瀏覽 136 款手沖、Switch、愛樂壓、冰沖與特調配方，或點「⋯ 工具」開啟「🎓 沖煮教室」、「🧊 冷泡計時」、「版本歷史」與「萃取診斷」。',
+        '點「專家配方」瀏覽 136 款手沖、Switch、愛樂壓、冰沖與特調配方，或點「⋯ 工具」開啟「沖煮教室」、「冷泡計時」、「版本歷史」與「萃取診斷」。',
         '點粉量／水溫格或粉水比（1:14–1:18）與成品量（ml）即可等比換算熱水與冰塊；選 0 杯新豆會自動提示參考首沖參數。',
         '在「建議研磨」卡片直接切換 30 款磨豆機換算刻度，個人讀數支援「1圈2」「4.3」並可直接按 −／＋ 微調 1 格。'
       ],
@@ -318,8 +318,7 @@
         flex-direction: column;
       }
       #coffeeOnboardingDialog::backdrop {
-        background: var(--backdrop, rgba(10, 9, 8, 0.72));
-        backdrop-filter: blur(4px);
+        background: var(--backdrop, rgba(18, 16, 13, 0.56));
       }
       .onb-head {
         flex-shrink: 0;
@@ -791,8 +790,8 @@
           ? `Saved "${starter.name}" & starred your primary gear — ready once your current brew finishes.`
           : `已建立「${starter.name}」並設為主力器材 ★（目前沖煮進行中，結束後即可選用）`)
         : (en
-          ? `Ready! Created "${starter.name}" and starred your primary gear.`
-          : `設定完成！已建立「${starter.name}」並將器材設為主力 ★`));
+          ? `Setup complete. Created "${starter.name}" and set as your primary gear.`
+          : `設定完成，已建立「${starter.name}」並設為主力器材。`));
     }
   }
 
@@ -927,8 +926,8 @@
         schoolBtn.type = 'button';
         schoolBtn.className = 'onb-quick-secondary';
         schoolBtn.textContent = en
-          ? '🎓 Animated Pour-Over & AeroPress Guide'
-          : '🎓 新手手沖／愛樂壓動畫教學';
+          ? 'Animated Pour-Over & AeroPress Guide'
+          : '新手手沖／愛樂壓動畫教學';
         schoolBtn.onclick = () => {
           markSeen();
           dialog.close();
@@ -1020,7 +1019,7 @@
         guidesCard.setAttribute('data-coffee-user-text', 'true');
         const gTitle = document.createElement('h3');
         gTitle.id = 'cvSettingsGuidesTitle';
-        gTitle.textContent = L('📖 教學與使用指南', '📖 Guides & Tutorials');
+        gTitle.textContent = L('教學與使用指南', 'Guides & Tutorials');
         const gRow = document.createElement('div');
         gRow.className = 'onb-settings-guides-row';
         guidesCard.append(gTitle, gRow);
@@ -1039,7 +1038,7 @@
         sBtn.id = 'openOnboardingGuide';
         sBtn.className = 'champ-trigger-btn';
         sBtn.setAttribute('data-coffee-user-text', 'true');
-        sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
+        sBtn.textContent = L('開啟新手教學（30 秒首沖與 4 步指南）', 'Quick Setup & 4-Step Guide');
         sBtn.onclick = () => openGuide(0);
         gRow.append(sBtn);
       } else if (sBtn.parentElement !== gRow) {
@@ -1052,7 +1051,7 @@
         bBtn.id = 'openBrewSchoolGuide';
         bBtn.className = 'champ-trigger-btn';
         bBtn.setAttribute('data-coffee-user-text', 'true');
-        bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
+        bBtn.textContent = L('新手沖煮教室（手沖／愛樂壓動畫）', 'Beginner Brew School (Animated)');
         bBtn.onclick = launchBrewSchool;
         gRow.append(bBtn);
       } else if (bBtn.parentElement !== gRow) {
@@ -1069,15 +1068,15 @@
     }
     const gTitle = document.getElementById('cvSettingsGuidesTitle');
     if (gTitle) {
-      gTitle.textContent = L('📖 教學與使用指南', '📖 Guides & Tutorials');
+      gTitle.textContent = L('教學與使用指南', 'Guides & Tutorials');
     }
     const sBtn = document.getElementById('openOnboardingGuide');
     if (sBtn) {
-      sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
+      sBtn.textContent = L('開啟新手教學（30 秒首沖與 4 步指南）', 'Quick Setup & 4-Step Guide');
     }
     const bBtn = document.getElementById('openBrewSchoolGuide');
     if (bBtn) {
-      bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
+      bBtn.textContent = L('新手沖煮教室（手沖／愛樂壓動畫）', 'Beginner Brew School (Animated)');
     }
   }
 

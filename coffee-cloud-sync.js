@@ -636,7 +636,7 @@ function renderSyncStatusUI() {
   if (box) {
     setAttrIfChanged(box, 'data-coffee-user-text', 'true');
     const titleEl = box.querySelector('h3');
-    setTextIfChanged(titleEl, L('☁️ 跨裝置雲端同步（Google 帳號）', '☁️ Cross-Device Cloud Sync (Google)'));
+    setTextIfChanged(titleEl, L('跨裝置雲端同步（Google 帳號）', 'Cross-Device Cloud Sync (Google)'));
     const noticeP = Array.from(box.querySelectorAll('p.hint')).find(p => p.id !== 'cloudSyncLegalLinks');
     if (noticeP && noticeP.getAttribute('data-sync-lang') !== currentLang) {
       noticeP.setAttribute('data-sync-lang', currentLang);
@@ -677,30 +677,30 @@ function renderSyncStatusUI() {
   let nextStatusText = '';
   switch (lastStateInfo.state) {
     case 'syncing':
-      nextStatusText = L('🔄 正在同步雲端資料...', '🔄 Syncing with cloud...');
+      nextStatusText = L('正在同步雲端資料…', 'Syncing with cloud…');
       break;
     case 'synced':
       nextStatusText = L(
-        `✅ 已同步（帳號：${lastStateInfo.email}，上次：${lastStateInfo.timeStr}）`,
-        `✅ Synced (${lastStateInfo.email}, last: ${lastStateInfo.timeStr})`
+        `已同步（帳號：${lastStateInfo.email}，上次：${lastStateInfo.timeStr}）`,
+        `Synced (${lastStateInfo.email}, last: ${lastStateInfo.timeStr})`
       );
       break;
     case 'offline':
       nextStatusText = L(
-        '📡 目前離線。資料已安全儲存在本機，恢復連線後將自動同步。',
-        '📡 Offline. Changes are safely saved locally and will sync once online.'
+        '目前離線。資料已安全儲存在本機，恢復連線後將自動同步。',
+        'Offline. Changes are safely saved locally and will sync once online.'
       );
       break;
     case 'error':
       nextStatusText = L(
-        `⚠️ 同步未完成：${lastStateInfo.detail || '請檢查網路連線'}`,
-        `⚠️ Sync incomplete: ${lastStateInfo.detail || 'Check your network connection'}`
+        `同步未完成：${lastStateInfo.detail || '請檢查網路連線'}`,
+        `Sync incomplete: ${lastStateInfo.detail || 'Check your network connection'}`
       );
       break;
     case 'connected':
       nextStatusText = L(
-        `☁️ 已連結：${lastStateInfo.email}，準備同步...`,
-        `☁️ Connected: ${lastStateInfo.email}, preparing sync...`
+        `已連結：${lastStateInfo.email}，準備同步…`,
+        `Connected: ${lastStateInfo.email}, preparing sync…`
       );
       break;
     default:
@@ -1277,8 +1277,8 @@ function bindUIControls() {
         'Permanently delete your cloud data and account? All synced recipes, journal entries, beans, equipment, and café logs will be erased from the cloud (local device data stays intact).'
       );
       const step2 = L(
-        '最後確認：此操作無法復原！按下確定後將立即永久清除所有雲端資料並刪除雲端帳號。',
-        'Final confirmation: This cannot be undone! Click OK to permanently erase all cloud data and delete your account.'
+        '最後確認：此操作無法復原。按下確定後將立即永久清除所有雲端資料並刪除雲端帳號。',
+        'Final confirmation: This cannot be undone. Click OK to permanently erase all cloud data and delete your account.'
       );
       if (typeof ask === 'function') {
         ask(step1, () => {

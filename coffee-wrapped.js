@@ -147,7 +147,7 @@
       {
         eyebrow: `${yrLabel} · ${isEn ? 'COFFEE WRAPPED' : '年度咖啡回顧'}`,
         big: `${w.totalCups}`,
-        unit: isEn ? 'CUPS ENJOYED' : '杯好咖啡',
+        unit: isEn ? 'CUPS ENJOYED' : '杯咖啡',
         headline: isEn
           ? `${w.homeCups} home brews · ${w.cafeCups} café visits`
           : `自宅手沖 ${w.homeCups} 杯 · 跑店外喝 ${w.cafeCups} 杯`,
@@ -156,7 +156,7 @@
           : `共萃取 ${w.totalDose} g 咖啡豆（約 ${w.bagsEquivalent} 包半磅豆）`
       },
       {
-        eyebrow: isEn ? 'YOUR PALATE PERSONA' : '你的咖啡靈魂輪廓',
+        eyebrow: isEn ? 'YOUR PALATE PROFILE' : '你的風味輪廓',
         big: isEn ? w.personaEn : w.personaZh,
         unit: w.avgRating ? `${w.avgRating} ★ ${isEn ? 'AVG RATING' : '平均喜愛度'}` : '',
         headline: w.topFlavors.length
@@ -176,7 +176,7 @@
           : ''
       },
       {
-        eyebrow: isEn ? 'CUP OF THE YEAR' : '年度最高分神杯',
+        eyebrow: isEn ? 'CUP OF THE YEAR' : '年度最高分紀錄',
         big: w.bestCup ? (w.bestCup.recipe.bean || w.bestCup.recipe.name) : '—',
         unit: w.bestCup ? `★ ${w.bestCup.rating} / 5` : '',
         headline: w.bestCup

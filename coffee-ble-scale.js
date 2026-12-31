@@ -912,16 +912,15 @@
       }
       .ble-dot {
         display: inline-block;
-        width: 9px;
-        height: 9px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         margin-right: 7px;
         background: var(--ink-3, #9E9488);
         vertical-align: middle;
       }
       .ble-dot.is-on {
-        background: var(--success, #67A87D);
-        box-shadow: 0 0 8px var(--success, #67A87D);
+        background: var(--success, #2e7d52);
       }
       .ble-readout {
         display: grid;
@@ -1096,8 +1095,8 @@
     unsupportedNote.className = 'ble-note is-warn';
     unsupportedNote.hidden = supported;
     unsupportedNote.textContent = L(
-      '此瀏覽器不支援 Web Bluetooth（例如 iOS Safari 或 Firefox）。免擔心：手動沖煮的「即時配速導引」與計時功能仍 100% 正常可用！若想連線電子秤，建議在桌面版 Chrome／Edge、Android Chrome 或 iOS Bluefy 瀏覽器開啟。',
-      'Web Bluetooth is unavailable in this browser (e.g. iOS Safari or Firefox). No worries — manual live pace guidance & timer work 100% without a scale! To connect a scale, use Chrome/Edge on desktop/Android or Bluefy on iOS.'
+      '此瀏覽器不支援 Web Bluetooth（例如 iOS Safari 或 Firefox）。手動沖煮的「即時配速導引」與計時功能仍可正常使用。若需連線電子秤，建議改用桌面版 Chrome／Edge、Android Chrome 或 iOS Bluefy 瀏覽器開啟。',
+      'Web Bluetooth is unavailable in this browser (e.g. iOS Safari or Firefox). Manual live pace guidance and timer remain fully available without a scale. To connect a scale, use Chrome/Edge on desktop/Android or Bluefy on iOS.'
     );
 
     const readout = E('div');

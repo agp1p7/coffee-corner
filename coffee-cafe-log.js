@@ -112,7 +112,7 @@ function openDialog(editing=null){
  // Optional café tasting card photo scan
  const cardScanRow=E('div');cardScanRow.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;';
  const cardFile=E('input');cardFile.type='file';cardFile.accept='image/*';cardFile.hidden=true;
- const cardScanBtn=E('button',L('📷 拍咖啡小卡／菜單填表','📷 Scan café card'));cardScanBtn.type='button';cardScanBtn.className='cv-chip';
+ const cardScanBtn=E('button',L('拍咖啡小卡／菜單填表','Scan café card'));cardScanBtn.type='button';cardScanBtn.className='cv-chip';
  const cardScanStatus=E('span');cardScanStatus.className='hint';cardScanStatus.style.fontSize='12px';
  cardScanBtn.onclick=()=>{
   const sc=window.CoffeeBeanScanner;
@@ -220,7 +220,7 @@ function openDialog(editing=null){
    list.unshift(entry);
   }
   if(typeof save==='function')save();
-  if(typeof msg==='function')msg(editing?L('已更新外喝紀錄','Café entry updated'):L('已記下這杯外喝！','Café cup logged!'));
+  if(typeof msg==='function')msg(editing?L('已更新外喝紀錄','Café entry updated'):L('已記下這杯外喝','Café cup logged'));
   openDialog(null);
  };
  formWrap.append(formSum,form);
@@ -246,7 +246,7 @@ function openDialog(editing=null){
   const name=String(item.drink||'').trim();
   if(!name)return;
   if(db.beanCatalog.items.some(b=>b&&b.bean===name&&b.active)){
-   if(typeof msg==='function')msg(L(`「${name}」已在喝中豆庫裡囉！`,`"${name}" is already in your active beans.`));
+   if(typeof msg==='function')msg(L(`「${name}」已在豆庫中。`,`"${name}" is already in your active beans.`));
    return;
   }
   const nb={
@@ -259,7 +259,7 @@ function openDialog(editing=null){
   };
   db.beanCatalog.items.push(nb);
   if(typeof save==='function')save();
-  if(typeof msg==='function')msg(L(`已將「${name}」轉入自宅豆庫！`,`Added "${name}" to your home bean catalog!`));
+  if(typeof msg==='function')msg(L(`已將「${name}」轉入自宅豆庫。`,`Added "${name}" to your home bean catalog.`));
   renderCards();
  };
 
@@ -279,7 +279,7 @@ function openDialog(editing=null){
   });
   cards.replaceChildren();
   if(!items.length){
-   const empty=E('p',q?L('找不到符合的外喝紀錄。','No matching café entries.'):L('還沒有外喝紀錄，快記下第一杯吧！','No café entries yet.'));
+   const empty=E('p',q?L('找不到符合的外喝紀錄。','No matching café entries.'):L('尚無外喝紀錄，可從上方新增第一杯。','No café entries yet.'));
    empty.className='hint';cards.append(empty);return;
   }
   if(viewMode==='shops'){

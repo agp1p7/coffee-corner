@@ -276,28 +276,28 @@ test('BrewFlow shows live Valve & Step-Temp HUD badges and switches Finish butto
   // Step 0: valve open, temp matches run.temp -> valve badge visible, temp badge hidden
   assert.equal(b.doc.ids.flowHudBadges.hidden, false);
   assert.equal(b.doc.ids.flowValveBadge.hidden, false);
-  assert.match(b.doc.ids.flowValveBadge.textContent, /🔓 閥門：開啟（放流中）/);
+  assert.equal(b.doc.ids.flowValveBadge.textContent, '閥門：開啟（放流中）');
   assert.equal(b.doc.ids.flowStepTempBadge.hidden, true);
 
   // Step 2 (at 35s): valve closed, stepTemp 70 != 93
   b.at(35000);
   assert.equal(b.ctx.run.guideCursor.i, 2);
-  assert.match(b.doc.ids.flowValveBadge.textContent, /🔒 閥門：關閉（浸泡中）/);
+  assert.equal(b.doc.ids.flowValveBadge.textContent, '閥門：關閉（浸泡中）');
   assert.equal(b.doc.ids.flowStepTempBadge.hidden, false);
-  assert.match(b.doc.ids.flowStepTempBadge.textContent, /🌡 本段水溫 70°C/);
+  assert.equal(b.doc.ids.flowStepTempBadge.textContent, '本段水溫 70°C');
 
-  // Final drawdown step (at 70s): valve open, temp hidden, finish button becomes 💧 濾乾停錶
+  // Final drawdown step (at 70s): valve open, temp hidden, finish button becomes 濾乾停錶
   b.at(70000);
   assert.equal(b.ctx.run.guideCursor.i, 4);
-  assert.match(b.doc.ids.flowValveBadge.textContent, /🔓 閥門：開啟（放流中）/);
+  assert.equal(b.doc.ids.flowValveBadge.textContent, '閥門：開啟（放流中）');
   assert.equal(b.doc.ids.flowStepTempBadge.hidden, true);
-  assert.equal(b.doc.ids.finish.textContent, '💧 濾乾停錶');
+  assert.equal(b.doc.ids.finish.textContent, '濾乾停錶');
   assert.equal(b.doc.ids.finish.classList.contains('is-bed-dry'), true);
 
   // English localization check
   b.doc.documentElement.lang = 'en';
   b.ctx.render();
-  assert.match(b.doc.ids.flowValveBadge.textContent, /Valve: Open/);
+  assert.match(b.doc.ids.flowValveBadge.textContent, /Valve: OPEN \(drain\)/);
   assert.match(b.doc.ids.finish.textContent, /Bed dry/);
 });
 
@@ -389,7 +389,7 @@ test('BrewFlow BLE scale hook shows live weight & flow rate inside #flowPaceGuid
   b.start();
   b.at(35000); // step 1, target water 160g
   assert.equal(b.doc.ids.flowPaceGuide.hidden, false);
-  assert.equal(b.doc.ids.flowPaceGuide.textContent, '⚖️ 實測 142.3g / 目標 160g · 4.2 g/s');
+  assert.equal(b.doc.ids.flowPaceGuide.textContent, '實測 142.3g / 目標 160g · 4.2 g/s');
 
   // Disconnect scale falls back to normal software pace guide
   mockScale.connected = false;

@@ -1113,11 +1113,11 @@
       const parts = [];
       if (typeof curPhase.secStart === 'number' && typeof curPhase.secEnd === 'number') {
         const curSec = curPhase.secStart + (curPhase.secEnd - curPhase.secStart) * localP;
-        parts.push(`⏱ <span class="bs-val-accent">${fmtClock(curSec)}</span>`);
+        parts.push(`<span><span style="opacity:.65;font-size:11px;font-weight:500;margin-right:4px;">${L('時間', 'TIME')}</span><span class="bs-val-accent">${fmtClock(curSec)}</span></span>`);
       }
       if (typeof curPhase.weightStart === 'number' && typeof curPhase.weightEnd === 'number') {
         const curW = Math.round(curPhase.weightStart + (curPhase.weightEnd - curPhase.weightStart) * localP);
-        parts.push(`⚖ <span class="bs-val-accent">${curW}g</span>`);
+        parts.push(`<span><span style="opacity:.65;font-size:11px;font-weight:500;margin-right:4px;">${L('秤重', 'WT')}</span><span class="bs-val-accent">${curW}g</span></span>`);
       }
       if (!parts.length) {
         parts.push(`<span>${esc(en ? domRefs.step.timeEn : domRefs.step.timeZh)}</span>`);
@@ -1151,9 +1151,9 @@
     if (!domRefs) return;
     domRefs.stageWrap.classList.toggle('is-paused', paused);
     domRefs.stageWrap.classList.toggle('is-slow', slowMode);
-    domRefs.playBtn.textContent = paused ? L('▶ 繼續播放', '▶ Play') : L('⏸ 暫停', '⏸ Pause');
+    domRefs.playBtn.textContent = paused ? L('繼續播放', 'Play') : L('暫停', 'Pause');
     domRefs.slowBtn.setAttribute('aria-pressed', String(slowMode));
-    domRefs.slowBtn.textContent = slowMode ? L('🐢 慢動作：開', '🐢 Slow: ON') : L('🐢 0.5× 慢動作', '🐢 0.5× Slow');
+    domRefs.slowBtn.textContent = slowMode ? L('慢動作：開', 'Slow: ON') : L('0.5× 慢動作', '0.5× Slow');
     applyTimelineVisuals();
   }
 
@@ -1187,7 +1187,7 @@
     const brewTab = document.querySelector('nav button[data-tab="brew"]');
     if (brewTab) brewTab.click();
     if (typeof msg === 'function') {
-      msg(L(`已載入「${course.recipePreset.name}」，可以直接按開始沖煮！`, `Loaded "${course.titleEn}" starter recipe — ready to brew!`));
+      msg(L(`已載入「${course.recipePreset.name}」，可以直接按開始沖煮。`, `Loaded "${course.titleEn}" starter recipe — ready to brew.`));
     }
   }
 
@@ -1208,7 +1208,7 @@
 
     const head = document.createElement('div');
     head.className = 'bs-head';
-    head.innerHTML = `<h2><span class="bs-head-title">${L('☕ 新手沖煮教室', '☕ Beginner Brew School')}</span><span class="bs-head-sub">${L('圖解分鏡', 'Guided')}</span></h2>`;
+    head.innerHTML = `<h2><span class="bs-head-title">${L('新手沖煮教室', 'Beginner Brew School')}</span><span class="bs-head-sub">${L('圖解分鏡', 'Guided')}</span></h2>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.style.cssText = 'margin:0;min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap;flex-shrink:0;';
@@ -1362,7 +1362,7 @@
     const replayBtn = document.createElement('button');
     replayBtn.type = 'button';
     replayBtn.style.cssText = 'margin:0;min-height:32px;padding:3px 10px;font-size:12px;';
-    replayBtn.textContent = L('↺ 重播', '↺ Replay');
+    replayBtn.textContent = L('重播', 'Replay');
     replayBtn.onclick = () => {
       paused = false;
       cyclePosMs = 0;
@@ -1450,7 +1450,7 @@
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.style.cssText = 'margin:0;min-height:40px;padding:6px 12px;font-size:13px;';
-    nextBtn.textContent = stepIdx === steps.length - 1 ? L('切換另一種沖法 ↻', 'Try other method ↻') : L('下一步 →', 'Next →');
+    nextBtn.textContent = stepIdx === steps.length - 1 ? L('切換另一種沖法 →', 'Try other method →') : L('下一步 →', 'Next →');
     nextBtn.onclick = () => {
       if (stepIdx < steps.length - 1) { navDir = 1; stepIdx++; }
       else { navDir = 0; courseId = courseId === 'pourover' ? 'aeropress' : 'pourover'; stepIdx = 0; }

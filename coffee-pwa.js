@@ -291,7 +291,7 @@ const onlineText=()=>{
 };
 function refreshSupportPanel(){
  if(!supportPanel)return;
- supportTitle.textContent=L('💬 意見回饋、診斷與隱私條款','💬 Feedback, Diagnostics & Legal');
+ supportTitle.textContent=L('意見回饋、診斷與隱私條款','Feedback, Diagnostics & Legal');
  const errCnt=diag.getErrors().length;
  supportDesc.textContent=L(
   `遇到問題或有新功能想法？歡迎直接送出回饋（本機近期技術錯誤：${errCnt} 筆，不含任何個人資料或配方內容）。`,

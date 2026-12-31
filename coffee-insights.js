@@ -633,7 +633,7 @@
         card1.append(pBuy);
       }
       if (fp.avoidList.length) {
-        const pAvoid = E('p', L(`⚠ 較常低分特徵（可避雷或調整參數）：${fp.avoidList.join('、')}`, `⚠ Lower-rated patterns to watch: ${fp.avoidList.join(', ')}`));
+        const pAvoid = E('p', L(`較常低分特徵（可避雷或調整參數）：${fp.avoidList.join('、')}`, `Lower-rated patterns to watch: ${fp.avoidList.join(', ')}`));
         pAvoid.className = 'hint';
         card1.append(pAvoid);
       }
@@ -643,7 +643,7 @@
       }
       const grindBias = computePersonalGrindBias(cups, null, window.CoffeeGrinderGuide);
       if (grindBias) {
-        const gLine = E('p', '⚙️ ' + L(grindBias.textZh, grindBias.textEn));
+        const gLine = E('p', L(grindBias.textZh, grindBias.textEn));
         gLine.className = 'hint';
         card1.append(gLine);
       }
@@ -704,8 +704,8 @@
       sweetP.style.marginTop = '8px';
       sweetP.textContent = sweetInfo
         ? L(
-            `🎯 個人甜蜜區間（依 ${sweetInfo.count} 杯 4★ 以上）：${curX.fmt(sweetInfo.min)} ～ ${curX.fmt(sweetInfo.max)}（中位數 ${curX.fmt(sweetInfo.median)}）`,
-            `🎯 Your sweet spot (${sweetInfo.count} cups ≥4★): ${curX.fmt(sweetInfo.min)} – ${curX.fmt(sweetInfo.max)} (median ${curX.fmt(sweetInfo.median)})`
+            `個人甜蜜區間（依 ${sweetInfo.count} 杯 4★ 以上）：${curX.fmt(sweetInfo.min)} ～ ${curX.fmt(sweetInfo.max)}（中位數 ${curX.fmt(sweetInfo.median)}）`,
+            `Your sweet spot (${sweetInfo.count} cups ≥4★): ${curX.fmt(sweetInfo.min)} – ${curX.fmt(sweetInfo.max)} (median ${curX.fmt(sweetInfo.median)})`
           )
         : L('累積至少 2 杯 4★ 以上紀錄後，將自動標出你的高分甜蜜區間。', 'Log at least 2 cups rated 4★+ to highlight your sweet-spot band.');
       card2.append(sweetP);
@@ -716,7 +716,7 @@
       foot.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px;';
       const lazy = window.CoffeeLazy && typeof window.CoffeeLazy.ensure === 'function' ? window.CoffeeLazy : null;
       if ((window.CoffeePassport && typeof window.CoffeePassport.openDialog === 'function') || lazy) {
-        const pb = E('button', L('🗺️ 世界產區護照', '🗺️ Origin Passport'));
+        const pb = E('button', L('世界產區護照', 'Origin Passport'));
         pb.type = 'button';
         pb.onclick = async () => {
           dlg.close();
@@ -728,7 +728,7 @@
         foot.append(pb);
       }
       if ((window.CoffeeWrapped && typeof window.CoffeeWrapped.openDialog === 'function') || lazy) {
-        const wb = E('button', L('✨ 年度咖啡回顧', '✨ Annual Wrapped'));
+        const wb = E('button', L('年度咖啡回顧', 'Annual Wrapped'));
         wb.type = 'button';
         wb.onclick = async () => {
           dlg.close();

@@ -296,7 +296,7 @@ test('coffee-recipe-share.js removes 500ms setInterval polling while keeping eve
 test('Wave 1-C structural checks: workspace staging tray/save-next/restInfo/logs perf & cloud-sync iOS standalone UX', () => {
   const wsSrc = fs.readFileSync(path.join(ROOT, 'coffee-workspace.js'), 'utf8');
   assert.ok(wsSrc.includes('window.CoffeeBeanRestInfo=beanRestInfo'), 'exports CoffeeBeanRestInfo');
-  assert.ok(wsSrc.includes('旋轉 90°') && wsSrc.includes('裁切邊緣') && wsSrc.includes('開始 AI 辨識'), '2-slot staging tray with rotate/crop/scan buttons');
+  assert.ok(wsSrc.includes('旋轉 90°') && wsSrc.includes('裁切邊緣') && wsSrc.includes('辨識豆袋標籤'), '2-slot staging tray with rotate/crop/scan buttons');
   assert.ok(wsSrc.includes('儲存並掃描下一包') && wsSrc.includes('Save & Scan Next'), 'Save & Scan Next button present');
   assert.ok(wsSrc.includes('今日開封'), 'Today openDate chip present');
   assert.ok(wsSrc.includes('if(history&&history.hidden){logsDirty=true;return;}'), 'logs() defers DOM work when #history is hidden');

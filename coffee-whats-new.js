@@ -11,38 +11,38 @@
     id: RELEASE_ID,
     versionZh: '最新功能一覽（v4.0）',
     versionEn: "What's New (v4.0)",
-    subtitleZh: 'v4.0 專業沖煮工作流全面升級：豆單記憶、智慧秤直連、A/B 盲測與流暢體驗',
-    subtitleEn: 'v4.0 Craft Workflow Edition: per-bean memory, BLE scale link, A/B blind tests & faster UX',
+    subtitleZh: 'v4.0 沖煮工作流整理：單豆參數記憶、藍牙電子秤支援、A/B 對照沖煮與介面精簡',
+    subtitleEn: 'v4.0 Craft Workflow: per-bean memory, BLE scale link, A/B comparison & calmer editorial UI',
     items: [
       {
-        titleZh: '🫘 單豆最佳參數記憶、養豆適飲期與尾豆清袋／雙豆拼配',
-        titleEn: '🫘 Per-Bean Best Params, Rest Window & Tail-of-Bag / Blending',
-        descZh: '每支豆自動記住你沖過最高分的水溫、研磨與粉水比，清楚標示養豆適飲期；見底自動提示清袋封存，也支援自組雙豆拼配比例。',
-        descEn: 'Automatically recalls your highest-rated temp, grind & ratio per bean, tracks roast rest windows, prompts to archive nearly-empty bags on save, and supports custom 2-bean blends.'
+        titleZh: '單豆最佳參數記憶、養豆適飲期與尾豆清袋／雙豆拼配',
+        titleEn: 'Per-Bean Best Params, Rest Window & Tail-of-Bag / Blending',
+        descZh: '每支豆自動記住曾沖出最高分的水溫、研磨與粉水比，標示養豆適飲期；見底時提示清袋封存，也支援自訂雙豆拼配比例。',
+        descEn: 'Recalls your highest-rated temp, grind & ratio per bean, tracks roast rest windows, prompts to archive nearly-empty bags on save, and supports custom 2-bean blends.'
       },
       {
-        titleZh: '📷 拍豆袋正反雙拍預覽（旋轉／裁切）與連續掃下一包',
-        titleEn: '📷 Dual-Side Bag Scan Preview (Rotate / Crop) & Continuous Scan',
-        descZh: '拍豆袋辨識新增正反面雙拍預覽，可即時旋轉與裁切標籤區域提升準確度，存完一包直接連續掃下一包豆子建檔更省時。',
-        descEn: 'Preview front & back coffee bag photos with quick rotate & crop before OCR, and chain straight into scanning the next bag right after saving.'
+        titleZh: '拍豆袋正反雙拍預覽（旋轉／裁切）與連續掃下一包',
+        titleEn: 'Dual-Side Bag Scan Preview (Rotate / Crop) & Continuous Scan',
+        descZh: '拍豆袋辨識支援正反面雙拍預覽，可旋轉與裁切標籤區域提升辨識準確度，存完一包後可直接連續掃描下一包建檔。',
+        descEn: 'Preview front and back bag photos with rotate and crop before OCR, then scan the next bag right after saving.'
       },
       {
-        titleZh: '⏱️ Switch 雙水溫／閥門狀態徽章、濕手大按鈕與濾乾停錶',
-        titleEn: '⏱️ Switch Dual-Temp & Valve Badges, Wet-Hand Controls & Drawdown Stop',
-        descZh: '引導沖煮支援 Switch 浸漬雙水溫與開關閥即時狀態徽章，放大濕手好按的主要按鈕，並支援分段計時與濾乾即時停錶紀錄。',
-        descEn: 'Guided brewing adds live Switch valve state & dual-temp cues, larger wet-hand friendly buttons, per-step split capture, and one-tap drawdown stop.'
+        titleZh: 'Switch 雙水溫／閥門狀態提示、濕手大按鈕與濾乾停錶',
+        titleEn: 'Switch Dual-Temp & Valve Cues, Wet-Hand Controls & Drawdown Stop',
+        descZh: '引導沖煮支援 Switch 浸漬雙水溫與開關閥狀態提示，放大濕手好按的主要操作鍵，並支援分段計時與濾乾即時停錶。',
+        descEn: 'Guided brewing adds live Switch valve state and dual-temp cues, larger wet-hand controls, per-step splits, and one-tap drawdown stop.'
       },
       {
-        titleZh: '⚖️ 選配藍牙智慧電子秤直連、濾紙／水質連動診斷與 A/B 盲測對照',
-        titleEn: '⚖️ Optional BLE Smart Scale, Filter/Water Diagnostics & A/B Blind Tests',
-        descZh: '選配連線相容藍牙手沖秤同步克數與注水曲線；萃取診斷納入濾紙流速與水質條件，沖完可一鍵比較同豆上一杯或展開 A/B 盲測。',
-        descEn: 'Optionally pair compatible Bluetooth coffee scales for live weight & pour traces, diagnose extraction with filter/water context, compare with your last cup of the same bean, and run A/B blind tests.'
+        titleZh: '選配藍牙電子秤直連、濾紙／水質連動診斷與 A/B 對照沖煮',
+        titleEn: 'Optional BLE Scale, Filter/Water Diagnostics & A/B Comparison',
+        descZh: '支援連線相容藍牙手沖秤同步克數與注水曲線；萃取診斷納入濾紙流速與水質條件，沖完可比較同豆上一杯或進行 A/B 盲測對照。',
+        descEn: 'Optionally pair compatible Bluetooth scales for live weight and pour traces, factor filter flow and water into diagnostics, compare with your previous cup, and run A/B blind comparisons.'
       },
       {
-        titleZh: '⚡ 手機沖煮台排版、雙欄分享卡預覽與底層效能全面提速',
-        titleEn: '⚡ Mobile Brew Studio Polish, Split Share Card Preview & Faster Engine',
-        descZh: '優化手機版沖煮台與新手／專家配方置底按鈕免捲動操作，分享卡改為雙欄即時預覽，並全面瘦身渲染與儲存流程大幅提速。',
-        descEn: 'Refined mobile Brew Studio layout with sticky modal CTAs, side-by-side share card live preview, and leaner rendering & storage pipelines across the app.'
+        titleZh: '手機沖煮台排版、雙欄分享卡預覽與介面整理',
+        titleEn: 'Mobile Brew Studio Layout, Split Share Card Preview & Editorial Polish',
+        descZh: '調整手機版沖煮台與配方視窗置底操作列，分享卡改為雙欄即時預覽，並精簡介面視覺、整理渲染與儲存流程。',
+        descEn: 'Refined mobile Brew Studio layout with sticky modal controls, side-by-side share card preview, and a calmer, stripped-back interface with leaner rendering and storage.'
       }
     ]
   };

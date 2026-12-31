@@ -1093,8 +1093,8 @@
       const rA = cupA && Number.isFinite(Number(cupA.rating)) ? `${cupA.rating}★` : '—';
       const rB = cupB && Number.isFinite(Number(cupB.rating)) ? `${cupB.rating}★` : '—';
       banner.textContent = L(
-        `盲測揭曉！A 組（${o.experiment.labelA}）：${rA} ｜ B 組（${o.experiment.labelB}）：${rB}`,
-        `Blind Reveal! Group A (${o.experiment.labelA}): ${rA} | Group B (${o.experiment.labelB}): ${rB}`
+        `盲測結果：A 組（${o.experiment.labelA}）${rA} ｜ B 組（${o.experiment.labelB}）${rB}`,
+        `Blind Reveal: Group A (${o.experiment.labelA}) ${rA} | Group B (${o.experiment.labelB}) ${rB}`
       );
       d.append(banner);
     }
@@ -1229,7 +1229,7 @@
 
     const head = E('div');
     head.className = 'ce-head';
-    head.append(E('h2', L('A/B 單一變因實驗室', 'A/B Single-Variable Lab')));
+    head.append(E('h2', L('A/B 對照沖煮', 'A/B Brew Comparison')));
     const closeBtn = E('button', L('關閉', 'Close'));
     closeBtn.type = 'button';
     closeBtn.className = 'ce-close';
@@ -1484,8 +1484,8 @@
     const blindCheck = E('input');
     blindCheck.type = 'checkbox';
     const blindTxt = E('span', L(
-      '盲測模式（兩杯都評分完畢前隱藏 A/B 標籤，避免先入為主！）',
-      'Blind Tasting Mode (hide which cup is A/B until both are rated!)'
+      '盲測模式（兩杯都評分完畢前隱藏 A/B 標籤，避免先入為主）',
+      'Blind Tasting Mode (hide A/B labels until both cups are rated)'
     ));
     blindLabel.append(blindCheck, blindTxt);
 

@@ -171,7 +171,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=24';
+    cssLink.href = './coffee-visual-ui.css?v=25';
     document.head.append(cssLink);
   }
 
@@ -491,7 +491,7 @@
       else settingsSec.append(backupCard);
     }
     const backupTitle = document.getElementById('cvSettingsBackupTitle');
-    if (backupTitle) backupTitle.textContent = L('💾 資料備份與匯出', '💾 Backup & Export');
+    if (backupTitle) backupTitle.textContent = L('資料備份與匯出', 'Backup & Export');
     const bRow = backupCard.querySelector('.cv-settings-btn-row');
     const uploadEl = document.getElementById('upload');
     const backupHint = uploadEl && uploadEl.nextElementSibling && uploadEl.nextElementSibling.tagName === 'P' && uploadEl.nextElementSibling.parentElement === settingsSec
@@ -517,7 +517,7 @@
       backupCard.after(prefsCard);
     }
     const prefsTitle = document.getElementById('cvSettingsPrefsTitle');
-    if (prefsTitle) prefsTitle.textContent = L('⚙️ 沖煮偏好與說明', '⚙️ Preferences & Help');
+    if (prefsTitle) prefsTitle.textContent = L('沖煮偏好與說明', 'Preferences & Help');
 
     const soundEl = document.getElementById('sound');
     const soundLbl = soundEl ? soundEl.closest('label') : null;
@@ -800,21 +800,21 @@
       return {
         phase: 'resting',
         days: info.days,
-        text: L(`🌱 養豆第 ${info.days} 天（建議拉長悶蒸至 45s）`, `🌱 Resting day ${info.days} (extend bloom to 45s)`)
+        text: L(`養豆第 ${info.days} 天 · 建議悶蒸 45s`, `Resting day ${info.days} · 45s bloom`)
       };
     }
     if (info.tone === 'peak') {
       return {
         phase: 'peak',
         days: info.days,
-        text: L(`✨ 適飲巔峰期（烘後 ${info.days} 天）`, `✨ Peak window (${info.days}d off roast)`)
+        text: L(`適飲巔峰期 · 烘後 ${info.days} 天`, `Peak window · ${info.days}d off roast`)
       };
     }
     if (info.tone === 'old' || info.days > 45) {
       return {
         phase: 'aged',
         days: info.days,
-        text: L(`⚠ 老豆提醒：已烘 ${info.days} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${info.days}d off roast (flavor may be stale)`)
+        text: L(`老豆提醒 · 已烘 ${info.days} 天（風味可能衰退）`, `Aged bean · ${info.days}d off roast`)
       };
     }
     return {
@@ -1238,7 +1238,7 @@
     blendToggle.className = 'cv-hair-btn';
     blendToggle.style.width = '100%';
     blendToggle.setAttribute('aria-expanded', 'false');
-    blendToggle.textContent = en ? '🫘 2-Bean Blend (Tail-of-Bag Frankenbrew)' : '🫘 雙豆拼配（尾豆混沖）';
+    blendToggle.textContent = en ? '2-Bean Blend' : '雙豆拼配（尾豆混沖）';
 
     const blendPanel = document.createElement('div');
     blendPanel.id = 'cvBlendPanel';
@@ -1928,7 +1928,7 @@
           beanStockText += L(` · 本杯約 $${cupCost}`, ` · ~$${cupCost}/cup`);
         }
         if (remG > 0 && remG <= Math.max(22, Number(r.dose) * 1.25) && Math.abs(remG - Number(r.dose)) >= 0.3) {
-          clearBagBtnHtml = `<button type="button" class="cv-hair-btn accent cv-clear-bag-chip" id="cvStudioClearBagBtn" data-rem-g="${remG}">${L(`🫘 清袋沖煮：用剩餘 ${remG}g 等比縮放`, `🫘 Clear bag: scale to remaining ${remG}g`)}</button>`;
+          clearBagBtnHtml = `<button type="button" class="cv-hair-btn accent cv-clear-bag-chip" id="cvStudioClearBagBtn" data-rem-g="${remG}">${L(`清袋沖煮 · 用剩餘 ${remG}g 等比縮放`, `Clear bag · scale to remaining ${remG}g`)}</button>`;
         }
       }
       const restBadge = getBeanRestBadge(activeBeanItem);
@@ -1958,7 +1958,7 @@
       )
     );
     const tweakedBarHtml = isTweakedFromSaved ? `
-      <div class="cv-last-cup-callout" style="border-style:dashed;">
+      <div class="cv-last-cup-callout cv-tweaked-callout">
         <span>${L('已微調本杯參數（尚未覆蓋原配方）', 'Tweaked for this brew (saved recipe unchanged)')}</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="cv-hair-btn" id="cvStudioRevertBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('還原原配方', 'Revert')}</button>
@@ -1970,9 +1970,9 @@
     // Pending Tasting (待補評) slim top banner
     const pendingTastingBannerHtml = recentPendingCups.length ? `
       <div class="cv-pending-tasting-banner" id="cvPendingTastingBanner" role="status">
-        <span>${L(`☕ 有 ${recentPendingCups.length} 杯剛沖好的咖啡待補評`, `☕ ${recentPendingCups.length} recent brew${recentPendingCups.length > 1 ? 's' : ''} awaiting tasting notes`)}</span>
+        <span>${L(`有 ${recentPendingCups.length} 杯剛沖好的咖啡待補評`, `${recentPendingCups.length} recent brew${recentPendingCups.length > 1 ? 's' : ''} awaiting tasting notes`)}</span>
         <div class="cv-pending-banner-acts">
-          <button type="button" class="cv-hair-btn" id="cvPendingRemindBtn">🔔 ${L('5 分鐘提醒', '5m reminder')}</button>
+          <button type="button" class="cv-hair-btn" id="cvPendingRemindBtn">${L('5 分鐘提醒', '5m reminder')}</button>
           <button type="button" class="cv-hair-btn accent" id="cvPendingRateNowBtn">${L('立即補評', 'Rate now')}</button>
         </div>
       </div>
@@ -1981,7 +1981,7 @@
     // Active A/B Experiment status chip
     const activeAbExpHtml = activeAbExp ? `
       <div class="cv-last-cup-callout cv-ab-exp-banner" id="cvActiveAbExpBanner">
-        <span>🧪 ${L('A/B 實驗進行中', 'A/B Experiment Active')}${activeAbExp.blind && !activeAbExp.revealed ? L('（盲測隱藏中）', ' (Blind)') : ` · ${esc(activeAbExp.labelA)} vs ${esc(activeAbExp.labelB)}`}</span>
+        <span>${L('A/B 實驗進行中', 'A/B Experiment Active')}${activeAbExp.blind && !activeAbExp.revealed ? L('（盲測隱藏中）', ' (Blind)') : ` · ${esc(activeAbExp.labelA)} vs ${esc(activeAbExp.labelB)}`}</span>
         <button type="button" class="cv-hair-btn accent" id="cvStudioAbExpManageBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('檢視 / 結束', 'View / End')}</button>
       </div>
     ` : '';
@@ -2038,7 +2038,7 @@
       ? window.CoffeeInsights.computePersonalGrindBias(db.cups, resolvedGrinderId, grinderApi)
       : null;
     const grindBiasHtml = personalGrindBias
-      ? `<span class="cv-grind-bias-note">🎯 ${esc(L(personalGrindBias.textZh, personalGrindBias.textEn))}</span>`
+      ? `<span class="cv-grind-bias-note">${esc(L(personalGrindBias.textZh, personalGrindBias.textEn))}</span>`
       : '';
 
     const doses = [15, 17, 20];
@@ -2088,7 +2088,7 @@
     const filterWaterActive = Boolean((r.filter && r.filter.trim()) || (r.waterSource && r.waterSource.trim()));
     const filterWaterText = filterWaterActive
       ? [r.filter, r.waterSource].filter(Boolean).join(' · ')
-      : L('濾紙／水質', 'Filter / Water');
+      : L('濾紙／水質', 'Filter & Water');
     const hasToolsDot = Boolean(activeColdBrew || activeAbExp || (bleState && bleState.connected));
 
     const buildGrindNoteHtml = (variant) => {
@@ -2137,12 +2137,12 @@
             <div class="cv-studio-more-wrap">
               <button type="button" class="cv-hair-btn ${hasToolsDot ? 'accent' : ''}" id="cvStudioMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cvStudioToolsMenu" title="${L('更多沖煮工具', 'More brew tools')}"><span>⋯ ${L('工具', 'Tools')}</span>${hasToolsDot ? '<span class="cv-studio-more-dot" aria-hidden="true"></span>' : ''}</button>
               <div class="cv-studio-more-menu" id="cvStudioToolsMenu" role="menu" hidden>
-                <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn" role="menuitem"><span>🎓 ${L('沖煮教室', 'Brew School')}</span></button>
-                <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn" role="menuitem"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
-                <button type="button" class="cv-hair-btn ${activeAbExp ? 'accent' : ''}" id="cvStudioExpBtn" role="menuitem"><span>🧪 ${L('A/B 盲測實驗', 'A/B Blind Lab')}</span></button>
-                <button type="button" class="cv-hair-btn ${bleState && bleState.connected ? 'accent' : ''}" id="cvStudioBleBtn" role="menuitem"><span>⚖️ ${bleState && bleState.connected ? esc(L(`智慧秤：${bleState.deviceName}`, `Scale: ${bleState.deviceName}`)) : L('藍牙智慧秤', 'BLE Smart Scale')}</span></button>
-                <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn" role="menuitem"><span>🕒 ${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
-                <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn" role="menuitem"><span>🩺 ${L('萃取診斷', 'Diagnose')}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn" role="menuitem"><span>${L('沖煮教室', 'Brew School')}</span></button>
+                <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn" role="menuitem"><span>${esc(coldBrewBadgeText)}</span></button>
+                <button type="button" class="cv-hair-btn ${activeAbExp ? 'accent' : ''}" id="cvStudioExpBtn" role="menuitem"><span>${L('A/B 對照沖煮', 'A/B Brew Comparison')}</span></button>
+                <button type="button" class="cv-hair-btn ${bleState && bleState.connected ? 'accent' : ''}" id="cvStudioBleBtn" role="menuitem"><span>${bleState && bleState.connected ? esc(L(`智慧秤：${bleState.deviceName}`, `Scale: ${bleState.deviceName}`)) : L('藍牙智慧電子秤', 'BLE Smart Scale')}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn" role="menuitem"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn" role="menuitem"><span>${L('萃取診斷', 'Diagnose')}</span></button>
               </div>
             </div>
           </div>
@@ -2150,7 +2150,7 @@
 
         <div class="cv-acaia-strip">
           <div class="cv-acaia-cell cv-acaia-editable" role="button" tabindex="0" data-cv-tap="dose" title="${L('點選調整粉量', 'Tap to scale dose')}">
-            <span class="cv-kicker">${L('粉量', 'DOSE')}<span class="cv-acaia-edit-mark" aria-hidden="true">✎</span></span>
+            <span class="cv-kicker">${L('粉量', 'DOSE')}<span class="cv-acaia-edit-mark" aria-hidden="true">${UI_ICONS.edit}</span></span>
             <div class="cv-acaia-val cv-mono">${esc(r.dose)}<span class="cv-acaia-unit">g</span></div>
           </div>
           <div class="cv-acaia-cell">
@@ -2159,7 +2159,7 @@
             ${hasPostAddition && r.dose > 0 ? `<span class="cv-acaia-sub cv-mono">${L(`總比 1:${(summary.totalInput / r.dose).toFixed(1)} · 熱萃 1:${(summary.water / r.dose).toFixed(1)}`, `Total 1:${(summary.totalInput / r.dose).toFixed(1)} · Brew 1:${(summary.water / r.dose).toFixed(1)}`)}</span>` : ''}
           </div>
           <div class="cv-acaia-cell cv-acaia-editable" role="button" tabindex="0" data-cv-tap="temp" title="${L('點選調整水溫', 'Tap to adjust temp')}">
-            <span class="cv-kicker">${L('水溫', 'TEMP')}<span class="cv-acaia-edit-mark" aria-hidden="true">✎</span></span>
+            <span class="cv-kicker">${L('水溫', 'TEMP')}<span class="cv-acaia-edit-mark" aria-hidden="true">${UI_ICONS.edit}</span></span>
             <div class="cv-acaia-val cv-mono">${esc(r.temp)}<span class="cv-acaia-unit">°C</span></div>
           </div>
           <div class="cv-acaia-cell">
@@ -2188,7 +2188,7 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvStudioBeanBtn" style="padding:4px 9px !important;">${UI_ICONS.bean}<span>${L('換豆', 'Beans')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioGearBtn" style="padding:4px 9px !important;">${UI_ICONS.sliders}<span>${L('換器材', 'Gear')}</span></button>
-            <button type="button" class="cv-hair-btn ${filterWaterActive ? 'accent' : ''} cv-fw-pill" id="cvStudioFilterWaterBtn" title="${esc(filterWaterText)}" style="padding:4px 9px !important;"><span>💧 ${esc(filterWaterText)}</span></button>
+            <button type="button" class="cv-hair-btn ${filterWaterActive ? 'accent' : ''} cv-fw-pill" id="cvStudioFilterWaterBtn" title="${esc(filterWaterText)}" style="padding:4px 9px !important;">${UI_ICONS.droplet}<span>${esc(filterWaterText)}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioScanBtn" style="padding:4px 9px !important;">${UI_ICONS.camera}<span>${L('拍豆袋', 'Scan')}</span></button>
           </div>
         </div>
@@ -2353,10 +2353,10 @@
         if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
           try { Notification.requestPermission().catch(() => {}); } catch (e) {}
         }
-        if (typeof msg === 'function') msg(L('🔔 已設定 5 分鐘後提醒補評', '🔔 5-minute tasting reminder scheduled'));
+        if (typeof msg === 'function') msg(L('已設定 5 分鐘後提醒補評', '5-minute tasting reminder scheduled'));
         pendingRemindTimer = setTimeout(() => {
           pendingRemindTimer = null;
-          const bodyTxt = L('☕ 咖啡放溫了！現在最適合補填品飲評價', '☕ Your brew has cooled — great time to add tasting notes!');
+          const bodyTxt = L('咖啡放溫了，現在適合補填品飲評價。', 'Your brew has cooled — a good moment to add tasting notes.');
           if (typeof msg === 'function') msg(bodyTxt);
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             try { new Notification(L('一隅・咖啡角｜品飲補評提醒', 'Coffee Corner | Tasting Reminder'), { body: bodyTxt }); } catch (e) {}
@@ -3545,15 +3545,21 @@
       if (!existingEmpty || existingEmpty.dataset.lang !== langKey || existingEmpty.dataset.hasQ !== (q ? '1' : '0')) {
         if (existingEmpty) existingEmpty.remove();
         const emptyCard = document.createElement('div');
-        emptyCard.className = 'cv-empty-state';
+        emptyCard.className = 'cv-empty-state cv-empty-editorial';
         emptyCard.dataset.lang = langKey;
         emptyCard.dataset.hasQ = q ? '1' : '0';
         emptyCard.setAttribute('data-coffee-user-text', 'true');
+        const kickerTxt = q ? 'SEARCH' : 'BREW JOURNAL';
+        const titleTxt = q
+          ? L('找不到相符紀錄', 'No matching entries')
+          : L('尚未記錄沖煮日記', 'Your brew journal is empty');
         const msgTxt = q
-          ? L('找不到符合條件的沖煮紀錄。', 'No matching brew entries found.')
-          : L('尚未記錄沖煮日記。沖完一杯或點下方「補記」開始累積你的風味庫。', 'No brews logged yet. Finish a brew or tap Log below to start your journal.');
+          ? L('調整關鍵字或篩選條件後再試。', 'Try adjusting your search terms or filters.')
+          : L('完成一次引導沖煮，或點下方「補記一杯」開始累積你的風味庫。', 'Finish a brew or tap Log a brew below to start your journal.');
         emptyCard.innerHTML = `
-          <img class="cv-empty-art" src="./assets/empty-states/journal.webp?v=2" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <span class="cv-empty-kicker">${esc(kickerTxt)}</span>
+          <span class="cv-empty-rule" aria-hidden="true"></span>
+          <div class="cv-empty-title cv-serif">${esc(titleTxt)}</div>
           <div class="cv-empty-text">${esc(msgTxt)}</div>
           ${!q ? `<button type="button" class="cv-empty-cta" id="cvEmptyJournalCta">${L('＋ 補記一杯', '＋ Log a brew')}</button>` : ''}
         `;
@@ -3760,22 +3766,27 @@
     }
 
     const beanEmpty = beanPanel.querySelector('.ws-bean-empty');
-    if (beanEmpty && (!beanEmpty.querySelector('.cv-empty-art') || beanEmpty.dataset.cvArtLang !== langKey)) {
-      beanEmpty.classList.add('cv-has-art');
-      beanEmpty.dataset.cvArtLang = langKey;
+    if (beanEmpty && (!beanEmpty.querySelector('.cv-empty-editorial-inner') || beanEmpty.dataset.cvEditorialLang !== langKey)) {
+      beanEmpty.classList.remove('cv-has-art');
+      beanEmpty.classList.add('cv-empty-editorial');
+      beanEmpty.dataset.cvEditorialLang = langKey;
       const origText = (beanEmpty.dataset.cvOrigEmptyText || beanEmpty.textContent || '').trim();
       beanEmpty.dataset.cvOrigEmptyText = origText;
       beanEmpty.replaceChildren();
-      const img = document.createElement('img');
-      img.className = 'cv-empty-art';
-      img.src = './assets/empty-states/beans.webp?v=2';
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.onerror = function () { this.style.display = 'none'; };
+      const inner = document.createElement('div');
+      inner.className = 'cv-empty-editorial-inner';
+      const kicker = document.createElement('span');
+      kicker.className = 'cv-empty-kicker';
+      kicker.textContent = 'BEAN CATALOG';
+      const rule = document.createElement('span');
+      rule.className = 'cv-empty-rule';
+      rule.setAttribute('aria-hidden', 'true');
+      const title = document.createElement('div');
+      title.className = 'cv-empty-title cv-serif';
+      title.textContent = L('尚無咖啡豆紀錄', 'No coffee beans yet');
       const txtDiv = document.createElement('div');
       txtDiv.className = 'cv-empty-text';
-      txtDiv.textContent = origText;
+      txtDiv.textContent = origText || L('新增手邊的咖啡豆或拍豆袋辨識，追蹤養豆天數與剩餘克數。', 'Add a bean or scan a bag to track resting days and remaining weight.');
       const addCta = document.createElement('button');
       addCta.type = 'button';
       addCta.className = 'cv-empty-cta';
@@ -3785,7 +3796,8 @@
         const firstAdd = beanPanel.querySelector('.cv-bean-actions-wrap button, :scope > button');
         if (firstAdd) firstAdd.click();
       };
-      beanEmpty.append(img, txtDiv, addCta);
+      inner.append(kicker, rule, title, txtDiv, addCta);
+      beanEmpty.append(inner);
     }
 
     const beanBoxes = Array.from(beanPanel.querySelectorAll('.ws-bean-list > article.box, :scope > article.box'));

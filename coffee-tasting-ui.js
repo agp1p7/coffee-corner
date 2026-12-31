@@ -340,14 +340,14 @@ const flavorChipsWrap=E('div');flavorChipsWrap.className='cv-chips-block';
 const flavorHeaderRow=E('div');flavorHeaderRow.className='cv-tasting-label-row';
 const flavorChipsLabel=E('span');flavorChipsLabel.className='cv-chips-label';
 const flavorHitBadge=E('span');flavorHitBadge.className='cv-tasting-value-hint';flavorHitBadge.hidden=true;
-const flavorWheelToggle=E('button',L('🎯 開啟 SCA 互動風味輪','🎯 Open SCA Flavor Wheel'));flavorWheelToggle.type='button';flavorWheelToggle.className='cv-chip';
+const flavorWheelToggle=E('button',L('開啟 SCA 互動風味輪','Open SCA Flavor Wheel'));flavorWheelToggle.type='button';flavorWheelToggle.className='cv-chip';
 const flavorWheelHost=E('div');flavorWheelHost.hidden=true;
 let inlineWheelCtrl=null;
 flavorWheelToggle.onclick=()=>{
   const nextOpen=flavorWheelHost.hidden;
   flavorWheelHost.hidden=!nextOpen;
   flavorWheelToggle.classList.toggle('is-active',nextOpen);
-  flavorWheelToggle.textContent=nextOpen?L('🎯 收合互動風味輪','🎯 Hide Flavor Wheel'):L('🎯 開啟 SCA 互動風味輪','🎯 Open SCA Flavor Wheel');
+  flavorWheelToggle.textContent=nextOpen?L('收合互動風味輪','Hide Flavor Wheel'):L('開啟 SCA 互動風味輪','Open SCA Flavor Wheel');
   if(nextOpen&&window.CoffeeFlavorWheel&&typeof window.CoffeeFlavorWheel.mountWheel==='function'){
     if(!inlineWheelCtrl)inlineWheelCtrl=window.CoffeeFlavorWheel.mountWheel(flavorWheelHost,{textarea:$('taste'),onChange:renderFlavorChips});
     else inlineWheelCtrl.refresh();
@@ -395,7 +395,7 @@ function renderTempStageBar(rowEl,targetTextarea,withReminder){
   });
   if(withReminder){
     const active=coolDownTimers.length>0;
-    coolRemindBtn.textContent=active?L('🔔 溫涼提醒中（點取消）','🔔 Cool-down alerts ON'):L('🔔 設 3/8 分溫涼提醒','🔔 3m / 8m cool-down alerts');
+    coolRemindBtn.textContent=active?L('溫涼提醒中（點取消）','Cool-down alerts ON'):L('設 3/8 分溫涼提醒','3m / 8m cool-down alerts');
     coolRemindBtn.classList.toggle('is-active',active);
     coolRemindBtn.onclick=()=>{
       if(coolDownTimers.length>0){
@@ -413,8 +413,8 @@ function renderTempStageBar(rowEl,targetTextarea,withReminder){
         }
         if(typeof msg==='function')msg(alertText);
       };
-      coolDownTimers.push(setTimeout(()=>fire('☕ 咖啡降到溫飲（3 分鐘），適合記下中段甜感與果酸','☕ 3 min — Warm stage: note mid-palate sweetness & acidity'),180000));
-      coolDownTimers.push(setTimeout(()=>{fire('☕ 咖啡進入涼飲（8 分鐘），適合記下乾淨度與餘韻','☕ 8 min — Cool stage: note clarity & finish');clearCoolDownTimers();renderTempStageBar(rowEl,targetTextarea,true);},480000));
+      coolDownTimers.push(setTimeout(()=>fire('咖啡降到溫飲（3 分鐘），適合記下中段甜感與果酸','3 min — Warm stage: note mid-palate sweetness & acidity'),180000));
+      coolDownTimers.push(setTimeout(()=>{fire('咖啡進入涼飲（8 分鐘），適合記下乾淨度與餘韻','8 min — Cool stage: note clarity & finish');clearCoolDownTimers();renderTempStageBar(rowEl,targetTextarea,true);},480000));
       renderTempStageBar(rowEl,targetTextarea,true);
       if(typeof msg==='function')msg(L('已設定 3 分鐘（溫）與 8 分鐘（涼）品飲提醒','Set 3m (warm) & 8m (cool) tasting reminders'));
     };
@@ -840,7 +840,7 @@ function populateCompleteCard(){
   const prevSameCup=findPreviousSameBeanCup(r);
   if(prevSameCup){
     btnComparePrev.hidden=false;
-    btnComparePrev.textContent=L('📊 與同豆上一杯比較','📊 Compare with last cup of this bean');
+    btnComparePrev.textContent=L('與同豆上一杯比較','Compare with last cup of this bean');
   }else{
     btnComparePrev.hidden=true;
   }
@@ -853,8 +853,8 @@ function populateCompleteCard(){
     const detailText=[expName,slotText].filter(Boolean).join(' · ');
     experimentBadge.hidden=false;
     experimentBadge.textContent=isBlind
-      ?L(`🧪 A/B 盲測進行中${detailText?'：'+detailText:''}（儲存後自動歸入對照實驗）`,`🧪 A/B Blind Test Active${detailText?': '+detailText:''} (auto-attaches on save)`)
-      :L(`🧪 A/B 對照實驗進行中${detailText?'：'+detailText:''}（儲存後自動歸入實驗）`,`🧪 A/B Experiment Active${detailText?': '+detailText:''} (auto-attaches on save)`);
+      ?L(`A/B 盲測進行中${detailText?'：'+detailText:''}（儲存後自動歸入對照實驗）`,`A/B Blind Test Active${detailText?': '+detailText:''} (auto-attaches on save)`)
+      :L(`A/B 對照實驗進行中${detailText?'：'+detailText:''}（儲存後自動歸入實驗）`,`A/B Experiment Active${detailText?': '+detailText:''} (auto-attaches on save)`);
   }else{
     experimentBadge.hidden=true;
   }
@@ -884,8 +884,8 @@ function populateCompleteCard(){
     autoArchiveBeanId=activeBean.id;
     autoArchiveWrap.hidden=false;
     autoArchiveTxt.textContent=L(
-      `🫘 這包豆已接近清空（剩約 ${remAfter}g），儲存時順手移入「沖完的咖啡」`,
-      `🫘 Bag is nearly empty (~${remAfter}g left) — move to "Finished" on save`
+      `這包豆已接近清空（剩約 ${remAfter}g），儲存時順手移入「沖完的咖啡」`,
+      `Bag is nearly empty (~${remAfter}g left) — move to "Finished" on save`
     );
   }else{
     autoArchiveBeanId='';
@@ -1015,7 +1015,7 @@ function mountTastingControls(opts){
   const fHeadRow=E('div');fHeadRow.className='cv-tasting-label-row';
   const fLbl=E('span',L('點選風味詞（可多選）','Quick flavor notes'));fLbl.className='cv-chips-label';
   const fHitBadge=E('span');fHitBadge.className='cv-tasting-value-hint';fHitBadge.hidden=true;
-  const fWheelBtn=E('button',L('🎯 風味輪','🎯 Wheel'));fWheelBtn.type='button';fWheelBtn.className='cv-chip';
+  const fWheelBtn=E('button',L('風味輪','Wheel'));fWheelBtn.type='button';fWheelBtn.className='cv-chip';
   const fWheelHost=E('div');fWheelHost.hidden=true;
   let modalWheelCtrl=null;
   fWheelBtn.onclick=()=>{
