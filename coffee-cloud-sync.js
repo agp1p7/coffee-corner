@@ -353,6 +353,17 @@ function cleanItemForLocal(colName, docData) {
     } else {
       delete copy.beanFlavor;
     }
+    if (copy.rebuy === 'yes' || copy.rebuy === 'maybe' || copy.rebuy === 'no') {
+      // valid enum value
+    } else {
+      delete copy.rebuy;
+    }
+    if (copy.reflectionNote !== undefined && copy.reflectionNote !== null) {
+      const rn = String(copy.reflectionNote).trim().slice(0, 1000);
+      if (rn) copy.reflectionNote = rn; else delete copy.reflectionNote;
+    } else {
+      delete copy.reflectionNote;
+    }
   }
   return copy;
 }
@@ -1047,6 +1058,14 @@ async function deleteAccountAndCloudData() {
     return { ok: false, reason: 'not-signed-in' };
   }
   if (isDeletingAccount) return { ok: false, reason: 'in-progress' };
+  if (isIosStandalonePWA()) {
+    const warnMsg = L(
+      'iOS 主畫面 App 受限於 Safari 跨網域政策，無法彈窗重新驗證帳號。為避免只清空雲端資料卻無法刪除帳號，請先改用 Safari 瀏覽器開啟本網站再執行刪除雲端帳號與資料。',
+      'iOS Home Screen web apps cannot open the re-authentication popup needed to delete your account cleanly. To avoid wiping data without deleting the account, open Coffee Corner in Safari and delete from there.'
+    );
+    if (typeof msg === 'function') msg(warnMsg);
+    return { ok: false, reason: 'ios-standalone-unsupported' };
+  }
   const userId = user.uid;
   const colNames = ['recipes', 'cups', 'beans', 'equipment', 'cafeLogs'];
   clearTimeout(syncTimer);
@@ -1212,7 +1231,25 @@ function bindUIControls() {
       }
     };
   }
-  getRedirectResult(auth).catch(() => {});
+  getRedirectResult(auth).catch((err) => {
+    console.warn('[Sync] getRedirectResult error:', err);
+    if (isIosStandalonePWA()) {
+      const guidance = L(
+        'iOS 主畫面 App 受限於 Safari 跨網域登入政策，建議改用 Safari 瀏覽器開啟登入一次或改用 JSON 備份',
+        'iOS Home Screen web apps are limited by Safari cross-origin sign-in policy. Open once in Safari to sign in, or use JSON backup.'
+      );
+      lastStateInfo = { ...lastStateInfo, state: 'error', detail: guidance };
+      renderSyncStatusUI();
+      if (typeof msg === 'function') msg(guidance);
+    } else if (err && err.code && err.code !== 'auth/no-current-user') {
+      const detail = err.message || err.code;
+      lastStateInfo = { ...lastStateInfo, state: 'error', detail };
+      renderSyncStatusUI();
+      if (typeof msg === 'function') {
+        msg(L(`登入回傳失敗：${detail}`, `Sign-in redirect failed: ${detail}`));
+      }
+    }
+  });
 
   const syncBox = document.getElementById('cloudSyncBox');
   if (syncBox && !document.getElementById('btnSyncConflicts')) {

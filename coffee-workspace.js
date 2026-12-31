@@ -5,7 +5,7 @@ const FLAVOR='beanFlavor',flavor=b=>b&&typeof b[FLAVOR]==='string'?b[FLAVOR]:'';
 function snapshotFlavor(r){return r&&typeof r[FLAVOR]==='string'?r[FLAVOR]:flavor(r&&r.beanSnapshot);}
 function pinnedFlavor(r){return r&&typeof r[FLAVOR]==='string'?r[FLAVOR]:r&&r.beanSnapshot?flavor(r.beanSnapshot):null;}
 function catalogFlavor(r,items){if(!r)return '';const id=r.beanId||(r.beanSnapshot&&r.beanSnapshot.id);if(id){const b=items.find(x=>x.id===id);return flavor(b);}if(typeof r.bean!=='string'||!r.bean.trim())return '';const matches=items.filter(b=>same(b,r));return matches.length===1?flavor(matches[0]):'';}
-function beanOK(b){return b&&typeof b.id==='string'&&b.id.length>0&&b.id.length<160&&typeof b.active==='boolean'&&B.every(k=>typeof b[k]==='string'&&b[k].length<=5000)&&(b[FLAVOR]===undefined||typeof b[FLAVOR]==='string'&&b[FLAVOR].length<=3000)&&(b.varietal===undefined||(typeof b.varietal==='string'&&b.varietal.length<=120))&&(b.altitude===undefined||(typeof b.altitude==='string'&&b.altitude.length<=80))&&b.bean.trim();}
+function beanOK(b){return b&&typeof b.id==='string'&&b.id.length>0&&b.id.length<160&&typeof b.active==='boolean'&&B.every(k=>typeof b[k]==='string'&&b[k].length<=5000)&&(b[FLAVOR]===undefined||typeof b[FLAVOR]==='string'&&b[FLAVOR].length<=3000)&&(b.varietal===undefined||(typeof b.varietal==='string'&&b.varietal.length<=120))&&(b.altitude===undefined||(typeof b.altitude==='string'&&b.altitude.length<=80))&&(b.rebuy===undefined||b.rebuy===''||b.rebuy==='yes'||b.rebuy==='maybe'||b.rebuy==='no')&&(b.reflectionNote===undefined||(typeof b.reflectionNote==='string'&&b.reflectionNote.length<=1000))&&b.bean.trim();}
 function catalogOK(c){return c&&c.version===1&&Array.isArray(c.items)&&c.items.length<=1000&&c.items.every(beanOK)&&new Set(c.items.map(b=>b.id)).size===c.items.length;}
 function normalizeBeanCatalog(data){
  const raw=data&&data.beanCatalog;if(!raw||typeof raw!=='object'||Array.isArray(raw)){data.beanCatalog={version:1,items:[]};return data.beanCatalog;}
@@ -24,17 +24,92 @@ function normalizeBeanCatalog(data){
   if(Number.isFinite(Number(b.bagWeight))&&Number(b.bagWeight)>0)out.bagWeight=Math.round(Number(b.bagWeight)*10)/10;
   if(Number.isFinite(Number(b.bagPrice))&&Number(b.bagPrice)>0)out.bagPrice=Math.round(Number(b.bagPrice));
   if(typeof b.finishedDate==='string'&&b.finishedDate.trim())out.finishedDate=b.finishedDate.trim().slice(0,32);
+  if(b.rebuy==='yes'||b.rebuy==='maybe'||b.rebuy==='no')out.rebuy=b.rebuy;
+  if(b.reflectionNote!==undefined&&b.reflectionNote!==null){const rn=String(b.reflectionNote).trim().slice(0,1000);if(rn)out.reflectionNote=rn;}
   if(beanOK(out))items.push(out);
  }
  data.beanCatalog={version:1,items};return data.beanCatalog;
 }
-function clean(r){const n=copy(r);for(const k of ['guideEvents','guideCursor','guideMode'])delete n[k];return n;}
+function clean(r){
+ const n=copy(r);
+ for(const k of ['guideEvents','guideCursor','guideMode'])delete n[k];
+ if(Array.isArray(n.beanComponents)){
+  const comps=[];
+  for(const x of n.beanComponents){
+   if(!x||typeof x!=='object')continue;
+   const g=Number(x.grams);
+   if(!Number.isFinite(g)||g<=0)continue;
+   comps.push({beanId:String(x.beanId||'').trim().slice(0,160),bean:String(x.bean||'').trim().slice(0,500),grams:Math.round(g*10)/10});
+  }
+  if(comps.length)n.beanComponents=comps;else delete n.beanComponents;
+ }
+ if(Array.isArray(n.steps)){
+  for(const st of n.steps){
+   if(!st||typeof st!=='object')continue;
+   if(st.stepTemp!==undefined){const tv=Number(st.stepTemp);if(Number.isFinite(tv)&&tv>=15&&tv<=100)st.stepTemp=Math.round(tv*10)/10;else delete st.stepTemp;}
+   if(st.valve!==undefined){const vv=String(st.valve||'').trim().slice(0,32);if(vv)st.valve=vv;else delete st.valve;}
+  }
+ }
+ return n;
+}
 function same(a,b){return B.every(k=>(a[k]||'')===(b[k]||''));}
 function stepState(type){const manual=['後加水（bypass）','後加冰塊'].includes(type),pour=['悶蒸注水','注水','繞圈注水','中心注水'].includes(type);return{manual,amount:manual||pour,kind:type==='後加水（bypass）'};}
 function configureStep(type,sec,water,kind){const f=stepState(type.value);sec.disabled=f.manual;sec.required=!f.manual;sec.min=f.manual?'0':'1';if(f.manual)sec.value='0';else if(Number(sec.value)<=0)sec.value='20';water.disabled=!f.amount;water.required=f.amount;water.min=f.amount?'.1':'0';if(!f.amount)water.value='0';else if(Number(water.value)<=0)water.value='30';kind.parentElement.hidden=!f.kind;return f;}
-function stepValue(x){const f=stepState(x.type.value),s={type:x.type.value,sec:f.manual?0:Number(x.sec.value),water:Number(x.water.value),note:x.note.value.trim()};if(f.kind)s.waterKind=x.kind.value;return s;}
+function stepValue(x){const f=stepState(x.type.value),s={type:x.type.value,sec:f.manual?0:Number(x.sec.value),water:Number(x.water.value),note:x.note.value.trim()};if(f.kind)s.waterKind=x.kind.value;if(x.stepTemp!==undefined&&Number.isFinite(Number(x.stepTemp))&&Number(x.stepTemp)>=15&&Number(x.stepTemp)<=100)s.stepTemp=Number(x.stepTemp);if(typeof x.valve==='string'&&x.valve.trim())s.valve=x.valve.trim();return s;}
 function postAmounts(r){let water=Number(r.cold)||0,ice=Number(r.ice)||0;for(const s of r.steps){if(s.type==='後加水（bypass）')water+=Number(s.water)||0;else if(s.type==='後加冰塊')ice+=Number(s.water)||0;}return{water,ice};}
-if(typeof module!=='undefined'&&module.exports)module.exports={beanOK,catalogOK,normalizeBeanCatalog,clean,same,stepState,configureStep,stepValue,postAmounts,flavor,snapshotFlavor,pinnedFlavor,catalogFlavor};
+function computeBeanCupStatsMap(allBeans,cups,formatDateFn){
+ const list=Array.isArray(allBeans)?allBeans:[];
+ const fmtDate=typeof formatDateFn==='function'?formatDateFn:(ms=>{const dt=new Date(ms);return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;});
+ const map=new Map(),byId=new Map();
+ for(const b of list){
+  if(!b||!b.id)continue;
+  byId.set(b.id,b);
+  map.set(b.id,{count:0,usedGrams:0,rSum:0,rCnt:0,lastMs:0});
+ }
+ const cupList=Array.isArray(cups)?cups:[];
+ for(const c of cupList){
+  if(!c||c.incomplete||!c.recipe)continue;
+  const t=Date.parse(c.date);
+  const rt=Number(c.rating);
+  const hasRt=Number.isFinite(rt)&&rt>=1&&rt<=5;
+  const comps=Array.isArray(c.recipe.beanComponents)&&c.recipe.beanComponents.length?c.recipe.beanComponents:null;
+  if(comps){
+   const seenInCup=new Set();
+   for(const comp of comps){
+    if(!comp||typeof comp!=='object')continue;
+    let target=comp.beanId?byId.get(comp.beanId):null;
+    if(!target&&comp.bean)target=list.find(b=>b.bean===comp.bean);
+    if(!target)continue;
+    const st=map.get(target.id);
+    if(!st)continue;
+    const g=Number(comp.grams);
+    if(Number.isFinite(g)&&g>0)st.usedGrams+=g;
+    if(!seenInCup.has(target.id)){
+     seenInCup.add(target.id);
+     st.count++;
+     if(Number.isFinite(t)&&t>st.lastMs)st.lastMs=t;
+     if(hasRt){st.rSum+=rt;st.rCnt++;}
+    }
+   }
+   continue;
+  }
+  let target=c.recipe.beanId?byId.get(c.recipe.beanId):null;
+  if(!target)target=list.find(b=>same(c.recipe,b));
+  if(!target)continue;
+  const st=map.get(target.id);
+  if(!st)continue;
+  st.count++;
+  st.usedGrams+=Number(c.recipe.dose)||0;
+  if(Number.isFinite(t)&&t>st.lastMs)st.lastMs=t;
+  if(hasRt){st.rSum+=rt;st.rCnt++;}
+ }
+ const out=new Map();
+ for(const [id,st] of map){
+  out.set(id,{count:st.count,usedGrams:Math.round(st.usedGrams*10)/10,avgRating:st.rCnt?Math.round((st.rSum/st.rCnt)*10)/10:null,lastDate:st.lastMs?fmtDate(st.lastMs):''});
+ }
+ return out;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={beanOK,catalogOK,normalizeBeanCatalog,clean,same,stepState,configureStep,stepValue,postAmounts,flavor,snapshotFlavor,pinnedFlavor,catalogFlavor,computeBeanCupStatsMap};
 if(typeof document==='undefined'||document.getElementById('coffeeWorkspace'))return;
 const $=id=>document.getElementById(id),L=(a,b)=>document.documentElement.lang==='en'?b:a,E=(t,s)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;return x;};
 const cardModuleBase=new URL('.',document.currentScript?document.currentScript.src:document.baseURI);
@@ -79,7 +154,7 @@ function beanSelect(s,r,opts){
 }
 function gearSelect(s,r,t){s.replaceChildren();const empty=E('option',L('暫不指定','Not specified'));empty.value='';s.append(empty);const items=db.equipment?.items||[],match=items.find(x=>x.type===t&&x.name===r[t]&&(t==='dripper'?x.shape===r.shape&&x.material===r.material:x.unit===(r.grindUnit||'')));const sorted=items.filter(x=>x.type===t&&(x.active||x===match)).sort((a,b)=>Number(!!b.primary)-Number(!!a.primary));for(const x of sorted){const o=E('option',(x.primary?'★ ':'')+x.name);o.value=x.id;s.append(o);}if(r[t]&&!match){const o=E('option',r[t]+L('（配方快照）',' (recipe snapshot)'));o.value='__snapshot';s.append(o);s.value='__snapshot';}else s.value=match?match.id:'';}
 function stampGear(r,t,id){if(id==='__snapshot')return;const x=(db.equipment?.items||[]).find(x=>x.id===id&&x.type===t);r[t]=x?x.name:'';r[t+'EquipmentId']=x?x.id:'';r.equipmentSnapshot=r.equipmentSnapshot||{};r.equipmentSnapshot[t]=x?copy(x):null;if(t==='dripper'){r.shape=x?x.shape:'其他／不適用';r.material=x?x.material:'其他／未填';}else{r.grind='';r.grindUnit=x?x.unit:'';}}
-const nav=document.querySelector('nav'),history=$('history'),records=E('div'),my=own(E('div'));my.id='coffeeWorkspace';for(const child of [...history.children])records.append(child);history.append(my,records);const title=text(E('h2'),'我的咖啡','My coffee'),tabs=E('div'),beanPanel=E('div'),gearPanel=E('div');my.append(title,tabs,beanPanel,gearPanel);tabs.className='workspace-tabs';let sub='beans';const subButtons={};function showSub(v){sub=v;beanPanel.hidden=v!=='beans';gearPanel.hidden=v!=='gear';records.hidden=v!=='records';for(const k of Object.keys(subButtons))subButtons[k].setAttribute('aria-pressed',String(k===v));}
+const nav=document.querySelector('nav'),history=$('history'),records=E('div'),my=own(E('div'));my.id='coffeeWorkspace';for(const child of [...history.children])records.append(child);history.append(my,records);const title=text(E('h2'),'我的咖啡','My coffee'),tabs=E('div'),beanPanel=E('div'),gearPanel=E('div');my.append(title,tabs,beanPanel,gearPanel);tabs.className='workspace-tabs';let sub='beans',logsDirty=false;const subButtons={};function showSub(v){sub=v;beanPanel.hidden=v!=='beans';gearPanel.hidden=v!=='gear';records.hidden=v!=='records';for(const k of Object.keys(subButtons))subButtons[k].setAttribute('aria-pressed',String(k===v));if(v==='records'&&history&&!history.hidden&&logsDirty&&typeof logs==='function')logs();}
 for(const [v,a,b]of [['beans','咖啡豆','Coffee beans'],['gear','我的器材','Equipment'],['records','沖煮紀錄','Brew journal']])subButtons[v]=button(tabs,a,b,()=>{showSub(v);refresh();});
 const toolbar=$('coffeeEquipmentManager');if(toolbar)gearPanel.append(toolbar);const gearList=E('div');gearPanel.append(gearList);
 function go(id,push=true){const raw=id;if(id==='brew-edit')id='brew';if(!['brew','guide','history','settings'].includes(id))id='brew';const navId=id==='guide'?'brew':id;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);nav.querySelectorAll('button').forEach(b=>{if(b.dataset.tab==='guide')b.hidden=id!=='guide';const isCur=b.dataset.tab===navId;b.classList.toggle('coffee-current-tab',isCur);if(isCur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(id==='history'){logs();refresh();}if(push&&location.hash!=='#'+id)window.history.pushState(null,'','#'+id);if(typeof window!=='undefined'&&typeof window.scrollTo==='function')try{window.scrollTo(0,0);}catch(e){}if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function')try{window.dispatchEvent(new CustomEvent('coffee-tab-change',{detail:{id,raw}}));}catch(e){}}
@@ -96,10 +171,61 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  const fileInput=E('input');fileInput.type='file';fileInput.accept='image/*';fileInput.multiple=true;fileInput.hidden=true;
  const scanStatus=E('p');scanStatus.className='bean-scan-status hint';scanStatus.setAttribute('role','status');
  const scanPreview=E('img');scanPreview.className='bean-scan-preview';scanPreview.alt=L('豆袋預覽','Coffee bag preview');scanPreview.hidden=true;
- const scanHint=text(E('p'),'拍豆袋標籤自動填表（需登入 Google，請避開宅配單個資；照片不存雲端）。','Snap the coffee bag label to auto-fill (Google sign-in required; avoid personal shipping labels; photo is not stored).');
+ const stagingTray=E('div');stagingTray.className='bean-scan-tray';stagingTray.hidden=true;
+ const scanHint=text(E('p'),'拍豆袋標籤自動填表（需登入 Google；可旋轉或裁切外緣 15% 避開宅配單個資，照片不存雲端）。','Snap bag labels to auto-fill (Google sign-in required; rotate or crop outer 15% margin to hide shipping labels; photos are not stored).');
  scanHint.className='hint bean-scan-hint';
  const form=E('form'),controls={};
  let scanning=false;
+ const stagedSlots=[null,null];
+ let pendingSlotTarget=null;
+ function revokeSlot(idx){
+  const sl=stagedSlots[idx];
+  if(sl&&sl.objectUrl){try{URL.revokeObjectURL(sl.objectUrl);}catch(e){}}
+  stagedSlots[idx]=null;
+ }
+ function clearStagedSlots(){
+  revokeSlot(0);revokeSlot(1);pendingSlotTarget=null;
+  renderStagingTray();
+ }
+ beanDialog.onclose=()=>{revokeSlot(0);revokeSlot(1);};
+ function transformSlotCanvas(slot,maxEdge){
+  return new Promise((resolve,reject)=>{
+   if(!slot||!slot.objectUrl){reject(Error('IMAGE_INVALID'));return;}
+   const img=new Image();
+   img.onload=()=>{
+    try{
+     const nw=img.naturalWidth||img.width,nh=img.naturalHeight||img.height;
+     if(!nw||!nh)throw Error('IMAGE_INVALID');
+     const margin=slot.crop?0.15:0;
+     const sx=Math.round(nw*margin),sy=Math.round(nh*margin);
+     const sw=Math.max(1,Math.round(nw*(1-margin*2))),sh=Math.max(1,Math.round(nh*(1-margin*2)));
+     const rot=((Number(slot.rot)||0)%360+360)%360;
+     const swap=rot===90||rot===270;
+     const scale=Math.min(1,maxEdge/Math.max(sw,sh));
+     const dw=Math.max(1,Math.round(sw*scale)),dh=Math.max(1,Math.round(sh*scale));
+     const cw=swap?dh:dw,ch=swap?dw:dh;
+     const cv=E('canvas');cv.width=cw;cv.height=ch;
+     const ctx=cv.getContext('2d');
+     if(!ctx)throw Error('Canvas unavailable');
+     ctx.fillStyle='#000000';ctx.fillRect(0,0,cw,ch);
+     ctx.translate(cw/2,ch/2);
+     ctx.rotate((rot*Math.PI)/180);
+     ctx.drawImage(img,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);
+     resolve(cv);
+    }catch(err){reject(err);}
+   };
+   img.onerror=()=>reject(Error('IMAGE_INVALID'));
+   img.src=slot.objectUrl;
+  });
+ }
+ async function prepareSlotFile(slot){
+  if(!slot||!slot.file)return null;
+  if(!slot.rot&&!slot.crop)return slot.file;
+  const cv=await transformSlotCanvas(slot,1400);
+  const blob=await new Promise(res=>cv.toBlob(b=>res(b),'image/jpeg',0.88));
+  if(!blob)return slot.file;
+  return typeof File==='function'?new File([blob],(slot.file.name||'bag')+'.jpg',{type:'image/jpeg'}):blob;
+ }
  function showLoginAction(){
   scanStatus.replaceChildren(document.createTextNode(L('請先登入 Google 帳號才能使用拍豆袋辨識：','Sign in with Google first to scan coffee bags: ')));
   const loginBtn=E('button',L('立即登入 Google','Sign in with Google'));loginBtn.type='button';loginBtn.className='bean-scan-login';
@@ -126,22 +252,115 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
   }
   return true;
  }
- const camBtn=button(scanActions,'拍豆袋辨識','Snap bag',()=>{if(!scanning&&ensureScannerReady())camInput.click();});
- const pickBtn=button(scanActions,'選豆袋照片（可選正反 2 張）','Choose photo(s) (up to 2)',()=>{if(!scanning&&ensureScannerReady())fileInput.click();});
+ const camBtn=button(scanActions,'📷 拍豆袋','📷 Snap bag',()=>{if(!scanning&&ensureScannerReady()){pendingSlotTarget=null;camInput.click();}});
+ const pickBtn=button(scanActions,'🖼 選照片（最多 2 張）','🖼 Choose photo(s) (max 2)',()=>{if(!scanning&&ensureScannerReady()){pendingSlotTarget=null;fileInput.click();}});
  camBtn.className='bean-scan-btn';pickBtn.className='bean-scan-btn';
+ function stageFiles(fileOrFiles){
+  const list=(Array.isArray(fileOrFiles)?fileOrFiles:[fileOrFiles]).filter(Boolean).slice(0,2);
+  if(!list.length)return;
+  if(list.length===2){
+   revokeSlot(0);revokeSlot(1);
+   stagedSlots[0]={file:list[0],objectUrl:URL.createObjectURL(list[0]),rot:0,crop:false};
+   stagedSlots[1]={file:list[1],objectUrl:URL.createObjectURL(list[1]),rot:0,crop:false};
+  }else{
+   const idx=pendingSlotTarget!==null?pendingSlotTarget:(!stagedSlots[0]?0:(!stagedSlots[1]?1:0));
+   revokeSlot(idx);
+   stagedSlots[idx]={file:list[0],objectUrl:URL.createObjectURL(list[0]),rot:0,crop:false};
+  }
+  pendingSlotTarget=null;
+  scanPreview.hidden=true;
+  scanStatus.classList.remove('is-error','is-ok');
+  const count=stagedSlots.filter(Boolean).length;
+  scanStatus.textContent=count===1
+   ?L('已暫存正面照片：可旋轉／裁切外緣、補拍背面，或直接按「✨ 開始 AI 辨識」。','Front photo staged: rotate/crop, add back photo, or tap "✨ Start AI Scan".')
+   :L('已暫存正反面 2 張照片：確認方向後按「✨ 開始 AI 辨識」。','Front & back photos staged: verify orientation and tap "✨ Start AI Scan".');
+  renderStagingTray();
+ }
+ function renderStagingTray(){
+  stagingTray.replaceChildren();
+  const filledCount=stagedSlots.filter(Boolean).length;
+  stagingTray.hidden=filledCount===0;
+  if(!filledCount)return;
+  const grid=E('div');grid.className='bean-scan-slots';
+  const slotMeta=[
+   {idx:0,zh:'正面 Front',en:'Front'},
+   {idx:1,zh:'背面 Back（選填）',en:'Back (optional)'}
+  ];
+  for(const sm of slotMeta){
+   const sl=stagedSlots[sm.idx];
+   const card=E('div');card.className='bean-scan-slot'+(sl?' is-filled':' is-empty');
+   const head=E('div');head.className='bean-scan-slot-head';
+   head.append(E('span',L(sm.zh,sm.en)));
+   if(sl&&sl.crop){const ct=E('span',L('已裁 15%','Cropped 15%'));ct.className='bean-scan-crop-tag';head.append(ct);}
+   card.append(head);
+   if(sl){
+    const thumb=E('img');thumb.className='bean-scan-slot-thumb';thumb.alt=L(sm.zh,sm.en);
+    if(!sl.rot&&!sl.crop){thumb.src=sl.objectUrl;}
+    else{
+     thumb.src=sl.objectUrl;
+     transformSlotCanvas(sl,320).then(cv=>{if(stagedSlots[sm.idx]===sl)thumb.src=cv.toDataURL('image/jpeg',0.78);}).catch(()=>{});
+    }
+    const tools=E('div');tools.className='bean-scan-slot-tools';
+    const rotBtn=E('button',L('↻ 旋轉 90°','↻ Rotate 90°'));rotBtn.type='button';rotBtn.disabled=scanning;
+    rotBtn.onclick=()=>{sl.rot=(sl.rot+90)%360;renderStagingTray();};
+    const cropBtn=E('button',L('✂ 裁切邊緣','✂ Crop edges'));cropBtn.type='button';cropBtn.disabled=scanning;
+    cropBtn.setAttribute('aria-pressed',String(sl.crop));
+    cropBtn.className=sl.crop?'is-active':'';
+    cropBtn.onclick=()=>{sl.crop=!sl.crop;renderStagingTray();};
+    const rmBtn=E('button','✕');rmBtn.type='button';rmBtn.disabled=scanning;rmBtn.title=L('移除此照片','Remove photo');
+    rmBtn.onclick=()=>{revokeSlot(sm.idx);renderStagingTray();};
+    tools.append(rotBtn,cropBtn,rmBtn);
+    card.append(thumb,tools);
+   }else{
+    const addSlotBtn=E('button',sm.idx===1?L('＋ 補拍背面','＋ Snap back'):L('＋ 拍正面','＋ Snap front'));
+    addSlotBtn.type='button';addSlotBtn.className='bean-scan-slot-add';addSlotBtn.disabled=scanning;
+    addSlotBtn.onclick=()=>{if(!scanning&&ensureScannerReady()){pendingSlotTarget=sm.idx;camInput.click();}};
+    const pickSlotBtn=E('button',L('從相簿選','From gallery'));
+    pickSlotBtn.type='button';pickSlotBtn.className='bean-scan-slot-add';pickSlotBtn.disabled=scanning;
+    pickSlotBtn.onclick=()=>{if(!scanning&&ensureScannerReady()){pendingSlotTarget=sm.idx;fileInput.click();}};
+    card.append(addSlotBtn,pickSlotBtn);
+   }
+   grid.append(card);
+  }
+  const foot=E('div');foot.className='bean-scan-tray-foot';
+  if(stagedSlots[0]&&!stagedSlots[1]){
+   const backBtn=E('button',L('＋ 補拍背面','＋ Snap back'));backBtn.type='button';backBtn.disabled=scanning;
+   backBtn.onclick=()=>{if(!scanning&&ensureScannerReady()){pendingSlotTarget=1;camInput.click();}};
+   foot.append(backBtn);
+  }
+  const goScanBtn=E('button',scanning?L('辨識中…','Scanning…'):L(`✨ 開始 AI 辨識（${filledCount} 張）`,`✨ Start AI Scan (${filledCount})`));
+  goScanBtn.type='button';goScanBtn.className='bean-scan-go-btn';goScanBtn.disabled=scanning;
+  goScanBtn.onclick=async()=>{
+   if(scanning||!ensureScannerReady())return;
+   const activeSlots=stagedSlots.filter(Boolean);
+   if(!activeSlots.length)return;
+   try{
+    scanning=true;renderStagingTray();
+    const preparedFiles=(await Promise.all(activeSlots.map(prepareSlotFile))).filter(Boolean);
+    scanning=false;
+    await handleScanFile(preparedFiles);
+   }catch(err){
+    scanning=false;renderStagingTray();
+    scanStatus.classList.remove('is-ok');scanStatus.classList.add('is-error');
+    scanStatus.textContent=L('影像處理失敗，請重新選擇照片。','Could not process image; please choose again.');
+   }
+  };
+  foot.append(goScanBtn);
+  stagingTray.append(grid,foot);
+ }
  async function handleScanFile(fileOrFiles){
   const list=Array.isArray(fileOrFiles)?fileOrFiles.filter(Boolean).slice(0,2):[fileOrFiles].filter(Boolean);
   if(!list.length||scanning)return;
   try{
    if(!ensureScannerReady())return;
    const scanner=window.CoffeeBeanScanner;
-   scanning=true;camBtn.disabled=pickBtn.disabled=true;
+   scanning=true;camBtn.disabled=pickBtn.disabled=true;renderStagingTray();
    scanStatus.classList.remove('is-ok','is-error');
    scanStatus.textContent=list.length>1
     ?L('正在合讀正反面豆袋標籤，請稍候…','Reading front & back coffee bag labels…')
     :L('正在辨識豆袋標籤，請稍候…','Reading coffee bag label…');
    const res=await scanner.scanFile(list.length>1?list:list[0],{lang:document.documentElement.lang});
-   if(res.previewDataUrl){scanPreview.src=res.previewDataUrl;scanPreview.hidden=false;}
+   if(res.previewDataUrl&&!stagedSlots.some(Boolean)){scanPreview.src=res.previewDataUrl;scanPreview.hidden=false;}
    const d=res.beanData||{};
    let filled=0;
    for(const k of ['bean','roaster','origin','process','roastDate']){
@@ -168,14 +387,26 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
    if(info.code==='NOT_SIGNED_IN')showLoginAction();
    else scanStatus.textContent=L(info.zh,info.en);
   }finally{
-   scanning=false;camBtn.disabled=pickBtn.disabled=false;camInput.value='';fileInput.value='';
+   scanning=false;camBtn.disabled=pickBtn.disabled=false;camInput.value='';fileInput.value='';renderStagingTray();
   }
  }
- camInput.onchange=()=>{if(camInput.files&&camInput.files[0])handleScanFile(camInput.files[0]);};
- fileInput.onchange=()=>{if(fileInput.files&&fileInput.files.length)handleScanFile(Array.from(fileInput.files).slice(0,2));};
- scanBox.append(scanActions,camInput,fileInput,scanHint,scanPreview,scanStatus);
+ camInput.onchange=()=>{if(camInput.files&&camInput.files[0]){stageFiles(camInput.files[0]);camInput.value='';}};
+ fileInput.onchange=()=>{if(fileInput.files&&fileInput.files.length){stageFiles(Array.from(fileInput.files).slice(0,2));fileInput.value='';}};
+ scanBox.append(scanActions,camInput,fileInput,stagingTray,scanHint,scanPreview,scanStatus);
  beanDialog.append(scanBox);
  for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],C_LABEL_EN[c[0]]||c[1],item?item[k]:c[3],c[2]);}
+ if(controls.openDate){
+  const openWrap=E('div');openWrap.className='ws-date-with-chip';
+  controls.openDate.replaceWith(openWrap);
+  const todayChip=text(E('button'),'今日開封','Today');
+  todayChip.type='button';todayChip.className='ws-today-chip';
+  todayChip.onclick=()=>{
+   controls.openDate.value=localIsoDate();
+   controls.openDate.dispatchEvent(new Event('input',{bubbles:true}));
+   controls.openDate.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  openWrap.append(controls.openDate,todayChip);
+ }
  const varietalInput=field(form,'品種（選填）','Varietal (optional)',item&&typeof item.varietal==='string'?item.varietal:'','text');
  varietalInput.maxLength=120;varietalInput.placeholder=L('例如 Geisha、SL28、74110','e.g. Geisha, SL28, 74110');
  const altitudeInput=field(form,'海拔（選填）','Altitude (optional)',item&&typeof item.altitude==='string'?item.altitude:'','text');
@@ -190,10 +421,60 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  controls.bean.required=true;
  const beanSpan=controls.bean.closest('label')?.querySelector('span');
  if(beanSpan&&!beanSpan.textContent.includes('*'))beanSpan.textContent+=' *';
- const submit=text(E('button'),'儲存咖啡豆','Save coffee');submit.type='submit';form.append(submit);
+ const submitRow=E('div');submitRow.className='ws-bean-submit-row';
+ const submit=text(E('button'),'儲存咖啡豆','Save coffee');submit.type='submit';submitRow.append(submit);
+ function resetNewBeanForm(savedName){
+  for(const k of B){const spec=C.find(c=>c[0]===k);controls[k].value=spec?spec[3]:'';}
+  varietalInput.value='';altitudeInput.value='';bagWeightInput.value='';bagPriceInput.value='';controls[FLAVOR].value='';
+  clearStagedSlots();
+  scanPreview.hidden=true;scanPreview.removeAttribute('src');
+  scanStatus.classList.remove('is-error');scanStatus.classList.add('is-ok');
+  scanStatus.textContent=L(`✓ 已儲存「${savedName}」，可繼續拍下一包豆袋！`,`✓ Saved "${savedName}". Ready to scan the next bag!`);
+  beanDialog.scrollTop=0;
+  camBtn.focus();
+ }
+ function commitBean(scanNext){
+  if(!form.reportValidity())return;
+  const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);
+  const bpRaw=bagPriceInput.value.trim();const bpVal=bpRaw===''?null:Number(bpRaw);
+  const varVal=varietalInput.value.trim().slice(0,120);
+  const altVal=altitudeInput.value.trim().slice(0,80);
+  const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};
+  if(varVal)b.varietal=varVal;
+  if(altVal)b.altitude=altVal;
+  if(item&&item.finishedDate)b.finishedDate=item.finishedDate;
+  if(item&&(item.rebuy==='yes'||item.rebuy==='maybe'||item.rebuy==='no'))b.rebuy=item.rebuy;
+  if(item&&typeof item.reflectionNote==='string'&&item.reflectionNote.trim())b.reflectionNote=item.reflectionNote.trim().slice(0,1000);
+  if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;
+  if(bpVal!==null&&Number.isFinite(bpVal)&&bpVal>0)b.bagPrice=Math.round(bpVal);
+  if(!beanOK(b)||(!item&&beans().length>=1000)){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}
+  const list=beans(),i=list.findIndex(x=>x.id===b.id);
+  const previous=i<0?null:list[i];
+  if(i<0)list.push(b);else list[i]=b;
+  if(!save()){
+   if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;
+   msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));
+   return;
+  }
+  if(after)after(b);
+  refresh();
+  if(scanNext&&!item){
+   msg(L(`已儲存「${b.bean}」，可繼續掃描下一包`,`Saved "${b.bean}" — ready for next bag`));
+   resetNewBeanForm(b.bean);
+  }else{
+   beanDialog.close();
+  }
+ }
+ if(!item){
+  const saveNextBtn=text(E('button'),'儲存並掃描下一包','Save & Scan Next');
+  saveNextBtn.type='button';saveNextBtn.className='ws-bean-save-next';
+  saveNextBtn.onclick=()=>commitBean(true);
+  submitRow.append(saveNextBtn);
+ }
+ form.append(submitRow);
  beanDialog.append(form);
  button(beanDialog,'取消','Cancel',()=>beanDialog.close());
- form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const bpRaw=bagPriceInput.value.trim();const bpVal=bpRaw===''?null:Number(bpRaw);const varVal=varietalInput.value.trim().slice(0,120);const altVal=altitudeInput.value.trim().slice(0,80);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(varVal)b.varietal=varVal;if(altVal)b.altitude=altVal;if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(bpVal!==null&&Number.isFinite(bpVal)&&bpVal>0)b.bagPrice=Math.round(bpVal);if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
+ form.onsubmit=e=>{e.preventDefault();commitBean(false);};
  beanDialog.showModal();
  if(opts&&opts.focusScan){
   if(window.CoffeeBeanScanner&&typeof window.CoffeeBeanScanner.isSignedIn==='function'&&!window.CoffeeBeanScanner.isSignedIn()){
@@ -209,31 +490,7 @@ function localIsoDate(d=new Date()){
 }
 let beanListTab='active';
 function buildBeanCupStatsMap(){
- const map=new Map();
- const allBeans=beans();
- const byId=new Map();
- for(const b of allBeans){
-  byId.set(b.id,b);
-  map.set(b.id,{count:0,usedGrams:0,rSum:0,rCnt:0,lastMs:0});
- }
- const cups=Array.isArray(db.cups)?db.cups:[];
- for(const c of cups){
-  if(!c||c.incomplete||!c.recipe)continue;
-  let target=c.recipe.beanId?byId.get(c.recipe.beanId):null;
-  if(!target)target=allBeans.find(b=>same(c.recipe,b));
-  if(!target)continue;
-  const st=map.get(target.id);
-  if(!st)continue;
-  st.count++;
-  st.usedGrams+=Number(c.recipe.dose)||0;
-  const t=Date.parse(c.date);if(Number.isFinite(t)&&t>st.lastMs)st.lastMs=t;
-  const rt=Number(c.rating);if(Number.isFinite(rt)&&rt>=1&&rt<=5){st.rSum+=rt;st.rCnt++;}
- }
- const out=new Map();
- for(const [id,st] of map){
-  out.set(id,{count:st.count,usedGrams:Math.round(st.usedGrams*10)/10,avgRating:st.rCnt?Math.round((st.rSum/st.rCnt)*10)/10:null,lastDate:st.lastMs?localIsoDate(st.lastMs):''});
- }
- return out;
+ return computeBeanCupStatsMap(beans(),db.cups,localIsoDate);
 }
 function beanCupStats(b){
  const map=buildBeanCupStatsMap();
@@ -255,6 +512,7 @@ function beanRestInfo(b){
  else{tag=L('風味漸緩','Past peak');tone='rest';}
  return{days,tag,tone};
 }
+if(typeof window!=='undefined')window.CoffeeBeanRestInfo=beanRestInfo;
 function refresh(){
  const items=beans();
  const activeItems=items.filter(b=>b.active);
@@ -296,7 +554,13 @@ function refresh(){
  const statsMap=buildBeanCupStatsMap();
  for(const b of shown){
   const box=E('article');box.className='box'+(b.active?'':' ws-bean-finished');box.dataset.beanId=b.id;
-  box.append(E('h3',b.bean));
+  const heading=E('h3',b.bean);
+  if(!b.active&&(b.rebuy==='yes'||b.rebuy==='maybe'||b.rebuy==='no')){
+   const rbLabels={yes:L('★ 必回購','★ Must rebuy'),maybe:L('◎ 可再試','◎ Maybe'),no:L('✕ 不回購','✕ Pass')};
+   const rb=E('span',rbLabels[b.rebuy]);rb.className=`ws-rebuy-badge is-${b.rebuy}`;
+   heading.append(' ',rb);
+  }
+  box.append(heading);
   const st=statsMap.get(b.id)||{count:0,usedGrams:0,avgRating:null,lastDate:''};
   const metaParts=[b.roaster,b.origin,b.varietal,b.altitude,b.process,b.roastDate];
   if(!b.active){
@@ -345,6 +609,11 @@ function refresh(){
    }
   }
   if(flavor(b))box.append(E('p',flavor(b)));
+  if(!b.active&&b.reflectionNote){
+   const rnP=E('p',L('結案心得：','Reflection: ')+b.reflectionNote);
+   rnP.className='hint ws-bean-reflection-preview';
+   box.append(rnP);
+  }
   button(box,'編輯','Edit',()=>editBean(b));
   button(box,b.active?'喝完了':'再喝一包',b.active?'Finished':'Brew again',()=>{
    const prevActive=b.active,prevDate=b.finishedDate;
@@ -364,18 +633,65 @@ function refresh(){
     msg(L(`已將「${b.bean}」放回喝中清單`,`Moved "${b.bean}" back to Active`));
    }
   });
-  if(!b.active&&st.count>0&&window.CoffeeInsights&&typeof window.CoffeeInsights.buildBeanReflection==='function'){
-   button(box,'整理復盤手記','Bag reflection',()=>{
+  if(!b.active&&window.CoffeeInsights&&typeof window.CoffeeInsights.buildBeanReflection==='function'){
+   button(box,b.rebuy||b.reflectionNote?'編輯復盤／回購':'整理復盤手記',b.rebuy||b.reflectionNote?'Edit reflection':'Bag reflection',()=>{
     const noteText=window.CoffeeInsights.buildBeanReflection(b,db.cups,document.documentElement.lang);
     const refDlg=modal();
-    refDlg.append(text(E('h3'),'本包復盤手記','Finished Bag Reflection'));
-    const ta=E('textarea');ta.value=noteText;ta.rows=4;ta.readOnly=true;ta.style.margin='10px 0';
-    const actRow=E('div');actRow.style.cssText='display:flex;gap:8px;justify-content:flex-end;';
-    button(actRow,'複製手記','Copy note',()=>{
-     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(noteText).then(()=>msg(L('已複製復盤手記','Reflection copied'))).catch(()=>{});
+    refDlg.append(text(E('h3'),'本包復盤手記與回購評價','Finished Bag Reflection'));
+    const sumLabel=E('p',L('系統整理摘要（可複製分享）','Auto-generated summary'));sumLabel.className='hint';sumLabel.style.margin='6px 0 4px';
+    const ta=E('textarea');ta.value=noteText;ta.rows=3;ta.readOnly=true;ta.style.margin='0 0 10px';
+    const rebuyWrap=E('div');rebuyWrap.style.margin='8px 0';
+    const rebuyTitle=E('span',L('是否回購','Would rebuy?'));rebuyTitle.style.cssText='display:block;font-weight:600;margin-bottom:6px;';
+    const rebuyRow=E('div');rebuyRow.className='ws-rebuy-row';
+    let selectedRebuy=b.rebuy||'';
+    const rebuyOpts=[
+     ['yes','★ 必回購','★ Must rebuy'],
+     ['maybe','◎ 可再試','◎ Maybe'],
+     ['no','✕ 不回購','✕ Pass']
+    ];
+    const rebuyBtns=[];
+    const syncRebuyBtns=()=>rebuyBtns.forEach(({val,btn})=>{
+     const on=selectedRebuy===val;
+     btn.setAttribute('aria-pressed',String(on));
+     btn.classList.toggle('is-active',on);
     });
+    for(const [val,zh,enLbl] of rebuyOpts){
+     const btn=E('button',L(zh,enLbl));btn.type='button';btn.className=`ws-rebuy-opt is-${val}`;
+     btn.onclick=()=>{selectedRebuy=selectedRebuy===val?'':val;syncRebuyBtns();};
+     rebuyBtns.push({val,btn});rebuyRow.append(btn);
+    }
+    syncRebuyBtns();
+    rebuyWrap.append(rebuyTitle,rebuyRow);
+    const noteLbl=E('label');
+    const noteSpan=E('span',L('結案心得（選填，最多 1000 字）','Closing reflection (optional, max 1000 chars)'));
+    const noteInput=E('textarea');noteInput.rows=3;noteInput.maxLength=1000;noteInput.style.width='100%';
+    noteInput.value=typeof b.reflectionNote==='string'?b.reflectionNote:'';
+    noteInput.placeholder=L('記錄這包豆子最驚豔的沖法、風味變化或下次想怎麼調整…','Note the best brew spec, flavor evolution, or tweaks for next time…');
+    noteLbl.append(noteSpan,noteInput);
+    const actRow=E('div');actRow.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;';
+    button(actRow,'複製手記','Copy note',()=>{
+     const full=[noteText,noteInput.value.trim()].filter(Boolean).join('\n');
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(()=>msg(L('已複製復盤手記','Reflection copied'))).catch(()=>{});
+    });
+    const saveRefBtn=button(actRow,'儲存復盤','Save reflection',()=>{
+     const prevRebuy=b.rebuy,prevNote=b.reflectionNote;
+     if(selectedRebuy==='yes'||selectedRebuy==='maybe'||selectedRebuy==='no')b.rebuy=selectedRebuy;
+     else delete b.rebuy;
+     const cleanNote=noteInput.value.trim().slice(0,1000);
+     if(cleanNote)b.reflectionNote=cleanNote;else delete b.reflectionNote;
+     if(!save()){
+      if(prevRebuy!==undefined)b.rebuy=prevRebuy;else delete b.rebuy;
+      if(prevNote!==undefined)b.reflectionNote=prevNote;else delete b.reflectionNote;
+      msg(L('未能儲存復盤，原資料保留','Could not save reflection; original kept'));
+      return;
+     }
+     refresh();
+     msg(L('已儲存復盤心得與回購評價','Saved reflection & rebuy status'));
+     refDlg.close();refDlg.remove();
+    });
+    saveRefBtn.className='ws-bean-save-next';
     button(actRow,'關閉','Close',()=>{refDlg.close();refDlg.remove();});
-    refDlg.append(ta,actRow);
+    refDlg.append(sumLabel,ta,rebuyWrap,noteLbl,actRow);
     refDlg.showModal();
    });
   }
@@ -635,7 +951,7 @@ function create(step){const row=E('div'),heading=E('h3');row.className='box';hea
 const type=field(row,'動作','Action',step.type,T),sec=field(row,'秒數','Seconds',step.sec,'number'),water=field(row,'新增水量 g','Water added g',step.water,'number'),note=field(row,'提示','Instruction',step.note),kind=field(row,'後加水種類','Bypass water kind',step.waterKind||'cold',['cold','room','hot']),hint=text(E('p'),'本段由使用者確認完成，不強制倒數；後加量不計入萃取注水。','Confirm this step manually; no countdown. Post additions are separate from brew water.');
 [['冷水','Cold water'],['常溫水','Room-temperature water'],['熱水','Hot water']].forEach((a,i)=>text(kind.children[i],...a));sec.max='7200';sec.step='1';water.max='3000';note.maxLength=1000;hint.className='hint';row.append(hint);
 function waterUI(){const f=configureStep(type,sec,water,kind);hint.hidden=!f.manual;}type.onchange=waterUI;waterUI();
-const x={row,heading,caption,type,sec,water,note,kind};x.up=button(row,'↑ 上移','↑ Move up',()=>move(x,-1));x.down=button(row,'↓ 下移','↓ Move down',()=>move(x,1));x.remove=button(row,'刪除此步驟','Delete step',()=>{const i=rows.indexOf(x);if(i<0||rows.length<=1)return;rows.splice(i,1);row.remove();refresh();rows[Math.min(i,rows.length-1)].heading.focus();});rows.push(x);}
+const x={row,heading,caption,type,sec,water,note,kind,stepTemp:step.stepTemp,valve:step.valve};x.up=button(row,'↑ 上移','↑ Move up',()=>move(x,-1));x.down=button(row,'↓ 下移','↓ Move down',()=>move(x,1));x.remove=button(row,'刪除此步驟','Delete step',()=>{const i=rows.indexOf(x);if(i<0||rows.length<=1)return;rows.splice(i,1);row.remove();refresh();rows[Math.min(i,rows.length-1)].heading.focus();});rows.push(x);}
 steps.forEach(create);refresh();return rows;
 }
 const editDialog=modal();
@@ -996,13 +1312,73 @@ function cupSearchText(c){
  if(s===undefined){
   const r=c.recipe||{};
   const stepText=Array.isArray(r.steps)?r.steps.map(st=>[st.type,st.note,st.water,st.sec].filter(Boolean).join(' ')).join(' '):'';
-  s=[r.name,r.bean,r.roaster,r.origin,r.process,r.roast,r.dripper,r.shape,r.material,r.filter,r.grinder,r.grind,r.waterSource,r.method,r.dose,r.temp,r.notes,stepText,c.taste,c.next,c.strength,c.date].filter(v=>v!==undefined&&v!==null&&v!=='').join(' ').toLowerCase();
+  const compText=Array.isArray(r.beanComponents)?r.beanComponents.map(x=>x&&x.bean||'').filter(Boolean).join(' '):'';
+  s=[r.name,r.bean,compText,r.roaster,r.origin,r.process,r.roast,r.dripper,r.shape,r.material,r.filter,r.grinder,r.grind,r.waterSource,r.method,r.dose,r.temp,r.notes,stepText,c.taste,c.next,c.strength,c.date].filter(v=>v!==undefined&&v!==null&&v!=='').join(' ').toLowerCase();
   cupSearchCache.set(c,s);
  }
  return s;
 }
 window.CoffeeCupSearchText=cupSearchText;
-const oldLogs=logs;logs=function(){oldLogs();prune();const compCount=db.cups.filter(c=>c&&!c.incomplete).length,incCount=db.cups.filter(c=>c&&c.incomplete).length;if($('count'))$('count').textContent=incCount?L(`已計 ${compCount} 杯（另 ${incCount} 筆未完成） · 已選 ${chosen.size}`,`${compCount} logged (+${incCount} incomplete) · ${chosen.size} selected`):L(`共 ${compCount} 杯 · 已選 ${chosen.size}`,`${compCount} cups · ${chosen.size} selected`);const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;if(!pendingCount)logPendingOnly=false;pendingButton.hidden=!pendingCount;pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);pendingButton.classList.toggle('is-active',logPendingOnly);pendingButton.setAttribute('aria-pressed',String(logPendingOnly));const q=$('search').value.trim().toLowerCase(),cupById=new Map(db.cups.filter(c=>c&&c.id).map(c=>[c.id,c])),rawIndexList=q?db.cups.filter(c=>JSON.stringify(c).toLowerCase().includes(q)):db.cups,entriesEl=$('entries'),pairs=Array.from(entriesEl.children).map((entry,i)=>({entry,c:(entry.dataset&&entry.dataset.cupId?cupById.get(entry.dataset.cupId):null)||rawIndexList[i],i})).filter(x=>x.c&&(!q||cupSearchText(x.c).includes(q))&&(!logPendingOnly||x.c.tastingPending));pairs.sort((a,b)=>{const ta=Date.parse(a.c.date),tb=Date.parse(b.c.date),va=Number.isFinite(ta)?ta:0,vb=Number.isFinite(tb)?tb:0;if(va!==vb)return logSortDesc?vb-va:va-vb;return logSortDesc?a.i-b.i:b.i-a.i;});const visiblePairs=pairs.slice(0,logPageLimit);visiblePairs.forEach(({entry,c})=>{entry.dataset.cupId=c.id;if(c.incomplete){const h3=entry.querySelector('h3');if(h3){const inc=own(E('span'));inc.className='ws-pending-badge';inc.textContent=L('未完成（不計統計）','Incomplete');h3.append(' ',inc);}}if(c.tastingPending){const h3=entry.querySelector('h3');if(h3){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}}const bar=own(E('div'));bar.className='ws-cup-bar';const editBtn=button(bar,c.tastingPending?'補填評價':'品飲評價',c.tastingPending?'Add tasting':'Tasting',()=>editCupTasting(c));if(c.tastingPending)editBtn.classList.add('ws-pending-edit');button(bar,'改參數','Params',()=>editCupParams(c));button(bar,'產生分享卡','Share card',()=>openShare(c));button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});entry.append(bar);});const nodes=visiblePairs.map(x=>x.entry);if(pairs.length>logPageLimit){const moreBtn=own(E('button',L(`載入更多紀錄（還有 ${pairs.length-logPageLimit} 筆）`,`Show more logs (${pairs.length-logPageLimit} left)`)));moreBtn.type='button';moreBtn.style.cssText='width:100%;margin:10px 0;min-height:44px;';moreBtn.onclick=()=>{logPageLimit+=30;logs();};nodes.push(moreBtn);}entriesEl.replaceChildren(...nodes);};
+function updateCupCountText(){
+ const compCount=db.cups.filter(c=>c&&!c.incomplete).length,incCount=db.cups.filter(c=>c&&c.incomplete).length;
+ if($('count'))$('count').textContent=incCount?L(`已計 ${compCount} 杯（另 ${incCount} 筆未完成） · 已選 ${chosen.size}`,`${compCount} logged (+${incCount} incomplete) · ${chosen.size} selected`):L(`共 ${compCount} 杯 · 已選 ${chosen.size}`,`${compCount} cups · ${chosen.size} selected`);
+}
+function buildCupEntryArticle(c){
+ const box=E('article');box.className='box';box.dataset.cupId=c.id;
+ const l=E('label',L('加入比較','Compare')),ck=E('input');ck.type='checkbox';ck.checked=chosen.has(c.id);
+ ck.onchange=()=>{if(ck.checked&&chosen.size>=2){ck.checked=false;msg(L('最多選兩杯','Select at most two cups'));return;}if(ck.checked)chosen.add(c.id);else chosen.delete(c.id);updateCupCountText();};
+ l.append(ck);
+ const h3=E('h3',c.recipe.name);
+ if(c.incomplete){const inc=own(E('span'));inc.className='ws-pending-badge';inc.textContent=L('未完成（不計統計）','Incomplete');h3.append(' ',inc);}
+ if(c.tastingPending){const badge=own(E('span'));badge.className='ws-pending-badge';badge.textContent=L('待補評','Pending');h3.append(' ',badge);}
+ const sm=E('small',new Date(c.date).toLocaleString(L('zh-TW','en-US')));
+ const infoText=typeof window.info==='function'?window.info(c):'';
+ const detailText=typeof window.detail==='function'?window.detail(c):'';
+ const det=E('details');det.append(E('summary',L('完整紀錄','Full record')),E('p',detailText));
+ const delBtn=E('button',L('刪除紀錄','Delete entry'));delBtn.type='button';
+ delBtn.onclick=()=>ask(L('刪除這筆紀錄？','Delete this entry?'),()=>{const sb=$('wsSavedCupBanner');if(sb)sb.remove();db.cups=db.cups.filter(x=>x.id!==c.id);chosen.delete(c.id);if($('comparison'))$('comparison').replaceChildren();save();logs();});
+ const bar=own(E('div'));bar.className='ws-cup-bar';
+ const editBtn=button(bar,c.tastingPending?'補填評價':'品飲評價',c.tastingPending?'Add tasting':'Tasting',()=>editCupTasting(c));
+ if(c.tastingPending)editBtn.classList.add('ws-pending-edit');
+ button(bar,'改參數','Params',()=>editCupParams(c));
+ button(bar,'產生分享卡','Share card',()=>openShare(c));
+ button(bar,'另存為配方','Save as recipe',()=>{if(run||db.recipes.length>=500){msg(L('請先重設計時，並確認配方數量上限','Reset the timer and check the recipe limit'));return;}const r=clean(c.recipe);r.id=uid();r.name=r.name.slice(0,250)+L('｜副本',' | Copy');db.recipes.push(r);selected=r.id;save();load();go('brew');});
+ box.append(l,h3,sm,E('p',infoText),E('p',c.taste||L('未填風味','No tasting notes')),...(c.next?[E('p',L('下次只改：','Next change: ')+c.next)]:[]),det,delBtn,bar);
+ return box;
+}
+const oldLogs=logs;logs=function(){
+ if(history&&history.hidden){logsDirty=true;return;}
+ logsDirty=false;
+ prune();
+ updateCupCountText();
+ const pendingCount=db.cups.filter(c=>c&&c.tastingPending).length;
+ if(!pendingCount)logPendingOnly=false;
+ pendingButton.hidden=!pendingCount;
+ pendingButton.textContent=L(`待補評（${pendingCount}）`,`Pending (${pendingCount})`);
+ pendingButton.classList.toggle('is-active',logPendingOnly);
+ pendingButton.setAttribute('aria-pressed',String(logPendingOnly));
+ const q=($('search')?$('search').value:'').trim().toLowerCase();
+ const entriesEl=$('entries');if(!entriesEl)return;
+ const pairs=[];
+ for(let i=0;i<db.cups.length;i++){
+  const c=db.cups[i];
+  if(!c||!c.recipe)continue;
+  if(q&&!cupSearchText(c).includes(q))continue;
+  if(logPendingOnly&&!c.tastingPending)continue;
+  const t=Date.parse(c.date);
+  pairs.push({c,i,t:Number.isFinite(t)?t:0});
+ }
+ pairs.sort((a,b)=>{if(a.t!==b.t)return logSortDesc?b.t-a.t:a.t-b.t;return logSortDesc?a.i-b.i:b.i-a.i;});
+ const visible=pairs.slice(0,logPageLimit);
+ const nodes=visible.map(({c})=>buildCupEntryArticle(c));
+ if(pairs.length>logPageLimit){
+  const moreBtn=own(E('button',L(`載入更多紀錄（還有 ${pairs.length-logPageLimit} 筆）`,`Show more logs (${pairs.length-logPageLimit} left)`)));
+  moreBtn.type='button';moreBtn.style.cssText='width:100%;margin:10px 0;min-height:44px;';
+  moreBtn.onclick=()=>{logPageLimit+=30;logs();};
+  nodes.push(moreBtn);
+ }
+ entriesEl.replaceChildren(...nodes);
+};
 $('search').oninput=()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>{logPageLimit=30;logs();},150);};
 function showSavedCupBanner(savedCup){
  const host=$('entries');if(!host||!savedCup)return;
@@ -1149,7 +1525,7 @@ if(uploadEl){
   x.target.value='';
  };
 }
-const style=E('style');style.textContent=String.raw`.workspace-tabs{display:flex;gap:6px;margin:16px 0;padding:4px;border-radius:16px;background:#14110f;border:1px solid rgba(245,222,195,.1)}.workspace-tabs button{flex:1;min-width:0;margin:0!important;border-color:transparent!important;background:transparent!important}.workspace-tabs [aria-pressed=true]{background:linear-gradient(135deg,#e7b26f,#d3944b)!important;color:#140e09!important;font-weight:700!important}.workspace-dialog{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto}.workspace-dialog form{display:grid;gap:12px}.workspace-dialog input,.workspace-dialog select{width:100%}.workspace-dialog canvas{display:block;width:100%;height:auto;margin:18px auto;max-width:480px}.workspace-dialog input[type=checkbox]{width:24px}.bean-scan-box{margin:12px 0 16px;padding:12px;border:1px dashed rgba(226,168,99,.38);border-radius:14px;background:rgba(226,168,99,.05)}.bean-scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bean-scan-btn{margin:0!important;width:100%;font-size:15px}.bean-scan-hint{margin:8px 0 0;font-size:13px!important;line-height:1.5!important}.bean-scan-preview{display:block;max-width:100%;max-height:180px;margin:10px auto 0;border-radius:10px;border:1px solid rgba(245,222,195,.18);object-fit:contain}.bean-scan-status{margin:8px 0 0;font-size:14px!important}.bean-scan-status.is-ok{color:#86efac!important}.bean-scan-status.is-error{color:#fca5a5!important}.bean-scan-login{margin:8px 0 0!important;display:inline-block;padding:6px 12px!important;min-height:36px!important;font-size:14px!important}.ws-scale-prep-btn{width:100%;margin:6px 0 4px!important;background:rgba(226,168,99,.13)!important;border:1px solid rgba(226,168,99,.38)!important;color:#f3cfa0!important;font-weight:600!important}#history>div>h2:first-child{margin-top:20px}#coffeeWorkspace [hidden]{display:none!important}#coffeeWorkspace .box,#entries>.box{margin:14px 0}#entries .box h3{margin:6px 0 2px;font-size:1.15rem;color:#f5efe6}#entries .box small{color:#b5a899;display:inline-block;margin-bottom:6px}#guide #flowPrepare .fields{margin-bottom:18px}#guide #flowPrepare details{margin:12px 0}.flow-prepare-summary h4{margin:10px 0 8px;font-size:20px;color:#f5efe6}.flow-prepare-gear{margin:8px 0 0}.prep-countdown-dialog{text-align:center;max-width:420px!important}.prep-countdown-num{font-size:clamp(4.5rem,18vw,6.5rem);font-weight:700;line-height:1.1;margin:12px 0;color:#e2a863;text-shadow:0 0 28px rgba(226,168,99,.28);font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}.prep-countdown-step{font-size:15px;color:#d6cbbd;margin:8px 0 16px}.prep-countdown-actions{display:grid;gap:8px}.prep-countdown-actions button{width:100%;margin:0!important}#coffeeReviewPanel>details label{margin:12px 0}nav .workspace-settings{font-size:.9em}@media(max-width:599px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px}.workspace-tabs button{font-size:15.5px;padding:10px 6px}.bean-scan-actions{grid-template-columns:1fr}}`;
+const style=E('style');style.textContent=String.raw`.workspace-tabs{display:flex;gap:6px;margin:16px 0;padding:4px;border-radius:16px;background:#14110f;border:1px solid rgba(245,222,195,.1)}.workspace-tabs button{flex:1;min-width:0;margin:0!important;border-color:transparent!important;background:transparent!important}.workspace-tabs [aria-pressed=true]{background:linear-gradient(135deg,#e7b26f,#d3944b)!important;color:#140e09!important;font-weight:700!important}.workspace-dialog{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto}.workspace-dialog form{display:grid;gap:12px}.workspace-dialog input,.workspace-dialog select{width:100%}.workspace-dialog canvas{display:block;width:100%;height:auto;margin:18px auto;max-width:480px}.workspace-dialog input[type=checkbox]{width:24px}.bean-scan-box{margin:12px 0 16px;padding:12px;border:1px dashed rgba(226,168,99,.38);border-radius:14px;background:rgba(226,168,99,.05)}.bean-scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bean-scan-btn{margin:0!important;width:100%;font-size:15px}.bean-scan-hint{margin:8px 0 0;font-size:13px!important;line-height:1.5!important}.bean-scan-preview{display:block;max-width:100%;max-height:180px;margin:10px auto 0;border-radius:10px;border:1px solid rgba(245,222,195,.18);object-fit:contain}.bean-scan-status{margin:8px 0 0;font-size:14px!important}.bean-scan-status.is-ok{color:#86efac!important}.bean-scan-status.is-error{color:#fca5a5!important}.bean-scan-login{margin:8px 0 0!important;display:inline-block;padding:6px 12px!important;min-height:36px!important;font-size:14px!important}.bean-scan-tray{margin-top:10px;display:grid;gap:10px}.bean-scan-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bean-scan-slot{padding:8px;border-radius:10px;border:1px solid rgba(245,222,195,.16);background:rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}.bean-scan-slot.is-empty{border-style:dashed;justify-content:center}.bean-scan-slot-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2,#cfc4b4)}.bean-scan-crop-tag{font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(226,168,99,.22);color:#f3cfa0}.bean-scan-slot-thumb{display:block;width:100%;max-height:140px;object-fit:contain;border-radius:8px;background:#0d0b0a}.bean-scan-slot-tools{display:flex;flex-wrap:wrap;gap:4px}.bean-scan-slot-tools button{margin:0!important;padding:4px 8px!important;min-height:32px!important;font-size:12px!important;flex:1 1 auto}.bean-scan-slot-tools button.is-active{border-color:#e2a863!important;background:rgba(226,168,99,.2)!important;color:#f3cfa0!important}.bean-scan-slot-add{margin:0!important;padding:6px 8px!important;min-height:36px!important;font-size:13px!important;width:100%}.bean-scan-tray-foot{display:flex;flex-wrap:wrap;gap:8px}.bean-scan-tray-foot button{margin:0!important;flex:1 1 140px}.bean-scan-go-btn{background:linear-gradient(135deg,#e7b26f,#d3944b)!important;color:#140e09!important;border-color:transparent!important;font-weight:700!important}.ws-date-with-chip{display:flex;gap:8px;align-items:center}.ws-date-with-chip input{flex:1;min-width:0}.ws-today-chip{flex:0 0 auto;margin:0!important;padding:6px 12px!important;min-height:38px!important;font-size:13px!important;white-space:nowrap;border-color:rgba(226,168,99,.45)!important;background:rgba(226,168,99,.12)!important;color:#f3cfa0!important}.ws-bean-submit-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ws-bean-submit-row button{margin:0!important;flex:1 1 180px}.ws-bean-save-next{border-color:rgba(226,168,99,.5)!important;background:rgba(226,168,99,.15)!important;color:#f3cfa0!important;font-weight:600!important}.ws-rebuy-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:middle}.ws-rebuy-badge.is-yes{background:rgba(134,239,172,.16);border:1px solid rgba(134,239,172,.45);color:#86efac}.ws-rebuy-badge.is-maybe{background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.42);color:#fde047}.ws-rebuy-badge.is-no{background:rgba(252,165,165,.14);border:1px solid rgba(252,165,165,.42);color:#fca5a5}.ws-rebuy-row{display:flex;flex-wrap:wrap;gap:8px}.ws-rebuy-opt{margin:0!important;flex:1 1 90px;min-height:40px!important}.ws-rebuy-opt.is-active.is-yes{border-color:#86efac!important;background:rgba(134,239,172,.2)!important;color:#86efac!important;font-weight:700!important}.ws-rebuy-opt.is-active.is-maybe{border-color:#fde047!important;background:rgba(250,204,21,.18)!important;color:#fde047!important;font-weight:700!important}.ws-rebuy-opt.is-active.is-no{border-color:#fca5a5!important;background:rgba(252,165,165,.18)!important;color:#fca5a5!important;font-weight:700!important}.ws-bean-reflection-preview{margin:4px 0 8px!important;font-size:13px!important;line-height:1.55!important}.ws-scale-prep-btn{width:100%;margin:6px 0 4px!important;background:rgba(226,168,99,.13)!important;border:1px solid rgba(226,168,99,.38)!important;color:#f3cfa0!important;font-weight:600!important}#history>div>h2:first-child{margin-top:20px}#coffeeWorkspace [hidden]{display:none!important}#coffeeWorkspace .box,#entries>.box{margin:14px 0}#entries .box h3{margin:6px 0 2px;font-size:1.15rem;color:#f5efe6}#entries .box small{color:#b5a899;display:inline-block;margin-bottom:6px}#guide #flowPrepare .fields{margin-bottom:18px}#guide #flowPrepare details{margin:12px 0}.flow-prepare-summary h4{margin:10px 0 8px;font-size:20px;color:#f5efe6}.flow-prepare-gear{margin:8px 0 0}.prep-countdown-dialog{text-align:center;max-width:420px!important}.prep-countdown-num{font-size:clamp(4.5rem,18vw,6.5rem);font-weight:700;line-height:1.1;margin:12px 0;color:#e2a863;text-shadow:0 0 28px rgba(226,168,99,.28);font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}.prep-countdown-step{font-size:15px;color:#d6cbbd;margin:8px 0 16px}.prep-countdown-actions{display:grid;gap:8px}.prep-countdown-actions button{width:100%;margin:0!important}#coffeeReviewPanel>details label{margin:12px 0}nav .workspace-settings{font-size:.9em}@media(max-width:599px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px}.workspace-tabs button{font-size:15.5px;padding:10px 6px}.bean-scan-actions{grid-template-columns:1fr}.bean-scan-slots{grid-template-columns:1fr}}`;
 document.head.append(style);refresh();showSub(location.hash==='#history'?'records':'beans');logs();render();
 if(run){go('guide',false);}
 else if(restoredCountdownState&&restoredCountdownState.prepared){

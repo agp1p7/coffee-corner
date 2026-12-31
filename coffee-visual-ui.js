@@ -4,6 +4,95 @@
 
 (function () {
   'use strict';
+
+  function parseRecommendedGrindMidpoint(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text) return '';
+
+    const parseC5Clicks = token => {
+      const m = String(token || '').trim().match(/^(?:(\d+)\s*([圈r])\s*)?(\d+)(?:\.(\d))?$/i);
+      if (!m) return null;
+      const rot = m[1] !== undefined ? Number(m[1]) : 0;
+      const num = Number(m[3]);
+      const sub = m[4] !== undefined ? Math.min(2, Math.max(0, Number(m[4]))) : 0;
+      return { clicks: rot * 48 + num * 3 + sub };
+    };
+    const fmtC5Clicks = (clicks, useEn) => {
+      const c = Math.max(0, Math.floor(clicks));
+      const r = Math.floor(c / 48);
+      const rem = c % 48;
+      const n = Math.floor(rem / 3);
+      const s = rem % 3;
+      const sep = useEn ? 'r ' : '圈';
+      return `${r > 0 ? r + sep : ''}${n}${s ? '.' + s : ''}`;
+    };
+
+    // 1. Rotation range (at least one side has 圈 or r), e.g. "1圈3.2 ～ 1圈6.2", "14.2 ～ 1圈5.2", "1r 3.2 to 1r 6.2"
+    const rotRangeRe = /(\d+\s*[圈r]\s*\d+(?:\.\d)?|\d+(?:\.\d)?)\s*(?:[～~\-–—]|to)\s*(\d+\s*[圈r]\s*\d+(?:\.\d)?|\d+(?:\.\d)?)/i;
+    const rotMatch = text.match(rotRangeRe);
+    if (rotMatch && (/[圈r]/i.test(rotMatch[1]) || /[圈r]/i.test(rotMatch[2]))) {
+      const a = parseC5Clicks(rotMatch[1]);
+      const b = parseC5Clicks(rotMatch[2]);
+      if (a && b) {
+        const useEn = /r/i.test(rotMatch[1]) || /r/i.test(rotMatch[2]);
+        return fmtC5Clicks(Math.floor((a.clicks + b.clicks) / 2), useEn);
+      }
+    }
+
+    // 2. Three-part dot range (1Zpresso X-Ultra / Q Air), e.g. "1.5.0–1.7.0"
+    const dot3RangeRe = /(\d+)\.(\d+)\.(\d+)\s*(?:[～~\-–—]|to)\s*(\d+)\.(\d+)\.(\d+)/i;
+    const dot3Match = text.match(dot3RangeRe);
+    if (dot3Match) {
+      const r1 = Number(dot3Match[1]), n1 = Number(dot3Match[2]), s1 = Number(dot3Match[3]);
+      const r2 = Number(dot3Match[4]), n2 = Number(dot3Match[5]), s2 = Number(dot3Match[6]);
+      const isQAir = /q\s*air|q2/i.test(text) || ((n1 >= 6 || n2 >= 6) && s1 <= 2 && s2 <= 2);
+      const perRot = isQAir ? 30 : 60;
+      const perNum = isQAir ? 3 : 10;
+      const mid = Math.floor((r1 * perRot + n1 * perNum + s1 + r2 * perRot + n2 * perNum + s2) / 2);
+      return `${Math.floor(mid / perRot)}.${Math.floor((mid % perRot) / perNum)}.${mid % perNum}`;
+    }
+
+    // 3. Decimal or integer range, e.g. "4.2–5.0", "18–22"
+    const numRangeRe = /(?<![A-Za-z])(\d+(?:\.\d+)?)\s*(?:[～~\-–—]|to)\s*(\d+(?:\.\d+)?)(?![A-Za-z])/i;
+    const numMatch = text.match(numRangeRe);
+    if (numMatch) {
+      const loStr = numMatch[1];
+      const hiStr = numMatch[2];
+      const lo = Number(loStr);
+      const hi = Number(hiStr);
+      if (Number.isFinite(lo) && Number.isFinite(hi)) {
+        const hasDec = loStr.includes('.') || hiStr.includes('.');
+        const mid = (lo + hi) / 2;
+        if (hasDec) {
+          const decLen = Math.min(2, Math.max(
+            loStr.includes('.') ? loStr.split('.')[1].length : 0,
+            hiStr.includes('.') ? hiStr.split('.')[1].length : 0
+          ));
+          const factor = Math.pow(10, decLen);
+          const rounded = Math.round(mid * factor) / factor;
+          return Number.isInteger(rounded) ? `${rounded}.0` : String(rounded);
+        }
+        return String(Math.round(mid));
+      }
+    }
+
+    // 4. Single dial value fallback
+    const singleRot = text.match(/(\d+\s*[圈r]\s*\d+(?:\.\d)?)/i);
+    if (singleRot) return singleRot[1].replace(/\s+/g, singleRot[1].includes('圈') ? '' : ' ').trim();
+    const singleDot3 = text.match(/(\d+\.\d+\.\d+)/);
+    if (singleDot3) return singleDot3[1];
+    const singleNum = text.match(/(?:刻度|dial|clicks?)\s*(\d+(?:\.\d+)?)/i);
+    if (singleNum) return singleNum[1];
+    return '';
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { parseRecommendedGrindMidpoint };
+  }
+  if (typeof window !== 'undefined') {
+    window.CoffeeParseGrindMidpoint = parseRecommendedGrindMidpoint;
+  }
+
   if (typeof document === 'undefined' || document.getElementById('coffeeVisualUILoaded')) return;
 
   const marker = document.createElement('meta');
@@ -82,7 +171,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=23';
+    cssLink.href = './coffee-visual-ui.css?v=24';
     document.head.append(cssLink);
   }
 
@@ -375,6 +464,76 @@
       else settingsSec.prepend(box);
     }
     refreshThemePickers();
+    ensureSettingsGroupedCards();
+  }
+
+  function ensureSettingsGroupedCards() {
+    const settingsSec = document.getElementById('settings');
+    if (!settingsSec) return;
+
+    // 1. Backup & Export Card (#cvSettingsBackupCard)
+    let backupCard = document.getElementById('cvSettingsBackupCard');
+    if (!backupCard) {
+      backupCard = document.createElement('article');
+      backupCard.id = 'cvSettingsBackupCard';
+      backupCard.className = 'box cv-settings-group-card';
+      backupCard.setAttribute('data-coffee-user-text', 'true');
+      const bTitle = document.createElement('h3');
+      bTitle.id = 'cvSettingsBackupTitle';
+      const bRow = document.createElement('div');
+      bRow.className = 'cv-settings-btn-row';
+      backupCard.append(bTitle, bRow);
+
+      const themeBox = document.getElementById('cvSettingsThemeBox');
+      const cloudBox = document.getElementById('cloudSyncBox');
+      if (themeBox && themeBox.parentElement === settingsSec) themeBox.after(backupCard);
+      else if (cloudBox && cloudBox.parentElement === settingsSec) cloudBox.after(backupCard);
+      else settingsSec.append(backupCard);
+    }
+    const backupTitle = document.getElementById('cvSettingsBackupTitle');
+    if (backupTitle) backupTitle.textContent = L('💾 資料備份與匯出', '💾 Backup & Export');
+    const bRow = backupCard.querySelector('.cv-settings-btn-row');
+    const uploadEl = document.getElementById('upload');
+    const backupHint = uploadEl && uploadEl.nextElementSibling && uploadEl.nextElementSibling.tagName === 'P' && uploadEl.nextElementSibling.parentElement === settingsSec
+      ? uploadEl.nextElementSibling
+      : null;
+    for (const id of ['exportJSON', 'exportCSV', 'importJSON']) {
+      const btn = document.getElementById(id);
+      if (btn && bRow && btn.parentElement !== bRow) bRow.append(btn);
+    }
+    if (uploadEl && uploadEl.parentElement !== backupCard) backupCard.append(uploadEl);
+    if (backupHint && backupHint.parentElement !== backupCard) backupCard.append(backupHint);
+
+    // 2. Preferences & Help Card (#cvSettingsPrefsCard)
+    let prefsCard = document.getElementById('cvSettingsPrefsCard');
+    if (!prefsCard) {
+      prefsCard = document.createElement('article');
+      prefsCard.id = 'cvSettingsPrefsCard';
+      prefsCard.className = 'box cv-settings-group-card';
+      prefsCard.setAttribute('data-coffee-user-text', 'true');
+      const pTitle = document.createElement('h3');
+      pTitle.id = 'cvSettingsPrefsTitle';
+      prefsCard.append(pTitle);
+      backupCard.after(prefsCard);
+    }
+    const prefsTitle = document.getElementById('cvSettingsPrefsTitle');
+    if (prefsTitle) prefsTitle.textContent = L('⚙️ 沖煮偏好與說明', '⚙️ Preferences & Help');
+
+    const soundEl = document.getElementById('sound');
+    const soundLbl = soundEl ? soundEl.closest('label') : null;
+    if (soundLbl && soundLbl.parentElement === settingsSec) prefsCard.append(soundLbl);
+
+    const wakeBtn = document.getElementById('wake');
+    if (wakeBtn && wakeBtn.parentElement === settingsSec) prefsCard.append(wakeBtn);
+
+    const wakeInfo = document.getElementById('wakeInfo');
+    if (wakeInfo && wakeInfo.parentElement === settingsSec) prefsCard.append(wakeInfo);
+
+    const directDetails = Array.from(settingsSec.children).find(el => el.tagName === 'DETAILS');
+    if (directDetails) prefsCard.append(directDetails);
+
+    const whatsNewBtn = document.getElementById('openWhatsNewBtn');
+    if (whatsNewBtn && whatsNewBtn.parentElement === settingsSec) prefsCard.append(whatsNewBtn);
   }
 
   function buildChronometerTicksSvg() {
@@ -612,13 +771,131 @@
   // 4. 樣張同款「雙欄沖煮工作室」(#cvStudioView) + 編輯切換
   // =========================================================================
   let lastStudioKey = '';
+  let cvBeanComponentsState = null;
+  let cvAbMetaState = null;
+  let pendingRemindTimer = null;
+
+  function getBeanRestBadge(b) {
+    if (!b || !b.roastDate) return null;
+    let info = null;
+    if (typeof window !== 'undefined' && typeof window.CoffeeBeanRestInfo === 'function') {
+      info = window.CoffeeBeanRestInfo(b);
+    } else {
+      const rt = Date.parse(b.roastDate + 'T00:00:00');
+      if (Number.isFinite(rt)) {
+        const days = Math.floor((Date.now() - rt) / 86400000);
+        if (days >= 0) {
+          const roast = String(b.roast || '');
+          const minRest = /淺/.test(roast) ? 7 : /中深|深/.test(roast) ? 3 : 5;
+          const maxPeak = /深/.test(roast) ? 18 : 35;
+          const tone = days < minRest ? 'rest' : days <= maxPeak ? 'peak' : days > 45 ? 'old' : 'rest';
+          info = { days, tag: '', tone };
+        }
+      }
+    }
+    if (!info || !Number.isFinite(info.days)) return null;
+    const roast = String(b.roast || '');
+    const minRest = /淺/.test(roast) ? 7 : /中深|深/.test(roast) ? 3 : 5;
+    if (info.days < minRest) {
+      return {
+        phase: 'resting',
+        days: info.days,
+        text: L(`🌱 養豆第 ${info.days} 天（建議拉長悶蒸至 45s）`, `🌱 Resting day ${info.days} (extend bloom to 45s)`)
+      };
+    }
+    if (info.tone === 'peak') {
+      return {
+        phase: 'peak',
+        days: info.days,
+        text: L(`✨ 適飲巔峰期（烘後 ${info.days} 天）`, `✨ Peak window (${info.days}d off roast)`)
+      };
+    }
+    if (info.tone === 'old' || info.days > 45) {
+      return {
+        phase: 'aged',
+        days: info.days,
+        text: L(`⚠ 老豆提醒：已烘 ${info.days} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${info.days}d off roast (flavor may be stale)`)
+      };
+    }
+    return {
+      phase: 'past-peak',
+      days: info.days,
+      text: L(`烘後 ${info.days} 天 · ${info.tag || '風味漸緩'}`, `${info.days}d off roast · ${info.tag || 'Past peak'}`)
+    };
+  }
+
+  function getRecentPendingCups() {
+    if (typeof db === 'undefined' || !Array.isArray(db.cups)) return [];
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    return db.cups.filter(c => {
+      if (!c || c.incomplete) return false;
+      const isPending = Boolean(c.tastingPending) || String(c.taste || '').includes('[待補評]');
+      if (!isPending) return false;
+      const hasRating = Number.isFinite(Number(c.rating)) && Number(c.rating) >= 1;
+      if (hasRating) return false;
+      const t = Date.parse(c.date);
+      return Number.isFinite(t) && t >= cutoff;
+    });
+  }
+
+  function readActiveAbExperiment() {
+    if (typeof window !== 'undefined' && window.CoffeeExperiments && typeof window.CoffeeExperiments.getActiveExperiment === 'function') {
+      return window.CoffeeExperiments.getActiveExperiment();
+    }
+    try {
+      const raw = localStorage.getItem('yiyu-coffee-ab-exp-v1');
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.id && obj.variable) ? obj : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function ensureEditorStickyBar() {
+    const form = document.getElementById('form');
+    if (!form) return;
+    let stickyBar = document.getElementById('cvEditorStickyBar');
+    if (!stickyBar) {
+      stickyBar = document.createElement('div');
+      stickyBar.id = 'cvEditorStickyBar';
+      stickyBar.className = 'cv-editor-sticky-bar';
+      stickyBar.setAttribute('data-coffee-user-text', 'true');
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.id = 'cvEditorCancelBtn';
+      cancelBtn.className = 'cv-hair-btn';
+      cancelBtn.onclick = () => {
+        const backBtn = document.getElementById('cvBackToStudioBtn');
+        if (backBtn) backBtn.click();
+        else {
+          setStudioEditorExpanded(false, false);
+          renderStudioView(true);
+        }
+      };
+
+      const saveBtn = document.getElementById('saveRecipe');
+      if (saveBtn && saveBtn.parentElement === form) {
+        saveBtn.before(stickyBar);
+        stickyBar.append(cancelBtn, saveBtn);
+      } else {
+        form.append(stickyBar);
+        stickyBar.append(cancelBtn);
+      }
+    }
+    const cancelBtn = document.getElementById('cvEditorCancelBtn');
+    if (cancelBtn) cancelBtn.textContent = L('取消編輯', 'Cancel');
+  }
 
   function setStudioEditorExpanded(expanded, pushState = true) {
     const brewSection = document.getElementById('brew');
     if (!brewSection) return;
     brewSection.classList.toggle('cv-editor-collapsed', !expanded);
+    brewSection.classList.toggle('cv-editor-open', Boolean(expanded));
     if (expanded) {
       ensureBackToStudioBar();
+      ensureEditorStickyBar();
       if (pushState && location.hash !== '#brew-edit' && typeof window.history?.pushState === 'function') {
         try { window.history.pushState({ cvEditor: true }, '', '#brew-edit'); } catch (e) {}
       }
@@ -858,6 +1135,7 @@
     list.className = 'cv-quick-list';
 
     function selectBeanValue(val) {
+      cvBeanComponentsState = null;
       if (!beanSel) return;
       if (!Array.from(beanSel.options).some(o => o.value === val)) {
         const opt = document.createElement('option');
@@ -927,21 +1205,22 @@
           b.beanFlavor
         ].filter(Boolean).join(' · ');
 
-        let agedBadge = '';
+        let restBadgeHtml = '';
         let isAged = false;
         if (b.active && b.roastDate) {
-          const rt = Date.parse(b.roastDate + 'T00:00:00');
-          if (Number.isFinite(rt)) {
-            const d = Math.floor((Date.now() - rt) / 86400000);
-            if (d > 45) {
+          const restBadge = getBeanRestBadge(b);
+          if (restBadge) {
+            if (restBadge.phase === 'aged') {
               isAged = true;
-              agedBadge = `<span style="display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--danger-soft);border:1.5px solid var(--danger-border);color:var(--danger);font-weight:800;font-size:13.5px;line-height:1.4;">${L(`⚠ 老豆提醒：已烘 ${d} 天（風味可能明顯老化）`, `⚠ AGED BEAN: ${d}d off roast (flavor may be stale)`)}</span>`;
+              restBadgeHtml = `<span style="display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--danger-soft);border:1.5px solid var(--danger-border);color:var(--danger);font-weight:800;font-size:13.5px;line-height:1.4;">${esc(restBadge.text)}</span>`;
+            } else if (restBadge.phase === 'resting' || restBadge.phase === 'peak') {
+              restBadgeHtml = `<span class="cv-rest-pill is-${restBadge.phase}" style="margin-top:4px;">${esc(restBadge.text)}</span>`;
             }
           }
         }
         if (isAged) btn.style.borderColor = 'var(--danger-border)';
         const dateSuffix = b.roastDate ? ` · ${b.roastDate}` : '';
-        btn.innerHTML = `<strong${isAged ? ' style="font-size:15px;font-weight:800;"' : ''}>${esc(b.bean + dateSuffix)}</strong>${agedBadge}${sub ? `<span>${esc(sub)}</span>` : ''}`;
+        btn.innerHTML = `<strong${isAged ? ' style="font-size:15px;font-weight:800;"' : ''}>${esc(b.bean + dateSuffix)}</strong>${restBadgeHtml}${sub ? `<span>${esc(sub)}</span>` : ''}`;
         btn.onclick = () => selectBeanValue(b.id);
         list.append(btn);
       }
@@ -949,6 +1228,153 @@
 
     searchInp.oninput = renderList;
     renderList();
+
+    // Frankenbrew 2-Bean Blend Mode (雙豆拼配／尾豆混沖)
+    const blendSection = document.createElement('div');
+    blendSection.className = 'cv-blend-section';
+    const blendToggle = document.createElement('button');
+    blendToggle.type = 'button';
+    blendToggle.id = 'cvBlendToggleBtn';
+    blendToggle.className = 'cv-hair-btn';
+    blendToggle.style.width = '100%';
+    blendToggle.setAttribute('aria-expanded', 'false');
+    blendToggle.textContent = en ? '🫘 2-Bean Blend (Tail-of-Bag Frankenbrew)' : '🫘 雙豆拼配（尾豆混沖）';
+
+    const blendPanel = document.createElement('div');
+    blendPanel.id = 'cvBlendPanel';
+    blendPanel.className = 'cv-blend-panel';
+    blendPanel.hidden = true;
+
+    const blendPool = activeBeans.length ? activeBeans : catalog;
+    if (blendPool.length >= 2) {
+      const mkBeanSelect = (defaultIdx) => {
+        const s = document.createElement('select');
+        blendPool.forEach((b, i) => {
+          const o = document.createElement('option');
+          o.value = b.id;
+          o.textContent = b.bean;
+          if (i === defaultIdx) o.selected = true;
+          s.append(o);
+        });
+        return s;
+      };
+      const defaultIdxA = Math.max(0, blendPool.findIndex(b => b.id === currentVal));
+      const defaultIdxB = defaultIdxA === 0 ? 1 : 0;
+      const selA = mkBeanSelect(defaultIdxA);
+      const selB = mkBeanSelect(defaultIdxB);
+      const gramA = document.createElement('input');
+      gramA.type = 'number'; gramA.min = '0.5'; gramA.max = '150'; gramA.step = '0.5';
+      gramA.value = String(Math.round((curDose / 2) * 2) / 2);
+      const gramB = document.createElement('input');
+      gramB.type = 'number'; gramB.min = '0.5'; gramB.max = '150'; gramB.step = '0.5';
+      gramB.value = String(Math.max(0.5, Math.round((curDose - Number(gramA.value)) * 2) / 2));
+
+      const rowA = document.createElement('div');
+      rowA.className = 'cv-blend-row';
+      const lblA = document.createElement('label');
+      lblA.textContent = en ? 'Bean A' : '豆子 A';
+      lblA.append(selA);
+      const lblGA = document.createElement('label');
+      lblGA.textContent = en ? 'Grams (g)' : '克數 (g)';
+      lblGA.append(gramA);
+      rowA.append(lblA, lblGA);
+
+      const rowB = document.createElement('div');
+      rowB.className = 'cv-blend-row';
+      const lblB = document.createElement('label');
+      lblB.textContent = en ? 'Bean B' : '豆子 B';
+      lblB.append(selB);
+      const lblGB = document.createElement('label');
+      lblGB.textContent = en ? 'Grams (g)' : '克數 (g)';
+      lblGB.append(gramB);
+      rowB.append(lblB, lblGB);
+
+      const blendSum = document.createElement('p');
+      blendSum.className = 'hint';
+      blendSum.style.margin = '4px 0';
+      const applyBlendBtn = document.createElement('button');
+      applyBlendBtn.type = 'button';
+      applyBlendBtn.id = 'cvApplyBlendBtn';
+      applyBlendBtn.className = 'cv-primary-cta';
+      applyBlendBtn.style.minHeight = '40px';
+
+      const syncBlendSum = () => {
+        const total = Math.round(((Number(gramA.value) || 0) + (Number(gramB.value) || 0)) * 10) / 10;
+        blendSum.textContent = en
+          ? `Total dose: ${total}g (water & ice scale proportionally; stock deducts per bean)`
+          : `總粉量：${total}g（將自動等比縮放水量與冰塊，沖煮後依克數分別扣豆庫存）`;
+        applyBlendBtn.textContent = en ? `Apply 2-Bean Blend (${total}g)` : `套用雙豆拼配（${total}g）`;
+      };
+      gramA.oninput = syncBlendSum;
+      gramB.oninput = syncBlendSum;
+      syncBlendSum();
+
+      applyBlendBtn.onclick = () => {
+        const bA = blendPool.find(x => x.id === selA.value);
+        const bB = blendPool.find(x => x.id === selB.value);
+        const gA = Math.round((Number(gramA.value) || 0) * 10) / 10;
+        const gB = Math.round((Number(gramB.value) || 0) * 10) / 10;
+        const totalG = Math.round((gA + gB) * 10) / 10;
+        if (!bA || !bB || gA <= 0 || gB <= 0 || totalG <= 0 || totalG > 200) {
+          if (typeof msg === 'function') msg(en ? 'Check both beans and gram amounts (0.5–200g total)' : '請確認兩款豆子與克數（總重需在 0.5–200g 之間）');
+          return;
+        }
+        if (typeof read !== 'function' || typeof fill !== 'function') return;
+        const cur = read();
+        const f = cur.dose > 0 ? totalG / cur.dose : 1;
+        const next = JSON.parse(JSON.stringify(cur));
+        next.dose = totalG;
+        next.steps.forEach(s => {
+          s.water = Math.round((Number(s.water) || 0) * f * 10) / 10;
+          if (typeof window.CoffeeScaleGramText === 'function' && s.note) {
+            s.note = window.CoffeeScaleGramText(s.note, f).slice(0, 1000);
+          }
+        });
+        next.cold = Math.round((Number(next.cold) || 0) * f * 10) / 10;
+        next.ice = Math.round((Number(next.ice) || 0) * f * 10) / 10;
+        if (typeof window.CoffeeScaleGramText === 'function' && next.notes) {
+          next.notes = window.CoffeeScaleGramText(next.notes, f).slice(0, 3000);
+        }
+        next.bean = `${bA.bean} ＋ ${bB.bean}`;
+        next.beanId = '';
+        next.beanSnapshot = null;
+        next.roaster = '';
+        next.origin = '';
+        next.process = '';
+        next.roast = bA.roast && bA.roast !== '未填' ? bA.roast : (bB.roast || '未填');
+        next.roastDate = '';
+        next.openDate = '';
+        next.beanComponents = [
+          { beanId: bA.id, bean: bA.bean, grams: gA },
+          { beanId: bB.id, bean: bB.bean, grams: gB }
+        ];
+        if (typeof vr === 'function' && !vr(next)) {
+          if (typeof msg === 'function') msg(en ? 'Scaled recipe out of range' : '縮放後參數超出範圍');
+          return;
+        }
+        cvBeanComponentsState = { beanName: next.bean, components: next.beanComponents };
+        if (typeof noUndo === 'function') noUndo();
+        fill(next);
+        renderStudioView(true);
+        dlg.close();
+        if (typeof msg === 'function') msg(en ? `Applied 2-bean blend: ${next.bean} (${totalG}g)` : `已套用雙豆拼配：${next.bean}（共 ${totalG}g）`);
+      };
+
+      blendPanel.append(rowA, rowB, blendSum, applyBlendBtn);
+    } else {
+      const needMsg = document.createElement('p');
+      needMsg.className = 'hint';
+      needMsg.style.margin = '6px 0';
+      needMsg.textContent = en ? 'Add at least 2 beans to your catalog to mix a 2-bean blend.' : '豆庫至少需有 2 款咖啡豆才可使用雙豆拼配。';
+      blendPanel.append(needMsg);
+    }
+
+    blendToggle.onclick = () => {
+      const nextOpen = blendPanel.hidden;
+      blendPanel.hidden = !nextOpen;
+      blendToggle.setAttribute('aria-expanded', String(nextOpen));
+    };
+    blendSection.append(blendToggle, blendPanel);
 
     const actions = document.createElement('div');
     actions.className = 'cv-quick-actions';
@@ -969,7 +1395,7 @@
       actions.append(bScan);
     }
 
-    dlg.append(head, searchInp, tabBar, list);
+    dlg.append(head, searchInp, tabBar, list, blendSection);
     if (actions.children.length) dlg.append(actions);
     dlg.showModal();
   }
@@ -1269,6 +1695,15 @@
   let studioCurveExpanded = typeof window !== 'undefined' ? (window.innerWidth >= 900 && window.innerHeight >= 860) : false;
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('coffee-coldbrew-change', () => renderStudioView(true));
+    window.addEventListener('coffee-ab-experiment-change', () => renderStudioView(true));
+    let lastBleConnected = false;
+    window.addEventListener('coffee-ble-weight', e => {
+      const conn = Boolean(e && e.detail && e.detail.connected);
+      if (conn !== lastBleConnected) {
+        lastBleConnected = conn;
+        renderStudioView(true);
+      }
+    });
   }
   const STUDIO_STEP_EN = {
     '悶蒸注水': 'Bloom pour',
@@ -1336,10 +1771,17 @@
     const coldBrewKey = activeCbNow ? `${activeCbNow.startedAt}:${Math.ceil(window.CoffeeColdBrew.remainingMs(activeCbNow) / 60000)}` : '';
 
     const cupCountKey = (typeof db !== 'undefined' && Array.isArray(db.cups)) ? db.cups.length : 0;
+    const recentPendingCups = getRecentPendingCups();
+    const pendingKey = recentPendingCups.map(c => c.id).join(',');
+    const activeAbExp = readActiveAbExperiment();
+    const abExpKey = activeAbExp ? `${activeAbExp.id}:${activeAbExp.cupAId || ''}:${activeAbExp.cupBId || ''}:${activeAbExp.revealed ? 1 : 0}` : '';
+    const bleState = (window.CoffeeBleScale && typeof window.CoffeeBleScale.getState === 'function') ? window.CoffeeBleScale.getState() : null;
+    const bleKey = bleState && bleState.connected ? `1:${bleState.deviceName || ''}` : '0';
     const key = JSON.stringify([
-      r.id, r.name, r.method, r.dripper, r.shape, r.filter, r.grinder, r.grind,
+      r.id, r.name, r.method, r.dripper, r.shape, r.filter, r.waterSource, r.grinder, r.grind,
       r.dose, r.temp, r.cold, r.ice, r.beanId || '', r.bean, r.roaster, r.roast, r.process, r.beanFlavor,
-      r.steps, recipeIds, beanKey, cupCountKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, studioCurveExpanded, document.documentElement.lang
+      r.beanComponents || null, r.steps, recipeIds, beanKey, cupCountKey, pendingKey, abExpKey, bleKey,
+      soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, studioCurveExpanded, document.documentElement.lang
     ]);
     if (!force && key === lastStudioKey) return;
     lastStudioKey = key;
@@ -1460,33 +1902,48 @@
       || (r.bean ? (catalogItems.find(x => x && x.active && x.bean === r.bean) || catalogItems.find(x => x && x.bean === r.bean)) : null);
     let beanStockText = '';
     let beanAgingWarnHtml = '';
+    let beanRestPillHtml = '';
+    let clearBagBtnHtml = '';
+    let remG = null;
     if (activeBeanItem) {
       const bw = Number(activeBeanItem.bagWeight);
       const bp = Number(activeBeanItem.bagPrice);
       if (Number.isFinite(bw) && bw > 0) {
-        const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => (
-          c && !c.incomplete && c.recipe && ((c.recipe.beanId && c.recipe.beanId === activeBeanItem.id) || (!c.recipe.beanId && c.recipe.bean === activeBeanItem.bean && activeBeanItem.active))
+        const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => {
+          if (!c || c.incomplete || !c.recipe) return acc;
+          if (Array.isArray(c.recipe.beanComponents) && c.recipe.beanComponents.length) {
+            return acc + c.recipe.beanComponents.reduce((s, comp) => (
+              comp && ((comp.beanId && comp.beanId === activeBeanItem.id) || (!comp.beanId && comp.bean === activeBeanItem.bean))
+                ? s + (Number(comp.grams) || 0) : s
+            ), 0);
+          }
+          return ((c.recipe.beanId && c.recipe.beanId === activeBeanItem.id) || (!c.recipe.beanId && c.recipe.bean === activeBeanItem.bean && activeBeanItem.active))
             ? acc + (Number(c.recipe.dose) || 0)
-            : acc
-        ), 0);
-        const remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
+            : acc;
+        }, 0);
+        remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
         beanStockText = L(`剩約 ${remG}g / ${bw}g`, `~${remG}g / ${bw}g left`);
         if (Number.isFinite(bp) && bp > 0 && Number(r.dose) > 0) {
           const cupCost = Math.round((bp / bw) * Number(r.dose));
           beanStockText += L(` · 本杯約 $${cupCost}`, ` · ~$${cupCost}/cup`);
         }
+        if (remG > 0 && remG <= Math.max(22, Number(r.dose) * 1.25) && Math.abs(remG - Number(r.dose)) >= 0.3) {
+          clearBagBtnHtml = `<button type="button" class="cv-hair-btn accent cv-clear-bag-chip" id="cvStudioClearBagBtn" data-rem-g="${remG}">${L(`🫘 清袋沖煮：用剩餘 ${remG}g 等比縮放`, `🫘 Clear bag: scale to remaining ${remG}g`)}</button>`;
+        }
       }
-      if (activeBeanItem.roastDate) {
-        const rt = Date.parse(activeBeanItem.roastDate + 'T00:00:00');
-        if (Number.isFinite(rt)) {
-          const rDays = Math.floor((Date.now() - rt) / 86400000);
-          if (rDays > 45) {
-            beanAgingWarnHtml = `<div class="cv-last-cup-callout" style="border-color:var(--danger-border);background:var(--danger-soft);">${L(`新鮮度提醒：「${activeBeanItem.bean}」已烘 ${rDays} 天（超過 45 天），風味可能偏淡或老化，可考慮微調高粉量或縮短比例。`, `Freshness note: "${activeBeanItem.bean}" is ${rDays}d off roast (>45d); flavor may be fading.`)}</div>`;
-          }
+      const restBadge = getBeanRestBadge(activeBeanItem);
+      if (restBadge) {
+        if (restBadge.phase === 'aged') {
+          beanAgingWarnHtml = `<div class="cv-last-cup-callout" style="border-color:var(--danger-border);background:var(--danger-soft);">${L(`新鮮度提醒：「${activeBeanItem.bean}」已烘 ${restBadge.days} 天（超過 45 天），風味可能偏淡或老化，可考慮微調高粉量或縮短比例。`, `Freshness note: "${activeBeanItem.bean}" is ${restBadge.days}d off roast (>45d); flavor may be fading.`)}</div>`;
+        } else if (restBadge.phase === 'resting' || restBadge.phase === 'peak') {
+          beanRestPillHtml = `<span class="cv-rest-pill is-${restBadge.phase}">${esc(restBadge.text)}</span>`;
         }
       }
     }
-    const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? fmtRoast(r.roast) : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
+    const blendDetailLine = Array.isArray(r.beanComponents) && r.beanComponents.length
+      ? r.beanComponents.map(x => `${x.bean} ${x.grams}g`).join(' ＋ ')
+      : '';
+    const beanMetaLine = [blendDetailLine, beanStockText, r.roast && r.roast !== '未填' ? fmtRoast(r.roast) : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
       || L('點選右方「換豆／拍豆袋」或編輯配方設定豆單', 'Select a coffee bean or scan a coffee bag');
 
     const savedRecipeRef = (typeof db !== 'undefined' && Array.isArray(db.recipes))
@@ -1510,13 +1967,59 @@
       </div>
     ` : '';
 
+    // Pending Tasting (待補評) slim top banner
+    const pendingTastingBannerHtml = recentPendingCups.length ? `
+      <div class="cv-pending-tasting-banner" id="cvPendingTastingBanner" role="status">
+        <span>${L(`☕ 有 ${recentPendingCups.length} 杯剛沖好的咖啡待補評`, `☕ ${recentPendingCups.length} recent brew${recentPendingCups.length > 1 ? 's' : ''} awaiting tasting notes`)}</span>
+        <div class="cv-pending-banner-acts">
+          <button type="button" class="cv-hair-btn" id="cvPendingRemindBtn">🔔 ${L('5 分鐘提醒', '5m reminder')}</button>
+          <button type="button" class="cv-hair-btn accent" id="cvPendingRateNowBtn">${L('立即補評', 'Rate now')}</button>
+        </div>
+      </div>
+    ` : '';
+
+    // Active A/B Experiment status chip
+    const activeAbExpHtml = activeAbExp ? `
+      <div class="cv-last-cup-callout cv-ab-exp-banner" id="cvActiveAbExpBanner">
+        <span>🧪 ${L('A/B 實驗進行中', 'A/B Experiment Active')}${activeAbExp.blind && !activeAbExp.revealed ? L('（盲測隱藏中）', ' (Blind)') : ` · ${esc(activeAbExp.labelA)} vs ${esc(activeAbExp.labelB)}`}</span>
+        <button type="button" class="cv-hair-btn accent" id="cvStudioAbExpManageBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('檢視 / 結束', 'View / End')}</button>
+      </div>
+    ` : '';
+
+    // Per-bean dial-in memory (#cvBeanBestSpecBar)
+    const beanBestSpec = (activeBeanItem || r.bean) && window.CoffeeInsights && typeof window.CoffeeInsights.computeBeanBestSpec === 'function'
+      ? window.CoffeeInsights.computeBeanBestSpec((typeof db !== 'undefined' && Array.isArray(db.cups)) ? db.cups : [], activeBeanItem ? activeBeanItem.id : '', r.bean)
+      : null;
+    const beanBestSpecHtml = (beanBestSpec && beanBestSpec.bestCup) ? (() => {
+      const parts = [
+        beanBestSpec.bestTemp !== null ? `${beanBestSpec.bestTemp}°C` : '',
+        beanBestSpec.bestGrind || '',
+        beanBestSpec.bestRatio !== null ? `1:${beanBestSpec.bestRatio}` : ''
+      ].filter(Boolean).join(' · ');
+      const ratingPart = beanBestSpec.bestRating ? `（★${beanBestSpec.bestRating}）` : '';
+      return `
+        <div class="cv-bean-best-bar" id="cvBeanBestSpecBar">
+          <span>★ ${L('本豆最佳：', 'Bean best: ')}${esc(parts)}${esc(ratingPart)}</span>
+          <button type="button" class="cv-hair-btn accent" id="cvApplyBeanBestBtn" style="padding:3px 9px !important;font-size:11.5px !important;">${L('一鍵套用', 'Apply')}</button>
+        </div>
+      `;
+    })() : '';
+
+    // Upgraded lastCupMatch: prioritize selected beanId/bean FIRST, never leak another bean's next-tweak
+    const hasSelectedBean = Boolean((r.beanId && String(r.beanId).trim()) || (r.bean && String(r.bean).trim()));
     const lastCupMatch = (typeof db !== 'undefined' && Array.isArray(db.cups))
-      ? db.cups.find(c => c && c.recipe && ((r.bean && c.recipe.bean === r.bean) || (r.name && c.recipe.name === r.name)))
+      ? (hasSelectedBean
+          ? db.cups.find(c => c && !c.incomplete && c.recipe && (
+              (r.beanId && c.recipe.beanId && c.recipe.beanId === r.beanId) ||
+              (!r.beanId && r.bean && c.recipe.bean === r.bean) ||
+              (r.beanId && !c.recipe.beanId && r.bean && c.recipe.bean === r.bean)
+            ))
+          : db.cups.find(c => c && !c.incomplete && c.recipe && (r.name && c.recipe.name === r.name)))
       : null;
     let lastCupBannerHtml = '';
     if (lastCupMatch && (String(lastCupMatch.next || '').trim() || lastCupMatch.strength === '太淡' || lastCupMatch.strength === '太濃')) {
-      const lm = typeof m === 'function' ? m(lastCupMatch.recipe) : { water: 0, totalInput: 0, postIce: 0 };
-      const lRatio = lastCupMatch.recipe.dose > 0 ? `1:${((lm.postIce > 0 ? lm.totalInput : lm.water) / lastCupMatch.recipe.dose).toFixed(1)}` : '';
+      const lm = typeof m === 'function' ? m(lastCupMatch.recipe) : { water: 0, totalInput: 0, postIce: 0, postWater: 0 };
+      const lRatio = lastCupMatch.recipe.dose > 0 ? `1:${(((lm.postIce > 0 || lm.postWater > 0) ? lm.totalInput : lm.water) / lastCupMatch.recipe.dose).toFixed(1)}` : '';
       const lMeta = [lRatio, lastCupMatch.strength ? fmtStrength(lastCupMatch.strength) : ''].filter(Boolean).join(' · ');
       const lNext = String(lastCupMatch.next || '').trim();
       lastCupBannerHtml = `
@@ -1531,6 +2034,13 @@
       : null;
     const zeroOffsetNote = activeGrinderItem && activeGrinderItem.zeroOffset ? String(activeGrinderItem.zeroOffset).trim() : '';
 
+    const personalGrindBias = (typeof db !== 'undefined' && Array.isArray(db.cups) && window.CoffeeInsights && typeof window.CoffeeInsights.computePersonalGrindBias === 'function')
+      ? window.CoffeeInsights.computePersonalGrindBias(db.cups, resolvedGrinderId, grinderApi)
+      : null;
+    const grindBiasHtml = personalGrindBias
+      ? `<span class="cv-grind-bias-note">🎯 ${esc(L(personalGrindBias.textZh, personalGrindBias.textEn))}</span>`
+      : '';
+
     const doses = [15, 17, 20];
     const doseTabsHtml = doses.map(d => {
       const isAct = Math.abs(Number(r.dose) - d) < 0.05;
@@ -1539,11 +2049,13 @@
 
     const extraLineParts = [];
     if (r.filter) extraLineParts.push(r.filter);
+    if (r.waterSource) extraLineParts.push(r.waterSource);
     if (summary.postWater > 0) extraLineParts.push(`+${summary.postWater}g ${L('後加水', 'Bypass')}`);
     if (summary.postIce > 0) extraLineParts.push(`+${summary.postIce}g ${L('冰', 'Ice')}`);
     const calibrationSub = [r.dripper || r.method, ...extraLineParts].filter(Boolean).join(' · ');
 
-    const activeRatioVal = r.dose > 0 ? (summary.postIce > 0 ? summary.totalInput : summary.water) / r.dose : 0;
+    const hasPostAddition = summary.postIce > 0 || summary.postWater > 0;
+    const activeRatioVal = r.dose > 0 ? (hasPostAddition ? summary.totalInput : summary.water) / r.dose : 0;
     const ratioTabsHtml = [14, 15, 16, 17, 18].map(rv => {
       const isAct = Math.abs(activeRatioVal - rv) < 0.35;
       return `<button type="button" class="cv-dose-tab ${isAct ? 'active' : ''}" aria-pressed="${isAct}" data-cv-ratio="${rv}">1:${rv}</button>`;
@@ -1573,8 +2085,45 @@
       return rec && rec.text ? `<div class="cv-starter-hint">${esc(rec.text)}</div>` : '';
     })();
 
+    const filterWaterActive = Boolean((r.filter && r.filter.trim()) || (r.waterSource && r.waterSource.trim()));
+    const filterWaterText = filterWaterActive
+      ? [r.filter, r.waterSource].filter(Boolean).join(' · ')
+      : L('濾紙／水質', 'Filter / Water');
+    const hasToolsDot = Boolean(activeColdBrew || activeAbExp || (bleState && bleState.connected));
+
+    const buildGrindNoteHtml = (variant) => {
+      const isMob = variant === 'mobile';
+      const selId = isMob ? 'cvStudioGrinderSelectMobile' : 'cvStudioGrinderSelect';
+      const downId = isMob ? 'cvGrindStepDown' : 'cvStudioGrindFiner';
+      const upId = isMob ? 'cvGrindStepUp' : 'cvStudioGrindCoarser';
+      const inpId = isMob ? 'cvStudioPersonalGrindMobile' : 'cvStudioPersonalGrind';
+      const cls = isMob ? 'cv-grind-note cv-grind-mobile-top' : 'cv-grind-note cv-grind-desktop-card';
+      return `
+        <div class="${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
+            ${studioGrinderOptionsHtml ? `<select id="${selId}" class="cv-grinder-select" aria-label="${L('切換磨豆機', 'Switch grinder')}" style="max-width:190px;min-height:30px;padding:2px 8px;font-size:12px;">${studioGrinderOptionsHtml}</select>` : ''}
+          </div>
+          <span class="cv-grind-main">${esc(grindMainText)}</span>
+          ${grindDetailText ? `<span class="cv-grind-detail">${esc(grindDetailText)}</span>` : ''}
+          <span class="cv-grind-sub">${esc(calibrationSub)}</span>
+          ${zeroOffsetNote ? `<span style="font-size:11.5px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
+          ${grindBiasHtml}
+          <div class="cv-personal-grind-row">
+            <span style="font-size:11px;color:var(--ink-2);white-space:nowrap;">${L('個人讀數', 'My dial')}</span>
+            <div class="cv-grind-stepper-row">
+              <button type="button" class="cv-grind-step-btn" id="${downId}" data-cv-grind-step="-1" title="${L('調細 1 格', '1 click finer')}" aria-label="${L('調細 1 格', '1 click finer')}">−</button>
+              <input type="text" id="${inpId}" class="cv-personal-grind-input" value="${esc(r.grind || '')}" placeholder="${L('例：1圈2 / 4.3', 'e.g. 1r 2 / 4.3')}" aria-label="${L('個人研磨刻度讀數', 'Personal grind dial setting')}">
+              <button type="button" class="cv-grind-step-btn" id="${upId}" data-cv-grind-step="1" title="${L('調粗 1 格', '1 click coarser')}" aria-label="${L('調粗 1 格', '1 click coarser')}">＋</button>
+            </div>
+          </div>
+        </div>
+      `;
+    };
+
     studio.innerHTML = `
       <div class="cv-studio-left">
+        ${pendingTastingBannerHtml}
         <div class="cv-studio-head">
           <div style="min-width:0;flex:1 1 220px;">
             <div class="cv-kicker">${esc(en ? (STUDIO_METHOD_EN[r.method] || r.method || 'POUR-OVER') : (r.method || '手沖'))} · ${esc(r.dripper || r.shape || '—')}</div>
@@ -1586,28 +2135,31 @@
             <button type="button" class="cv-hair-btn accent" id="cvStudioChampBtn">${UI_ICONS.trophy}<span>${L('專家配方', 'Champions')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioEditBtn">${UI_ICONS.edit}<span>${L('編輯', 'Edit')}</span></button>
             <div class="cv-studio-more-wrap">
-              <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cvStudioToolsMenu" title="${L('更多沖煮工具', 'More brew tools')}"><span>⋯ ${L('工具', 'Tools')}</span>${activeColdBrew ? '<span class="cv-studio-more-dot" aria-hidden="true"></span>' : ''}</button>
+              <button type="button" class="cv-hair-btn ${hasToolsDot ? 'accent' : ''}" id="cvStudioMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cvStudioToolsMenu" title="${L('更多沖煮工具', 'More brew tools')}"><span>⋯ ${L('工具', 'Tools')}</span>${hasToolsDot ? '<span class="cv-studio-more-dot" aria-hidden="true"></span>' : ''}</button>
               <div class="cv-studio-more-menu" id="cvStudioToolsMenu" role="menu" hidden>
                 <button type="button" class="cv-hair-btn" id="cvStudioSchoolBtn" role="menuitem"><span>🎓 ${L('沖煮教室', 'Brew School')}</span></button>
                 <button type="button" class="cv-hair-btn ${activeColdBrew ? 'accent' : ''}" id="cvStudioColdBrewBtn" role="menuitem"><span>🧊 ${esc(coldBrewBadgeText)}</span></button>
-                <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn" role="menuitem"><span>${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
-                <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn" role="menuitem"><span>${L('萃取診斷', 'Diagnose')}</span></button>
+                <button type="button" class="cv-hair-btn ${activeAbExp ? 'accent' : ''}" id="cvStudioExpBtn" role="menuitem"><span>🧪 ${L('A/B 盲測實驗', 'A/B Blind Lab')}</span></button>
+                <button type="button" class="cv-hair-btn ${bleState && bleState.connected ? 'accent' : ''}" id="cvStudioBleBtn" role="menuitem"><span>⚖️ ${bleState && bleState.connected ? esc(L(`智慧秤：${bleState.deviceName}`, `Scale: ${bleState.deviceName}`)) : L('藍牙智慧秤', 'BLE Smart Scale')}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioVersionsBtn" role="menuitem"><span>🕒 ${L('版本歷史', 'Versions')}${savedRecipeRef && Array.isArray(savedRecipeRef.versions) && savedRecipeRef.versions.length ? ` (${savedRecipeRef.versions.length})` : ''}</span></button>
+                <button type="button" class="cv-hair-btn" id="cvStudioDiagTopBtn" role="menuitem"><span>🩺 ${L('萃取診斷', 'Diagnose')}</span></button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="cv-acaia-strip">
-          <div class="cv-acaia-cell" role="button" tabindex="0" data-cv-tap="dose" title="${L('點選調整粉量', 'Tap to scale dose')}">
-            <span class="cv-kicker">${L('粉量', 'DOSE')}</span>
+          <div class="cv-acaia-cell cv-acaia-editable" role="button" tabindex="0" data-cv-tap="dose" title="${L('點選調整粉量', 'Tap to scale dose')}">
+            <span class="cv-kicker">${L('粉量', 'DOSE')}<span class="cv-acaia-edit-mark" aria-hidden="true">✎</span></span>
             <div class="cv-acaia-val cv-mono">${esc(r.dose)}<span class="cv-acaia-unit">g</span></div>
           </div>
           <div class="cv-acaia-cell">
             <span class="cv-kicker">${L('萃取水', 'WATER')}</span>
             <div class="cv-acaia-val cv-mono">${Math.round(summary.water * 10) / 10}<span class="cv-acaia-unit">g</span></div>
+            ${hasPostAddition && r.dose > 0 ? `<span class="cv-acaia-sub cv-mono">${L(`總比 1:${(summary.totalInput / r.dose).toFixed(1)} · 熱萃 1:${(summary.water / r.dose).toFixed(1)}`, `Total 1:${(summary.totalInput / r.dose).toFixed(1)} · Brew 1:${(summary.water / r.dose).toFixed(1)}`)}</span>` : ''}
           </div>
-          <div class="cv-acaia-cell" role="button" tabindex="0" data-cv-tap="temp" title="${L('點選調整水溫', 'Tap to adjust temp')}">
-            <span class="cv-kicker">${L('水溫', 'TEMP')}</span>
+          <div class="cv-acaia-cell cv-acaia-editable" role="button" tabindex="0" data-cv-tap="temp" title="${L('點選調整水溫', 'Tap to adjust temp')}">
+            <span class="cv-kicker">${L('水溫', 'TEMP')}<span class="cv-acaia-edit-mark" aria-hidden="true">✎</span></span>
             <div class="cv-acaia-val cv-mono">${esc(r.temp)}<span class="cv-acaia-unit">°C</span></div>
           </div>
           <div class="cv-acaia-cell">
@@ -1617,19 +2169,26 @@
         </div>
 
         ${iceCalloutHtml}
+        ${activeAbExpHtml}
         ${tweakedBarHtml}
         ${beanAgingWarnHtml}
+        ${beanBestSpecHtml}
         ${lastCupBannerHtml}
 
         <div class="cv-bean-strip">
-          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;">
-            <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${esc(r.bean || L('尚未指定咖啡豆', 'No coffee bean selected'))}</span>
+          <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 200px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:13.5px;font-weight:700;color:var(--ink);">${esc(r.bean || L('尚未指定咖啡豆', 'No coffee bean selected'))}</span>
+              ${beanRestPillHtml}
+            </div>
             <span style="font-size:11.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;">${esc(beanMetaLine)}</span>
+            ${clearBagBtnHtml}
             ${newBeanStarterHtml}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" class="cv-hair-btn" id="cvStudioBeanBtn" style="padding:4px 9px !important;">${UI_ICONS.bean}<span>${L('換豆', 'Beans')}</span></button>
             <button type="button" class="cv-hair-btn" id="cvStudioGearBtn" style="padding:4px 9px !important;">${UI_ICONS.sliders}<span>${L('換器材', 'Gear')}</span></button>
+            <button type="button" class="cv-hair-btn ${filterWaterActive ? 'accent' : ''} cv-fw-pill" id="cvStudioFilterWaterBtn" title="${esc(filterWaterText)}" style="padding:4px 9px !important;"><span>💧 ${esc(filterWaterText)}</span></button>
             <button type="button" class="cv-hair-btn accent" id="cvStudioScanBtn" style="padding:4px 9px !important;">${UI_ICONS.camera}<span>${L('拍豆袋', 'Scan')}</span></button>
           </div>
         </div>
@@ -1638,6 +2197,8 @@
           <div class="cv-dose-group" title="${L('粉水比（熱水與冰一起縮放）', 'Ratio (scales water & ice together)')}">${ratioTabsHtml}</div>
           <button type="button" class="cv-hair-btn" data-cv-dose="custom" style="padding:4px 10px !important;">${UI_ICONS.scale}<span>${L('粉量／成品量', 'Dose / Yield')}</span></button>
         </div>
+
+        ${buildGrindNoteHtml('mobile')}
 
         <div class="cv-steps-section">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1683,24 +2244,7 @@
           </div>
         </div>
 
-        <div class="cv-grind-note">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="cv-kicker">${L('建議研磨', 'GRIND')}</span>
-            ${studioGrinderOptionsHtml ? `<select id="cvStudioGrinderSelect" class="cv-grinder-select" aria-label="${L('切換磨豆機', 'Switch grinder')}" style="max-width:190px;min-height:30px;padding:2px 8px;font-size:12px;">${studioGrinderOptionsHtml}</select>` : ''}
-          </div>
-          <span class="cv-grind-main">${esc(grindMainText)}</span>
-          ${grindDetailText ? `<span class="cv-grind-detail">${esc(grindDetailText)}</span>` : ''}
-          <span class="cv-grind-sub">${esc(calibrationSub)}</span>
-          ${zeroOffsetNote ? `<span style="font-size:11.5px;color:var(--accent);">${L('歸零偏移：', 'Zero offset: ')}${esc(zeroOffsetNote)}</span>` : ''}
-          <div class="cv-personal-grind-row">
-            <span style="font-size:11px;color:var(--ink-2);white-space:nowrap;">${L('個人讀數', 'My dial')}</span>
-            <div class="cv-grind-stepper-row">
-              <button type="button" class="cv-grind-step-btn" id="cvStudioGrindFiner" title="${L('調細 1 格', '1 click finer')}" aria-label="${L('調細 1 格', '1 click finer')}">−</button>
-              <input type="text" id="cvStudioPersonalGrind" value="${esc(r.grind || '')}" placeholder="${L('例：1圈2 / 4.3', 'e.g. 1r 2 / 4.3')}" aria-label="${L('個人研磨刻度讀數', 'Personal grind dial setting')}">
-              <button type="button" class="cv-grind-step-btn" id="cvStudioGrindCoarser" title="${L('調粗 1 格', '1 click coarser')}" aria-label="${L('調粗 1 格', '1 click coarser')}">＋</button>
-            </div>
-          </div>
-        </div>
+        ${buildGrindNoteHtml('desktop')}
 
         <div class="cv-studio-cta-wrap" style="margin-top:4px;display:flex;flex-direction:column;gap:8px;padding-top:4px;">
           <button type="button" class="cv-primary-cta" id="cvStudioStartBtn">
@@ -1754,13 +2298,13 @@
         }
       };
     }
-    const studioGrinderSel = document.getElementById('cvStudioGrinderSelect');
-    if (studioGrinderSel && grinderApi) {
-      studioGrinderSel.onchange = () => {
+    studio.querySelectorAll('.cv-grinder-select').forEach(sel => {
+      if (!grinderApi) return;
+      sel.onchange = () => {
         studioGrinderOverrideRecipeId = r.id;
-        applyStudioGrinderSelection(studioGrinderSel.value, false);
+        applyStudioGrinderSelection(sel.value, false);
       };
-    }
+    });
     const curveToggleBtn = document.getElementById('cvCurveToggleBtn');
     const curveVisualWrap = document.getElementById('cvCurveVisualWrap');
     if (curveToggleBtn && curveVisualWrap) {
@@ -1772,36 +2316,197 @@
         curveToggleBtn.textContent = studioCurveExpanded ? L('收合曲線', 'Hide') : L('顯示曲線', 'Chart');
       };
     }
-    const personalGrindInp = document.getElementById('cvStudioPersonalGrind');
-    const stepPersonalGrind = delta => {
+    const personalGrindInputs = Array.from(studio.querySelectorAll('.cv-personal-grind-input'));
+    const syncPersonalGrindValue = (nextVal) => {
       const realGrind = document.getElementById('grind');
-      if (!personalGrindInp || !realGrind) return;
-      const cur = personalGrindInp.value.trim();
-      const next = typeof window.CoffeeStepGrindText === 'function' ? window.CoffeeStepGrindText(cur, delta) : cur;
-      personalGrindInp.value = next;
-      realGrind.value = next;
-      realGrind.dispatchEvent(new Event('input', { bubbles: true }));
-      realGrind.dispatchEvent(new Event('change', { bubbles: true }));
+      personalGrindInputs.forEach(inp => { inp.value = nextVal; });
+      if (realGrind) {
+        realGrind.value = nextVal;
+        realGrind.dispatchEvent(new Event('input', { bubbles: true }));
+        realGrind.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       renderStudioView(true);
     };
-    const grindFinerBtn = document.getElementById('cvStudioGrindFiner');
-    const grindCoarserBtn = document.getElementById('cvStudioGrindCoarser');
-    if (grindFinerBtn) {
-      grindFinerBtn.onmousedown = e => e.preventDefault();
-      grindFinerBtn.onclick = () => stepPersonalGrind(-1);
+    const stepPersonalGrind = delta => {
+      const realGrind = document.getElementById('grind');
+      if (!realGrind) return;
+      const cur = (personalGrindInputs.find(inp => inp.value.trim())?.value || realGrind.value || '').trim();
+      const seed = cur || parseRecommendedGrindMidpoint(grindMainText);
+      const next = typeof window.CoffeeStepGrindText === 'function'
+        ? window.CoffeeStepGrindText(seed, delta, { grinderId: resolvedGrinderId })
+        : seed;
+      syncPersonalGrindValue(next);
+    };
+    studio.querySelectorAll('[data-cv-grind-step]').forEach(btn => {
+      btn.onmousedown = e => e.preventDefault();
+      btn.onclick = () => stepPersonalGrind(Number(btn.dataset.cvGrindStep) || 0);
+    });
+    personalGrindInputs.forEach(inp => {
+      inp.onchange = () => syncPersonalGrindValue(inp.value.trim());
+    });
+
+    // Pending Tasting Banner actions
+    const pendingRemindBtn = document.getElementById('cvPendingRemindBtn');
+    if (pendingRemindBtn) {
+      pendingRemindBtn.onclick = () => {
+        if (pendingRemindTimer) clearTimeout(pendingRemindTimer);
+        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          try { Notification.requestPermission().catch(() => {}); } catch (e) {}
+        }
+        if (typeof msg === 'function') msg(L('🔔 已設定 5 分鐘後提醒補評', '🔔 5-minute tasting reminder scheduled'));
+        pendingRemindTimer = setTimeout(() => {
+          pendingRemindTimer = null;
+          const bodyTxt = L('☕ 咖啡放溫了！現在最適合補填品飲評價', '☕ Your brew has cooled — great time to add tasting notes!');
+          if (typeof msg === 'function') msg(bodyTxt);
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try { new Notification(L('一隅・咖啡角｜品飲補評提醒', 'Coffee Corner | Tasting Reminder'), { body: bodyTxt }); } catch (e) {}
+          }
+        }, 5 * 60 * 1000);
+      };
     }
-    if (grindCoarserBtn) {
-      grindCoarserBtn.onmousedown = e => e.preventDefault();
-      grindCoarserBtn.onclick = () => stepPersonalGrind(1);
+    const pendingRateNowBtn = document.getElementById('cvPendingRateNowBtn');
+    if (pendingRateNowBtn && recentPendingCups.length) {
+      pendingRateNowBtn.onclick = () => {
+        const targetCup = recentPendingCups[0];
+        const histNavBtn = document.querySelector('nav button[data-tab="history"]');
+        if (histNavBtn) histNavBtn.click();
+        setTimeout(() => {
+          const recTab = Array.from(document.querySelectorAll('#coffeeWorkspace .workspace-tabs button')).find(b => /沖煮紀錄|Brew journal/i.test(b.textContent || ''));
+          if (recTab && recTab.getAttribute('aria-pressed') !== 'true' && !overviewActive) recTab.click();
+          if (typeof logs === 'function') logs();
+          setTimeout(() => {
+            const card = document.querySelector(`#entries article[data-cup-id="${targetCup.id}"]`);
+            const editBtn = card && (card.querySelector('.ws-pending-edit') || Array.from(card.querySelectorAll('button')).find(b => /補填|Add tasting|品飲|Tasting/i.test(b.dataset.cvOrigText || b.textContent || '')));
+            if (editBtn) editBtn.click();
+            else if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 60);
+        }, 60);
+      };
     }
-    if (personalGrindInp) {
-      personalGrindInp.onchange = () => {
-        const realGrind = document.getElementById('grind');
-        if (realGrind) {
-          realGrind.value = personalGrindInp.value.trim();
-          realGrind.dispatchEvent(new Event('input', { bubbles: true }));
-          realGrind.dispatchEvent(new Event('change', { bubbles: true }));
+
+    // Per-bean best spec 1-tap apply
+    const applyBestBtn = document.getElementById('cvApplyBeanBestBtn');
+    if (applyBestBtn && beanBestSpec && beanBestSpec.bestCup) {
+      applyBestBtn.onclick = () => {
+        if (typeof run !== 'undefined' && run) {
+          if (typeof msg === 'function') msg(L('沖煮計時中無法套用參數', 'Cannot apply parameters during active brew'));
+          return;
+        }
+        if (typeof read !== 'function' || typeof fill !== 'function') return;
+        let nextRec = read();
+        if (beanBestSpec.bestRatio && typeof window.CoffeeScaleRecipeByRatio === 'function') {
+          const scaled = window.CoffeeScaleRecipeByRatio(nextRec, beanBestSpec.bestRatio);
+          if (scaled) nextRec = scaled;
+        }
+        if (beanBestSpec.bestTemp !== null && Number.isFinite(Number(beanBestSpec.bestTemp))) {
+          nextRec.temp = Number(beanBestSpec.bestTemp);
+        }
+        if (beanBestSpec.bestGrind) {
+          nextRec.grind = beanBestSpec.bestGrind;
+        }
+        if (typeof noUndo === 'function') noUndo();
+        fill(nextRec);
+        renderStudioView(true);
+        if (typeof msg === 'function') msg(L('已一鍵套用本豆最佳水溫、研磨與粉水比', 'Applied best temp, grind & ratio for this bean'));
+      };
+    }
+
+    // Tail-of-bag Clear-Bag 1-tap scale
+    const clearBagBtn = document.getElementById('cvStudioClearBagBtn');
+    if (clearBagBtn) {
+      clearBagBtn.onclick = () => {
+        if (typeof run !== 'undefined' && run) {
+          if (typeof msg === 'function') msg(L('沖煮計時中無法縮放粉量', 'Cannot scale dose during active brew'));
+          return;
+        }
+        const targetDose = Number(clearBagBtn.dataset.remG);
+        const scaleDose = document.getElementById('scaleDose');
+        const scaleBtn = document.getElementById('scale');
+        if (scaleDose && scaleBtn && Number.isFinite(targetDose) && targetDose > 0) {
+          scaleDose.value = String(targetDose);
+          scaleBtn.click();
           renderStudioView(true);
+        }
+      };
+    }
+
+    // Filter / Water quick pill
+    const fwBtn = document.getElementById('cvStudioFilterWaterBtn');
+    if (fwBtn) {
+      fwBtn.onclick = async () => {
+        try {
+          if (!window.CoffeeExperiments && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+            await window.CoffeeLazy.load('experiments');
+          }
+          if (window.CoffeeExperiments && typeof window.CoffeeExperiments.openFilterWaterModal === 'function') {
+            window.CoffeeExperiments.openFilterWaterModal(read(), payload => {
+              const fEl = document.getElementById('filter');
+              const wEl = document.getElementById('waterSource');
+              if (fEl) {
+                fEl.value = payload.filter || '';
+                fEl.dispatchEvent(new Event('input', { bubbles: true }));
+                fEl.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              if (wEl) {
+                wEl.value = payload.waterSource || '';
+                wEl.dispatchEvent(new Event('input', { bubbles: true }));
+                wEl.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              renderStudioView(true);
+              if (typeof msg === 'function') msg(L('已套用濾紙與水質設定', 'Applied filter & water settings'));
+            });
+          }
+        } catch (err) {
+          if (typeof msg === 'function') msg(L('載入濾紙／水質設定失敗，請重試', 'Failed to load filter & water module'));
+        }
+      };
+    }
+
+    // A/B Blind Experiment launcher
+    const openAbExpHandler = async () => {
+      closeToolsMenu();
+      try {
+        if (!window.CoffeeExperiments && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+          await window.CoffeeLazy.load('experiments');
+        }
+        if (window.CoffeeExperiments && typeof window.CoffeeExperiments.openExperimentModal === 'function') {
+          window.CoffeeExperiments.openExperimentModal(read(), (variantRec, meta) => {
+            if (typeof run !== 'undefined' && run) {
+              if (typeof msg === 'function') msg(L('請先結束或重設進行中的沖煮', 'Reset or finish the active brew first'));
+              return;
+            }
+            if (typeof fill === 'function') {
+              cvAbMetaState = { _abSlot: variantRec._abSlot, _abExpId: variantRec._abExpId || '' };
+              fill(variantRec);
+              renderStudioView(true);
+              const label = meta && meta.display ? meta.display.title : L('實驗配方', 'Experiment cup');
+              if (typeof msg === 'function') msg(L(`已載入「${label}」，按下開始沖煮即可記錄`, `Loaded "${label}". Start brewing to log!`));
+            }
+          });
+        }
+      } catch (err) {
+        if (typeof msg === 'function') msg(L('載入 A/B 實驗室失敗，請重試', 'Failed to load A/B Experiment Lab'));
+      }
+    };
+    const expBtn = document.getElementById('cvStudioExpBtn');
+    const abManageBtn = document.getElementById('cvStudioAbExpManageBtn');
+    if (expBtn) expBtn.onclick = openAbExpHandler;
+    if (abManageBtn) abManageBtn.onclick = openAbExpHandler;
+
+    // BLE Smart Scale launcher
+    const bleBtn = document.getElementById('cvStudioBleBtn');
+    if (bleBtn) {
+      bleBtn.onclick = async () => {
+        closeToolsMenu();
+        try {
+          if (!window.CoffeeBleScale && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+            await window.CoffeeLazy.load('bleScale');
+          }
+          if (window.CoffeeBleScale && typeof window.CoffeeBleScale.openDialog === 'function') {
+            window.CoffeeBleScale.openDialog();
+          }
+        } catch (err) {
+          if (typeof msg === 'function') msg(L('載入藍牙智慧秤模組失敗，請重試', 'Failed to load BLE Scale module'));
         }
       };
     }
@@ -2976,6 +3681,49 @@
           setBtnIcon(directDel, 'trash', '', en ? 'Delete entry' : '刪除紀錄', true);
           actionRow.append(directDel);
         }
+        // 1-Tap Same-Bean Diff button (when a prior completed cup of the same bean exists)
+        const oldDiffBtn = actionRow.querySelector('.cv-diff-compare-btn');
+        if (oldDiffBtn) oldDiffBtn.remove();
+        const cupBeanId = cup.recipe && cup.recipe.beanId ? String(cup.recipe.beanId).trim() : '';
+        const cupBeanName = cup.recipe && cup.recipe.bean ? String(cup.recipe.bean).trim() : '';
+        if (cupBeanId || cupBeanName) {
+          const cupMs = Date.parse(cup.date) || 0;
+          const cupIdx = db.cups.indexOf(cup);
+          const priorSameBean = db.cups
+            .map((other, oIdx) => ({ other, oIdx, ms: Date.parse(other && other.date) || 0 }))
+            .filter(({ other, oIdx, ms }) => {
+              if (!other || other.id === cup.id || other.incomplete || !other.recipe) return false;
+              const match = cupBeanId
+                ? (other.recipe.beanId === cupBeanId || (!other.recipe.beanId && cupBeanName && String(other.recipe.bean || '').trim() === cupBeanName))
+                : (String(other.recipe.bean || '').trim() === cupBeanName);
+              if (!match) return false;
+              return ms < cupMs || (ms === cupMs && oIdx > cupIdx);
+            })
+            .sort((a, b) => (b.ms - a.ms) || (a.oIdx - b.oIdx));
+          const prevCup = priorSameBean[0] ? priorSameBean[0].other : null;
+          if (prevCup) {
+            const diffBtn = document.createElement('button');
+            diffBtn.type = 'button';
+            diffBtn.className = 'cv-diff-compare-btn';
+            diffBtn.dataset.cvOrigText = '差異對照';
+            setBtnIcon(diffBtn, 'compare', en ? 'Diff' : '差異對照', en ? 'Compare with previous brew of this bean' : '與同豆上一杯差異對照');
+            diffBtn.onclick = async () => {
+              try {
+                if (!window.CoffeeExperiments && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
+                  await window.CoffeeLazy.load('experiments');
+                }
+                if (window.CoffeeExperiments && typeof window.CoffeeExperiments.openCupDiffDialog === 'function') {
+                  window.CoffeeExperiments.openCupDiffDialog(prevCup, cup);
+                }
+              } catch (err) {
+                if (typeof msg === 'function') msg(L('載入差異對照工具失敗，請重試', 'Failed to load diff tool'));
+              }
+            };
+            const delInRow = actionRow.querySelector('.cv-icon-danger');
+            if (delInRow) delInRow.before(diffBtn);
+            else actionRow.append(diffBtn);
+          }
+        }
         card.append(actionRow);
       }
     });
@@ -3120,9 +3868,50 @@
   // 9. 掛載與生命週期綁定
   // =========================================================================
   function initVisualUI() {
+    // Preserve Frankenbrew beanComponents & A/B slot metadata across read()/fill()
+    if (typeof window.read === 'function' && !window.read._cvV4Wrapped) {
+      const origRead = window.read;
+      const wrappedRead = function (...args) {
+        const r = origRead.apply(this, args);
+        if (r && cvBeanComponentsState && r.bean === cvBeanComponentsState.beanName && Array.isArray(cvBeanComponentsState.components) && cvBeanComponentsState.components.length) {
+          r.beanComponents = JSON.parse(JSON.stringify(cvBeanComponentsState.components));
+        }
+        if (r && cvAbMetaState && cvAbMetaState._abSlot) {
+          r._abSlot = cvAbMetaState._abSlot;
+          if (cvAbMetaState._abExpId) r._abExpId = cvAbMetaState._abExpId;
+        }
+        return r;
+      };
+      wrappedRead._cvV4Wrapped = true;
+      window.read = wrappedRead;
+    }
+    if (typeof window.fill === 'function' && !window.fill._cvV4Wrapped) {
+      const origFill = window.fill;
+      const wrappedFill = function (r, ...rest) {
+        if (r && Array.isArray(r.beanComponents) && r.beanComponents.length) {
+          cvBeanComponentsState = {
+            beanName: String(r.bean || ''),
+            components: JSON.parse(JSON.stringify(r.beanComponents))
+          };
+        } else {
+          cvBeanComponentsState = null;
+        }
+        if (r && r._abSlot) {
+          cvAbMetaState = { _abSlot: r._abSlot, _abExpId: r._abExpId || '' };
+        } else {
+          cvAbMetaState = null;
+        }
+        return origFill.call(this, r, ...rest);
+      };
+      wrappedFill._cvV4Wrapped = true;
+      window.fill = wrappedFill;
+    }
+
     applyTheme(currentTheme, false);
     ensureHeaderLayout();
     ensureSettingsThemeBox();
+    ensureSettingsGroupedCards();
+    setTimeout(ensureSettingsGroupedCards, 750);
     updateSyncPill();
     enhanceCompactButtons();
     renderStudioView();
@@ -3150,6 +3939,10 @@
       compareBtn.onclick = function (e) {
         if (origCompare) origCompare.call(this, e);
         enhanceComparisonRadar();
+        const compEl = document.getElementById('comparison');
+        if (compEl && compEl.children.length && typeof compEl.scrollIntoView === 'function') {
+          compEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       };
       compareBtn._cvWrapped = true;
     }
@@ -3343,6 +4136,50 @@
         const controlsHost = fmtSel.closest('div');
         if (!controlsHost) continue;
 
+        dlg.classList.add('cv-share-dialog');
+
+        // Organize desktop 2-column layout (.cv-share-modal-body: controls left, canvas right)
+        if (!dlg.querySelector('.cv-share-modal-body')) {
+          const bodyWrap = document.createElement('div');
+          bodyWrap.className = 'cv-share-modal-body';
+          const leftCol = document.createElement('div');
+          leftCol.className = 'cv-share-modal-controls';
+          const rightCol = document.createElement('div');
+          rightCol.className = 'cv-share-modal-preview';
+          const actWrap = document.createElement('div');
+          actWrap.className = 'cv-share-modal-actions';
+
+          const directChildren = Array.from(dlg.children);
+          const heading = directChildren.find(el => el.tagName === 'H2');
+          for (const ch of directChildren) {
+            if (ch === heading) continue;
+            if (ch === canvas) {
+              rightCol.append(ch);
+            } else if (ch.tagName === 'BUTTON') {
+              actWrap.append(ch);
+            } else {
+              leftCol.append(ch);
+            }
+          }
+          if (actWrap.children.length) leftCol.append(actWrap);
+          bodyWrap.append(leftCol, rightCol);
+          dlg.append(bodyWrap);
+        }
+
+        const themeSel = Array.from(controlsHost.querySelectorAll('select')).find(
+          s => s !== fmtSel && s.querySelector('option[value="sumi"]')
+        );
+        const syncThemeSelectState = (styleId) => {
+          if (!themeSel) return;
+          const isClassic = styleId === 'classic';
+          themeSel.disabled = !isClassic;
+          const themeLbl = themeSel.closest('label');
+          if (themeLbl) {
+            themeLbl.classList.toggle('cv-share-theme-disabled', !isClassic);
+            themeLbl.title = isClassic ? '' : L('僅「經典」版面套用 12 色卡片風格', '12-theme palette applies to Classic layout only');
+          }
+        };
+
         let wrap = dlg.querySelector('#cvShareCardStyleWrap');
         const langKey = document.documentElement.lang;
         const curStyle = window.__cvShareCardStyle || 'classic';
@@ -3378,6 +4215,7 @@
             b.onclick = () => {
               window.__cvShareCardStyle = id;
               seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cardStyle === id)));
+              syncThemeSelectState(id);
               if (typeof window.__cvRedrawShareCard === 'function') {
                 window.__cvRedrawShareCard();
               } else {
@@ -3394,6 +4232,7 @@
             x.setAttribute('aria-pressed', String(x.dataset.cardStyle === curStyle));
           });
         }
+        syncThemeSelectState(curStyle);
       }
     }
     enhanceShareCardModal();
@@ -3461,6 +4300,8 @@
         } else if (d.id === 'brew') {
           setStudioEditorExpanded(false, false);
           renderStudioView(true);
+        } else if (d.id === 'settings') {
+          ensureSettingsGroupedCards();
         } else if (d.id === 'history') {
           // Idle-prefetch Origin Passport summary when visiting My Coffee
           if (!window.CoffeePassport && window.CoffeeLazy && typeof window.CoffeeLazy.load === 'function') {
@@ -3484,6 +4325,8 @@
         lastLang = document.documentElement.lang;
         updateThemeButton();
         refreshThemePickers();
+        ensureSettingsGroupedCards();
+        ensureEditorStickyBar();
         if (themeDialog && themeDialog.open) openThemeDialog();
         updateSyncPill();
         enhanceCompactButtons();
@@ -3515,17 +4358,19 @@
     for (const ev of ['input', 'change', 'click']) {
       document.addEventListener(ev, scheduleVisualSync, { passive: true });
     }
-    // 僅於沖煮計時中啟用 250ms 高頻重繪，閒置時降至極低耗電心跳
+    // 僅於沖煮計時中啟用 250ms 高頻重繪，閒置或背景分頁時停止輪詢耗電
     setInterval(() => {
-      const isBrewRunning = (typeof running !== 'undefined' && running);
-      if (isBrewRunning) {
+      if (document.hidden) return;
+      if (typeof run !== 'undefined' && run && typeof running !== 'undefined' && running) {
         renderActiveBrewGauge();
         renderStudioView();
       }
     }, 250);
     setInterval(() => {
-      updateSyncPill();
-      if (typeof run !== 'undefined' && run) renderActiveBrewGauge();
+      if (!document.hidden) {
+        updateSyncPill();
+        if (typeof run !== 'undefined' && run) renderActiveBrewGauge();
+      }
     }, 2500);
 
     document.documentElement.classList.remove('cv-booting');

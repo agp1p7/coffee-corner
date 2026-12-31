@@ -282,6 +282,208 @@
     return [s1, s2, s3].filter(Boolean).join('');
   }
 
+  // Per-bean dial-in memory: best cup (highest rating, tie-breaker most recent) & latest cup
+  function computeBeanBestSpec(cups, beanId, beanName) {
+    const bid = String(beanId || '').trim();
+    const bname = String(beanName || '').trim();
+    if (!bid && !bname) return null;
+    const matched = completedCups(cups).filter(c => {
+      const r = c.recipe;
+      if (bid && r.beanId) return r.beanId === bid;
+      if (bname && typeof r.bean === 'string' && r.bean.trim() === bname) return true;
+      return false;
+    });
+    if (!matched.length) return null;
+
+    const toMs = c => {
+      const t = Date.parse(c.date);
+      return Number.isFinite(t) ? t : 0;
+    };
+    const toRating = c => {
+      const n = Number(c.rating);
+      return Number.isFinite(n) && n >= 1 && n <= 5 ? n : -1;
+    };
+
+    const indexed = matched.map((c, idx) => ({ c, idx, ms: toMs(c), r: toRating(c) }));
+    const byRecent = [...indexed].sort((a, b) => (b.ms - a.ms) || (a.idx - b.idx));
+    const latestCup = byRecent[0].c;
+
+    const byBest = [...indexed].sort((a, b) => (b.r - a.r) || (b.ms - a.ms) || (a.idx - b.idx));
+    const bestCup = byBest[0].c;
+
+    const br = bestCup.recipe || {};
+    const bw = cupWater(bestCup);
+    const bestRatio = Number(br.dose) > 0 && bw > 0 ? Math.round((bw / Number(br.dose)) * 10) / 10 : null;
+    const bestTemp = Number.isFinite(Number(br.temp)) ? Number(br.temp) : null;
+    const bestGrind = String(br.grind || '').trim();
+    const bestRating = toRating(bestCup) >= 1 ? toRating(bestCup) : null;
+    const bestRecipeName = String(br.name || '').trim();
+    const bestDripper = String(br.dripper || br.method || '').trim();
+    const latestNext = String(latestCup.next || '').trim();
+
+    return {
+      count: matched.length,
+      bestCup,
+      bestTemp,
+      bestGrind,
+      bestRatio,
+      bestRating,
+      bestRecipeName,
+      bestDripper,
+      latestCup,
+      latestNext
+    };
+  }
+
+  function parseGrindDialToClicks(grinder, rawText) {
+    if (!grinder) return NaN;
+    const s = String(rawText || '').trim();
+    if (!s) return NaN;
+    switch (grinder.format) {
+      case 'timemore-c5': {
+        const norm = s.replace(/^一(?=[圈r])/i, '1').replace(/^二(?=[圈r])/i, '2').replace(/^三(?=[圈r])/i, '3');
+        let rot = 0;
+        let rest = norm;
+        const rm = norm.match(/^(\d+)[\s\u00A0]*[圈r](?:[\s\u00A0]*\+[\s\u00A0]*|[\s\u00A0]+|(?=\d))?(.*)$/i);
+        if (rm) {
+          rot = Number(rm[1]) || 0;
+          rest = (rm[2] || '').trim();
+          if (!rest) return rot * 48;
+        }
+        const dm = rest.match(/^(\d+)(?:\.(\d+))?/);
+        if (!dm) return rot > 0 ? rot * 48 : NaN;
+        const major = Number(dm[1]);
+        const subRaw = dm[2];
+        if (subRaw === undefined) return rot * 48 + major * 3;
+        if (subRaw === '5') return rot * 48 + Math.round((major + 0.5) * 3);
+        const sub = Math.min(2, Math.max(0, Number(subRaw)));
+        return rot * 48 + major * 3 + sub;
+      }
+      case '1z-xultra': {
+        const m = s.match(/(\d+)\.(\d+)\.(\d+)/);
+        if (m) return Number(m[1]) * 60 + Number(m[2]) * 10 + Number(m[3]);
+        const num = s.match(/(\d+(?:\.\d+)?)/);
+        return num ? Number(num[1]) : NaN;
+      }
+      case '1z-qair': {
+        const m = s.match(/(\d+)\.(\d+)\.(\d+)/);
+        if (m) return Number(m[1]) * 30 + Number(m[2]) * 3 + Number(m[3]);
+        const num = s.match(/(\d+(?:\.\d+)?)/);
+        return num ? Number(num[1]) : NaN;
+      }
+      case '1z-decimal': {
+        const m = s.match(/(\d+(?:\.\d+)?)/);
+        if (!m) return NaN;
+        const v = Number(m[1]);
+        if (!Number.isFinite(v)) return NaN;
+        return m[1].includes('.') || v <= 15 ? Math.round(v * 10) : v;
+      }
+      case 'ode': {
+        const m = s.match(/(\d+)(?:\.(\d+))?/);
+        if (!m) return NaN;
+        const major = Number(m[1]);
+        const sub = m[2] !== undefined ? Math.min(2, Math.max(0, Number(m[2]))) : 0;
+        return (major - 1) * 3 + sub;
+      }
+      case 'half': {
+        const m = s.match(/(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) * 2 : NaN;
+      }
+      default: {
+        const m = s.match(/(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) : NaN;
+      }
+    }
+  }
+
+  // Personal grinder sweet-spot bias vs CoffeeGrinderGuide default recommendation
+  function computePersonalGrindBias(cups, grinderId, grinderGuideApi) {
+    const guide = grinderGuideApi || (typeof window !== 'undefined' ? window.CoffeeGrinderGuide : null);
+    if (!guide || typeof guide.getGrinder !== 'function' || typeof guide.inferMicronRange !== 'function' || typeof guide.convertMicronsToDial !== 'function') {
+      return null;
+    }
+    const knownGrinders = Array.isArray(guide.GRINDERS) ? guide.GRINDERS : [];
+    const resolveTargetId = raw => {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      if (knownGrinders.some(g => g.id === s)) return s;
+      if (typeof guide.matchGrinderByName === 'function') return guide.matchGrinderByName(s);
+      return null;
+    };
+
+    const highWithGrind = completedCups(cups).filter(c => {
+      const rt = Number(c.rating);
+      return Number.isFinite(rt) && rt >= 4 && c.recipe && String(c.recipe.grind || '').trim() !== '';
+    });
+    if (highWithGrind.length < 3) return null;
+
+    let targetId = resolveTargetId(grinderId);
+    if (!targetId) {
+      const freq = new Map();
+      for (const c of highWithGrind) {
+        const gid = resolveTargetId(c.recipe.grinder);
+        if (gid) freq.set(gid, (freq.get(gid) || 0) + 1);
+      }
+      let bestId = null, bestCnt = 0;
+      for (const [gid, cnt] of freq) {
+        if (cnt > bestCnt) { bestId = gid; bestCnt = cnt; }
+      }
+      targetId = bestId;
+    }
+    if (!targetId) return null;
+
+    const grinder = guide.getGrinder(targetId);
+    if (!grinder || grinder.id !== targetId) return null;
+
+    const deltas = [];
+    for (const c of highWithGrind) {
+      const cupGid = resolveTargetId(c.recipe.grinder);
+      if (cupGid !== targetId) continue;
+      const actual = parseGrindDialToClicks(grinder, c.recipe.grind);
+      if (!Number.isFinite(actual)) continue;
+      const inferred = guide.inferMicronRange(c.recipe);
+      if (!inferred) continue;
+      const conv = guide.convertMicronsToDial(targetId, inferred.minUm, inferred.maxUm, 'en');
+      const loVal = parseGrindDialToClicks(grinder, conv.lo);
+      const hiVal = parseGrindDialToClicks(grinder, conv.hi);
+      if (!Number.isFinite(loVal) || !Number.isFinite(hiVal)) continue;
+      const mid = (loVal + hiVal) / 2;
+      deltas.push(actual - mid);
+    }
+    if (deltas.length < 3) return null;
+
+    const avgRaw = deltas.reduce((s, x) => s + x, 0) / deltas.length;
+    const avgDeltaClicks = Math.round(avgRaw * 10) / 10;
+    const absDelta = Math.abs(avgDeltaClicks);
+    let direction = 'match';
+    if (avgDeltaClicks <= -0.8) direction = 'finer';
+    else if (avgDeltaClicks >= 0.8) direction = 'coarser';
+
+    const gName = grinder.shortName || grinder.name || targetId;
+    const count = deltas.length;
+    let textZh, textEn;
+    if (direction === 'finer') {
+      textZh = `依你的 ${count} 杯高分紀錄，${gName} 通常比系統建議細約 ${absDelta} 格`;
+      textEn = `Based on ${count} high-rated cups, your ${gName} sweet spot runs ~${absDelta} clicks finer than default`;
+    } else if (direction === 'coarser') {
+      textZh = `依你的 ${count} 杯高分紀錄，${gName} 通常比系統建議粗約 ${absDelta} 格`;
+      textEn = `Based on ${count} high-rated cups, your ${gName} sweet spot runs ~${absDelta} clicks coarser than default`;
+    } else {
+      textZh = `依你的 ${count} 杯高分紀錄，${gName} 甜蜜點與系統建議刻度高度吻合`;
+      textEn = `Based on ${count} high-rated cups, your ${gName} sweet spot closely matches the default guide`;
+    }
+
+    return {
+      count,
+      grinderId: targetId,
+      grinderName: gName,
+      direction,
+      avgDeltaClicks,
+      textZh,
+      textEn
+    };
+  }
+
   function renderScatterSvg(points, xKey, yKey, opts) {
     const svgNS = 'http://www.w3.org/2000/svg';
     const W = 440, H = 190, padL = 38, padR = 16, padT = 16, padB = 28;
@@ -439,6 +641,12 @@
         const fLine = E('p', L('高分常見風味：', 'Top high-score notes: ') + fp.topFlavors.map(f => `${f.name} (${f.count})`).join(' · '));
         card1.append(fLine);
       }
+      const grindBias = computePersonalGrindBias(cups, null, window.CoffeeGrinderGuide);
+      if (grindBias) {
+        const gLine = E('p', '⚙️ ' + L(grindBias.textZh, grindBias.textEn));
+        gLine.className = 'hint';
+        card1.append(gLine);
+      }
       if (fp.totalCups < 2) {
         const need = E('p', L('再累積滿 2 杯即可顯示散佈圖與完整洞察。', 'Log at least 2 cups to unlock scatter plots and full taste insights.'));
         need.className = 'hint';
@@ -543,6 +751,8 @@
     computeSweetSpots,
     recommendForNewBean,
     buildBeanReflection,
+    computeBeanBestSpec,
+    computePersonalGrindBias,
     openDialog
   };
 

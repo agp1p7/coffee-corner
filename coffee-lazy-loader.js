@@ -22,6 +22,14 @@
     qr: {
       src: './coffee-qr.js?v=1',
       globalKey: 'CoffeeQR'
+    },
+    bleScale: {
+      src: './coffee-ble-scale.js?v=1',
+      globalKey: 'CoffeeBleScale'
+    },
+    experiments: {
+      src: './coffee-experiments.js?v=1',
+      globalKey: 'CoffeeExperiments'
     }
   };
 

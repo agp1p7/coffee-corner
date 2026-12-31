@@ -76,6 +76,126 @@ function parseBeanFlavors(recipe){
   return [...new Set(parts)].slice(0,8);
 }
 
+function localIsoDate(d){
+  const dt=d instanceof Date?d:new Date(d||Date.now());
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
+function readBrewStepSplits(){
+  const bf=typeof window!=='undefined'?window.CoffeeBrewFlow:null;
+  if(!bf||typeof bf.getStepSplits!=='function')return null;
+  try{
+    const splits=bf.getStepSplits();
+    return Array.isArray(splits)&&splits.length>0?splits:null;
+  }catch(e){return null;}
+}
+
+function readBlePourTrace(){
+  const ble=typeof window!=='undefined'?window.CoffeeBleScale:null;
+  if(!ble)return null;
+  try{
+    let trace=null;
+    if(typeof ble.getPourTrace==='function')trace=ble.getPourTrace();
+    else if(typeof ble.consumePourTrace==='function')trace=ble.consumePourTrace();
+    else if(Array.isArray(ble.pourTrace))trace=ble.pourTrace;
+    return Array.isArray(trace)&&trace.length>0?trace:null;
+  }catch(e){return null;}
+}
+
+function readActiveExperiment(){
+  const ex=typeof window!=='undefined'?window.CoffeeExperiments:null;
+  if(!ex||typeof ex.getActiveExperiment!=='function')return null;
+  try{return ex.getActiveExperiment()||null;}catch(e){return null;}
+}
+
+function findPreviousSameBeanCup(r){
+  if(!r||typeof db==='undefined'||!db||!Array.isArray(db.cups)||!db.cups.length)return null;
+  const bid=r.beanId||(r.beanSnapshot&&r.beanSnapshot.id)||'';
+  const bName=String(r.bean||'').trim().toLowerCase();
+  if(!bid&&!bName)return null;
+  const validCups=db.cups.filter(c=>c&&c.recipe&&!c.incomplete);
+  let matches=[];
+  if(bid){
+    matches=validCups.filter(c=>(c.recipe.beanId&&c.recipe.beanId===bid)||(c.recipe.beanSnapshot&&c.recipe.beanSnapshot.id===bid));
+  }
+  if(!matches.length&&bName){
+    matches=validCups.filter(c=>String(c.recipe.bean||'').trim().toLowerCase()===bName);
+  }
+  if(!matches.length)return null;
+  matches.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+  return matches[0];
+}
+
+function findActiveCatalogBean(r){
+  if(!r||typeof db==='undefined'||!db||!db.beanCatalog||!Array.isArray(db.beanCatalog.items))return null;
+  const items=db.beanCatalog.items;
+  const bid=r.beanId||(r.beanSnapshot&&r.beanSnapshot.id)||'';
+  if(bid){
+    const byId=items.find(b=>b&&b.id===bid);
+    if(byId)return byId;
+  }
+  const bName=String(r.bean||'').trim();
+  if(!bName)return null;
+  const bKeys=['bean','roaster','origin','process','roast','roastDate','openDate'];
+  const exact=items.find(b=>b&&b.active!==false&&bKeys.every(k=>String(b[k]||'')===String(r[k]||'')));
+  if(exact)return exact;
+  const byName=items.filter(b=>b&&b.active!==false&&String(b.bean||'').trim()===bName);
+  return byName.length===1?byName[0]:null;
+}
+
+function computeRemainingGramsAfterCup(beanItem,dose){
+  if(!beanItem||beanItem.active===false)return null;
+  const bw=Number(beanItem.bagWeight);
+  const cupDose=Number(dose)||0;
+  if(!Number.isFinite(bw)||bw<=0||cupDose<=0)return null;
+  let used=0;
+  const cups=(typeof db!=='undefined'&&db&&Array.isArray(db.cups))?db.cups:[];
+  const bKeys=['bean','roaster','origin','process','roast','roastDate','openDate'];
+  for(const c of cups){
+    if(!c||c.incomplete||!c.recipe)continue;
+    const matchId=c.recipe.beanId&&c.recipe.beanId===beanItem.id;
+    const matchSame=!c.recipe.beanId&&bKeys.every(k=>String(c.recipe[k]||'')===String(beanItem[k]||''));
+    if(matchId||matchSame)used+=Number(c.recipe.dose)||0;
+  }
+  return Math.max(0,Math.round((bw-used-cupDose)*10)/10);
+}
+
+function buildCurrentCupPreview(r){
+  const statsInfo=(r&&typeof m==='function')?m(r):{water:0,total:0};
+  const actualMs=(typeof ms!=='undefined'&&Number.isFinite(ms))?ms:0;
+  const awRaw=actualWaterInp&&actualWaterInp.value!==''?Number(actualWaterInp.value):NaN;
+  const asRaw=actualSecInp&&actualSecInp.value!==''?Number(actualSecInp.value):NaN;
+  const actualSec=Number.isFinite(asRaw)&&asRaw>=0?Math.round(asRaw):Math.max(0,Math.round(actualMs/1000));
+  const actualWaterVal=Number.isFinite(awRaw)&&awRaw>0?Math.round(awRaw*10)/10:(statsInfo.water>0?statsInfo.water:undefined);
+  const optNum=id=>{const el=$(id);if(!el||String(el.value||'').trim()==='')return null;const n=Number(el.value);return Number.isFinite(n)?n:null;};
+  const mk=Array.isArray(typeof marks!=='undefined'?marks:null)?marks:[];
+  const splits=readBrewStepSplits();
+  const trace=readBlePourTrace();
+  const preview={
+    id:'__current_preview__',
+    date:new Date().toISOString(),
+    isPreview:true,
+    recipe:r?JSON.parse(JSON.stringify(r)):{},
+    seconds:actualSec,
+    breaks:mk.length,
+    markers:[...mk],
+    strength:$('strength')?.value||'',
+    rating:$('rating')?.value?Number($('rating').value):null,
+    taste:($('taste')?.value||'').trim(),
+    next:($('next')?.value||'').trim(),
+    acidity:optNum('acidity'),
+    sweetness:optNum('sweetness'),
+    bitterness:optNum('bitterness'),
+    body:optNum('body'),
+    yieldMass:optNum('yieldMass'),
+    tds:optNum('tds')
+  };
+  if(actualWaterVal!==undefined)preview.actualWater=actualWaterVal;
+  if(splits)preview.stepSplits=JSON.parse(JSON.stringify(splits));
+  if(trace)preview.pourTrace=JSON.parse(JSON.stringify(trace));
+  return preview;
+}
+
 // Wrap existing form controls inside a dedicated tasting sheet container
 const shell=own(E('div'));
 shell.id='cvTastingShell';
@@ -89,12 +209,14 @@ const completeEyebrow=E('p');completeEyebrow.className='cv-complete-eyebrow';
 const completeTitle=E('h3');completeTitle.className='cv-complete-title';
 const completeSub=E('p');completeSub.className='cv-complete-sub';
 const completeMetrics=E('div');completeMetrics.className='cv-complete-metrics';
+const btnComparePrev=E('button');btnComparePrev.type='button';btnComparePrev.id='cvComparePrevCupBtn';btnComparePrev.className='cv-btn-quiet';btnComparePrev.hidden=true;
+btnComparePrev.style.cssText='width:100%;margin:0 0 12px !important;min-height:40px !important;font-size:13.5px !important;display:flex;align-items:center;justify-content:center;gap:6px;';
 const completeNote=E('p');completeNote.className='cv-complete-note';
 const completeActions=E('div');completeActions.className='cv-complete-actions';
 const btnSaveLater=E('button');btnSaveLater.type='button';btnSaveLater.id='cvSavePendingCup';btnSaveLater.className='cv-btn-quiet';
 const btnStartTaste=E('button');btnStartTaste.type='button';btnStartTaste.id='cvOpenTastingBtn';btnStartTaste.className='cv-btn-primary';
 completeActions.append(btnSaveLater,btnStartTaste);
-completeCard.append(completeEyebrow,completeTitle,completeSub,completeMetrics,completeNote,completeActions);
+completeCard.append(completeEyebrow,completeTitle,completeSub,completeMetrics,btnComparePrev,completeNote,completeActions);
 
 // Phase B: Interactive Tasting Sheet
 const tasteSheet=own(E('section'));
@@ -106,6 +228,11 @@ const sheetHead=E('div');sheetHead.className='cv-tasting-head';
 const sheetTitle=E('h3');sheetTitle.className='cv-tasting-title';
 const btnCollapseSheet=E('button');btnCollapseSheet.type='button';btnCollapseSheet.className='cv-tasting-back';
 sheetHead.append(sheetTitle,btnCollapseSheet);
+
+const experimentBadge=own(E('div'));
+experimentBadge.id='cvExperimentBadge';
+experimentBadge.hidden=true;
+experimentBadge.style.cssText='padding:8px 12px;border-radius:6px;border:1px solid var(--accent-border,rgba(217,138,78,0.45));background:var(--accent-soft,rgba(217,138,78,0.14));color:var(--ink,#ECE8E0);font-size:13px;line-height:1.5;font-weight:600;';
 
 // 1. Rating Stars
 const ratingBlock=E('div');ratingBlock.className='cv-tasting-block';
@@ -352,8 +479,15 @@ const incompleteChk=E('input');incompleteChk.type='checkbox';incompleteChk.id='c
 const incompleteTxt=E('span');
 incompleteWrap.append(incompleteChk,incompleteTxt);
 
+const autoArchiveWrap=E('label');autoArchiveWrap.id='cvAutoArchiveBeanWrap';autoArchiveWrap.hidden=true;
+autoArchiveWrap.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border:1px solid var(--accent-border,rgba(217,138,78,0.45));border-radius:6px;background:var(--accent-soft,rgba(217,138,78,0.12));color:var(--ink,#ECE8E0);margin:8px 0 6px;cursor:pointer;';
+const autoArchiveChk=E('input');autoArchiveChk.type='checkbox';autoArchiveChk.id='cvAutoArchiveBeanToggle';autoArchiveChk.style.width='20px';autoArchiveChk.style.margin='0';
+const autoArchiveTxt=E('span');
+autoArchiveWrap.append(autoArchiveChk,autoArchiveTxt);
+let autoArchiveBeanId='';
+
 // Assemble tasting sheet
-tasteSheet.append(sheetHead,actualBlock,ratingBlock,strengthBlock,axisBlock);
+tasteSheet.append(sheetHead,experimentBadge,actualBlock,ratingBlock,strengthBlock,axisBlock);
 if(tasteLabelEl){
   tasteSheet.append(flavorChipsWrap,tasteLabelEl);
 }
@@ -369,7 +503,7 @@ if(advancedDetails){
 }
 if(saveCupBtn){
   const saveRow=own(E('div'));saveRow.className='cv-tasting-save-row';
-  saveRow.append(incompleteWrap,saveCupBtn);
+  saveRow.append(incompleteWrap,autoArchiveWrap,saveCupBtn);
   tasteSheet.append(saveRow);
 }
 
@@ -403,10 +537,102 @@ function setSheetOpen(open){
 btnStartTaste.onclick=()=>setSheetOpen(true);
 btnCollapseSheet.onclick=()=>setSheetOpen(false);
 
+function openFallbackHistoryCompare(r){
+  const histTab=document.querySelector('nav button[data-tab="history"]');
+  if(histTab)histTab.click();
+  else if(typeof location!=='undefined')location.hash='#history';
+  const searchEl=$('search');
+  if(searchEl&&r&&r.bean){
+    searchEl.value=r.bean;
+    searchEl.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  if(typeof msg==='function'){
+    msg(L('已切換至沖煮紀錄，可勾選同豆紀錄進行比較','Switched to Journal to compare with previous cups of this bean'));
+  }
+}
+
+btnComparePrev.onclick=()=>{
+  const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
+  const prevCup=findPreviousSameBeanCup(r);
+  if(!prevCup)return;
+  const preview=buildCurrentCupPreview(r);
+  if(window.CoffeeExperiments&&typeof window.CoffeeExperiments.openCupDiffDialog==='function'){
+    window.CoffeeExperiments.openCupDiffDialog(prevCup,preview);
+    return;
+  }
+  if(window.CoffeeLazy&&typeof window.CoffeeLazy.load==='function'&&window.CoffeeLazy.MANIFEST&&window.CoffeeLazy.MANIFEST.experiments){
+    window.CoffeeLazy.load('experiments')
+      .then(mod=>{
+        const api=mod||window.CoffeeExperiments;
+        if(api&&typeof api.openCupDiffDialog==='function')api.openCupDiffDialog(prevCup,preview);
+        else openFallbackHistoryCompare(r);
+      })
+      .catch(()=>openFallbackHistoryCompare(r));
+    return;
+  }
+  openFallbackHistoryCompare(r);
+};
+
+function enrichNewlySavedCup(newCup,ctx){
+  if(!newCup)return;
+  let mutated=false;
+  if(ctx&&Array.isArray(ctx.stepSplits)&&ctx.stepSplits.length>0){
+    newCup.stepSplits=JSON.parse(JSON.stringify(ctx.stepSplits));
+    mutated=true;
+  }
+  if(ctx&&Array.isArray(ctx.pourTrace)&&ctx.pourTrace.length>0){
+    newCup.pourTrace=JSON.parse(JSON.stringify(ctx.pourTrace));
+    mutated=true;
+  }
+  if(ctx&&ctx.shouldAutoArchive&&ctx.archiveBeanId&&!newCup.incomplete&&typeof db!=='undefined'&&db&&db.beanCatalog&&Array.isArray(db.beanCatalog.items)){
+    const targetBean=db.beanCatalog.items.find(b=>b&&b.id===ctx.archiveBeanId);
+    if(targetBean&&targetBean.active!==false){
+      targetBean.active=false;
+      targetBean.finishedDate=localIsoDate();
+      mutated=true;
+    }
+  }
+  if(mutated&&typeof save==='function'){
+    try{save();}catch(err){}
+  }
+  if(ctx&&ctx.activeExp&&window.CoffeeExperiments&&typeof window.CoffeeExperiments.attachSavedCup==='function'){
+    try{window.CoffeeExperiments.attachSavedCup(newCup);}catch(err){}
+  }
+  if(mutated&&typeof logs==='function'){
+    try{logs();}catch(err){}
+  }
+}
+
+function capturePreSaveContext(includeAutoArchive){
+  return {
+    prevLen:(typeof db!=='undefined'&&db&&Array.isArray(db.cups))?db.cups.length:0,
+    stepSplits:readBrewStepSplits(),
+    pourTrace:readBlePourTrace(),
+    activeExp:readActiveExperiment(),
+    shouldAutoArchive:Boolean(includeAutoArchive&&!autoArchiveWrap.hidden&&autoArchiveChk.checked),
+    archiveBeanId:includeAutoArchive?autoArchiveBeanId:''
+  };
+}
+
+if(saveCupBtn&&typeof saveCupBtn.onclick==='function'){
+  const prevSaveCupHandler=saveCupBtn.onclick;
+  saveCupBtn.onclick=function(e){
+    const ctx=capturePreSaveContext(true);
+    prevSaveCupHandler.call(this,e);
+    if(typeof db!=='undefined'&&db&&Array.isArray(db.cups)&&db.cups.length>ctx.prevLen){
+      enrichNewlySavedCup(db.cups[0],ctx);
+    }
+  };
+}
+
 // Save brew immediately as "pending tasting" without opening share card
 btnSaveLater.onclick=()=>{
   if(typeof window.CoffeeSavePendingCup==='function'){
+    const ctx=capturePreSaveContext(false);
     window.CoffeeSavePendingCup();
+    if(typeof db!=='undefined'&&db&&Array.isArray(db.cups)&&db.cups.length>ctx.prevLen){
+      enrichNewlySavedCup(db.cups[0],ctx);
+    }
   }
 };
 
@@ -611,6 +837,28 @@ function populateCompleteCard(){
     return box;
   }));
 
+  const prevSameCup=findPreviousSameBeanCup(r);
+  if(prevSameCup){
+    btnComparePrev.hidden=false;
+    btnComparePrev.textContent=L('📊 與同豆上一杯比較','📊 Compare with last cup of this bean');
+  }else{
+    btnComparePrev.hidden=true;
+  }
+
+  const activeExp=readActiveExperiment();
+  if(activeExp){
+    const expName=String(activeExp.title||activeExp.label||activeExp.variable||'').trim();
+    const slotText=String(activeExp.slotLabel||activeExp.currentSlot||'').trim();
+    const isBlind=Boolean(activeExp.blind||activeExp.isBlind||activeExp.mode==='blind');
+    const detailText=[expName,slotText].filter(Boolean).join(' · ');
+    experimentBadge.hidden=false;
+    experimentBadge.textContent=isBlind
+      ?L(`🧪 A/B 盲測進行中${detailText?'：'+detailText:''}（儲存後自動歸入對照實驗）`,`🧪 A/B Blind Test Active${detailText?': '+detailText:''} (auto-attaches on save)`)
+      :L(`🧪 A/B 對照實驗進行中${detailText?'：'+detailText:''}（儲存後自動歸入實驗）`,`🧪 A/B Experiment Active${detailText?': '+detailText:''} (auto-attaches on save)`);
+  }else{
+    experimentBadge.hidden=true;
+  }
+
   completeNote.textContent=L(
     '剛沖好的咖啡溫度較高，可先靜置片刻再慢慢品飲，或先存下紀錄待會再補評。',
     'Freshly brewed coffee opens up as it cools. Save now and taste later, or record notes whenever you are ready.'
@@ -629,6 +877,21 @@ function populateCompleteCard(){
   incompleteWrap.hidden=!isShort;
   if(!isShort)incompleteChk.checked=false;
   incompleteTxt.textContent=L('這杯時間較短（預設標記「未完成」，不計統計也不扣豆）；勾選則計入完整統計','Short brew (saved as Incomplete by default — excluded from stats & bean stock). Check to count as complete.');
+
+  const activeBean=findActiveCatalogBean(r);
+  const remAfter=activeBean?computeRemainingGramsAfterCup(activeBean,r&&r.dose):null;
+  if(activeBean&&remAfter!==null&&remAfter<=5){
+    autoArchiveBeanId=activeBean.id;
+    autoArchiveWrap.hidden=false;
+    autoArchiveTxt.textContent=L(
+      `🫘 這包豆已接近清空（剩約 ${remAfter}g），儲存時順手移入「沖完的咖啡」`,
+      `🫘 Bag is nearly empty (~${remAfter}g left) — move to "Finished" on save`
+    );
+  }else{
+    autoArchiveBeanId='';
+    autoArchiveWrap.hidden=true;
+    autoArchiveChk.checked=false;
+  }
   ratingLabel.textContent=L('整體喜歡程度','Overall enjoyment');
   strengthLabel.textContent=L('濃淡感受','Strength');
   axisTitle.textContent=L('風味結構','Taste profile');
@@ -651,6 +914,8 @@ function refreshView(){
     delete actualWaterInp.dataset.touched;
     delete actualSecInp.dataset.touched;
     incompleteChk.checked=false;
+    autoArchiveChk.checked=false;
+    autoArchiveBeanId='';
     if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function'){
       window.CoffeeDiagnostic.resetInline();
     }
@@ -890,7 +1155,7 @@ actualSecInp.addEventListener('input',()=>{actualSecInp.dataset.touched='1';if(w
 window.CoffeeTastingUI={
   refresh:refreshView,
   openSheet:()=>setSheetOpen(true),
-  resetSheet:()=>{clearCoolDownTimers();activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
+  resetSheet:()=>{clearCoolDownTimers();activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;autoArchiveChk.checked=false;autoArchiveBeanId='';autoArchiveWrap.hidden=true;experimentBadge.hidden=true;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
   mountTastingControls,
   computeBeanFlavorHitRate,
   toggleTokenInField,

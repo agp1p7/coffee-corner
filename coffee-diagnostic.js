@@ -29,10 +29,52 @@ function diagnose(selected,ctx={}){
  const targetSec=ctx.targetSec!==null&&ctx.targetSec!==undefined&&Number.isFinite(Number(ctx.targetSec))&&Number(ctx.targetSec)>0?Math.round(Number(ctx.targetSec)):null;
  const roastDays=ctx.roastDays!==null&&ctx.roastDays!==undefined&&Number.isFinite(Number(ctx.roastDays))&&Number(ctx.roastDays)>=0?Math.floor(Number(ctx.roastDays)):null;
  const grind=typeof ctx.grind==='string'?ctx.grind.trim():'';
- const method=String(ctx.method||'手沖');
+ const method=String(ctx.method||(ctx.recipe&&ctx.recipe.method)||'手沖');
  const isAero=method==='愛樂壓';
  const en=ctx.lang==='en';
  const T=(a,b)=>en?b:a;
+ const filterStr=String((ctx.recipe&&ctx.recipe.filter)||ctx.filter||'').trim();
+ const waterStr=String((ctx.recipe&&ctx.recipe.waterSource)||ctx.waterSource||'').trim();
+ const splits=Array.isArray(ctx.stepSplits)?ctx.stepSplits:(ctx.recipe&&Array.isArray(ctx.recipe.stepSplits)?ctx.recipe.stepSplits:null);
+ const recipeSteps=ctx.recipe&&Array.isArray(ctx.recipe.steps)?ctx.recipe.steps:(Array.isArray(ctx.steps)?ctx.steps:null);
+
+ // Analyze per-step phase splits (bloom & final drawdown) when telemetry is provided
+ let bloomPlanned=null,bloomActual=null,bloomDiff=null;
+ let drawPlanned=null,drawActual=null,drawDiff=null;
+ if(splits&&recipeSteps&&splits.length&&recipeSteps.length){
+  if(recipeSteps[0]&&recipeSteps[0].type==='悶蒸注水'){
+   const s0=Number(splits[0]);
+   const p0=Number(recipeSteps[0].sec);
+   if(recipeSteps[1]&&recipeSteps[1].type==='等待／斷水'&&Number.isFinite(s0)&&s0>0&&Number.isFinite(Number(splits[1]))&&Number(splits[1])>0&&Number.isFinite(p0)&&Number.isFinite(Number(recipeSteps[1].sec))){
+    bloomPlanned=Math.round(p0+Number(recipeSteps[1].sec));
+    bloomActual=Math.round(s0+Number(splits[1]));
+    bloomDiff=bloomActual-bloomPlanned;
+   }else if(Number.isFinite(s0)&&s0>0&&Number.isFinite(p0)&&p0>0){
+    bloomPlanned=Math.round(p0);
+    bloomActual=Math.round(s0);
+    bloomDiff=bloomActual-bloomPlanned;
+   }
+  }
+  let drawIdx=-1;
+  for(let i=recipeSteps.length-1;i>=0;i--){
+   if(recipeSteps[i]&&recipeSteps[i].type==='滴濾／等待完成'){drawIdx=i;break;}
+  }
+  if(drawIdx>=0&&Number.isFinite(Number(splits[drawIdx]))&&Number(splits[drawIdx])>0&&Number.isFinite(Number(recipeSteps[drawIdx].sec))&&Number(recipeSteps[drawIdx].sec)>0){
+   drawPlanned=Math.round(Number(recipeSteps[drawIdx].sec));
+   drawActual=Math.round(Number(splits[drawIdx]));
+   drawDiff=drawActual-drawPlanned;
+  }
+ }
+ const isBloomShort=bloomPlanned!==null&&bloomPlanned>=20&&(bloomDiff<=-10||bloomActual<bloomPlanned*0.65);
+ const isBloomLong=bloomPlanned!==null&&bloomPlanned>=15&&(bloomDiff>=15||bloomActual>bloomPlanned*1.45);
+ const isDrawSlow=drawDiff!==null&&drawDiff>=15;
+ const isDrawFast=drawDiff!==null&&drawDiff<=-15;
+
+ const isFastPaper=Boolean(filterStr&&/abaca|sibarist|t-?90|cafec\s*light|fast|高速|麻纖維/i.test(filterStr));
+ const isSlowPaper=Boolean(filterStr&&/tabbed|melitta|chemex|t-?83|t-?92|hario\s*(原廠|有耳|荷蘭|holland)|慢速|厚濾紙|法蘭絨/i.test(filterStr));
+ const isRemineralizedWater=Boolean(waterStr&&/\+|ppm|tww|third\s*wave|礦物|mineral|調水|remineral/i.test(waterStr));
+ const isLowKhWater=Boolean(waterStr&&!isRemineralizedWater&&/\bro\b|逆滲透|純水|蒸餾|distilled|zero\s*water|低鹼|low[\s-]*kh/i.test(waterStr));
+ const isHardWater=Boolean(waterStr&&/自來水|\btap\b|硬水|hard\s*water|礦泉水|evian|高礦|高鹼|high[\s-]*kh|1[5-9]\d\s*ppm|[2-9]\d\d\s*ppm/i.test(waterStr));
 
  // Build factual reference of THIS cup's actual recorded metrics (never fabricate missing ones)
  const factParts=[];
@@ -54,6 +96,12 @@ function diagnose(selected,ctx={}){
  else missingParts.push(T('烘焙日／豆齡','roast date'));
  if(grind)factParts.push(T(`研磨 ${grind}`,`Grind ${grind}`));
  else missingParts.push(T('研磨刻度','grind setting'));
+ if(filterStr)factParts.push(T(`濾紙 ${filterStr}`,`Filter ${filterStr}`));
+ if(waterStr)factParts.push(T(`水源 ${waterStr}`,`Water ${waterStr}`));
+ if(isDrawSlow)factParts.push(T(`尾段滴濾慢 ${drawDiff} 秒`,`Final drawdown +${drawDiff}s slow`));
+ else if(isDrawFast)factParts.push(T(`尾段滴濾快 ${Math.abs(drawDiff)} 秒`,`Final drawdown ${Math.abs(drawDiff)}s fast`));
+ if(isBloomShort)factParts.push(T(`悶蒸短 ${Math.abs(bloomDiff)} 秒`,`Bloom ${Math.abs(bloomDiff)}s short`));
+ else if(isBloomLong)factParts.push(T(`悶蒸長 ${bloomDiff} 秒`,`Bloom +${bloomDiff}s long`));
 
  const factSummary=factParts.length?T('本杯實測：','This cup: ')+factParts.join(' · '):T('本杯尚無實測參數','No measured parameters recorded');
  const missingSummary=missingParts.length?T('未記錄：','Not recorded: ')+missingParts.join(T('、',', ')):'';
@@ -72,6 +120,75 @@ function diagnose(selected,ctx={}){
  const has=id=>set.has(id);
  const isFastActual=Boolean(actualSec&&targetSec&&targetSec>=60&&actualSec<targetSec*0.75);
  const isSlowActual=Boolean(actualSec&&targetSec&&targetSec>=60&&actualSec>targetSec*1.25);
+
+ // Phase-level split telemetry diagnostics (bloom & final drawdown)
+ if(isDrawSlow&&(has('bitter')||has('astringent')||has('heavy')||has('slow'))){
+  push(108,'phase-drawdown-slow',
+   T(`尾段滴濾比預計慢了 ${drawDiff} 秒（實測 ${drawActual} 秒 vs 預計 ${drawPlanned} 秒），偏向細粉阻塞，調粗研磨 1–2 格${grindTag}`,`Final drawdown ran ${drawDiff}s slower than planned (${drawActual}s vs ${drawPlanned}s) — fines choking; grind 1–2 clicks coarser${grindTag}`),
+   T(`${briefRef}：尾段滴濾比預計慢了 ${drawDiff} 秒，偏向細粉阻塞造成尾段過度萃取，先調粗 1–2 格並減少尾段擾動。`,`${briefRef}: final drawdown ran ${drawDiff}s slower than planned, indicating fines clogging and tail over-extraction; grind 1–2 clicks coarser and pour gentler.`),
+   T(`尾段慢 ${drawDiff} 秒，磨粗 1–2 格${grindTag}`,`Drawdown +${drawDiff}s slow — grind 1–2 clicks coarser${grindTag}`),
+   {kind:'grind',delta:+1}
+  );
+ }
+ if(isDrawFast&&(has('sour')||has('weak')||has('flat')||has('fast'))){
+  push(108,'phase-drawdown-fast',
+   T(`尾段滴濾比預計快了 ${Math.abs(drawDiff)} 秒（實測 ${drawActual} 秒 vs 預計 ${drawPlanned} 秒），調細研磨 1–2 格${grindTag}`,`Final drawdown ran ${Math.abs(drawDiff)}s faster than planned (${drawActual}s vs ${drawPlanned}s) — grind 1–2 clicks finer${grindTag}`),
+   T(`${briefRef}：尾段滴濾比預計快了 ${Math.abs(drawDiff)} 秒，粉床阻力偏低導致萃取不足，調細 1–2 格拉長接觸時間。`,`${briefRef}: final drawdown ran ${Math.abs(drawDiff)}s faster than planned, signaling low bed resistance and under-extraction; grind 1–2 clicks finer.`),
+   T(`尾段快 ${Math.abs(drawDiff)} 秒，磨細 1–2 格${grindTag}`,`Drawdown ${Math.abs(drawDiff)}s fast — grind 1–2 clicks finer${grindTag}`),
+   {kind:'grind',delta:-1}
+  );
+ }
+ if(isBloomShort&&(has('sour')||has('astringent')||has('flat')||has('weak'))){
+  const shortBy=bloomPlanned-bloomActual;
+  push(95,'phase-bloom-short',
+   T(`悶蒸比預計短了 ${shortBy} 秒（實測 ${bloomActual} 秒 vs 預計 ${bloomPlanned} 秒），先補足完整悶蒸`,`Bloom ran ${shortBy}s shorter than planned (${bloomActual}s vs ${bloomPlanned}s) — complete full bloom`),
+   T(`${briefRef}：悶蒸僅 ${bloomActual} 秒（預計 ${bloomPlanned} 秒），排氣與浸潤不足容易造成前段萃取不均、尖酸或空洞。`,`${briefRef}: bloom lasted only ${bloomActual}s vs ${bloomPlanned}s planned; incomplete degassing causes uneven extraction and sharp or hollow acidity.`),
+   T(`補足悶蒸至 ${bloomPlanned} 秒（本次僅 ${bloomActual} 秒）`,`Complete bloom to ${bloomPlanned}s (was ${bloomActual}s)`)
+  );
+ }
+ if(isBloomLong&&(has('bitter')||has('heavy')||has('flat'))){
+  push(86,'phase-bloom-long',
+   T(`悶蒸拖長了 ${bloomDiff} 秒（實測 ${bloomActual} 秒 vs 預計 ${bloomPlanned} 秒），縮短悶蒸維持注水節奏`,`Bloom ran ${bloomDiff}s longer than planned (${bloomActual}s vs ${bloomPlanned}s) — keep bloom tighter`),
+   T(`${briefRef}：悶蒸拉長至 ${bloomActual} 秒（預計 ${bloomPlanned} 秒），粉床降溫與前段過度浸泡易讓尾韻沉悶偏苦。`,`${briefRef}: bloom stretched to ${bloomActual}s vs ${bloomPlanned}s planned, cooling the bed and muddying the finish.`),
+   T(`悶蒸控制回 ${bloomPlanned} 秒（本次拖至 ${bloomActual} 秒）`,`Keep bloom at ${bloomPlanned}s (stretched to ${bloomActual}s)`)
+  );
+ }
+
+ // Filter paper & water chemistry awareness
+ if(!isFastPaper&&(isDrawSlow||has('slow')||(isSlowActual&&(has('bitter')||has('astringent')||has('heavy'))))){
+  push(isSlowPaper?91:72,'filter-faster',
+   isSlowPaper
+    ?T(`目前使用偏慢濾紙（${filterStr}），改換高流速濾紙（CAFEC Abaca / T-90 / Sibarist）減少阻塞`,`Slow filter (${filterStr}) adds resistance — switch to a faster paper (CAFEC Abaca / T-90 / Sibarist)`)
+    :T('尾段容易阻塞，可改試高流速濾紙（如 CAFEC Abaca / T-90 / Sibarist）','Choked drawdown — try a fast-flow filter paper (e.g. CAFEC Abaca / T-90 / Sibarist)'),
+   isSlowPaper
+    ?T(`${briefRef}：${filterStr} 纖維較密、流速偏慢，細粉多時更容易拉長尾段造成苦澀；改用高流速濾紙能立即改善滴濾。`,`${briefRef}: ${filterStr} has higher flow resistance and clogs easily with fines; a fast-flow paper relieves tail choking.`)
+    :T(`${briefRef}：換用高流速濾紙（如 Abaca / T-90）能減少細粉堵住紙孔，讓尾段更乾淨。`,`${briefRef}: switching to a faster paper like Abaca or T-90 reduces fines clogging for a cleaner finish.`),
+   isSlowPaper
+    ?T(`改用高流速濾紙（替換 ${filterStr}）`,`Switch to fast-flow paper (replace ${filterStr})`)
+    :T('改試高流速濾紙（Abaca / T-90）','Try fast-flow filter paper (Abaca / T-90)')
+  );
+ }
+ if(isFastPaper&&(isDrawFast||has('fast')||isFastActual)&&(has('sour')||has('weak')||has('flat'))){
+  push(87,'filter-slower',
+   T(`目前使用高速濾紙（${filterStr}），可調細研磨或改用標準流速濾紙增加阻力`,`Fast-flow filter (${filterStr}) drains quickly — grind finer or try a standard paper`),
+   T(`${briefRef}：${filterStr} 屬於高流速濾紙，搭配偏粗研磨容易水流過快、萃取不足。`,`${briefRef}: ${filterStr} is a fast-flow paper and drains quickly; grind finer or use a slower paper for fuller extraction.`),
+   T(`高速濾紙（${filterStr}）配更細研磨或換標準濾紙`,`Fast paper (${filterStr}): grind finer or use standard paper`)
+  );
+ }
+ if(isLowKhWater&&(has('sour')||has('flat'))){
+  push(93,'water-low-kh',
+   T(`水源為低鹼度純水（${waterStr}），缺乏緩衝易顯尖酸空洞，建議補礦或換軟水（TDS 50–80 ppm）`,`Low-alkalinity / RO water (${waterStr}) lacks KH buffer and causes sharp/hollow sourness — remineralize to 50–80 ppm`),
+   T(`${briefRef}：${waterStr} 幾乎不含碳酸氫根（低 KH）與鈣鎂離子，無法柔和有機酸也難帶出甜感，建議補礦或改用軟水。`,`${briefRef}: ${waterStr} has minimal KH alkalinity and minerals, leaving acidity sharp and hollow; remineralizing to 50–80 ppm balances sweetness.`),
+   T(`調整水源（${waterStr} 偏低 KH，改用 50–80 ppm 軟水）`,`Adjust water (${waterStr} is low-KH; use 50–80 ppm soft water)`)
+  );
+ }
+ if(isHardWater&&(has('flat')||has('heavy')||has('bitter'))){
+  push(89,'water-too-hard',
+   T(`水源偏硬或鹼度偏高（${waterStr}），容易壓平果酸讓風味發悶，改用軟水（TDS 50–80 ppm）`,`Hard / high-KH water (${waterStr}) mutes acidity and feels heavy — switch to 50–80 ppm soft water`),
+   T(`${briefRef}：${waterStr} 的高硬度與鹼度會中和明亮酸質、增加厚悶與苦韻，改用軟水能明顯拉開層次。`,`${briefRef}: high hardness/alkalinity in ${waterStr} neutralizes bright acids and muddies clarity; softer water opens up aroma.`),
+   T(`改用軟水（目前 ${waterStr} 偏硬）`,`Switch to soft water (current ${waterStr} is hard)`)
+  );
+ }
 
  // Real-data high-signal diagnostics first
  if(isFastActual&&(has('sour')||has('weak')||has('flat'))){
@@ -285,7 +402,7 @@ function diagnose(selected,ctx={}){
  }
 
  tips.sort((a,b)=>b.prio-a.prio);
- return{primary:tips[0],alternatives:tips.slice(1,3),factSummary,missingSummary};
+ return{primary:tips[0],alternatives:tips.slice(1,4),factSummary,missingSummary};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={SYMPTOMS,diagnose};
@@ -334,7 +451,9 @@ function readCtx(recipe){
  }
  const grindText=r.grind?String(r.grind).trim()+(r.grindUnit?` ${String(r.grindUnit).trim()}`:''):'';
  const targetSecVal=Number(pm.total)>0?Math.round(Number(pm.total)):null;
- return{temp:Number.isFinite(Number(r.temp))?Number(r.temp):null,ratio:r.dose>0&&effWater>0?effWater/r.dose:null,lastRatio,actualSec,targetSec:targetSecVal,roastDays,grind:grindText,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,lang:document.documentElement.lang};
+ const flowSplits=isActiveRun&&typeof window!=='undefined'&&window.CoffeeBrewFlow&&typeof window.CoffeeBrewFlow.getStepSplits==='function'?window.CoffeeBrewFlow.getStepSplits():null;
+ const stepSplits=flowSplits&&flowSplits.length?flowSplits:(lastCup&&Array.isArray(lastCup.stepSplits)&&lastCup.stepSplits.length?lastCup.stepSplits:null);
+ return{temp:Number.isFinite(Number(r.temp))?Number(r.temp):null,ratio:r.dose>0&&effWater>0?effWater/r.dose:null,lastRatio,actualSec,targetSec:targetSecVal,roastDays,grind:grindText,lastNext:lastCup?String(lastCup.next||'').trim():'',lastStrength:lastCup?String(lastCup.strength||''):'',method:r.method,roast:r.roast,filter:r.filter||'',waterSource:r.waterSource||'',recipe:r,stepSplits,lang:document.documentElement.lang};
 }
 
 function applyActionToCurrentRecipe(action){

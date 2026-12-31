@@ -320,12 +320,17 @@
         width: min(920px, calc(100% - 24px)) !important;
         max-width: calc(100% - 24px) !important;
         max-height: 90vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         background: var(--bg, #11100f) !important;
         border: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.24)) !important;
         border-radius: 20px !important;
         padding: 18px !important;
         color: var(--ink, #f3efe8) !important;
         box-shadow: var(--card-shadow, 0 20px 56px rgba(0, 0, 0, 0.38));
+      }
+      #coffeeChampionDialog.is-detail-view {
+        padding-bottom: 0 !important;
       }
       #coffeeChampionDialog::backdrop {
         background: var(--backdrop, rgba(8, 7, 6, 0.8));
@@ -587,6 +592,31 @@
         gap: 6px;
         margin-top: auto;
         padding-top: 6px;
+      }
+      .champ-detail-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+        margin: 4px -18px 0 !important;
+        padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+        background: var(--surface, #171513);
+        border-top: 1px solid var(--rule-strong, rgba(239, 234, 225, 0.2));
+        box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.24);
+      }
+      .champ-detail-actions .champ-btn-primary {
+        min-height: 44px !important;
+        padding: 9px 14px !important;
+      }
+      .champ-detail-actions .champ-btn-sec {
+        min-height: 38px !important;
+        padding: 7px 10px !important;
+        font-size: 13px !important;
+      }
+      @media (max-width: 599px) {
+        .champ-detail-actions {
+          margin: 4px -14px 0 !important;
+          padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        }
       }
       .champ-btn-primary {
         flex: 1 1 100%;
@@ -1525,19 +1555,19 @@
     stepsBox.append(stepsTitle, ul);
     wrap.append(stepsBox);
 
-    // Bottom Actions
+    // Sticky Bottom Actions
     const actions = document.createElement('div');
-    actions.className = 'champ-actions';
+    actions.className = 'champ-actions champ-detail-actions';
     const btnBrew = document.createElement('button');
     btnBrew.type = 'button';
     btnBrew.className = 'champ-btn-primary';
-    btnBrew.textContent = en ? 'Brew Now →' : '直接帶入沖煮 →';
+    btnBrew.textContent = en ? 'Start Guided Brew →' : '直接開始倒數沖煮 →';
     btnBrew.onclick = () => brewNow(built);
 
     const btnStudio = document.createElement('button');
     btnStudio.type = 'button';
     btnStudio.className = 'champ-btn-sec';
-    btnStudio.textContent = en ? 'Load into Studio' : '載入工作室微調';
+    btnStudio.textContent = en ? 'Load to Studio & Tune' : '帶入沖煮台微調';
     btnStudio.onclick = () => loadToStudio(built);
 
     const btnSave = document.createElement('button');
@@ -1559,11 +1589,13 @@
     if (activeRecipeId) {
       const tpl = CHAMPIONS.find(c => c.id === activeRecipeId);
       if (tpl) {
+        dialog.classList.add('is-detail-view');
         renderDetailView(tpl, en);
         return;
       }
       activeRecipeId = null;
     }
+    dialog.classList.remove('is-detail-view');
 
     const head = document.createElement('div');
     head.className = 'champ-head';

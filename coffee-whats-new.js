@@ -3,46 +3,46 @@
 (function () {
   'use strict';
 
-  const RELEASE_ID = '2026-12-26-v3.5';
+  const RELEASE_ID = '2026-12-31-v4.0';
   const STORAGE_KEY = 'yiyu-coffee-whats-new-seen';
   const ONBOARDING_KEY = 'yiyu-coffee-onboarding-seen-v1';
 
   const RELEASE_NOTES = {
     id: RELEASE_ID,
-    versionZh: '最新功能一覽（v3.5）',
-    versionEn: "What's New (v3.5)",
-    subtitleZh: '公開發佈版：精簡沖煮台、溫潤音效、熱感收據／手寫分享卡與 30 秒首沖',
-    subtitleEn: 'Launch & Design Edition: refined studio, warm brew chimes, viral share cards & 30s setup',
+    versionZh: '最新功能一覽（v4.0）',
+    versionEn: "What's New (v4.0)",
+    subtitleZh: 'v4.0 專業沖煮工作流全面升級：豆單記憶、智慧秤直連、A/B 盲測與流暢體驗',
+    subtitleEn: 'v4.0 Craft Workflow Edition: per-bean memory, BLE scale link, A/B blind tests & faster UX',
     items: [
       {
-        titleZh: '✨ 沖煮台精簡工具列與 6 款旗艦主題分級',
-        titleEn: '✨ Streamlined Brew Studio & Flagship Theme Tiers',
-        descZh: '將沖煮教室、冷泡、版本歷史與萃取診斷收整至單一「⋯ 工具」選單，主畫面更專注；12 主題劃分為 6 款旗艦精選與更多主題，全站換上客製快搜下拉選單。',
-        descEn: 'Folded Brew School, Cold Brew, Version History & Diagnostics into a single "Tools" menu; organized 12 themes into 6 Flagship picks + More Themes with custom quick-search dropdowns.'
+        titleZh: '🫘 單豆最佳參數記憶、養豆適飲期與尾豆清袋／雙豆拼配',
+        titleEn: '🫘 Per-Bean Best Params, Rest Window & Tail-of-Bag / Blending',
+        descZh: '每支豆自動記住你沖過最高分的水溫、研磨與粉水比，清楚標示養豆適飲期；見底自動提示清袋封存，也支援自組雙豆拼配比例。',
+        descEn: 'Automatically recalls your highest-rated temp, grind & ratio per bean, tracks roast rest windows, prompts to archive nearly-empty bags on save, and supports custom 2-bean blends.'
       },
       {
-        titleZh: '🎵 溫潤手沖木質音效與液面節奏視覺',
-        titleEn: '🎵 Warm Web Audio Chimes & Live Liquid Pour Rhythm',
-        descZh: '以純 Web Audio 合成木琴與水滴提示音取代生硬嗶聲（搭配細緻震動回饋）；沖煮畫面背景隨注水進度溫柔上升並脈動提示配速。',
-        descEn: 'Replaced harsh beeps with synthesized warm wood-chime & water-drop tones plus subtle haptics, paired with a calm rising liquid level backdrop during pouring.'
+        titleZh: '📷 拍豆袋正反雙拍預覽（旋轉／裁切）與連續掃下一包',
+        titleEn: '📷 Dual-Side Bag Scan Preview (Rotate / Crop) & Continuous Scan',
+        descZh: '拍豆袋辨識新增正反面雙拍預覽，可即時旋轉與裁切標籤區域提升準確度，存完一包直接連續掃下一包豆子建檔更省時。',
+        descEn: 'Preview front & back coffee bag photos with quick rotate & crop before OCR, and chain straight into scanning the next bag right after saving.'
       },
       {
-        titleZh: '🧾 全新「熱感收據」與「日系手寫小卡」分享圖卡',
-        titleEn: '🧾 New Café Receipt & Japanese Tasting Note Share Cards',
-        descZh: '分享沖煮紀錄新增「熱感紙收據」與「和紙手寫小卡」兩款新模板，可附上專屬 QR Code 讓好友一掃匯入同款配方。',
-        descEn: 'Share cups as serrated thermal Café Receipts or ruled Washi Tasting Note cards—complete with an optional scannable QR code to import the exact recipe.'
+        titleZh: '⏱️ Switch 雙水溫／閥門狀態徽章、濕手大按鈕與濾乾停錶',
+        titleEn: '⏱️ Switch Dual-Temp & Valve Badges, Wet-Hand Controls & Drawdown Stop',
+        descZh: '引導沖煮支援 Switch 浸漬雙水溫與開關閥即時狀態徽章，放大濕手好按的主要按鈕，並支援分段計時與濾乾即時停錶紀錄。',
+        descEn: 'Guided brewing adds live Switch valve state & dual-temp cues, larger wet-hand friendly buttons, per-step split capture, and one-tap drawdown stop.'
       },
       {
-        titleZh: '⚡ 30 秒專屬首沖引導與水彩空狀態插畫',
-        titleEn: '⚡ 30-Second Personalized Setup & Editorial Empty States',
-        descZh: '新手開啟即可點選濾杯與磨豆機，一鍵設為主力器材並建立對應刻度的專屬首沖配方；豆庫、日記與月報空白頁全面加入溫潤水彩插畫引導。',
-        descEn: 'Pick your brewer & grinder in 30 seconds to star primary gear and generate a calibrated starter recipe, complemented by watercolor empty-state illustrations.'
+        titleZh: '⚖️ 選配藍牙智慧電子秤直連、濾紙／水質連動診斷與 A/B 盲測對照',
+        titleEn: '⚖️ Optional BLE Smart Scale, Filter/Water Diagnostics & A/B Blind Tests',
+        descZh: '選配連線相容藍牙手沖秤同步克數與注水曲線；萃取診斷納入濾紙流速與水質條件，沖完可一鍵比較同豆上一杯或展開 A/B 盲測。',
+        descEn: 'Optionally pair compatible Bluetooth coffee scales for live weight & pour traces, diagnose extraction with filter/water context, compare with your last cup of the same bean, and run A/B blind tests.'
       },
       {
-        titleZh: '🚀 啟動效能瘦身、離線快取與隱私／帳號管理',
-        titleEn: '🚀 Faster Lazy Loading, Offline Cache & Privacy Controls',
-        descZh: '重型圖卡與探索模組改採按需載入大幅加速首屏；新增隱私政策、使用條款、意見回報與「一鍵刪除雲端帳號與資料」完整自主控制。',
-        descEn: 'On-demand lazy loading speeds up startup while preserving full offline caching; added Privacy Policy, Terms, feedback link, and 1-click cloud account & data deletion.'
+        titleZh: '⚡ 手機沖煮台排版、雙欄分享卡預覽與底層效能全面提速',
+        titleEn: '⚡ Mobile Brew Studio Polish, Split Share Card Preview & Faster Engine',
+        descZh: '優化手機版沖煮台與新手／專家配方置底按鈕免捲動操作，分享卡改為雙欄即時預覽，並全面瘦身渲染與儲存流程大幅提速。',
+        descEn: 'Refined mobile Brew Studio layout with sticky modal CTAs, side-by-side share card live preview, and leaner rendering & storage pipelines across the app.'
       }
     ]
   };

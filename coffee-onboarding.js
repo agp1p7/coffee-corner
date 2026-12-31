@@ -175,6 +175,8 @@
       isQuickSetup: true,
       tagZh: '30 秒首沖',
       tagEn: '30s Setup',
+      pillZh: '首沖',
+      pillEn: 'Setup',
       titleZh: '30 秒配出你的第一杯專屬配方',
       titleEn: '30-sec Personalized First Brew',
       descZh: '挑出你手邊的濾杯與磨豆機，立刻幫你設為主力器材並換算好第一杯起始參數（之後隨時都能改）。',
@@ -184,6 +186,8 @@
       num: '01',
       tagZh: '沖煮台準備',
       tagEn: 'Brew Deck',
+      pillZh: '沖煮台',
+      pillEn: 'Brew',
       titleZh: '選配方、換豆換磨豆機、微調刻度一頁完成',
       titleEn: 'Pick recipes, swap beans & grinders, and tune dials in one place',
       descZh: '沖煮前的參數都在「沖煮台」直接調整，不覆蓋原配方；想改分段步驟再點右上角「編輯」。',
@@ -210,6 +214,8 @@
       num: '02',
       tagZh: '豆庫與器材',
       tagEn: 'Beans & Gear',
+      pillZh: '豆與器材',
+      pillEn: 'Beans',
       titleZh: '拍豆袋自動建檔、自動扣克數算單杯成本',
       titleEn: 'Scan bean bags, auto-track remaining grams & per-cup cost',
       descZh: '建好豆庫與常用器材（★ 主力）後，每沖一杯都會自動扣減剩餘粉量、追蹤養豆天數與單杯成本。',
@@ -235,6 +241,8 @@
       num: '03',
       tagZh: '引導沖煮與品飲',
       tagEn: 'Guided Brew & Taste',
+      pillZh: '引導品飲',
+      pillEn: 'Guide',
       titleZh: '即時配速導引專注沖煮，用風味輪記下這杯',
       titleEn: 'Pour with live pace guidance & log flavors with the SCA wheel',
       descZh: '開始計時自動保持螢幕常亮並防重整遺失進度；沖完可先存紀錄，等降溫後再慢慢補評。',
@@ -261,6 +269,8 @@
       num: '04',
       tagZh: '月報、護照與同步',
       tagEn: 'Insights, Passport & Sync',
+      pillZh: '月報同步',
+      pillEn: 'Sync',
       titleZh: '自沖＋跑店全紀錄，跨裝置同步與離線可用',
       titleEn: 'Home + café ledger, origin passport, wrapped & cloud sync',
       descZh: '在「我的咖啡」上方 4 格探索卡就能一鍵回看數據、集章與年度故事，資料也能安全跨裝置同步。',
@@ -292,40 +302,55 @@
     style.textContent = String.raw`
       #coffeeOnboardingDialog {
         box-sizing: border-box;
-        width: min(640px, calc(100vw - 24px)) !important;
+        width: min(660px, calc(100vw - 24px)) !important;
         max-width: calc(100vw - 24px) !important;
-        max-height: 90vh;
-        overflow: auto;
-        padding: 20px !important;
+        max-height: min(88vh, 720px);
+        overflow: hidden;
+        padding: 0 !important;
         border-radius: 8px !important;
         background: var(--bg, #171512) !important;
         color: var(--ink, #ECE8E0) !important;
         border: 1px solid var(--rule-strong, rgba(236, 232, 224, 0.22)) !important;
         box-shadow: var(--card-shadow, 0 20px 56px rgba(0, 0, 0, 0.38));
       }
+      #coffeeOnboardingDialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
       #coffeeOnboardingDialog::backdrop {
         background: var(--backdrop, rgba(10, 9, 8, 0.72));
         backdrop-filter: blur(4px);
       }
       .onb-head {
+        flex-shrink: 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        padding-bottom: 12px;
+        gap: 8px;
+        padding: 14px 20px 10px;
+        background: var(--bg, #171512);
         border-bottom: 1px solid var(--rule, rgba(236, 232, 224, 0.12));
       }
       .onb-step-tabs {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
+        flex-wrap: nowrap;
+        gap: 5px;
         align-items: center;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .onb-step-tabs::-webkit-scrollbar {
+        display: none;
       }
       .onb-step-pill {
+        flex-shrink: 0;
+        white-space: nowrap;
         margin: 0 !important;
-        min-height: 30px !important;
-        padding: 3px 10px !important;
-        font-size: 12px !important;
+        min-height: 28px !important;
+        padding: 2px 9px !important;
+        font-size: 11.5px !important;
         border-radius: 4px !important;
         background: var(--surface, #211E1A) !important;
         color: var(--ink-2, #A8A095) !important;
@@ -339,10 +364,11 @@
         font-weight: 700 !important;
       }
       .onb-skip-btn {
+        flex-shrink: 0;
         margin: 0 !important;
-        min-height: 32px !important;
-        padding: 4px 10px !important;
-        font-size: 12.5px !important;
+        min-height: 30px !important;
+        padding: 3px 10px !important;
+        font-size: 12px !important;
         border-radius: 4px !important;
         background: transparent !important;
         color: var(--ink-2, #A8A095) !important;
@@ -350,9 +376,14 @@
         white-space: nowrap;
       }
       .onb-body {
-        padding: 16px 0 12px;
-        display: grid;
-        gap: 12px;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 14px 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
       }
       .onb-kicker {
         font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
@@ -488,18 +519,28 @@
         border: 1px solid var(--accent, #D98A4E) !important;
       }
       .onb-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: var(--surface, #211E1A);
+        border-top: 1px solid var(--rule, rgba(236, 232, 224, 0.12));
+      }
+      .onb-foot-nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        padding-top: 12px;
-        border-top: 1px solid var(--rule, rgba(236, 232, 224, 0.12));
       }
-      .onb-foot button {
+      .onb-foot-nav button {
         margin: 0 !important;
-        min-height: 40px !important;
-        padding: 7px 16px !important;
-        font-size: 14px !important;
+        min-height: 38px !important;
+        padding: 6px 15px !important;
+        font-size: 13.5px !important;
         border-radius: 4px !important;
       }
       .onb-next-btn {
@@ -507,6 +548,12 @@
         color: var(--accent-ink, #140E09) !important;
         border-color: var(--accent, #D98A4E) !important;
         font-weight: 700 !important;
+      }
+      .onb-next-btn.is-secondary {
+        background: transparent !important;
+        color: var(--ink, #ECE8E0) !important;
+        border: 1px solid var(--rule-strong, rgba(236, 232, 224, 0.24)) !important;
+        font-weight: 600 !important;
       }
       html body button#cvGuideHelpBtn {
         min-height: 32px !important;
@@ -539,14 +586,34 @@
       }
       @media (max-width: 599px) {
         #coffeeOnboardingDialog {
-          padding: 15px !important;
+          max-height: 92dvh;
+          padding: 0 !important;
+        }
+        .onb-head {
+          padding: 11px 14px 9px;
+        }
+        .onb-body {
+          padding: 12px 14px 12px;
+          gap: 9px;
+        }
+        .onb-foot {
+          padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
         }
         .onb-title {
-          font-size: 1.12rem;
+          font-size: 1.08rem;
         }
         .onb-step-pill {
-          padding: 3px 8px !important;
+          padding: 2px 7px !important;
           font-size: 11px !important;
+        }
+        .onb-setup-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 6px;
+        }
+        .onb-setup-chip {
+          min-height: 40px !important;
+          padding: 5px 8px !important;
+          font-size: 12.5px !important;
         }
       }
     `;
@@ -760,7 +827,8 @@
       b.type = 'button';
       b.className = 'onb-step-pill';
       if (i === stepIdx) b.setAttribute('aria-current', 'step');
-      b.textContent = `${item.num} ${en ? item.tagEn : item.tagZh}`;
+      b.textContent = `${item.num} ${en ? (item.pillEn || item.tagEn) : (item.pillZh || item.tagZh)}`;
+      b.title = `${item.num} ${en ? item.tagEn : item.tagZh}`;
       b.onclick = () => {
         stepIdx = i;
         renderDialog();
@@ -832,14 +900,7 @@
         ? `Starter preview: <strong>${esc(dSpec.labelEn)}</strong> · ${dSpec.dose}g coffee / ${totalWater}g water (1:${(totalWater / dSpec.dose).toFixed(1)}) · ${dSpec.temp}°C<br>Calibrated grind: <strong>${esc(grindHint)}</strong>`
         : `專屬起始配方預覽：<strong>${esc(dSpec.labelZh)}</strong> · ${dSpec.dose}g 粉 / ${totalWater}g 水（1:${(totalWater / dSpec.dose).toFixed(1)}）· ${dSpec.temp}°C<br>建議研磨：<strong>${esc(grindHint)}</strong>`;
 
-      const applyBtn = document.createElement('button');
-      applyBtn.type = 'button';
-      applyBtn.id = 'onbApplyQuickSetupBtn';
-      applyBtn.className = 'onb-setup-apply';
-      applyBtn.textContent = en ? 'Apply & Create My Starter Recipe →' : '套用並建立專屬配方 →';
-      applyBtn.onclick = applyQuickSetup;
-
-      body.append(dGroup, gGroup, preview, applyBtn);
+      body.append(dGroup, gGroup, preview);
     } else {
       const bullets = en ? s.bulletsEn : s.bulletsZh;
       body.innerHTML = `
@@ -880,6 +941,17 @@
 
     const foot = document.createElement('div');
     foot.className = 'onb-foot';
+    if (s.isQuickSetup) {
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.id = 'onbApplyQuickSetupBtn';
+      applyBtn.className = 'onb-setup-apply';
+      applyBtn.textContent = en ? 'Apply & Create My Starter Recipe →' : '套用並建立專屬配方 →';
+      applyBtn.onclick = applyQuickSetup;
+      foot.append(applyBtn);
+    }
+    const footNav = document.createElement('div');
+    footNav.className = 'onb-foot-nav';
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.textContent = en ? '← Previous' : '← 上一步';
@@ -893,7 +965,7 @@
 
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
-    nextBtn.className = 'onb-next-btn';
+    nextBtn.className = s.isQuickSetup ? 'onb-next-btn is-secondary' : 'onb-next-btn';
     nextBtn.textContent = isLast
       ? (en ? 'Start brewing ✓' : '開始使用 ✓')
       : (s.isQuickSetup ? (en ? 'View 4-step tour →' : '看 4 步功能導覽 →') : (en ? 'Next step →' : '下一步 →'));
@@ -906,9 +978,11 @@
         renderDialog();
       }
     };
-    foot.append(prevBtn, nextBtn);
+    footNav.append(prevBtn, nextBtn);
+    foot.append(footNav);
 
     dialog.append(head, body, foot);
+    body.scrollTop = 0;
   }
 
   function openGuide(startStep = 0) {
@@ -916,6 +990,8 @@
     renderDialog();
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
+    const bodyEl = dialog.querySelector('.onb-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
   }
 
   function mountTriggers() {
