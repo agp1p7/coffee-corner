@@ -10,7 +10,7 @@
   const RELEASE_NOTES = {
     id: RELEASE_ID,
     versionZh: '最新功能一覽（v3.5）',
-    versionEn: 'What’s New (v3.5)',
+    versionEn: "What's New (v3.5)",
     subtitleZh: '公開發佈版：精簡沖煮台、溫潤音效、熱感收據／手寫分享卡與 30 秒首沖',
     subtitleEn: 'Launch & Design Edition: refined studio, warm brew chimes, viral share cards & 30s setup',
     items: [
@@ -226,7 +226,7 @@
     btn.type = 'button';
     btn.id = 'openWhatsNewBtn';
     btn.setAttribute('data-coffee-user-text', 'true');
-    btn.textContent = L('查看最近更新內容', 'View what’s new');
+    btn.textContent = L('查看最近更新內容', "View what's new");
     btn.onclick = openWhatsNew;
     const installPanel = document.getElementById('coffeeInstallPanel');
     if (installPanel) installPanel.before(btn);
@@ -248,7 +248,7 @@
     if (document.documentElement.lang === lastLang) return;
     lastLang = document.documentElement.lang;
     const btn = document.getElementById('openWhatsNewBtn');
-    if (btn) btn.textContent = L('查看最近更新內容', 'View what’s new');
+    if (btn) btn.textContent = L('查看最近更新內容', "View what's new");
     if (dialog.open) renderDialog();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 

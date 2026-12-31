@@ -3,17 +3,44 @@
 (function () {
   'use strict';
 
+  function extractLocalYear(dateStr) {
+    if (!dateStr) return '';
+    const dt = new Date(dateStr);
+    return Number.isFinite(dt.getTime()) ? String(dt.getFullYear()) : String(dateStr).slice(0, 4);
+  }
+
+  function buildBeanLookup(beans) {
+    const beanById = new Map();
+    const beanByName = new Map();
+    for (const b of (Array.isArray(beans) ? beans : [])) {
+      if (!b || typeof b !== 'object') continue;
+      if (b.id) beanById.set(b.id, b);
+      const name = String(b.bean || '').trim();
+      if (!name) continue;
+      const prev = beanByName.get(name);
+      const isActive = b.active !== false && !b.archived;
+      const prevActive = prev && (prev.active !== false && !prev.archived);
+      if (!prev || (isActive && !prevActive)) beanByName.set(name, b);
+    }
+    return r => {
+      if (!r) return null;
+      if (r.beanId && beanById.has(r.beanId)) return beanById.get(r.beanId);
+      const name = String(r.bean || '').trim();
+      return name ? (beanByName.get(name) || null) : null;
+    };
+  }
+
   function getAvailableYears(cups, cafeLogs) {
     const set = new Set();
     for (const c of (Array.isArray(cups) ? cups : [])) {
       if (c && c.date) {
-        const y = String(c.date).slice(0, 4);
+        const y = extractLocalYear(c.date);
         if (/^\d{4}$/.test(y)) set.add(y);
       }
     }
     for (const cl of (Array.isArray(cafeLogs) ? cafeLogs : [])) {
       if (cl && cl.date) {
-        const y = String(cl.date).slice(0, 4);
+        const y = extractLocalYear(cl.date);
         if (/^\d{4}$/.test(y)) set.add(y);
       }
     }
@@ -25,8 +52,9 @@
     const allCups = (Array.isArray(src.cups) ? src.cups : []).filter(c => c && !c.incomplete && c.recipe);
     const allCafe = Array.isArray(src.cafeLogs) ? src.cafeLogs : [];
     const beans = Array.isArray(src.beanCatalog && src.beanCatalog.items) ? src.beanCatalog.items : [];
+    const lookupBean = buildBeanLookup(beans);
 
-    const matchYear = dt => !yearKey || yearKey === 'all' || String(dt || '').startsWith(String(yearKey));
+    const matchYear = dt => !yearKey || yearKey === 'all' || extractLocalYear(dt) === String(yearKey);
     const cups = allCups.filter(c => matchYear(c.date));
     const cafeLogs = allCafe.filter(cl => matchYear(cl.date));
 
@@ -49,8 +77,8 @@
       const dr = r.dripper || r.method;
       if (dr) dripperCounts.set(dr, (dripperCounts.get(dr) || 0) + 1);
 
-      // Estimate cup cost from bean catalog
-      const matchedBean = beans.find(b => (r.beanId && b.id === r.beanId) || (r.bean && b.bean === r.bean));
+      // Estimate cup cost from bean catalog (beanId first, then active bag by name)
+      const matchedBean = lookupBean(r);
       if (matchedBean && Number(matchedBean.bagPrice) > 0 && Number(matchedBean.bagWeight) > 0 && dose > 0) {
         homeSpend += (Number(matchedBean.bagPrice) / Number(matchedBean.bagWeight)) * dose;
       }
@@ -225,7 +253,7 @@
     // Wrapped big headline
     ctx.fillStyle = p.ink;
     let bigSize = slide.big.length > 12 ? 64 : slide.big.length > 6 ? 88 : 136;
-    ctx.font = `700 ${bigSize}px "Iansui","Noto Serif TC",serif`;
+    ctx.font = `700 ${bigSize}px "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
     const bigLines = [];
     let cur = '';
     for (const ch of String(slide.big || '')) {

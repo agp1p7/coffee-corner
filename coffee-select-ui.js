@@ -779,6 +779,20 @@
 
     syncTriggerClassesAndLayout(inst);
 
+    if (select.tabIndex !== -1) {
+      select.tabIndex = -1;
+      select.setAttribute('tabindex', '-1');
+    }
+    if (document.activeElement === select) {
+      try {
+        if (!select.disabled && !isSelectSelfHidden(select) && trigger.isConnected) {
+          trigger.focus({ preventScroll: true });
+        } else if (typeof select.blur === 'function') {
+          select.blur();
+        }
+      } catch (_) {}
+    }
+
     const selfHidden = isSelectSelfHidden(select);
     trigger.hidden = selfHidden;
     if (selfHidden && inst.isOpen) {
@@ -1472,11 +1486,23 @@
 
     const origTabIndex = select.getAttribute('tabindex');
     const origAriaHidden = select.getAttribute('aria-hidden');
+    const hadFocus = document.activeElement === select;
 
     select.classList.add('cv-native-select-hidden');
+    select.tabIndex = -1;
     select.setAttribute('tabindex', '-1');
-    select.setAttribute('aria-hidden', 'true');
     select.after(trigger);
+    if (hadFocus) {
+      try {
+        if (!select.disabled && !isSelectSelfHidden(select)) {
+          trigger.focus({ preventScroll: true });
+        }
+        if (document.activeElement === select && typeof select.blur === 'function') {
+          select.blur();
+        }
+      } catch (_) {}
+    }
+    select.setAttribute('aria-hidden', 'true');
 
     const inst = {
       select,
@@ -1522,6 +1548,10 @@
       if (!inst.destroyed && trigger.isConnected && !trigger.disabled && !trigger.hidden) {
         try {
           trigger.focus({ preventScroll: true });
+        } catch (_) {}
+      } else if (typeof select.blur === 'function') {
+        try {
+          select.blur();
         } catch (_) {}
       }
     };
@@ -1610,8 +1640,12 @@
 
     if (restoreNative && inst.select) {
       inst.select.classList.remove('cv-native-select-hidden');
-      if (inst.origTabIndex === null) inst.select.removeAttribute('tabindex');
-      else inst.select.setAttribute('tabindex', inst.origTabIndex);
+      if (inst.origTabIndex === null) {
+        inst.select.removeAttribute('tabindex');
+        inst.select.tabIndex = 0;
+      } else {
+        inst.select.setAttribute('tabindex', inst.origTabIndex);
+      }
       if (inst.origAriaHidden === null) inst.select.removeAttribute('aria-hidden');
       else inst.select.setAttribute('aria-hidden', inst.origAriaHidden);
     }

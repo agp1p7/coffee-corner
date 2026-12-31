@@ -525,8 +525,15 @@
         border-color: var(--accent, #D98A4E) !important;
         color: var(--accent, #D98A4E) !important;
       }
-      #openOnboardingGuide {
-        margin: 8px 0 4px !important;
+      #cvSettingsGuidesCard .onb-settings-guides-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      #openOnboardingGuide,
+      #openBrewSchoolGuide {
+        margin: 0 !important;
         font-size: 14px !important;
         font-weight: 600 !important;
       }
@@ -928,30 +935,53 @@
     }
 
     const settings = document.getElementById('settings');
-    if (settings && !document.getElementById('openOnboardingGuide')) {
-      const sBtn = document.createElement('button');
-      sBtn.type = 'button';
-      sBtn.id = 'openOnboardingGuide';
-      sBtn.className = 'champ-trigger-btn';
-      sBtn.setAttribute('data-coffee-user-text', 'true');
-      sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
-      sBtn.onclick = () => openGuide(0);
-      const usageDetails = settings.querySelector('details');
-      if (usageDetails) usageDetails.before(sBtn);
-      else settings.append(sBtn);
-    }
-    if (settings && !document.getElementById('openBrewSchoolGuide')) {
-      const bBtn = document.createElement('button');
-      bBtn.type = 'button';
-      bBtn.id = 'openBrewSchoolGuide';
-      bBtn.className = 'champ-trigger-btn';
-      bBtn.setAttribute('data-coffee-user-text', 'true');
-      bBtn.style.marginLeft = '8px';
-      bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
-      bBtn.onclick = launchBrewSchool;
-      const anchor = document.getElementById('openOnboardingGuide');
-      if (anchor) anchor.after(bBtn);
-      else settings.append(bBtn);
+    if (settings) {
+      let guidesCard = document.getElementById('cvSettingsGuidesCard');
+      if (!guidesCard) {
+        guidesCard = document.createElement('article');
+        guidesCard.id = 'cvSettingsGuidesCard';
+        guidesCard.className = 'box';
+        guidesCard.setAttribute('data-coffee-user-text', 'true');
+        const gTitle = document.createElement('h3');
+        gTitle.id = 'cvSettingsGuidesTitle';
+        gTitle.textContent = L('📖 教學與使用指南', '📖 Guides & Tutorials');
+        const gRow = document.createElement('div');
+        gRow.className = 'onb-settings-guides-row';
+        guidesCard.append(gTitle, gRow);
+        // Only match direct child <details> of #settings (never details.cv-theme-more inside #cvSettingsThemeBox)
+        const directDetails = Array.from(settings.children).find(el => el.tagName === 'DETAILS');
+        const installPanel = document.getElementById('coffeeInstallPanel');
+        if (directDetails) directDetails.before(guidesCard);
+        else if (installPanel && installPanel.parentElement === settings) installPanel.before(guidesCard);
+        else settings.append(guidesCard);
+      }
+      const gRow = guidesCard.querySelector('.onb-settings-guides-row') || guidesCard;
+      let sBtn = document.getElementById('openOnboardingGuide');
+      if (!sBtn) {
+        sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.id = 'openOnboardingGuide';
+        sBtn.className = 'champ-trigger-btn';
+        sBtn.setAttribute('data-coffee-user-text', 'true');
+        sBtn.textContent = L('📖 開啟新手教學（30 秒首沖與 4 步指南）', '📖 Quick Setup & 4-Step Guide');
+        sBtn.onclick = () => openGuide(0);
+        gRow.append(sBtn);
+      } else if (sBtn.parentElement !== gRow) {
+        gRow.append(sBtn);
+      }
+      let bBtn = document.getElementById('openBrewSchoolGuide');
+      if (!bBtn) {
+        bBtn = document.createElement('button');
+        bBtn.type = 'button';
+        bBtn.id = 'openBrewSchoolGuide';
+        bBtn.className = 'champ-trigger-btn';
+        bBtn.setAttribute('data-coffee-user-text', 'true');
+        bBtn.textContent = L('🎓 新手沖煮教室（手沖／愛樂壓動畫）', '🎓 Beginner Brew School (Animated)');
+        bBtn.onclick = launchBrewSchool;
+        gRow.append(bBtn);
+      } else if (bBtn.parentElement !== gRow) {
+        gRow.append(bBtn);
+      }
     }
   }
 
@@ -960,6 +990,10 @@
     if (helpBtn) {
       helpBtn.title = L('新手教學與使用說明', 'Quick start & usage guide');
       helpBtn.setAttribute('aria-label', L('新手教學與使用說明', 'Quick start & usage guide'));
+    }
+    const gTitle = document.getElementById('cvSettingsGuidesTitle');
+    if (gTitle) {
+      gTitle.textContent = L('📖 教學與使用指南', '📖 Guides & Tutorials');
     }
     const sBtn = document.getElementById('openOnboardingGuide');
     if (sBtn) {

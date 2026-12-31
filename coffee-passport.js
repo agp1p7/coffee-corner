@@ -46,6 +46,12 @@
     { id: 'flannel', zh: '法蘭絨', en: 'Nel Drip', code: 'NEL', re: /法蘭絨|nel/i }
   ];
 
+  function formatLocalDate(dateInput) {
+    const dt = dateInput ? new Date(dateInput) : new Date();
+    if (!Number.isFinite(dt.getTime())) return String(dateInput || '').slice(0, 10);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
   function computePassport(data) {
     const src = data || {};
     const beans = Array.isArray(src.beanCatalog && src.beanCatalog.items) ? src.beanCatalog.items : [];
@@ -56,12 +62,12 @@
     const processRecords = PROCESS_STAMPS.map(st => ({ ...st, unlocked: false, count: 0, bestRating: 0 }));
     const brewerRecords = BREWER_STAMPS.map(st => ({ ...st, unlocked: false, count: 0, bestRating: 0 }));
 
-    function matchInto(list, text, rating) {
+    function matchInto(list, text, rating, incrementCount = true) {
       if (!text) return;
       for (const item of list) {
         if (item.re.test(text)) {
           item.unlocked = true;
-          item.count++;
+          if (incrementCount) item.count++;
           if (rating > item.bestRating) item.bestRating = rating;
         }
       }
@@ -69,8 +75,8 @@
 
     for (const b of beans) {
       const originHay = `${b.origin || ''} ${b.bean || ''}`;
-      matchInto(originRecords, originHay, 0);
-      matchInto(processRecords, `${b.process || ''} ${b.bean || ''}`, 0);
+      matchInto(originRecords, originHay, 0, false);
+      matchInto(processRecords, `${b.process || ''} ${b.bean || ''}`, 0, false);
     }
 
     for (const c of cups) {
@@ -137,7 +143,7 @@
     ctx.strokeRect(48, 48, W - 96, H - 96);
 
     ctx.fillStyle = '#1C1915';
-    ctx.font = '600 44px "Iansui","Noto Serif TC",serif';
+    ctx.font = '600 44px "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText(isEn ? 'COFFEE ORIGIN PASSPORT' : '一隅・世界產區咖啡護照', 96, 138);
 
     ctx.fillStyle = '#8F5B3C';
@@ -184,7 +190,9 @@
       ctx.font = '500 18px "JetBrains Mono","Noto Sans TC",sans-serif';
       ctx.fillText(
         o.unlocked
-          ? (isEn ? `${o.count}×${o.bestRating ? ' ★' + o.bestRating : ''}` : `已集章 · ${o.count} 次${o.bestRating ? ' ★' + o.bestRating : ''}`)
+          ? (o.count > 0
+              ? (isEn ? `${o.count}×${o.bestRating ? ' ★' + o.bestRating : ''}` : `已集章 · ${o.count} 次${o.bestRating ? ' ★' + o.bestRating : ''}`)
+              : (isEn ? 'In catalog' : '已收錄'))
           : (isEn ? 'UNEXPLORED' : '尚未解鎖'),
         x + 18, y + 134
       );
@@ -198,7 +206,7 @@
     ctx.font = '500 22px "JetBrains Mono","Noto Sans TC",sans-serif';
     ctx.fillText(isEn ? 'COLLECTED IN COFFEE CORNER' : '一隅・咖啡角 集章留念', 96, H - 82);
     ctx.textAlign = 'right';
-    ctx.fillText(new Date().toISOString().slice(0, 10), W - 96, H - 82);
+    ctx.fillText(formatLocalDate(), W - 96, H - 82);
     ctx.textAlign = 'left';
 
     return canvas;
@@ -258,7 +266,9 @@
         const name = E('span', L(item.zh, item.en));
         name.style.fontWeight = '600';
         const sub = E('small', item.unlocked
-          ? L(`✓ ${item.count} 次${item.bestRating ? ' · ★' + item.bestRating : ''}`, `✓ ${item.count}×${item.bestRating ? ' · ★' + item.bestRating : ''}`)
+          ? (item.count > 0
+              ? L(`✓ ${item.count} 次${item.bestRating ? ' · ★' + item.bestRating : ''}`, `✓ ${item.count}×${item.bestRating ? ' · ★' + item.bestRating : ''}`)
+              : L('✓ 已收錄', '✓ In catalog'))
           : L('未解鎖', 'Locked'));
         card.append(code, name, sub);
         grid.append(card);
@@ -300,7 +310,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `coffee-passport-${new Date().toISOString().slice(0, 10)}.png`;
+        a.download = `coffee-passport-${formatLocalDate()}.png`;
         document.body.append(a);
         a.click();
         a.remove();

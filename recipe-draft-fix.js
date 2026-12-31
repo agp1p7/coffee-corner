@@ -108,8 +108,19 @@ function isRecipeDifferent(a,b){
  return String(a.name||'')!==String(b.name||'')||
   String(a.method||'')!==String(b.method||'')||
   String(a.dripper||'')!==String(b.dripper||'')||
+  String(a.shape||'')!==String(b.shape||'')||
+  String(a.material||'')!==String(b.material||'')||
   String(a.grinder||'')!==String(b.grinder||'')||
   String(a.bean||'')!==String(b.bean||'')||
+  String(a.roaster||'')!==String(b.roaster||'')||
+  String(a.origin||'')!==String(b.origin||'')||
+  String(a.process||'')!==String(b.process||'')||
+  String(a.roast||'')!==String(b.roast||'')||
+  String(a.roastDate||'')!==String(b.roastDate||'')||
+  String(a.openDate||'')!==String(b.openDate||'')||
+  String(a.beanId||'')!==String(b.beanId||'')||
+  String(a.dripperEquipmentId||'')!==String(b.dripperEquipmentId||'')||
+  String(a.grinderEquipmentId||'')!==String(b.grinderEquipmentId||'')||
   String(a.filter||'')!==String(b.filter||'')||
   String(a.waterSource||'')!==String(b.waterSource||'')||
   Math.abs((Number(a.dose)||0)-(Number(b.dose)||0))>1e-6||

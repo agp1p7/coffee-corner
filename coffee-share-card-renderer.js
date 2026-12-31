@@ -164,8 +164,36 @@
     return { water, postCold, postRoom, postHot, postIce, postWater: postCold + postRoom + postHot };
   }
 
-  function lines(ctx, value, width, size) {
-    ctx.font = size + 'px "Noto Serif TC", Georgia, serif';
+  const ROAST_EN = {
+    '淺焙': 'Light',
+    '中淺焙': 'Medium-light',
+    '中焙': 'Medium',
+    '中深焙': 'Medium-dark',
+    '深焙': 'Dark',
+    '未填': '',
+    'Not specified': ''
+  };
+
+  function displayRoast(roast, en) {
+    const raw = String(roast || '').trim();
+    if (!raw || raw === '未填' || raw === 'Not specified') return '';
+    return en ? (ROAST_EN[raw] || raw) : raw;
+  }
+
+  function effectiveWater(c, x) {
+    const aw = c && Number(c.actualWater);
+    return Number.isFinite(aw) && aw > 0 ? Math.round(aw * 10) / 10 : x.water;
+  }
+
+  function getQrLib() {
+    if (typeof CoffeeQR !== 'undefined' && CoffeeQR && typeof CoffeeQR.drawOnContext === 'function') return CoffeeQR;
+    if (typeof globalThis !== 'undefined' && globalThis.CoffeeQR && typeof globalThis.CoffeeQR.drawOnContext === 'function') return globalThis.CoffeeQR;
+    if (typeof window !== 'undefined' && window.CoffeeQR && typeof window.CoffeeQR.drawOnContext === 'function') return window.CoffeeQR;
+    return null;
+  }
+
+  function lines(ctx, value, width, size, fontBuilder) {
+    ctx.font = typeof fontBuilder === 'function' ? fontBuilder(size) : (size + 'px "Noto Serif TC", Georgia, serif');
     const result = [];
     let row = '';
     for (const ch of String(value).replace(/\r/g, '')) {
@@ -183,9 +211,9 @@
     return result;
   }
 
-  function measureBlock(ctx, value, width, height, max, min) {
+  function measureBlock(ctx, value, width, height, max, min, fontBuilder) {
     for (let size = max; size >= min; size--) {
-      const a = lines(ctx, value, width, size);
+      const a = lines(ctx, value, width, size, fontBuilder);
       const lineHeight = size * 1.28;
       if (a.length * lineHeight <= height && a.every(v => ctx.measureText(v).width <= width)) {
         return { fits: true, size, lineHeight, rows: a, usedHeight: a.length * lineHeight };
@@ -445,7 +473,7 @@
 
     function putMono(value, xx, yy, w, maxH, maxSz, minSz, color, align) {
       ctx.fillStyle = color || ink;
-      const m = measureBlock(ctx, value, w, maxH, maxSz, minSz);
+      const m = measureBlock(ctx, value, w, maxH, maxSz, minSz, monoFont);
       if (!m.fits) {
         fits = false;
         return 0;
@@ -488,7 +516,7 @@
       String(r.roaster || '').trim(),
       String(r.origin || '').trim(),
       String(r.process || '').trim(),
-      ['未填', 'Not specified', ''].includes(String(r.roast || '').trim()) ? '' : String(r.roast).trim()
+      displayRoast(r.roast, en)
     ].filter(Boolean);
     if (metaParts.length) {
       const metaUsed = putMono(metaParts.join('  /  '), innerL, y, innerW, story ? 76 : 42, story ? 24 : 18, story ? 18 : 14, ink2, 'left');
@@ -499,7 +527,8 @@
     y += story ? 32 : 18;
 
     // Itemized brew receipt rows
-    const ratioStr = `1:${(x.water / r.dose).toFixed(1)}`;
+    const brewWater = effectiveWater(c, x);
+    const ratioStr = `1:${(brewWater / r.dose).toFixed(1)}`;
     const grindText = r.grind
       ? L('刻度 ', 'Dial ') + r.grind + (r.grindUnit ? ' ' + r.grindUnit : '')
       : (r.grindGuide || r.grindGuideEn ? L(r.grindGuide || r.grindGuideEn, r.grindGuideEn || r.grindGuide) : '');
@@ -513,7 +542,7 @@
     const rows = [
       [L('配方 RECIPE', 'RECIPE'), r.name || '—'],
       [L('粉量 DOSE', 'DOSE'), `${r.dose} g`],
-      [L('萃取水 WATER', 'BREW WATER'), `${x.water} g  (${ratioStr})`],
+      [L('萃取水 WATER', 'BREW WATER'), `${brewWater} g  (${ratioStr})`],
       ...(addParts.length ? [[L('後加 ADDITIONS', 'ADDITIONS'), addParts.join(' · ')]] : []),
       [L('水溫 TEMP', 'TEMP'), `${r.temp}°C`],
       [L('計時 TIME', 'TIME'), clock(c.seconds)],
@@ -605,10 +634,12 @@
     // Bottom footer (QR or thermal barcode)
     drawDashedRule(ctx, innerL, innerR, footerTop, ruleColor);
     const footY = footerTop + (story ? 24 : 14);
+    let qrDrawn = false;
     if (willDrawQr) {
       const qrX = innerR - qrBoxSize;
       const drew = drawQrBlock(ctx, options.qrUrl, qrX, footY, qrBoxSize, ruleColor);
       if (drew) {
+        qrDrawn = true;
         const leftW = innerW - qrBoxSize - 24;
         putMono(L('掃碼匯入配方', 'SCAN TO IMPORT RECIPE'), innerL, footY + (story ? 22 : 12), leftW, 38, story ? 24 : 18, 14, accent, 'left');
         putMono(
@@ -638,7 +669,9 @@
       ctx.textAlign = 'left';
     }
 
-    return { fits, width: 1080, height: h, totals: x, style: 'receipt' };
+    return qrDrawn
+      ? { fits, width: 1080, height: h, totals: x, style: 'receipt', qrDrawn: true }
+      : { fits, width: 1080, height: h, totals: x, style: 'receipt' };
   }
 
   function drawNote(ctx, c, x, options) {
@@ -744,7 +777,7 @@
       String(r.roaster || '').trim(),
       String(r.origin || '').trim(),
       String(r.process || '').trim(),
-      ['未填', 'Not specified', ''].includes(String(r.roast || '').trim()) ? '' : String(r.roast).trim()
+      displayRoast(r.roast, en)
     ].filter(Boolean);
     if (subBits.length) {
       const subUsed = putSerif(subBits.join('  ·  '), leftX, y, contentW, story ? 72 : 40, story ? 28 : 22, story ? 20 : 16, ink2, 400);
@@ -788,10 +821,11 @@
     // Brew specs cream card (4 columns)
     const specH = story ? 126 : 96;
     drawRoundedBox(ctx, leftX, y, contentW, specH, 14, panelBg, frameBorder, 1.5);
-    const ratioStr = `1:${(x.water / r.dose).toFixed(1)}`;
+    const brewWater = effectiveWater(c, x);
+    const ratioStr = `1:${(brewWater / r.dose).toFixed(1)}`;
     const cols = [
       [L('粉量', 'DOSE'), `${r.dose}g`],
-      [L('萃取水', 'WATER'), `${x.water}g (${ratioStr})`],
+      [L('萃取水', 'WATER'), `${brewWater}g (${ratioStr})`],
       [L('水溫', 'TEMP'), `${r.temp}°C`],
       [L('計時', 'TIME'), clock(c.seconds)]
     ];
@@ -890,9 +924,11 @@
       options.gear ? [r.dripper, r.grinder, grindText].filter(Boolean).join(' · ') : ''
     ].filter(Boolean).join('  ·  ');
 
+    let qrDrawn = false;
     if (willDrawQr) {
       const qrX = leftX + contentW - qrBoxSize;
       const drew = drawQrBlock(ctx, options.qrUrl, qrX, footY, qrBoxSize, frameBorder);
+      qrDrawn = drew;
       const leftW = drew ? (contentW - qrBoxSize - 24) : contentW;
       ctx.fillStyle = ink;
       ctx.font = `600 ${story ? 26 : 20}px "Noto Serif TC", Georgia, serif`;
@@ -914,7 +950,9 @@
       }
     }
 
-    return { fits, width: 1080, height: h, totals: x, style: 'note' };
+    return qrDrawn
+      ? { fits, width: 1080, height: h, totals: x, style: 'note', qrDrawn: true }
+      : { fits, width: 1080, height: h, totals: x, style: 'note' };
   }
 
   function draw(ctx, c, options = {}) {
@@ -998,7 +1036,7 @@
     const fields = [
       ['產地', 'Origin', r.origin],
       ['處理法', 'Process', r.process],
-      ['焙度', 'Roast', ['未填', 'Not specified'].includes(r.roast) ? '' : r.roast],
+      ['焙度', 'Roast', displayRoast(r.roast, options.lang === 'en')],
       ['風味描述', 'Flavor description', beanFlavor]
     ].filter(a => String(a[2] || '').trim());
 
@@ -1079,25 +1117,39 @@
     }
 
     const bottomEdge = h - (story ? 64 : 48);
+    const qrUrl = typeof options.qrUrl === 'string' ? options.qrUrl.trim() : '';
+    const qrLib = qrUrl ? getQrLib() : null;
+    const willDrawQr = Boolean(qrUrl && qrLib);
+    const qrAreaW = 176;
+    const qrAreaH = 196;
+    const qrX = 984 - qrAreaW;
+    const qrY = bottomEdge - qrAreaH;
+    const leftColW = qrX - 24 - 96; // 688px beside the bottom-right QR box
+    const widthAt = (yPos, estH) => (willDrawQr && yPos + estH > qrY - 12 ? leftColW : 888);
+
+    const footerW = willDrawQr ? leftColW : 888;
     let footerReserve = 0;
     if (extra.length) {
       const extraText = extra.join(' · ');
-      const fm = measureBlock(ctx, extraText, 888, story ? 96 : 64, story ? 26 : 20, story ? 18 : 14);
+      const fm = measureBlock(ctx, extraText, footerW, story ? 96 : 64, story ? 26 : 20, story ? 18 : 14);
       footerReserve = fm.fits ? Math.max(story ? 52 : 34, Math.ceil(fm.usedHeight) + 12) : (story ? 96 : 64);
     }
     const contentBottomLimit = bottomEdge - footerReserve;
 
     // Recipe name + Parameters Card
     if (r.name) {
-      const nameUsed = put(r.name, 96, cursorY, 888, story ? 60 : 38, story ? 36 : 26, story ? 24 : 18, pal.accent);
+      const nameH = story ? 60 : 38;
+      const nameUsed = put(r.name, 96, cursorY, widthAt(cursorY, nameH), nameH, story ? 36 : 26, story ? 24 : 18, pal.accent);
       cursorY += (nameUsed || (story ? 44 : 30)) + (story ? 18 : 10);
     }
 
+    const brewWater = effectiveWater(c, x);
     const parameters =
-      r.dose + ' g ' + L('粉', 'coffee') + ' · ' + x.water + ' g ' + L('萃取水', 'brew water') + ' · ' + r.temp + '°C\n' +
-      L('粉水比 1:', 'Brew ratio 1:') + (x.water / r.dose).toFixed(1) + ' · ' + L('實際計時 ', 'Actual time ') + clock(c.seconds);
+      r.dose + ' g ' + L('粉', 'coffee') + ' · ' + brewWater + ' g ' + L('萃取水', 'brew water') + ' · ' + r.temp + '°C\n' +
+      L('粉水比 1:', 'Brew ratio 1:') + (brewWater / r.dose).toFixed(1) + ' · ' + L('實際計時 ', 'Actual time ') + clock(c.seconds);
 
-    const paramUsed = put(parameters, 96, cursorY, 888, story ? 136 : 82, story ? 40 : 28, story ? 26 : 20, pal.ink);
+    const paramH = story ? 136 : 82;
+    const paramUsed = put(parameters, 96, cursorY, widthAt(cursorY, paramH), paramH, story ? 40 : 28, story ? 26 : 20, pal.ink);
     cursorY += (paramUsed || (story ? 96 : 66)) + (story ? 18 : 10);
 
     const additions = [
@@ -1110,7 +1162,8 @@
       .map(a => L(a[1], a[2]) + ' ' + a[0] + ' g');
 
     if (additions.length) {
-      const addUsed = put(additions.join(' · '), 96, cursorY, 888, story ? 84 : 42, story ? 32 : 24, story ? 22 : 16, pal.accent);
+      const addH = story ? 84 : 42;
+      const addUsed = put(additions.join(' · '), 96, cursorY, widthAt(cursorY, addH), addH, story ? 32 : 24, story ? 22 : 16, pal.accent);
       cursorY += (addUsed || (story ? 40 : 28)) + (story ? 20 : 12);
     }
 
@@ -1118,22 +1171,67 @@
     const note = options.note === undefined ? String(c.taste || '') : String(options.note);
     if (note.trim()) {
       const ruleY = cursorY + 4;
-      rule(ruleY);
+      if (willDrawQr && ruleY >= qrY - 12) {
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(64, ruleY);
+        ctx.lineTo(qrX - 24, ruleY);
+        ctx.stroke();
+      } else {
+        rule(ruleY);
+      }
       const labelY = ruleY + (story ? 24 : 16);
-      const nLabelUsed = put(L('本杯風味筆記', 'This cup’s tasting notes'), 96, labelY, 888, story ? 42 : 34, story ? 28 : 22, story ? 22 : 18, pal.ink2);
+      const nLabelH = story ? 42 : 34;
+      const nLabelUsed = put(L('本杯風味筆記', 'This cup’s tasting notes'), 96, labelY, widthAt(labelY, nLabelH), nLabelH, story ? 28 : 22, story ? 22 : 18, pal.ink2);
       const noteBodyY = labelY + (nLabelUsed || (story ? 36 : 28)) + (story ? 14 : 8);
       const availNoteH = Math.max(story ? 44 : 28, contentBottomLimit - noteBodyY - (story ? 18 : 10));
-      put(note.trim(), 96, noteBodyY, 888, availNoteH, story ? 34 : 26, story ? 20 : 15, pal.ink);
+      const noteW = willDrawQr ? leftColW : 888;
+      put(note.trim(), 96, noteBodyY, noteW, availNoteH, story ? 34 : 26, story ? 20 : 15, pal.ink);
     }
 
     // Footer (Equipment & Date)
     if (extra.length) {
       const extraText = extra.join(' · ');
       const footerY = bottomEdge - footerReserve + 8;
-      put(extraText, 96, footerY, 888, footerReserve, story ? 26 : 20, story ? 18 : 14, pal.ink2);
+      put(extraText, 96, footerY, footerW, footerReserve, story ? 26 : 20, story ? 18 : 14, pal.ink2);
     }
 
-    return { fits, width: 1080, height: h, totals: x };
+    // Optional bottom-right QR card inside reserved 176x196 zone
+    let qrDrawn = false;
+    if (willDrawQr) {
+      try {
+        const prevFill = ctx.fillStyle;
+        const prevFont = ctx.font;
+        const prevAlign = ctx.textAlign;
+        const prevBaseline = ctx.textBaseline;
+        if (typeof ctx.save === 'function') ctx.save();
+        drawRoundedBox(ctx, qrX, qrY, qrAreaW, qrAreaH, 10, '#FFFFFF', pal.border, 1.5);
+        const qrSize = 156;
+        const qrPad = Math.floor((qrAreaW - qrSize) / 2);
+        qrLib.drawOnContext(ctx, qrUrl, qrX + qrPad, qrY + qrPad, qrSize, {
+          bg: '#FFFFFF',
+          fg: '#1C1915',
+          quietZone: 2,
+          ecc: qrUrl.length < 220 ? 'M' : 'L'
+        });
+        ctx.fillStyle = '#1C1915';
+        ctx.font = '600 15px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(L('掃碼匯入配方', 'Scan to import'), qrX + qrAreaW / 2, qrY + qrPad + qrSize + 6);
+        if (typeof ctx.restore === 'function') ctx.restore();
+        ctx.fillStyle = prevFill;
+        ctx.font = prevFont;
+        ctx.textAlign = prevAlign;
+        ctx.textBaseline = prevBaseline;
+        qrDrawn = true;
+      } catch (e) {}
+    }
+
+    return qrDrawn
+      ? { fits, width: 1080, height: h, totals: x, qrDrawn: true }
+      : { fits, width: 1080, height: h, totals: x };
   }
 
   return Object.freeze({

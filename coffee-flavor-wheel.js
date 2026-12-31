@@ -145,21 +145,63 @@
     ].join(' ');
   }
 
+  const STAGE_PREFIX_RE = /^(\[(?:熱|溫|涼|Hot|Warm|Cool)\]\s*)/i;
+
+  function parseTasteLines(rawText) {
+    return String(rawText || '').split(/\r?\n/).map(line => {
+      const m = line.match(STAGE_PREFIX_RE);
+      const prefix = m ? m[1] : '';
+      const rest = prefix ? line.slice(prefix.length) : line;
+      const tokens = rest.split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+      return { prefix, tokens };
+    });
+  }
+
+  function getTasteTokenSet(rawText) {
+    const set = new Set();
+    for (const row of parseTasteLines(rawText)) {
+      for (const t of row.tokens) set.add(t);
+    }
+    return set;
+  }
+
   function toggleTasteToken(el, token, isEn) {
     if (!el || !token) return;
     const sep = isEn ? ', ' : '、';
-    const raw = (el.value || '').trim();
-    if (!raw) {
+    const raw = String(el.value || '');
+    if (!raw.trim()) {
       el.value = token;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (typeof el.dispatchEvent === 'function' && typeof Event === 'function') {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       return;
     }
-    const parts = raw.split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
-    const idx = parts.indexOf(token);
-    if (idx >= 0) parts.splice(idx, 1);
-    else parts.push(token);
-    el.value = parts.join(sep);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    const rows = parseTasteLines(raw);
+    let removed = false;
+    for (const row of rows) {
+      row.tokens = row.tokens.filter(t => {
+        if (t === token) {
+          removed = true;
+          return false;
+        }
+        return true;
+      });
+    }
+    if (!removed) {
+      rows[rows.length - 1].tokens.push(token);
+    }
+    const rebuilt = rows
+      .filter(row => row.prefix || row.tokens.length > 0)
+      .map(row => {
+        if (!row.prefix) return row.tokens.join(sep);
+        if (!row.tokens.length) return row.prefix;
+        const pfx = /\s$/.test(row.prefix) ? row.prefix : row.prefix + ' ';
+        return pfx + row.tokens.join(sep);
+      });
+    el.value = rebuilt.join('\n');
+    if (typeof el.dispatchEvent === 'function' && typeof Event === 'function') {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   }
 
   function mountWheel(container, opts = {}) {
@@ -187,6 +229,7 @@
     function render() {
       const ta = getTextarea();
       const curText = ta ? String(ta.value || '') : '';
+      const activeTokens = getTasteTokenSet(curText);
       const activeCat = WHEEL_CATEGORIES.find(c => c.id === activeCatId) || WHEEL_CATEGORIES[0];
       const cx = 150, cy = 150;
       const svgNS = 'http://www.w3.org/2000/svg';
@@ -201,10 +244,10 @@
         const start = idx * stepDeg;
         const end = start + stepDeg - 1.2;
         const isActive = cat.id === activeCat.id;
-        const selectedCount = cat.notes.filter(n => curText.includes(L(n.zh, n.en))).length;
+        const selectedCount = cat.notes.filter(n => activeTokens.has(L(n.zh, n.en))).length;
 
         const path = document.createElementNS(svgNS, 'path');
-        path.setAttribute('d', donutArcPath(cx, cy, 42, isActive ? 98 : 90, start, end));
+        path.setAttribute('d', donutArcPath(cx, cy, 40, isActive ? 97 : 91, start, end));
         path.setAttribute('fill', cat.color);
         path.setAttribute('fill-opacity', isActive ? '0.98' : selectedCount > 0 ? '0.90' : '0.84');
         path.setAttribute('stroke', 'var(--bg, #111)');
@@ -214,7 +257,12 @@
         svg.appendChild(path);
 
         const mid = start + (end - start) / 2;
-        const labelPos = polarToCartesian(cx, cy, 69, mid);
+        const labelPos = polarToCartesian(cx, cy, 67, mid);
+        const innerBase = L(cat.zh, cat.en.split(' ')[0]);
+        const innerText = innerBase + (selectedCount > 0 ? `·${selectedCount}` : '');
+        const innerFontSize = isEn()
+          ? (innerText.length >= 7 ? '8.5' : '9.5')
+          : (innerText.length >= 5 ? '8.6' : innerBase.length >= 4 ? '9.5' : '10.5');
         const txt = document.createElementNS(svgNS, 'text');
         txt.setAttribute('x', labelPos.x.toFixed(1));
         txt.setAttribute('y', labelPos.y.toFixed(1));
@@ -222,12 +270,12 @@
         txt.setAttribute('dominant-baseline', 'central');
         txt.setAttribute('fill', '#ffffff');
         txt.setAttribute('stroke', 'rgba(0,0,0,0.45)');
-        txt.setAttribute('stroke-width', '2.2');
+        txt.setAttribute('stroke-width', '1.8');
         txt.setAttribute('paint-order', 'stroke');
-        txt.setAttribute('font-size', isEn() ? '9.5' : '11');
+        txt.setAttribute('font-size', innerFontSize);
         txt.setAttribute('font-weight', isActive ? '700' : '600');
         txt.style.pointerEvents = 'none';
-        txt.textContent = L(cat.zh, cat.en.split(' ')[0]) + (selectedCount > 0 ? `·${selectedCount}` : '');
+        txt.textContent = innerText;
         svg.appendChild(txt);
       });
 
@@ -238,10 +286,10 @@
         const start = idx * outerStep;
         const end = start + outerStep - 1.6;
         const lbl = L(n.zh, n.en);
-        const picked = curText.includes(lbl);
+        const picked = activeTokens.has(lbl);
 
         const path = document.createElementNS(svgNS, 'path');
-        path.setAttribute('d', donutArcPath(cx, cy, 104, picked ? 145 : 138, start, end));
+        path.setAttribute('d', donutArcPath(cx, cy, 102, picked ? 146 : 142, start, end));
         path.setAttribute('fill', activeCat.color);
         path.setAttribute('fill-opacity', picked ? '0.98' : '0.26');
         path.setAttribute('stroke', picked ? 'var(--ink, #f3efe8)' : activeCat.color);
@@ -255,7 +303,10 @@
         svg.appendChild(path);
 
         const mid = start + (end - start) / 2;
-        const pos = polarToCartesian(cx, cy, 122, mid);
+        const pos = polarToCartesian(cx, cy, 123, mid);
+        const outerFontSize = isEn()
+          ? '8.2'
+          : (lbl.length >= 5 ? '7.6' : lbl.length >= 4 ? '8.4' : lbl.length === 3 ? '9.2' : '10');
         const txt = document.createElementNS(svgNS, 'text');
         txt.setAttribute('x', pos.x.toFixed(1));
         txt.setAttribute('y', pos.y.toFixed(1));
@@ -264,10 +315,10 @@
         txt.setAttribute('fill', picked ? '#ffffff' : 'var(--ink, #f4f1ea)');
         if (picked) {
           txt.setAttribute('stroke', 'rgba(0,0,0,0.42)');
-          txt.setAttribute('stroke-width', '1.8');
+          txt.setAttribute('stroke-width', '1.6');
           txt.setAttribute('paint-order', 'stroke');
         }
-        txt.setAttribute('font-size', isEn() ? '8.5' : '9.8');
+        txt.setAttribute('font-size', outerFontSize);
         txt.setAttribute('font-weight', picked ? '700' : '500');
         txt.style.pointerEvents = 'none';
         txt.textContent = lbl.length > 7 && isEn() ? lbl.slice(0, 6) + '…' : lbl;
@@ -278,7 +329,7 @@
       const center = document.createElementNS(svgNS, 'circle');
       center.setAttribute('cx', String(cx));
       center.setAttribute('cy', String(cy));
-      center.setAttribute('r', '38');
+      center.setAttribute('r', '36');
       center.setAttribute('fill', 'var(--surface, #1a1816)');
       center.setAttribute('stroke', activeCat.color);
       center.setAttribute('stroke-width', '2');
@@ -309,7 +360,7 @@
       subRow.replaceChildren();
       activeCat.notes.forEach(n => {
         const lbl = L(n.zh, n.en);
-        const picked = curText.includes(lbl);
+        const picked = activeTokens.has(lbl);
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'cv-chip' + (picked ? ' is-active' : '');
@@ -336,6 +387,8 @@
   const api = {
     WHEEL_CATEGORIES,
     donutArcPath,
+    toggleTasteToken,
+    getTasteTokenSet,
     mountWheel
   };
 

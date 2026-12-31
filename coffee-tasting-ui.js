@@ -410,16 +410,53 @@ btnSaveLater.onclick=()=>{
   }
 };
 
+const STAGE_PREFIX_RE=/^(\[(?:熱|溫|涼|Hot|Warm|Cool)\]\s*)/i;
+function parseTasteLines(rawText){
+  return String(rawText||'').split(/\r?\n/).map(line=>{
+    const m=line.match(STAGE_PREFIX_RE);
+    const prefix=m?m[1]:'';
+    const rest=prefix?line.slice(prefix.length):line;
+    const tokens=rest.split(/[、,，]+/).map(s=>s.trim()).filter(Boolean);
+    return {prefix,tokens};
+  });
+}
+function getTasteTokenSet(rawText){
+  const set=new Set();
+  for(const row of parseTasteLines(rawText)){
+    for(const t of row.tokens)set.add(t);
+  }
+  return set;
+}
 function toggleTokenInField(el,token){
-  if(!el)return;
+  if(!el||!token)return;
   const sep=document.documentElement.lang==='en'?', ':'、';
-  const raw=el.value.trim();
-  if(!raw){el.value=token;return;}
-  const parts=raw.split(/[、,，]+/).map(s=>s.trim()).filter(Boolean);
-  const idx=parts.indexOf(token);
-  if(idx>=0)parts.splice(idx,1);
-  else parts.push(token);
-  el.value=parts.join(sep);
+  const raw=String(el.value||'');
+  if(!raw.trim()){
+    el.value=token;
+    if(typeof el.dispatchEvent==='function'&&typeof Event==='function')el.dispatchEvent(new Event('input',{bubbles:true}));
+    return;
+  }
+  const rows=parseTasteLines(raw);
+  let removed=false;
+  for(const row of rows){
+    row.tokens=row.tokens.filter(t=>{
+      if(t===token){removed=true;return false;}
+      return true;
+    });
+  }
+  if(!removed){
+    rows[rows.length-1].tokens.push(token);
+  }
+  const rebuilt=rows
+    .filter(row=>row.prefix||row.tokens.length>0)
+    .map(row=>{
+      if(!row.prefix)return row.tokens.join(sep);
+      if(!row.tokens.length)return row.prefix;
+      const pfx=/\s$/.test(row.prefix)?row.prefix:row.prefix+' ';
+      return pfx+row.tokens.join(sep);
+    });
+  el.value=rebuilt.join('\n');
+  if(typeof el.dispatchEvent==='function'&&typeof Event==='function')el.dispatchEvent(new Event('input',{bubbles:true}));
 }
 
 function renderFlavorChips(){
@@ -435,6 +472,7 @@ function renderFlavorChips(){
   const r=(typeof run!=='undefined'&&run)?run:(typeof read==='function'?read():null);
   const beanNotes=parseBeanFlavors(r);
   const current=($('taste')?.value||'');
+  const activeTokens=getTasteTokenSet(current);
   renderTempStageBar(tempStageRow,$('taste'),true);
   const hit=computeBeanFlavorHitRate(current,beanNotes);
   if(hit){
@@ -452,7 +490,7 @@ function renderFlavorChips(){
       const b=E('button',note);
       b.type='button';
       b.className='cv-chip cv-chip-bean';
-      const active=current.includes(note);
+      const active=activeTokens.has(note);
       b.classList.toggle('is-active',active);
       b.setAttribute('aria-pressed',String(active));
       b.onclick=()=>{toggleTokenInField($('taste'),note);renderFlavorChips();};
@@ -468,7 +506,7 @@ function renderFlavorChips(){
     const b=E('button',text);
     b.type='button';
     b.className='cv-chip';
-    const active=current.includes(text);
+    const active=activeTokens.has(text);
     b.classList.toggle('is-active',active);
     b.setAttribute('aria-pressed',String(active));
     b.onclick=()=>{toggleTokenInField($('taste'),text);renderFlavorChips();};
@@ -759,6 +797,7 @@ function mountTastingControls(opts){
     const rec=typeof getRecipe==='function'?getRecipe():null;
     const beanNotes=parseBeanFlavors(rec);
     const current=tasteEl?tasteEl.value:'';
+    const activeTokens=getTasteTokenSet(current);
     renderTempStageBar(fTempRow,tasteEl,false);
     const hit=computeBeanFlavorHitRate(current,beanNotes);
     if(hit){
@@ -774,7 +813,7 @@ function mountTastingControls(opts){
         seen.add(note);
         const b=E('button',note);
         b.type='button';b.className='cv-chip cv-chip-bean';
-        const active=current.includes(note);
+        const active=activeTokens.has(note);
         b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
         b.onclick=()=>{toggleTokenInField(tasteEl,note);drawFlavor();};
         fList.append(b);
@@ -787,7 +826,7 @@ function mountTastingControls(opts){
       seen.add(text);
       const b=E('button',text);
       b.type='button';b.className='cv-chip';
-      const active=current.includes(text);
+      const active=activeTokens.has(text);
       b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));
       b.onclick=()=>{toggleTokenInField(tasteEl,text);drawFlavor();};
       fList.append(b);
@@ -854,6 +893,8 @@ window.CoffeeTastingUI={
   resetSheet:()=>{clearCoolDownTimers();activeRunRef=null;delete actualWaterInp.dataset.touched;delete actualSecInp.dataset.touched;actualWaterInp.value='';actualSecInp.value='';incompleteChk.checked=false;if(window.CoffeeDiagnostic&&typeof window.CoffeeDiagnostic.resetInline==='function')window.CoffeeDiagnostic.resetInline();setSheetOpen(false);},
   mountTastingControls,
   computeBeanFlavorHitRate,
+  toggleTokenInField,
+  getTasteTokenSet,
   FLAVOR_GROUPS
 };
 refreshView();

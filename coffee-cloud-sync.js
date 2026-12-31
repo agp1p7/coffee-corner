@@ -218,6 +218,45 @@ function safeDocId(rawId) {
   return encoded;
 }
 
+const RECIPE_CORE_STR_KEYS = [
+  'name', 'method', 'dripper', 'shape', 'material', 'filter',
+  'grinder', 'grind', 'waterSource', 'bean', 'roaster', 'origin',
+  'process', 'roast', 'roastDate', 'openDate', 'notes'
+];
+
+function clampNum(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeRecipeForLocal(r) {
+  if (!r || typeof r !== 'object') return r;
+  r.id = typeof r.id === 'string' && r.id.trim() ? r.id.trim().slice(0, 159) : 'rec_' + hashItem(r);
+  for (const k of RECIPE_CORE_STR_KEYS) {
+    r[k] = String(r[k] ?? '').slice(0, 5000);
+  }
+  if (!r.name.trim()) r.name = '未命名配方';
+  if (!r.method.trim()) r.method = '手沖';
+  r.dose = clampNum(r.dose, 0.1, 200, 15);
+  r.temp = clampNum(r.temp, 15, 100, 92);
+  r.cold = clampNum(r.cold, 0, 3000, 0);
+  r.ice = clampNum(r.ice, 0, 3000, 0);
+  if (Array.isArray(r.steps)) {
+    r.steps = r.steps.filter(s => s && typeof s === 'object').slice(0, 60).map(s => {
+      const st = { ...s };
+      st.type = String(st.type ?? '注水');
+      st.note = String(st.note ?? '').slice(0, 1000);
+      const secN = Number(st.sec);
+      st.sec = Number.isFinite(secN) ? Math.max(0, Math.min(7200, Math.round(secN))) : 0;
+      const waterN = Number(st.water);
+      st.water = Number.isFinite(waterN) ? Math.max(0, Math.min(3000, waterN)) : 0;
+      return st;
+    });
+  }
+  return r;
+}
+
 function cleanItemForLocal(colName, docData) {
   if (!docData || typeof docData !== 'object') return null;
   const copy = JSON.parse(JSON.stringify(docData));
@@ -227,7 +266,49 @@ function cleanItemForLocal(colName, docData) {
   if (colName !== 'cups' || typeof copy.updatedAt === 'number') {
     delete copy.updatedAt;
   }
-  if (colName === 'equipment') {
+  if (colName === 'recipes') {
+    normalizeRecipeForLocal(copy);
+  } else if (colName === 'cups') {
+    copy.id = typeof copy.id === 'string' && copy.id.trim() ? copy.id.trim().slice(0, 159) : 'cup_' + hashItem(copy);
+    if (typeof copy.date !== 'string' || !Number.isFinite(Date.parse(copy.date))) {
+      copy.date = new Date().toISOString();
+    }
+    const secN = Number(copy.seconds);
+    copy.seconds = Number.isFinite(secN) && secN >= 0 ? secN : 0;
+    const brkN = Number(copy.breaks);
+    copy.breaks = Number.isFinite(brkN) ? Math.min(1000, Math.max(0, Math.round(brkN))) : 0;
+    for (const k of ['strength', 'taste', 'next']) {
+      copy[k] = String(copy[k] ?? '').slice(0, 5000);
+    }
+    if (copy.rating === null || copy.rating === undefined || copy.rating === '') {
+      copy.rating = null;
+    } else {
+      const rn = Number(copy.rating);
+      copy.rating = Number.isFinite(rn) ? Math.min(5, Math.max(1, rn)) : null;
+    }
+    for (const k of ['acidity', 'sweetness', 'bitterness', 'body']) {
+      if (copy[k] === null || copy[k] === undefined || copy[k] === '') {
+        copy[k] = null;
+      } else {
+        const an = Number(copy[k]);
+        copy[k] = Number.isFinite(an) ? Math.min(5, Math.max(1, Math.round(an))) : null;
+      }
+    }
+    for (const k of ['yieldMass', 'tds']) {
+      if (copy[k] === null || copy[k] === undefined || copy[k] === '') {
+        copy[k] = null;
+      } else {
+        const mn = Number(copy[k]);
+        copy[k] = Number.isFinite(mn) && mn >= 0 ? mn : null;
+      }
+    }
+    copy.markers = Array.isArray(copy.markers)
+      ? copy.markers.map(Number).filter(v => Number.isFinite(v) && v >= 0)
+      : [];
+    if (copy.recipe && typeof copy.recipe === 'object') {
+      normalizeRecipeForLocal(copy.recipe);
+    }
+  } else if (colName === 'equipment') {
     const type = copy.type === 'grinder' ? 'grinder' : 'dripper';
     copy.type = type;
     copy.id = typeof copy.id === 'string' && copy.id.trim() ? copy.id.trim().slice(0, 159) : 'eq_' + hashItem(copy);
@@ -239,11 +320,33 @@ function cleanItemForLocal(colName, docData) {
     copy.unit = type === 'grinder' ? String(copy.unit ?? '').trim().slice(0, 160) : '';
     copy.active = typeof copy.active === 'boolean' ? copy.active : true;
     if (copy.review !== undefined && typeof copy.review !== 'boolean') delete copy.review;
+    if (copy.primary !== undefined) {
+      copy.primary = Boolean(copy.primary);
+    }
+    if (type === 'grinder' && copy.zeroOffset !== undefined && copy.zeroOffset !== null) {
+      const zo = String(copy.zeroOffset).trim().slice(0, 160);
+      if (zo) copy.zeroOffset = zo;
+      else delete copy.zeroOffset;
+    } else {
+      delete copy.zeroOffset;
+    }
   } else if (colName === 'beans') {
     copy.id = typeof copy.id === 'string' && copy.id.trim() ? copy.id.trim().slice(0, 159) : 'bean_' + hashItem(copy);
     copy.active = typeof copy.active === 'boolean' ? copy.active : true;
     for (const k of ['bean', 'roaster', 'origin', 'process', 'roast', 'roastDate', 'openDate']) {
       copy[k] = String(copy[k] ?? '').trim().slice(0, 5000);
+    }
+    if (copy.varietal !== undefined && copy.varietal !== null) {
+      const v = String(copy.varietal).trim().slice(0, 120);
+      if (v) copy.varietal = v; else delete copy.varietal;
+    } else {
+      delete copy.varietal;
+    }
+    if (copy.altitude !== undefined && copy.altitude !== null) {
+      const a = String(copy.altitude).trim().slice(0, 80);
+      if (a) copy.altitude = a; else delete copy.altitude;
+    } else {
+      delete copy.altitude;
     }
     if (copy.beanFlavor !== undefined && copy.beanFlavor !== null) {
       copy.beanFlavor = String(copy.beanFlavor).trim().slice(0, 3000);
@@ -849,7 +952,20 @@ async function syncWithCloud(user) {
         },
         cafeLogs: Array.isArray(mergedResult.cafeLogs) ? mergedResult.cafeLogs : []
       };
-      applyDbToMemoryAndUI(updatedDB, true);
+      const applied = applyDbToMemoryAndUI(updatedDB, true);
+      if (!applied) {
+        lastStateInfo = {
+          state: 'error',
+          email: user.email || '',
+          timeStr: lastStateInfo.timeStr,
+          detail: L(
+            '雲端資料格式驗證未通過，已暫停更新同步狀態以保護資料',
+            'Cloud data validation failed; sync metadata paused to protect data'
+          )
+        };
+        renderSyncStatusUI();
+        return;
+      }
     }
 
     saveSyncMeta(userId, {

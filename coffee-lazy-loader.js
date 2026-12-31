@@ -8,15 +8,15 @@
 
   const MANIFEST = {
     wrapped: {
-      src: './coffee-wrapped.js?v=1',
+      src: './coffee-wrapped.js?v=2',
       globalKey: 'CoffeeWrapped'
     },
     passport: {
-      src: './coffee-passport.js?v=1',
+      src: './coffee-passport.js?v=2',
       globalKey: 'CoffeePassport'
     },
     shareCard: {
-      src: './coffee-share-card-renderer.js?v=layout-c-12theme-2',
+      src: './coffee-share-card-renderer.js?v=layout-c-12theme-3',
       globalKey: 'CoffeeCardB'
     },
     qr: {

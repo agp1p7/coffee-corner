@@ -1160,15 +1160,36 @@
   function brewNow(r) {
     if (!stageDraftRecipe(r)) return;
     dialog.close();
-    const enterGuide = document.getElementById('coffeeEnterGuide');
-    if (enterGuide) {
-      enterGuide.click();
+    const brewTab = document.querySelector('nav button[data-tab="brew"]');
+    if (brewTab) brewTab.click();
+    if (typeof window.CoffeeScheduleVisualSync === 'function') {
+      try { window.CoffeeScheduleVisualSync(true); } catch (e) {}
+    }
+    const triggerStart = () => {
+      const studioStart = document.getElementById('cvStudioStartBtn');
+      if (studioStart) {
+        studioStart.click();
+        return;
+      }
+      const recipesSel = document.getElementById('recipes');
+      if (recipesSel && typeof recipesSel.onchange === 'function') {
+        recipesSel.onchange({ target: { value: recipesSel.value } });
+      }
+      const enterGuide = document.getElementById('coffeeEnterGuide');
+      if (enterGuide) {
+        enterGuide.click();
+      } else {
+        const guideTab = document.querySelector('nav button[data-tab="guide"]');
+        if (guideTab) guideTab.click();
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => setTimeout(triggerStart, 0));
     } else {
-      const guideTab = document.querySelector('nav button[data-tab="guide"]');
-      if (guideTab) guideTab.click();
+      setTimeout(triggerStart, 0);
     }
     if (typeof msg === 'function') {
-      msg(L(`已帶入「${r.name}」至引導沖煮，按下開始即可計時`, `Loaded "${r.name}" into Guided Brewing`));
+      msg(L(`已帶入「${r.name}」至引導沖煮，準備倒數計時`, `Loaded "${r.name}" into Guided Brewing`));
     }
   }
 

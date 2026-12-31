@@ -591,7 +591,7 @@
     }
     html body #cvThemeDialog {
       box-sizing: border-box;
-      width: min(560px, calc(100vw - 24px)) !important;
+      width: min(720px, calc(100vw - 24px)) !important;
       max-width: calc(100vw - 24px) !important;
       max-height: 88vh;
       overflow: auto;
@@ -603,7 +603,7 @@
     }
     .cv-theme-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -637,11 +637,17 @@
     }
     .cv-theme-more-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
-    @media (max-width: 520px) {
+    @media (min-width: 720px) {
+      .cv-theme-grid,
+      .cv-theme-more-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
       .cv-theme-grid,
       .cv-theme-more-grid { grid-template-columns: 1fr; }
     }
@@ -1147,7 +1153,8 @@
 
     /* ================= 引導沖煮：保留清楚的目標水量 #flowTarget 在最上方首屏，只隱藏重複倒數文字 ================= */
     #guide:has(#flowBrewing:not([hidden])) > h2,
-    #guide:has(#flowBrewing:not([hidden])) > p.hint {
+    #guide:has(#flowBrewing:not([hidden])) > p.hint,
+    #guide:has(#coffeeReviewPanel:not([hidden])) > p.hint {
       display: none !important;
     }
     #guide:has(#flowBrewing:not([hidden])) > button:first-child {
@@ -1455,10 +1462,24 @@
         align-items: start;
       }
       #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .cv-bean-actions-wrap,
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-seg,
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list,
       #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > p {
         grid-column: 1 / -1;
       }
-      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > article.box {
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list > .ws-bean-empty,
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list > p,
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list > button {
+        grid-column: 1 / -1;
+      }
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > article.box,
+      #history:not(.cv-overview-active) #coffeeWorkspace > div:nth-of-type(2) > .ws-bean-list > article.box {
         margin: 0 !important;
       }
     }
@@ -1495,6 +1516,9 @@
       }
       #entries > .box {
         margin: 0 !important;
+      }
+      #entries > button {
+        grid-column: 1 / -1;
       }
     }
 
@@ -2292,6 +2316,7 @@
       font-weight: 600 !important;
     }
     .ws-bean-seg {
+      grid-column: 1 / -1;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -3199,7 +3224,39 @@
 
     td, th {
       border-bottom-color: var(--rule) !important;
-      color: var(--ink);
+      color: var(--ink) !important;
+    }
+    #comparison table {
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      border-color: var(--rule) !important;
+    }
+    #comparison th,
+    #comparison tr > th:first-child {
+      background: var(--surface-2) !important;
+      color: var(--ink) !important;
+      border-color: var(--rule) !important;
+    }
+    #comparison td {
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      border-color: var(--rule) !important;
+    }
+    #comparison tr {
+      background: var(--surface) !important;
+      border-color: var(--rule) !important;
+    }
+    #comparison td + td {
+      border-left-color: var(--rule) !important;
+    }
+    #comparison td::before {
+      color: var(--ink-2) !important;
+    }
+    html[lang="en"] #comparison td:nth-of-type(1)::before {
+      content: 'Cup 1' !important;
+    }
+    html[lang="en"] #comparison td:nth-of-type(2)::before {
+      content: 'Cup 2' !important;
     }
 
     #toast {
@@ -3500,7 +3557,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px 10px;
+      gap: 5px 12px;
       margin: 6px 0 10px;
       padding: 6px 0;
       border-top: 1px solid var(--rule);
@@ -4512,5 +4569,40 @@
       }
       #brew.cv-editor-collapsed .cv-curve-visual svg {
         max-height: 98px !important;
+      }
+    }
+
+    /* Escape zero-scroll lock when top banners are visible or viewport height is cramped (e.g. tablet on-screen keyboard) */
+    @media (min-width: 600px) {
+      html:has(#brew.cv-editor-collapsed:not([hidden]) #cvStudioEditDraftBanner:not([hidden])),
+      html:has(#brew.cv-editor-collapsed:not([hidden]) #cvColdBrewBannerBrew:not([hidden])),
+      body:has(#brew.cv-editor-collapsed:not([hidden]) #cvStudioEditDraftBanner:not([hidden])),
+      body:has(#brew.cv-editor-collapsed:not([hidden]) #cvColdBrewBannerBrew:not([hidden])) {
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+      }
+      body:has(#brew.cv-editor-collapsed:not([hidden]) #cvStudioEditDraftBanner:not([hidden])) main,
+      body:has(#brew.cv-editor-collapsed:not([hidden]) #cvColdBrewBannerBrew:not([hidden])) main,
+      #brew.cv-editor-collapsed:not([hidden]):has(#cvStudioEditDraftBanner:not([hidden])),
+      #brew.cv-editor-collapsed:not([hidden]):has(#cvColdBrewBannerBrew:not([hidden])),
+      #brew.cv-editor-collapsed:not([hidden]):has(#cvStudioEditDraftBanner:not([hidden])) .cv-studio-grid,
+      #brew.cv-editor-collapsed:not([hidden]):has(#cvColdBrewBannerBrew:not([hidden])) .cv-studio-grid {
+        flex: 0 0 auto !important;
+        height: auto !important;
+      }
+    }
+    @media (min-width: 600px) and (max-height: 540px) {
+      html:has(#brew.cv-editor-collapsed:not([hidden])),
+      body:has(#brew.cv-editor-collapsed:not([hidden])) {
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+      }
+      body:has(#brew.cv-editor-collapsed:not([hidden])) main,
+      #brew.cv-editor-collapsed:not([hidden]),
+      #brew.cv-editor-collapsed:not([hidden]) .cv-studio-grid {
+        flex: 0 0 auto !important;
+        height: auto !important;
       }
     }

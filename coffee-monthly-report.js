@@ -62,6 +62,27 @@ function getCafeLogsList(){
  return [];
 }
 
+function buildBeanLookup(catalog){
+ const beanById=new Map();
+ const beanByName=new Map();
+ for(const b of Array.isArray(catalog)?catalog:[]){
+  if(!b||typeof b!=='object')continue;
+  if(b.id)beanById.set(b.id,b);
+  const name=String(b.bean||'').trim();
+  if(!name)continue;
+  const prev=beanByName.get(name);
+  const isActive=b.active!==false&&!b.archived;
+  const prevActive=prev&&(prev.active!==false&&!prev.archived);
+  if(!prev||(isActive&&!prevActive))beanByName.set(name,b);
+ }
+ return r=>{
+  if(!r)return null;
+  if(r.beanId&&beanById.has(r.beanId))return beanById.get(r.beanId);
+  const name=String(r.bean||'').trim();
+  return name?(beanByName.get(name)||null):null;
+ };
+}
+
 function computeReport(cups,monthKey='all',cafeLogsInput=null){
  const list=(Array.isArray(cups)?cups:[]).filter(c=>{
   if(!c||!c.recipe||c.incomplete)return false;
@@ -87,13 +108,14 @@ function computeReport(cups,monthKey='all',cafeLogsInput=null){
  const beans=[],roasters=[],drippers=[];
  let bestCup=null;
  const catalog=(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items))?db.beanCatalog.items:[];
+ const lookupBean=buildBeanLookup(catalog);
  for(const c of list){
   const r=c.recipe||{};
   const d=Number(r.dose)||0;
   totalDose+=d;
   totalWater+=Number(c.actualWater)>0?Number(c.actualWater):calcBrewWater(r);
-  if(d>0&&catalog.length&&r.bean){
-   const bm=catalog.find(b=>b&&(b.id===r.beanId||b.bean===r.bean));
+  if(d>0&&catalog.length&&(r.beanId||r.bean)){
+   const bm=lookupBean(r);
    if(bm&&Number(bm.bagPrice)>0&&Number(bm.bagWeight)>0){
     totalCost+=(Number(bm.bagPrice)/Number(bm.bagWeight))*d;
     costCups++;
@@ -194,7 +216,7 @@ function drawReportCard(canvas,report){
 
  // Header
  ctx.fillStyle=p.ink;
- ctx.font='600 44px "Iansui","Noto Serif TC",serif';
+ ctx.font='600 44px "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
  ctx.fillText(en?'Coffee Corner':'一隅・咖啡角',120,164);
 
  ctx.fillStyle=p.accent;
@@ -502,8 +524,9 @@ function openReport(initialMonth){
    const ratedPts=periodCups.map(c=>Number(c.rating)||0);
    const hasAnyRating=ratedPts.some(v=>v>0);
    const catalog=(typeof db!=='undefined'&&db.beanCatalog&&Array.isArray(db.beanCatalog.items))?db.beanCatalog.items:[];
+   const lookupBean=buildBeanLookup(catalog);
    const costPts=periodCups.map(c=>{
-    const bm=c.recipe.bean?catalog.find(b=>b&&(b.id===c.recipe.beanId||b.bean===c.recipe.bean)):null;
+    const bm=(c.recipe&&(c.recipe.beanId||c.recipe.bean))?lookupBean(c.recipe):null;
     return (bm&&Number(bm.bagPrice)>0&&Number(bm.bagWeight)>0&&Number(c.recipe.dose)>0)?Math.round((Number(bm.bagPrice)/Number(bm.bagWeight))*Number(c.recipe.dose)):0;
    });
    const hasAnyCost=costPts.some(v=>v>0);

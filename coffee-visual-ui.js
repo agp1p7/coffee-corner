@@ -82,7 +82,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=22';
+    cssLink.href = './coffee-visual-ui.css?v=23';
     document.head.append(cssLink);
   }
 
@@ -123,6 +123,21 @@
     }
     return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>`;
   }
+
+  const ROAST_EN = {
+    '淺焙': 'Light',
+    '中淺焙': 'Medium-light',
+    '中焙': 'Medium',
+    '中深焙': 'Medium-dark',
+    '深焙': 'Dark'
+  };
+  const STRENGTH_EN = {
+    '剛好': 'Just right',
+    '太淡': 'Too weak',
+    '太濃': 'Too strong'
+  };
+  const fmtRoast = v => (isEn() ? (ROAST_EN[v] || v) : v);
+  const fmtStrength = v => (isEn() ? (STRENGTH_EN[v] || v) : v);
 
   function roastDotsCount(roastStr) {
     const map = { '淺焙': 1, '中淺焙': 2, '中焙': 3, '中深焙': 4, '深焙': 5 };
@@ -893,7 +908,7 @@
         btn.className = 'cv-quick-item' + (b.id === currentVal ? ' active' : '');
 
         const usedGrams = cups
-          .filter(c => c && !c.incomplete && c.recipe && ((c.recipe.beanId && c.recipe.beanId === b.id) || (c.recipe.bean && c.recipe.bean === b.bean)))
+          .filter(c => c && !c.incomplete && c.recipe && (c.recipe.beanId ? c.recipe.beanId === b.id : (c.recipe.bean && c.recipe.bean === b.bean && b.active)))
           .reduce((s, c) => s + (Number(c.recipe.dose) || 0), 0);
         const bw = Number(b.bagWeight), bp = Number(b.bagPrice);
         const stockTag = (Number.isFinite(bw) && bw > 0)
@@ -907,7 +922,7 @@
           stockTag,
           costTag,
           b.roaster,
-          b.roast && b.roast !== '未填' ? b.roast : '',
+          b.roast && b.roast !== '未填' ? fmtRoast(b.roast) : '',
           b.process,
           b.beanFlavor
         ].filter(Boolean).join(' · ');
@@ -1320,10 +1335,11 @@
       : null;
     const coldBrewKey = activeCbNow ? `${activeCbNow.startedAt}:${Math.ceil(window.CoffeeColdBrew.remainingMs(activeCbNow) / 60000)}` : '';
 
+    const cupCountKey = (typeof db !== 'undefined' && Array.isArray(db.cups)) ? db.cups.length : 0;
     const key = JSON.stringify([
       r.id, r.name, r.method, r.dripper, r.shape, r.filter, r.grinder, r.grind,
-      r.dose, r.temp, r.cold, r.ice, r.bean, r.roaster, r.roast, r.process, r.beanFlavor,
-      r.steps, recipeIds, beanKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, studioCurveExpanded, document.documentElement.lang
+      r.dose, r.temp, r.cold, r.ice, r.beanId || '', r.bean, r.roaster, r.roast, r.process, r.beanFlavor,
+      r.steps, recipeIds, beanKey, cupCountKey, soundOn, syncTxt, activeGrinderPref, isBrewActive, coldBrewKey, studioCurveExpanded, document.documentElement.lang
     ]);
     if (!force && key === lastStudioKey) return;
     lastStudioKey = key;
@@ -1437,9 +1453,11 @@
       return `<option value="${esc(x.id)}" ${sel}>${x.favorite ? '★ ' : ''}${esc(x.name)}</option>`;
     }).join('');
 
-    const activeBeanItem = (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items) && r.bean)
-      ? db.beanCatalog.items.find(x => x && x.bean === r.bean)
-      : null;
+    const catalogItems = (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items))
+      ? db.beanCatalog.items
+      : [];
+    const activeBeanItem = (r.beanId ? catalogItems.find(x => x && x.id === r.beanId) : null)
+      || (r.bean ? (catalogItems.find(x => x && x.active && x.bean === r.bean) || catalogItems.find(x => x && x.bean === r.bean)) : null);
     let beanStockText = '';
     let beanAgingWarnHtml = '';
     if (activeBeanItem) {
@@ -1447,7 +1465,9 @@
       const bp = Number(activeBeanItem.bagPrice);
       if (Number.isFinite(bw) && bw > 0) {
         const usedG = (Array.isArray(db.cups) ? db.cups : []).reduce((acc, c) => (
-          c && !c.incomplete && c.recipe && c.recipe.bean === activeBeanItem.bean ? acc + (Number(c.recipe.dose) || 0) : acc
+          c && !c.incomplete && c.recipe && ((c.recipe.beanId && c.recipe.beanId === activeBeanItem.id) || (!c.recipe.beanId && c.recipe.bean === activeBeanItem.bean && activeBeanItem.active))
+            ? acc + (Number(c.recipe.dose) || 0)
+            : acc
         ), 0);
         const remG = Math.max(0, Math.round((bw - usedG) * 10) / 10);
         beanStockText = L(`剩約 ${remG}g / ${bw}g`, `~${remG}g / ${bw}g left`);
@@ -1466,7 +1486,7 @@
         }
       }
     }
-    const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? r.roast : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
+    const beanMetaLine = [beanStockText, r.roast && r.roast !== '未填' ? fmtRoast(r.roast) : '', r.process, r.roaster, r.beanFlavor].filter(Boolean).join(' · ')
       || L('點選右方「換豆／拍豆袋」或編輯配方設定豆單', 'Select a coffee bean or scan a coffee bag');
 
     const savedRecipeRef = (typeof db !== 'undefined' && Array.isArray(db.recipes))
@@ -1497,7 +1517,7 @@
     if (lastCupMatch && (String(lastCupMatch.next || '').trim() || lastCupMatch.strength === '太淡' || lastCupMatch.strength === '太濃')) {
       const lm = typeof m === 'function' ? m(lastCupMatch.recipe) : { water: 0, totalInput: 0, postIce: 0 };
       const lRatio = lastCupMatch.recipe.dose > 0 ? `1:${((lm.postIce > 0 ? lm.totalInput : lm.water) / lastCupMatch.recipe.dose).toFixed(1)}` : '';
-      const lMeta = [lRatio, lastCupMatch.strength].filter(Boolean).join(' · ');
+      const lMeta = [lRatio, lastCupMatch.strength ? fmtStrength(lastCupMatch.strength) : ''].filter(Boolean).join(' · ');
       const lNext = String(lastCupMatch.next || '').trim();
       lastCupBannerHtml = `
         <div class="cv-last-cup-callout">
@@ -2174,7 +2194,7 @@
         <span class="cv-spec-item">${UI_ICONS.dripper}<span>${esc(r.dripper || r.method || '—')}</span></span>
         <span class="cv-spec-item cv-mono">${esc(r.dose)}g : ${summary.water}g (${ratioStr})</span>
         <span class="cv-spec-item cv-mono">${esc(r.temp)}°C</span>
-        ${roastCount > 0 ? `<span class="cv-spec-item"><span class="cv-roast-dots">${roastDotsHtml}</span><span>${esc(r.roast)}</span></span>` : ''}
+        ${roastCount > 0 ? `<span class="cv-spec-item"><span class="cv-roast-dots">${roastDotsHtml}</span><span>${esc(fmtRoast(r.roast))}</span></span>` : ''}
         ${postParts.join('')}
       </div>
     `;
@@ -2315,7 +2335,18 @@
     }
   }
 
+  function syncGuideStageUi() {
+    const guide = document.getElementById('guide');
+    if (!guide) return;
+    const hint = guide.querySelector(':scope > p.hint');
+    if (!hint) return;
+    const isDone = (typeof done !== 'undefined' && Boolean(done));
+    const reviewPanel = document.getElementById('coffeeReviewPanel');
+    hint.hidden = isDone || Boolean(reviewPanel && !reviewPanel.hidden);
+  }
+
   function renderActiveBrewGauge() {
+    syncGuideStageUi();
     const flowBrewing = document.getElementById('flowBrewing');
     if (!flowBrewing || flowBrewing.hidden) return;
     const focus = flowBrewing.querySelector('.flow-focus');
@@ -2696,7 +2727,7 @@
   // 8. 五角風味雷達圖 ＋ 烘焙產地小卡 ＋ 手札紀錄列
   // =========================================================================
   function buildRadarSvg(cupA, cupB = null, size = 128) {
-    const cx = 75, cy = 78, maxR = 50;
+    const cx = 75, cy = 74, maxR = 48;
     const axes = [
       { key: 'acidity', label: L('酸', 'Acid') },
       { key: 'sweetness', label: L('甜', 'Sweet') },
@@ -2752,11 +2783,14 @@
       polyBHtml = shapeB + dotsB;
     }
 
-    const sparseNote = (countA < 3 && (!cupB || axes.filter(a => getVal(cupB, a.key) > 0).length < 3))
-      ? `<text x="75" y="146" fill="var(--ink-3)" font-size="8.5" text-anchor="middle">${L('維度未滿 3 項，以點標示', '<3 axes rated (points)')}</text>`
+    const hasSparseNote = countA < 3 && (!cupB || axes.filter(a => getVal(cupB, a.key) > 0).length < 3);
+    const sparseNote = hasSparseNote
+      ? `<text x="75" y="156" fill="var(--ink-3)" font-size="8.5" text-anchor="middle">${L('維度未滿 3 項，以點標示', '<3 axes rated (points)')}</text>`
       : '';
+    const vbH = hasSparseNote ? 164 : 150;
+    const svgH = hasSparseNote ? Math.round((size * vbH) / 150) : size;
 
-    return `<svg width="${size}" height="${size}" viewBox="0 0 150 150" style="display:block;margin:0 auto">
+    return `<svg width="${size}" height="${svgH}" viewBox="0 0 150 ${vbH}" style="display:block;margin:0 auto">
       ${rings}${spokes}${polyBHtml}
       ${polyA}
       ${dotsA}
@@ -2827,7 +2861,7 @@
       existingEmpty.remove();
     }
 
-    Array.from(entriesRoot.children).forEach((card, idx) => {
+    Array.from(entriesRoot.children).filter(el => el && el.tagName === 'ARTICLE').forEach((card, idx) => {
       const cup = card.dataset.cupId ? db.cups.find(c => c.id === card.dataset.cupId) : list[idx];
       if (!cup) return;
 
@@ -2859,22 +2893,23 @@
           : `${esc(sum.water)}g`;
         specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.dose)}g / ${waterDisp}</span>`);
         if (typeof db !== 'undefined' && db.beanCatalog && Array.isArray(db.beanCatalog.items) && r.bean && Number(r.dose) > 0) {
-          const bm = db.beanCatalog.items.find(x => x && (x.id === r.beanId || x.bean === r.bean));
+          const bm = (r.beanId ? db.beanCatalog.items.find(x => x && x.id === r.beanId) : null)
+            || db.beanCatalog.items.find(x => x && x.active && x.bean === r.bean)
+            || db.beanCatalog.items.find(x => x && x.bean === r.bean);
           if (bm && Number(bm.bagPrice) > 0 && Number(bm.bagWeight) > 0) {
             const cCost = Math.round((Number(bm.bagPrice) / Number(bm.bagWeight)) * Number(r.dose));
             specs.push(`<span class="cv-cup-inline-spec cv-mono">${cup.incomplete ? L(`約 $${cCost}（未扣豆）`, `~$${cCost} (not deducted)`) : L(`約 $${cCost}`, `~$${cCost}`)}</span>`);
           }
         }
-        specs.push(`<span class="cv-cup-inline-spec cv-mono">${esc(r.temp)}°C · ${esc(dur)}</span>`);
-        const strengthDisp = cup.strength
-          ? (en ? ({ '剛好': 'Just right', '太淡': 'Too weak', '太濃': 'Too strong' }[cup.strength] || cup.strength) : cup.strength)
-          : '';
+        const tempDur = [Number.isFinite(Number(r.temp)) ? `${esc(r.temp)}°C` : '', esc(dur)].filter(Boolean).join(' · ');
+        if (tempDur) specs.push(`<span class="cv-cup-inline-spec cv-mono">${tempDur}</span>`);
+        const strengthDisp = cup.strength ? fmtStrength(cup.strength) : '';
         const ratingMeta = [
           Number(cup.rating) > 0 ? `${esc(cup.rating)}/5` : L('未評分', 'Unrated'),
           strengthDisp ? esc(strengthDisp) : ''
         ].filter(Boolean).join(' · ');
         specs.push(`<span class="cv-cup-inline-spec accent cv-mono">${UI_ICONS.starFilled}<span>${ratingMeta}</span></span>`);
-        chipsRow.innerHTML = specs.join('<span style="opacity:0.4">·</span>');
+        chipsRow.innerHTML = specs.join('');
         if (smallEl) smallEl.after(chipsRow);
         else card.prepend(chipsRow);
       }
@@ -3013,17 +3048,21 @@
       box.classList.add('cv-roaster-card');
       box.style.setProperty('--roast-stripe', roastStripeColor(b.roast));
 
-      if (!box.querySelector('.cv-bean-roast-row')) {
+      let roastRow = box.querySelector('.cv-bean-roast-row');
+      if (!roastRow || roastRow.dataset.lang !== langKey || roastRow.dataset.roast !== (b.roast || '')) {
+        if (roastRow) roastRow.remove();
         const dots = roastDotsCount(b.roast);
         if (dots > 0) {
           let dotsHtml = '';
           for (let i = 1; i <= 5; i++) dotsHtml += `<span class="cv-roast-dot ${i <= dots ? 'filled' : ''}"></span>`;
           const row = document.createElement('div');
           row.className = 'cv-bean-roast-row cv-specs-line';
+          row.dataset.lang = langKey;
+          row.dataset.roast = b.roast || '';
           row.style.marginTop = '6px';
           row.style.paddingTop = '6px';
           row.setAttribute('data-coffee-user-text', 'true');
-          row.innerHTML = `<span class="cv-spec-item"><span class="cv-roast-dots">${dotsHtml}</span><span>${esc(b.roast)}</span></span>`;
+          row.innerHTML = `<span class="cv-spec-item"><span class="cv-roast-dots">${dotsHtml}</span><span>${esc(fmtRoast(b.roast))}</span></span>`;
           const metaP = box.querySelector('p');
           if (metaP) metaP.after(row);
         }

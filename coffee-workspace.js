@@ -5,15 +5,36 @@ const FLAVOR='beanFlavor',flavor=b=>b&&typeof b[FLAVOR]==='string'?b[FLAVOR]:'';
 function snapshotFlavor(r){return r&&typeof r[FLAVOR]==='string'?r[FLAVOR]:flavor(r&&r.beanSnapshot);}
 function pinnedFlavor(r){return r&&typeof r[FLAVOR]==='string'?r[FLAVOR]:r&&r.beanSnapshot?flavor(r.beanSnapshot):null;}
 function catalogFlavor(r,items){if(!r)return '';const id=r.beanId||(r.beanSnapshot&&r.beanSnapshot.id);if(id){const b=items.find(x=>x.id===id);return flavor(b);}if(typeof r.bean!=='string'||!r.bean.trim())return '';const matches=items.filter(b=>same(b,r));return matches.length===1?flavor(matches[0]):'';}
-function beanOK(b){return b&&typeof b.id==='string'&&b.id.length>0&&b.id.length<160&&typeof b.active==='boolean'&&B.every(k=>typeof b[k]==='string'&&b[k].length<=5000)&&(b[FLAVOR]===undefined||typeof b[FLAVOR]==='string'&&b[FLAVOR].length<=3000)&&b.bean.trim();}
+function beanOK(b){return b&&typeof b.id==='string'&&b.id.length>0&&b.id.length<160&&typeof b.active==='boolean'&&B.every(k=>typeof b[k]==='string'&&b[k].length<=5000)&&(b[FLAVOR]===undefined||typeof b[FLAVOR]==='string'&&b[FLAVOR].length<=3000)&&(b.varietal===undefined||(typeof b.varietal==='string'&&b.varietal.length<=120))&&(b.altitude===undefined||(typeof b.altitude==='string'&&b.altitude.length<=80))&&b.bean.trim();}
 function catalogOK(c){return c&&c.version===1&&Array.isArray(c.items)&&c.items.length<=1000&&c.items.every(beanOK)&&new Set(c.items.map(b=>b.id)).size===c.items.length;}
+function normalizeBeanCatalog(data){
+ const raw=data&&data.beanCatalog;if(!raw||typeof raw!=='object'||Array.isArray(raw)){data.beanCatalog={version:1,items:[]};return data.beanCatalog;}
+ const seen=new Set(),items=[];
+ const genId=()=>typeof uid==='function'?uid():('bean_'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+ if(Array.isArray(raw.items))for(const b of raw.items){
+  if(items.length>=1000||!b||typeof b!=='object'||Array.isArray(b))continue;
+  const name=String(b.bean??'').trim().slice(0,5000);if(!name)continue;
+  let bid=typeof b.id==='string'?b.id.trim():'';if(!bid||bid.length>=160||seen.has(bid))bid=genId();
+  seen.add(bid);
+  const out={id:bid,active:typeof b.active==='boolean'?b.active:true};
+  for(const k of B)out[k]=String(b[k]??'').trim().slice(0,5000);
+  if(b.varietal!==undefined&&b.varietal!==null){const v=String(b.varietal).trim().slice(0,120);if(v)out.varietal=v;}
+  if(b.altitude!==undefined&&b.altitude!==null){const a=String(b.altitude).trim().slice(0,80);if(a)out.altitude=a;}
+  if(b[FLAVOR]!==undefined&&b[FLAVOR]!==null)out[FLAVOR]=String(b[FLAVOR]).trim().slice(0,3000);
+  if(Number.isFinite(Number(b.bagWeight))&&Number(b.bagWeight)>0)out.bagWeight=Math.round(Number(b.bagWeight)*10)/10;
+  if(Number.isFinite(Number(b.bagPrice))&&Number(b.bagPrice)>0)out.bagPrice=Math.round(Number(b.bagPrice));
+  if(typeof b.finishedDate==='string'&&b.finishedDate.trim())out.finishedDate=b.finishedDate.trim().slice(0,32);
+  if(beanOK(out))items.push(out);
+ }
+ data.beanCatalog={version:1,items};return data.beanCatalog;
+}
 function clean(r){const n=copy(r);for(const k of ['guideEvents','guideCursor','guideMode'])delete n[k];return n;}
 function same(a,b){return B.every(k=>(a[k]||'')===(b[k]||''));}
 function stepState(type){const manual=['後加水（bypass）','後加冰塊'].includes(type),pour=['悶蒸注水','注水','繞圈注水','中心注水'].includes(type);return{manual,amount:manual||pour,kind:type==='後加水（bypass）'};}
 function configureStep(type,sec,water,kind){const f=stepState(type.value);sec.disabled=f.manual;sec.required=!f.manual;sec.min=f.manual?'0':'1';if(f.manual)sec.value='0';else if(Number(sec.value)<=0)sec.value='20';water.disabled=!f.amount;water.required=f.amount;water.min=f.amount?'.1':'0';if(!f.amount)water.value='0';else if(Number(water.value)<=0)water.value='30';kind.parentElement.hidden=!f.kind;return f;}
 function stepValue(x){const f=stepState(x.type.value),s={type:x.type.value,sec:f.manual?0:Number(x.sec.value),water:Number(x.water.value),note:x.note.value.trim()};if(f.kind)s.waterKind=x.kind.value;return s;}
 function postAmounts(r){let water=Number(r.cold)||0,ice=Number(r.ice)||0;for(const s of r.steps){if(s.type==='後加水（bypass）')water+=Number(s.water)||0;else if(s.type==='後加冰塊')ice+=Number(s.water)||0;}return{water,ice};}
-if(typeof module!=='undefined'&&module.exports)module.exports={beanOK,catalogOK,clean,same,stepState,configureStep,stepValue,postAmounts,flavor,snapshotFlavor,pinnedFlavor,catalogFlavor};
+if(typeof module!=='undefined'&&module.exports)module.exports={beanOK,catalogOK,normalizeBeanCatalog,clean,same,stepState,configureStep,stepValue,postAmounts,flavor,snapshotFlavor,pinnedFlavor,catalogFlavor};
 if(typeof document==='undefined'||document.getElementById('coffeeWorkspace'))return;
 const $=id=>document.getElementById(id),L=(a,b)=>document.documentElement.lang==='en'?b:a,E=(t,s)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;return x;};
 const cardModuleBase=new URL('.',document.currentScript?document.currentScript.src:document.baseURI);
@@ -26,24 +47,6 @@ const labels=[];function prune(){for(let i=labels.length-1;i>=0;i--)if(!labels[i
 function field(p,a,b,value,type='text'){const w=E('label'),s=text(E('span'),a,b),x=E(Array.isArray(type)?'select':type==='textarea'?'textarea':'input');if(Array.isArray(type)){for(const v of [...new Set([...type,value])]){const enOpt=OPT_EN[v];const o=enOpt?text(E('option'),v,enOpt):E('option',v);o.value=v;x.append(o);}}else{if(type!=='textarea')x.type=type;x.maxLength=5000;if(type==='number'){x.min='0';x.step='any';}}x.value=value??'';w.append(s,x);p.append(w);return x;}
 function detail(p,a,b){const d=E('details');d.append(text(E('summary'),a,b));p.append(d);return d;}
 function modal(){const d=own(E('dialog'));d.className='workspace-dialog';document.body.append(d);return d;}
-function normalizeBeanCatalog(data){
- const raw=data&&data.beanCatalog;if(!raw||typeof raw!=='object'||Array.isArray(raw)){data.beanCatalog={version:1,items:[]};return data.beanCatalog;}
- const seen=new Set(),items=[];
- if(Array.isArray(raw.items))for(const b of raw.items){
-  if(items.length>=1000||!b||typeof b!=='object'||Array.isArray(b))continue;
-  const name=String(b.bean??'').trim().slice(0,5000);if(!name)continue;
-  let bid=typeof b.id==='string'?b.id.trim():'';if(!bid||bid.length>=160||seen.has(bid))bid=uid();
-  seen.add(bid);
-  const out={id:bid,active:typeof b.active==='boolean'?b.active:true};
-  for(const k of B)out[k]=String(b[k]??'').trim().slice(0,5000);
-  if(b[FLAVOR]!==undefined&&b[FLAVOR]!==null)out[FLAVOR]=String(b[FLAVOR]).trim().slice(0,3000);
-  if(Number.isFinite(Number(b.bagWeight))&&Number(b.bagWeight)>0)out.bagWeight=Math.round(Number(b.bagWeight)*10)/10;
-  if(Number.isFinite(Number(b.bagPrice))&&Number(b.bagPrice)>0)out.bagPrice=Math.round(Number(b.bagPrice));
-  if(typeof b.finishedDate==='string'&&b.finishedDate.trim())out.finishedDate=b.finishedDate.trim().slice(0,32);
-  if(beanOK(out))items.push(out);
- }
- data.beanCatalog={version:1,items};return data.beanCatalog;
-}
 let bound=null;function beans(){if(bound!==db){if(db.beanCatalog===undefined){const items=[];for(const r of [...db.recipes,...db.cups.map(c=>c.recipe)]){if(!r.bean||items.length>=1000)continue;const b={id:uid(),active:true,...Object.fromEntries(B.map(k=>[k,String(r[k]||'')])),[FLAVOR]:snapshotFlavor(r)};if(beanOK(b)&&!items.some(x=>same(x,b)))items.push(b);}db.beanCatalog={version:1,items};}else{const prev=JSON.stringify(db.beanCatalog);normalizeBeanCatalog(db);if(prev!==JSON.stringify(db.beanCatalog)&&typeof save==='function')try{save();}catch(e){}}if(!catalogOK(db.beanCatalog))throw Error('Invalid bean catalog');bound=db;}return db.beanCatalog.items;}
 try{beans();}catch(e){msg('Invalid bean catalog; back up existing data first.');return;}
 const oldMigrate=migrate;migrate=function(d){const n=oldMigrate(d);if(n.beanCatalog!==undefined){normalizeBeanCatalog(n);if(!catalogOK(n.beanCatalog))throw Error('Invalid bean catalog');}return n;};
@@ -144,12 +147,8 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
    for(const k of ['bean','roaster','origin','process','roastDate']){
     if(d[k]){controls[k].value=d[k];filled++;}
    }
-   if(d.varietal||d.altitude){
-    const extra=[d.varietal,d.altitude].filter(Boolean).join(' · ');
-    if(extra&&!controls.origin.value.includes(extra)){
-     controls.origin.value=controls.origin.value?`${controls.origin.value}（${extra}）`:extra;
-    }
-   }
+   if(d.varietal){varietalInput.value=String(d.varietal).trim().slice(0,120);filled++;}
+   if(d.altitude){altitudeInput.value=String(d.altitude).trim().slice(0,80);filled++;}
    if(d.roast&&d.roast!=='未填'){controls.roast.value=d.roast;filled++;}
    if(d.beanFlavor){controls[FLAVOR].value=d.beanFlavor;filled++;}
    if(Number.isFinite(Number(d.bagWeight))&&Number(d.bagWeight)>0){bagWeightInput.value=String(d.bagWeight);filled++;}
@@ -177,6 +176,10 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  scanBox.append(scanActions,camInput,fileInput,scanHint,scanPreview,scanStatus);
  beanDialog.append(scanBox);
  for(const k of B){const c=C.find(c=>c[0]===k);controls[k]=field(form,c[1],C_LABEL_EN[c[0]]||c[1],item?item[k]:c[3],c[2]);}
+ const varietalInput=field(form,'品種（選填）','Varietal (optional)',item&&typeof item.varietal==='string'?item.varietal:'','text');
+ varietalInput.maxLength=120;varietalInput.placeholder=L('例如 Geisha、SL28、74110','e.g. Geisha, SL28, 74110');
+ const altitudeInput=field(form,'海拔（選填）','Altitude (optional)',item&&typeof item.altitude==='string'?item.altitude:'','text');
+ altitudeInput.maxLength=80;altitudeInput.placeholder=L('例如 1900–2100 m','e.g. 1900–2100 m');
  const bagWeightInput=field(form,'袋重 / 總克數 g（選填）','Bag weight g (optional)',item&&Number.isFinite(Number(item.bagWeight))&&Number(item.bagWeight)>0?String(item.bagWeight):'','number');
  bagWeightInput.min='0';bagWeightInput.max='5000';bagWeightInput.step='0.1';bagWeightInput.placeholder=L('例如 227 或 200','e.g. 227 or 200');
  const bagPriceInput=field(form,'整袋價格 NT$（選填，用於計算每杯成本）','Bag price (optional, for cost per cup)',item&&Number.isFinite(Number(item.bagPrice))&&Number(item.bagPrice)>0?String(item.bagPrice):'','number');
@@ -190,7 +193,7 @@ const beanDialog=modal();function editBean(item=null,after=null,opts=null){
  const submit=text(E('button'),'儲存咖啡豆','Save coffee');submit.type='submit';form.append(submit);
  beanDialog.append(form);
  button(beanDialog,'取消','Cancel',()=>beanDialog.close());
- form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const bpRaw=bagPriceInput.value.trim();const bpVal=bpRaw===''?null:Number(bpRaw);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(bpVal!==null&&Number.isFinite(bpVal)&&bpVal>0)b.bagPrice=Math.round(bpVal);if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
+ form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const bwRaw=bagWeightInput.value.trim();const bwVal=bwRaw===''?null:Number(bwRaw);const bpRaw=bagPriceInput.value.trim();const bpVal=bpRaw===''?null:Number(bpRaw);const varVal=varietalInput.value.trim().slice(0,120);const altVal=altitudeInput.value.trim().slice(0,80);const b={id:item?item.id:uid(),active:item?item.active:true,...Object.fromEntries(B.map(k=>[k,controls[k].value.trim()])),[FLAVOR]:controls[FLAVOR].value.trim()};if(varVal)b.varietal=varVal;if(altVal)b.altitude=altVal;if(item&&item.finishedDate)b.finishedDate=item.finishedDate;if(bwVal!==null&&Number.isFinite(bwVal)&&bwVal>0)b.bagWeight=Math.round(bwVal*10)/10;if(bpVal!==null&&Number.isFinite(bpVal)&&bpVal>0)b.bagPrice=Math.round(bpVal);if(!beanOK(b)||!item&&beans().length>=1000){msg(L('請確認豆名與資料數量','Check the coffee name and catalog limit'));return;}const list=beans(),i=list.findIndex(x=>x.id===b.id);const previous=i<0?null:list[i];if(i<0)list.push(b);else list[i]=b;if(!save()){if(i<0)list.splice(list.indexOf(b),1);else list[i]=previous;msg(L('未能儲存咖啡豆，原資料保留；請先備份並檢查儲存狀態。','Could not save the coffee. Original data was kept; back up and check storage.'));return;}if(after)after(b);beanDialog.close();refresh();};
  beanDialog.showModal();
  if(opts&&opts.focusScan){
   if(window.CoffeeBeanScanner&&typeof window.CoffeeBeanScanner.isSignedIn==='function'&&!window.CoffeeBeanScanner.isSignedIn()){
@@ -295,7 +298,7 @@ function refresh(){
   const box=E('article');box.className='box'+(b.active?'':' ws-bean-finished');box.dataset.beanId=b.id;
   box.append(E('h3',b.bean));
   const st=statsMap.get(b.id)||{count:0,usedGrams:0,avgRating:null,lastDate:''};
-  const metaParts=[b.roaster,b.origin,b.process,b.roastDate];
+  const metaParts=[b.roaster,b.origin,b.varietal,b.altitude,b.process,b.roastDate];
   if(!b.active){
    if(b.finishedDate)metaParts.push(L('沖完 ','Finished ')+b.finishedDate);
    if(st.count>0)metaParts.push(L(`共沖 ${st.count} 杯`,`${st.count} brew${st.count>1?'s':''}`));
@@ -859,7 +862,27 @@ const shareDialog=modal();let activeCard=null,cardBlob=null,revision=0,shareBean
 function downloadCard(){if(!cardBlob)return;const u=URL.createObjectURL(cardBlob),a=E('a');a.href=u;a.download='coffee-brew.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);}
 const downloadButton=button(shareDialog,'下載 PNG','Download PNG',downloadCard),shareButton=button(shareDialog,'分享／下載','Share / download',async()=>{if(!cardBlob)return;try{const f=new File([cardBlob],'coffee-brew.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share)await navigator.share({files:[f]});else downloadCard();}catch(e){if(e.name!=='AbortError'){msg(L('無法直接分享，改為下載圖片','Sharing unavailable; downloading instead'));downloadCard();}}});button(shareDialog,'複製配方匯入連結','Copy recipe import link',async()=>{if(!activeCard||!activeCard.recipe)return;const rs=window.CoffeeRecipeShare;if(!rs||typeof rs.buildShareUrl!=='function'){cardNotice.textContent=L('分享連結模組尚未載入，請重新整理頁面','Share link module not loaded; please reload');return;}cardNotice.textContent=L('正在產生配方匯入連結…','Creating recipe import link...');try{const res=await rs.buildShareUrl(activeCard.recipe,{includeBean:false,includeEquipment:gearCheck.checked,includeNotes:false,includeStepNotes:true});if(!res||!res.url){cardNotice.textContent=L('無法產生分享連結','Could not build share link');return;}shareLinkBox.value=res.url;shareLinkBox.hidden=false;let copied=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(res.url);copied=true;}}catch(e){}if(!copied){try{shareLinkBox.focus();shareLinkBox.select();copied=document.execCommand('copy');}catch(e){}}cardNotice.style.cssText='padding:8px 10px;border-radius:6px;border:1px solid var(--accent-border,#c88a4b);background:var(--accent-soft,rgba(200,138,75,0.14));color:var(--ink,#fff);font-weight:600;margin:8px 0;';cardNotice.textContent=copied?L(res.short?'✓ 已複製極短匯入連結，傳給朋友點開就能直接匯入！':'✓ 已複製配方一鍵匯入連結，傳給朋友點開就能直接匯入！','✓ Copied 1-click recipe import link!'):L('已產生連結，請長按下方網址複製分享給朋友：','Link ready — copy the URL below:');if(copied)msg(L('已複製配方一鍵匯入連結','Copied recipe import link'));}catch(e){cardNotice.textContent=L('產生連結失敗：','Failed to create link: ')+(e&&e.message?e.message:'');}});button(shareDialog,'關閉','Close',()=>{shareLinkBox.hidden=true;shareDialog.close();});
 let cardRendererPromise=null;
-function loadCardRenderer(){if(window.CoffeeCardB&&window.CoffeeCardB.flavorSections===true&&window.CoffeeCardB.dualTheme===true&&typeof window.CoffeeCardB.draw==='function')return Promise.resolve(window.CoffeeCardB);if(!cardRendererPromise)cardRendererPromise=new Promise((resolve,reject)=>{const script=E('script');script.src=new URL('coffee-share-card-renderer.js?v=layout-c-12theme-1',cardModuleBase).href;script.onload=()=>{if(window.CoffeeCardB&&window.CoffeeCardB.flavorSections===true&&window.CoffeeCardB.dualTheme===true&&typeof window.CoffeeCardB.draw==='function')resolve(window.CoffeeCardB);else{script.remove();reject(Error('Invalid card renderer'));}};script.onerror=()=>{script.remove();reject(Error('Card renderer could not load'));};document.head.append(script);}).catch(error=>{cardRendererPromise=null;throw error;});return cardRendererPromise;}
+function isValidCardRenderer(mod){return Boolean(mod&&mod.flavorSections===true&&mod.dualTheme===true&&typeof mod.draw==='function');}
+function loadCardRenderer(){
+ if(isValidCardRenderer(window.CoffeeCardB))return Promise.resolve(window.CoffeeCardB);
+ if(!cardRendererPromise){
+  const loader=(typeof window!=='undefined'&&window.CoffeeLazy&&typeof window.CoffeeLazy.load==='function')
+   ?window.CoffeeLazy.load('shareCard').then(mod=>{
+    const resolved=mod||window.CoffeeCardB;
+    if(isValidCardRenderer(resolved))return resolved;
+    throw Error('Invalid card renderer');
+   })
+   :new Promise((resolve,reject)=>{
+    const script=E('script');
+    script.src=new URL('./coffee-share-card-renderer.js?v=layout-c-12theme-3',cardModuleBase).href;
+    script.onload=()=>{if(isValidCardRenderer(window.CoffeeCardB))resolve(window.CoffeeCardB);else{script.remove();reject(Error('Invalid card renderer'));}};
+    script.onerror=()=>{script.remove();reject(Error('Card renderer could not load'));};
+    document.head.append(script);
+   });
+  cardRendererPromise=loader.catch(error=>{cardRendererPromise=null;throw error;});
+ }
+ return cardRendererPromise;
+}
 async function resolveShareQrUrl(cup,includeGear){
  if(!cup||!cup.recipe||!window.CoffeeRecipeShare||typeof window.CoffeeRecipeShare.buildShareUrl!=='function')return '';
  const r=cup.recipe;
@@ -884,7 +907,12 @@ async function drawCard(){
  try{
   const renderer=await loadCardRenderer();
   if(document.fonts){
-   if(document.fonts.load)await document.fonts.load('600 30px "Noto Serif TC"','一隅咖啡').catch(()=>[]);
+   if(document.fonts.load){
+    await Promise.all([
+     document.fonts.load('600 30px "Noto Serif TC"','一隅咖啡').catch(()=>[]),
+     document.fonts.load('600 24px "JetBrains Mono"').catch(()=>[])
+    ]);
+   }
    await document.fonts.ready;
   }
   if(rev!==revision)return;
@@ -916,7 +944,7 @@ async function drawCard(){
    ?L('豆子風味自動取自豆庫，沒有就留空；本杯筆記可修改，原紀錄不變。','Bean flavor comes from the catalog or stays empty. Cup note edits do not change the original entry.')
    :L('內容超出版面，請縮短本杯筆記、取消器材欄位或改用直式；豆子風味請至豆庫調整。原紀錄不變。','Content exceeds the layout. Shorten cup notes, hide equipment or use portrait; edit bean flavor in the catalog. The original entry is unchanged.');
   if(!result.fits)return;
-  if(cardStyle==='classic'&&qrCheck.checked&&resolvedQrUrl&&window.CoffeeQR&&typeof window.CoffeeQR.drawOnContext==='function'){
+  if(cardStyle==='classic'&&!(result&&result.qrDrawn)&&qrCheck.checked&&resolvedQrUrl&&window.CoffeeQR&&typeof window.CoffeeQR.drawOnContext==='function'){
    try{
     const isStory=format.value==='story';
     const box=isStory?184:162;

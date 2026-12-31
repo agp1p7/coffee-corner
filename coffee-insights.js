@@ -3,6 +3,22 @@
 (function () {
   'use strict';
 
+  const ROAST_EN_MAP = {
+    '淺焙': 'Light',
+    '中淺焙': 'Medium-light',
+    '中焙': 'Medium',
+    '中深焙': 'Medium-dark',
+    '深焙': 'Dark',
+    '未填': '',
+    'Not specified': ''
+  };
+
+  function displayRoast(val, en) {
+    const s = String(val || '').trim();
+    if (!s || s === '未填' || s === 'Not specified') return '';
+    return en ? (ROAST_EN_MAP[s] || s) : s;
+  }
+
   function completedCups(cups) {
     return (Array.isArray(cups) ? cups : []).filter(c => c && !c.incomplete && c.recipe);
   }
@@ -64,7 +80,8 @@
       .sort((a, b) => (b.highCount - a.highCount) || ((b.avg || 0) - (a.avg || 0)) || (b.count - a.count));
   }
 
-  function computeTasteFingerprint(cups) {
+  function computeTasteFingerprint(cups, lang) {
+    const en = lang === 'en';
     const valid = completedCups(cups);
     const rated = valid.filter(c => Number.isFinite(Number(c.rating)) && Number(c.rating) >= 1);
     const high = rated.filter(c => Number(c.rating) >= 4);
@@ -93,20 +110,23 @@
     }
 
     const buyPrefer = [];
-    if (roasts[0] && (roasts[0].avg === null || roasts[0].avg >= 3.5)) buyPrefer.push(roasts[0].name);
+    if (roasts[0] && (roasts[0].avg === null || roasts[0].avg >= 3.5)) buyPrefer.push(displayRoast(roasts[0].name, en));
     if (processes[0] && (processes[0].avg === null || processes[0].avg >= 3.5)) buyPrefer.push(processes[0].name);
     if (origins[0] && (origins[0].avg === null || origins[0].avg >= 3.5)) buyPrefer.push(origins[0].name);
 
     const avoidList = [];
     for (const group of [roasts, processes, origins]) {
       const bad = group.find(x => x.ratedCount >= 2 && x.avg !== null && x.avg <= 2.6);
-      if (bad) avoidList.push(`${bad.name}（均分 ${bad.avg}★）`);
+      if (bad) {
+        const label = group === roasts ? displayRoast(bad.name, en) : bad.name;
+        avoidList.push(en ? `${label} (avg ${bad.avg}★)` : `${bad.name}（均分 ${bad.avg}★）`);
+      }
     }
 
-    // Persona label
+    // Persona label (unlocks cleanly alongside 2+ cup scatter & sweet-spot insights)
     let personaZh = '日常探索型沖煮者';
     let personaEn = 'Everyday Explorer';
-    if (valid.length >= 3) {
+    if (valid.length >= 2) {
       if ((avgAxes.acidity || 0) >= 3.8 || /淺焙/.test(roasts[0]?.name || '')) {
         personaZh = '清亮花果・淺焙鑑賞家';
         personaEn = 'Bright Floral & Light-Roast Purist';
@@ -127,7 +147,7 @@
       ratedCups: rated.length,
       highCups: high.length,
       lowCups: low.length,
-      roasts: roasts.slice(0, 5),
+      roasts: roasts.slice(0, 5).map(r => ({ ...r, name: displayRoast(r.name, en) })),
       processes: processes.slice(0, 5),
       origins: origins.slice(0, 6),
       drippers: drippers.slice(0, 5),
@@ -212,7 +232,8 @@
     const avgSec = Math.round(top.reduce((s, c) => s + (Number(c.seconds) || 150), 0) / top.length);
     const mm = Math.floor(avgSec / 60), ss = String(avgSec % 60).padStart(2, '0');
     const en = lang === 'en';
-    const matchedRoast = top[0] && top[0].recipe && top[0].recipe.roast && top[0].recipe.roast !== '未填' ? top[0].recipe.roast : '';
+    const rawRoast = top[0] && top[0].recipe && top[0].recipe.roast && top[0].recipe.roast !== '未填' ? top[0].recipe.roast : '';
+    const matchedRoast = displayRoast(rawRoast, en);
     const sameProcess = bean.process && top.every(c => c.recipe.process && c.recipe.process.includes(bean.process.slice(0, 2)));
     const matchedProcess = sameProcess ? bean.process : (top.length === 1 && top[0].recipe.process ? top[0].recipe.process : '');
     const tag = [matchedRoast, matchedProcess].filter(Boolean).join(' ') || (en ? 'similar beans' : '同類豆');
@@ -376,7 +397,7 @@
     }
 
     const cups = typeof db !== 'undefined' && Array.isArray(db.cups) ? db.cups : [];
-    const fp = computeTasteFingerprint(cups);
+    const fp = computeTasteFingerprint(cups, isEn() ? 'en' : 'zh-Hant');
     const ss = computeSweetSpots(cups);
 
     let activeAxis = 'temp';
@@ -418,8 +439,8 @@
         const fLine = E('p', L('高分常見風味：', 'Top high-score notes: ') + fp.topFlavors.map(f => `${f.name} (${f.count})`).join(' · '));
         card1.append(fLine);
       }
-      if (fp.totalCups < 3) {
-        const need = E('p', L('再累積滿 3 杯含評分紀錄，味覺指紋與買豆建議會更準確。', 'Log at least 3 rated cups for sharper taste fingerprint insights.'));
+      if (fp.totalCups < 2) {
+        const need = E('p', L('再累積滿 2 杯即可顯示散佈圖與完整洞察。', 'Log at least 2 cups to unlock scatter plots and full taste insights.'));
         need.className = 'hint';
         card1.append(need);
       }
