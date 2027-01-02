@@ -21,24 +21,24 @@ test('CoffeeLazy.MANIFEST registers bleScale and experiments with matching globa
   });
 });
 
-test('sw.js bumps cache to v108, precaches bleScale & experiments, and matches versioned assets', () => {
+test('sw.js bumps cache to v109, precaches bleScale & experiments, and matches versioned assets', () => {
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const visJs = fs.readFileSync(path.join(ROOT, 'coffee-visual-ui.js'), 'utf8');
 
-  assert.ok(swSrc.includes("const CACHE_NAME = 'yiyu-coffee-shell-v108';"), 'sw.js cache bumped to v108');
+  assert.ok(swSrc.includes("const CACHE_NAME = 'yiyu-coffee-shell-v109';"), 'sw.js cache bumped to v109');
   assert.ok(swSrc.includes("'./coffee-ble-scale.js?v=2'"), 'sw.js precaches coffee-ble-scale.js?v=2');
   assert.ok(swSrc.includes("'./coffee-experiments.js?v=2'"), 'sw.js precaches coffee-experiments.js?v=2');
-  assert.ok(swSrc.includes("'./coffee-visual-ui.css?v=26'"), 'sw.js precaches coffee-visual-ui.css?v=26');
-  assert.ok(swSrc.includes("'./coffee-visual-ui.js?v=90'"), 'sw.js precaches coffee-visual-ui.js?v=90');
+  assert.ok(swSrc.includes("'./coffee-visual-ui.css?v=27'"), 'sw.js precaches coffee-visual-ui.css?v=27');
+  assert.ok(swSrc.includes("'./coffee-visual-ui.js?v=91'"), 'sw.js precaches coffee-visual-ui.js?v=91');
   assert.ok(swSrc.includes("'./coffee-lazy-loader.js?v=4'"), 'sw.js precaches coffee-lazy-loader.js?v=4');
   assert.ok(swSrc.includes("'./coffee-recipe-share.js?v=8'"), 'sw.js keeps coffee-recipe-share.js?v=8 matched to coffee-pwa.js');
 
-  assert.ok(htmlSrc.includes('./coffee-visual-ui.css?v=26'), 'index.html loads coffee-visual-ui.css?v=26');
-  assert.ok(htmlSrc.includes('./coffee-visual-ui.js?v=90'), 'index.html loads coffee-visual-ui.js?v=90');
+  assert.ok(htmlSrc.includes('./coffee-visual-ui.css?v=27'), 'index.html loads coffee-visual-ui.css?v=27');
+  assert.ok(htmlSrc.includes('./coffee-visual-ui.js?v=91'), 'index.html loads coffee-visual-ui.js?v=91');
   assert.ok(htmlSrc.includes('./coffee-lazy-loader.js?v=4'), 'index.html loads coffee-lazy-loader.js?v=4');
   assert.ok(htmlSrc.includes('setInterval(()=>{if(running)render();},250)'), 'index.html keeps setInterval guarded by running');
-  assert.ok(visJs.includes('./coffee-visual-ui.css?v=26'), 'coffee-visual-ui.js fallback CSS link matches v26');
+  assert.ok(visJs.includes('./coffee-visual-ui.css?v=27'), 'coffee-visual-ui.js fallback CSS link matches v27');
 });
 
 test('parseRecommendedGrindMidpoint accurately parses dial ranges and seeds stepGrindText away from 0', () => {

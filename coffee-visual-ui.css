@@ -405,7 +405,7 @@
       font-size: 15.5px !important;
       line-height: 1.55;
       max-width: 1360px !important;
-      padding: 16px 24px 56px !important;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 24px 56px !important;
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       overscroll-behavior-y: none;
@@ -795,7 +795,7 @@
     /* ================= 髮線主導覽列 ================= */
     nav {
       position: sticky;
-      top: 0;
+      top: env(safe-area-inset-top, 0px);
       z-index: 35;
       display: flex !important;
       flex-wrap: nowrap;
@@ -1527,16 +1527,35 @@
     }
 
     @media (max-width: 899px) {
-      body { padding: 14px 16px 52px !important; }
+      body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 52px !important; }
       #brew > .grid { grid-template-columns: 1fr !important; }
-    }
-    @media (max-width: 599px) {
-      body { padding: 14px 16px calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
     }
 
     /* ================= 手機版面 (<= 599px) ================= */
     @media (max-width: 599px) {
-      body { padding: 10px 12px calc(136px + env(safe-area-inset-bottom, 0px)) !important; }
+      body {
+        padding: calc(12px + env(safe-area-inset-top, 0px))
+                 calc(12px + env(safe-area-inset-right, 0px))
+                 calc(136px + env(safe-area-inset-bottom, 0px))
+                 calc(12px + env(safe-area-inset-left, 0px)) !important;
+      }
+      html.coffee-installed body {
+        padding-top: max(44px, calc(14px + env(safe-area-inset-top, 0px))) !important;
+      }
+      html.coffee-installed nav {
+        top: max(38px, env(safe-area-inset-top, 0px)) !important;
+      }
+      html.coffee-installed body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: max(38px, env(safe-area-inset-top, 0px));
+        background: var(--bg);
+        z-index: 36;
+        pointer-events: none;
+      }
       .cv-header-bar {
         flex-wrap: nowrap !important;
         align-items: center !important;
@@ -1778,6 +1797,27 @@
         min-height: 28px !important;
         min-width: 30px !important;
         padding: 0 6px !important;
+      }
+    }
+
+    @media (max-width: 599px) and (display-mode: standalone),
+           (max-width: 599px) and (display-mode: fullscreen) {
+      body {
+        padding-top: max(44px, calc(14px + env(safe-area-inset-top, 0px))) !important;
+      }
+      nav {
+        top: max(38px, env(safe-area-inset-top, 0px)) !important;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: max(38px, env(safe-area-inset-top, 0px));
+        background: var(--bg);
+        z-index: 36;
+        pointer-events: none;
       }
     }
 
@@ -4042,8 +4082,19 @@
 
     /* 專注沖煮一屏自適應（涵蓋手機直向、平板直／橫向、筆電 1280×720 與桌機） */
     body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) {
-      padding: max(8px, env(safe-area-inset-top, 0px)) clamp(10px, 2vw, 24px) max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(10px, 2vw, 24px) calc(12px + env(safe-area-inset-bottom, 0px)) !important;
       min-height: 100dvh;
+    }
+    @media (max-width: 599px) {
+      html.coffee-installed body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) {
+        padding-top: max(42px, calc(10px + env(safe-area-inset-top, 0px))) !important;
+      }
+    }
+    @media (max-width: 599px) and (display-mode: standalone),
+           (max-width: 599px) and (display-mode: fullscreen) {
+      body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) {
+        padding-top: max(42px, calc(10px + env(safe-area-inset-top, 0px))) !important;
+      }
     }
     body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) .cv-header-bar,
     body:has(#guide:not([hidden]) #flowBrewing:not([hidden])) nav,
@@ -4412,7 +4463,7 @@
         display: flex !important;
         flex-direction: column !important;
         box-sizing: border-box !important;
-        padding: max(10px, env(safe-area-inset-top, 0px)) clamp(14px, 2vw, 26px) max(12px, env(safe-area-inset-bottom, 0px)) !important;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 2vw, 26px) calc(12px + env(safe-area-inset-bottom, 0px)) !important;
       }
       body:has(#brew.cv-editor-collapsed:not([hidden])) .cv-header-bar {
         flex: 0 0 auto;
