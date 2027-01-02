@@ -251,7 +251,7 @@ const KEY='coffee-corner-language';let language='zh-Hant';try{if(localStorage.ge
 const memory=new WeakMap(),attributeMemory=new WeakMap();let observer=null,scheduled=false;const dirty=new Set();
 const version=document.querySelector('body>small')||document.querySelector('small');
 const bar=document.createElement('div');bar.id='coffeeLanguageSwitch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Language / 語言');
-const zh=document.createElement('button'),en=document.createElement('button');zh.type=en.type='button';zh.textContent='繁體中文';en.textContent='English';bar.append(zh,en);
+const zh=document.createElement('button'),en=document.createElement('button');zh.type=en.type='button';zh.textContent='繁體中文';en.textContent='English';zh.dataset.short='繁';en.dataset.short='EN';zh.setAttribute('aria-label','切換至繁體中文');en.setAttribute('aria-label','Switch to English');bar.append(zh,en);
 const nav=document.querySelector('nav');if(nav)nav.before(bar);else document.body.prepend(bar);
 const style=document.createElement('style');style.textContent='#coffeeLanguageSwitch{display:flex;gap:8px;justify-content:flex-end;margin:8px 0 14px}#coffeeLanguageSwitch button{min-height:44px}#coffeeLanguageSwitch button[aria-pressed="true"]{background:white;color:black}html[lang="en"] label,html[lang="en"] button{overflow-wrap:anywhere}';document.head.append(style);
 const originalInfo=typeof info==='function'?info:null,originalDetail=typeof detail==='function'?detail:null,originalLogs=typeof logs==='function'?logs:null;

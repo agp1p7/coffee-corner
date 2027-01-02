@@ -171,7 +171,7 @@
     const cssLink = document.createElement('link');
     cssLink.id = 'coffeeSchemeCOledStyle';
     cssLink.rel = 'stylesheet';
-    cssLink.href = './coffee-visual-ui.css?v=25';
+    cssLink.href = './coffee-visual-ui.css?v=26';
     document.head.append(cssLink);
   }
 
@@ -750,9 +750,11 @@
     }
     const syncPillBtn = document.getElementById('cvHeaderSyncPill');
     if (syncPillBtn) {
-      syncPillBtn.title = nextDotClass.includes('online')
+      const syncTitle = nextDotClass.includes('online')
         ? L('雲端同步正常', 'Cloud sync active')
         : L('目前僅存本機，清除瀏覽器快取會遺失資料；點此登入 Google 同步', 'Saved locally only — clearing browser cache will erase data. Tap to sign in.');
+      syncPillBtn.title = syncTitle;
+      syncPillBtn.setAttribute('aria-label', `${nextText} · ${syncTitle}`);
     }
     const footerStatus = document.getElementById('storageStatus');
     if (footerStatus && !nextDotClass.includes('online')) {
