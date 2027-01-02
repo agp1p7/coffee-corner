@@ -18,6 +18,8 @@ jobs:
         run: npm run check
       - name: Verify index.html & sw.js asset versions
         run: npm run verify:assets
+      - name: Verify production bundle & gzip size budget
+        run: npm run verify:build
       - name: Run full Node unit test suite
         run: npm test
 

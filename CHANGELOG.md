@@ -2,7 +2,17 @@
 
 依 Git 提交、介面版號與實際程式整理。日期統一使用 Asia/Taipei（UTC+08:00）。
 
-## 版本標示說明
+## v4.0.0 — 2027-01-01（正式 Release）
+
+- **v4.0 核心功能升級**（[`056c7e3`](https://github.com/agp1p7/coffee-corner/commit/056c7e3)）：新增 Bean Dial-In Memory、Web Bluetooth 電子秤整合（`coffee-ble-scale.js`）、A/B 盲測實驗、Hybrid Switch HUD、Frankenbrew 混豆紀錄與多包掃描暫存。
+- **平靜編輯風格視覺打磨（v107）**（[`d052ec6`](https://github.com/agp1p7/coffee-corner/commit/d052ec6)）：收斂視覺語彙，統一 12 套主題、自訂下拉選單、手勢滑動導覽與平板 100dvh 零捲動工作區。
+- **雲端同步與離線 PWA 完整就緒**（[`eb569f5`](https://github.com/agp1p7/coffee-corner/commit/eb569f5)、[`f87002f`](https://github.com/agp1p7/coffee-corner/commit/f87002f)）：整合 Firebase Auth + Firestore（`coffee-cloud-sync.js` + 強化版 `firestore.rules`）、`sw.js` 離線 precache、收據／筆記分享卡與 QR Code。
+- **AI 豆袋掃描器強化**（[`91ffa06`](https://github.com/agp1p7/coffee-corner/commit/91ffa06)、[`96a432c`](https://github.com/agp1p7/coffee-corner/commit/96a432c)）：多語系旋轉標籤辨識並強制繁體中文或英文輸出一致性。
+- **全面稽核與 CI 整備**（[`88f2459`](https://github.com/agp1p7/coffee-corner/commit/88f2459)）：修正 13 項邏輯、同步、版面、i18n 與無障礙問題；清理 5 支 2026-11-18 歷史一次性補丁 workflow，並將 `npm run verify:build` 納入 `.github/workflows/ci.yml`。
+
+---
+
+## 版本標示說明（歷史紀錄）
 
 - 整理日期：2026-10-27。
 - 最後一次明確更新的介面版號為 2.8.0；其後的分享卡、導覽列、PWA 與步驟修改沒有另立介面版號。

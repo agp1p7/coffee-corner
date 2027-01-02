@@ -1,6 +1,6 @@
 {
   "name": "coffee-corner",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "private": true,
   "description": "一隅・咖啡角 — Local-first pour-over & specialty coffee brewing journal PWA",
   "scripts": {

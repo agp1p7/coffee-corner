@@ -1,25 +1,27 @@
-# coffee-corner
+# 一隅・咖啡角 (coffee-corner)
 
-一隅・咖啡角：黑白芫荽介面的沖煮配方、分段注水、斷水紀錄與風味日記網頁 App。
+Local-first 手沖與精品咖啡沖煮日記 PWA（v4.0），已部署於 [https://coffee-corner-xi.vercel.app/](https://coffee-corner-xi.vercel.app/)。
+
+## 主要功能（v4.0）
+
+- **配方工作室與引導沖煮（Brew Studio）**：分段注水、繞圈／中心／攪拌、後加水（bypass）與加冰步驟、平板 100dvh 零捲動介面與手勢切換。
+- **Bean Dial-In Memory 與混豆（Frankenbrew）**：針對單品豆記憶研磨與沖煮微調參數，支援多包掃描暫存與混豆配方紀錄。
+- **Web Bluetooth 電子秤整合（`coffee-ble-scale.js`）**：支援藍牙秤即時秤重與沖煮 HUD 連動（含 Hybrid Switch HUD 模式）。
+- **A/B 盲測實驗**：配對雙杯盲測、盲品評分與解盲比較。
+- **AI 豆袋標籤掃描**：使用 Gemini 視覺辨識自動解析多語系咖啡豆袋資訊。
+- **離線優先 PWA 與雲端同步**：透過 Service Worker（`sw.js`）提供離線資產快取，並支援 Firebase Auth + Firestore（`coffee-cloud-sync.js`）跨裝置同步，同時保留 JSON 備份與 CSV 匯出。
+- **12 套主題與分享卡**：支援深淺色與多風格主題切換、繁體中文／英文介面、收據／筆記風格 PNG 分享卡與 QR Code。
+
+## 開發與驗證
+
+```bash
+npm run check          # 全模組 JS 語法檢查
+npm run verify:assets  # 檢查 index.html 與 sw.js precache 版本一致性
+npm run verify:build   # ESM 檢查與 400KB gzip 體積預算檢查
+npm test               # Node 單元測試套件（105 tests）
+npm run test:e2e       # Playwright 桌面／手機／平板 E2E smoke tests
+```
 
 ## 版本日誌
 
-完整版本沿革、後續修正與撤回紀錄請見 [CHANGELOG.md](./CHANGELOG.md)。
-
-最後一次明確更新的介面版號為 2.8.0；其後的分享卡、導覽列與 PWA 更新以提交紀錄另列，沒有補造新的正式版號。此儲存庫目前尚無 Git Tag 或 GitHub Release。
-
-## 主要功能
-
-- 我的咖啡：集中管理咖啡豆、器材與沖煮紀錄。
-- 配方工作室：編輯參數、分段步驟與預設選項。
-- 引導沖煮：選配方後依準備、沖煮、品飲三階段操作。
-- 紀錄補改、兩杯比較，以及包含豆子資料與風味描述的分享卡。
-- 主導覽下滑收起、上滑顯示；提供繁體中文／英文介面。
-- 第一版 PWA 安裝支援，預設從引導沖煮啟動；實際安裝方式依瀏覽器支援而定。
-
-## 資料與使用提醒
-
-- 紀錄保存在使用裝置的瀏覽器中，沒有跨裝置自動同步；請定期匯出 JSON 備份。
-- 匯入 JSON 會取代該環境的現有資料，操作前先備份。
-- 目前未提供離線快取；安裝成 App 不代表已具備離線啟動能力。
-- 使用者已回報平板可以使用；完整的 Android、iOS 與 PC 相容性仍需逐項驗收。
+完整版本沿革與提交紀錄請見 [CHANGELOG.md](./CHANGELOG.md)。
